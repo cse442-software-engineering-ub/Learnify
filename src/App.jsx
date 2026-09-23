@@ -10,7 +10,7 @@ const loadNote = async () => {
 
   try {
     const response = await fetch(
-      'https://aptitude.cse.buffalo.edu/CSE442/2026-Fall/cse-442t/get_note.php'
+      'https://aptitude.cse.buffalo.edu/CSE442/2026-Fall/cse-442t/api/get_note.php'
     )
 
     const data = await response.json()
