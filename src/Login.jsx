@@ -1,10 +1,36 @@
 import './Login.css'
 
+function UserIcon() {
+  return (
+    <svg
+      className="input-icon"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+    </svg>
+  )
+}
+
+function LockIcon() {
+  return (
+    <svg
+      className="input-icon"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <rect x="5" y="10" width="14" height="10" rx="2" />
+      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+    </svg>
+  )
+}
+
 function Login() {
   return (
     <div className="login-page">
       <header className="login-header">
-        <div className="logo">LEARNIFY</div>
+        <div className="login-logo">LEARNIFY</div>
 
         <nav className="login-nav">
           <a href="#">About</a>
@@ -13,41 +39,53 @@ function Login() {
         </nav>
       </header>
 
-      <main className="login-content">
+      <main className="login-main">
         <h1>Login</h1>
 
         <form className="login-form">
-          <div className="form-group">
+          <div className="login-row">
             <label htmlFor="username">Username:</label>
-            <input
-              id="username"
-              type="text"
-              placeholder="Enter username"
-            />
+
+            <div className="input-wrapper">
+              <UserIcon />
+
+              <input
+                id="username"
+                type="text"
+                placeholder="Enter username"
+              />
+            </div>
           </div>
 
-          <div className="form-group">
-            <div className="password-row">
-              <label htmlFor="password">Password:</label>
+          <div className="login-row password-login-row">
+            <label htmlFor="password">Password:</label>
+
+            <div className="password-column">
               <a href="#" className="forgot-password">
                 Forgot password?
               </a>
-            </div>
 
-            <input
-              id="password"
-              type="password"
-              placeholder="Enter password"
-            />
+              <div className="input-wrapper">
+                <LockIcon />
+
+                <input
+                  id="password"
+                  type="password"
+                  placeholder="Enter password"
+                />
+              </div>
+            </div>
           </div>
 
-          <button type="submit" className="login-button">
-            Log In
-          </button>
+          <div className="login-action-area">
+            <button type="submit" className="login-button">
+              Log In
+            </button>
 
-          <p className="signup-text">
-            New to Learnify? <a href="#">Create Account</a>
-          </p>
+            <p className="signup-text">
+              New to Learnify? <a href="#">Create Account</a>
+            </p>
+          </div>
         </form>
       </main>
     </div>
