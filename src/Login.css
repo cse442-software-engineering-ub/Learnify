@@ -1,0 +1,131 @@
+.login-page {
+  min-height: 100vh;
+  background: #ffffff;
+  font-family: Arial, sans-serif;
+}
+
+.login-header {
+  height: 96px;
+  background: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 48px;
+  box-sizing: border-box;
+}
+
+.logo {
+  color: white;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.login-nav {
+  display: flex;
+  gap: 40px;
+}
+
+.login-nav a {
+  color: white;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.login-content {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 50px 24px;
+}
+
+.login-content h1 {
+  text-align: center;
+  font-size: 52px;
+  font-weight: 400;
+  margin-bottom: 40px;
+}
+
+.login-form {
+  max-width: 430px;
+  margin: 0 auto;
+}
+
+.form-group {
+  margin-bottom: 28px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.form-group input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  font-size: 16px;
+  border: 1px solid #cccccc;
+}
+
+.password-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.forgot-password {
+  font-size: 14px;
+}
+
+.login-button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  background: #6266f1;
+  color: white;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.signup-text {
+  text-align: center;
+  margin-top: 14px;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .login-header {
+    padding: 0 20px;
+    height: 78px;
+  }
+
+  .logo {
+    font-size: 20px;
+  }
+
+  .login-nav {
+    gap: 14px;
+  }
+
+  .login-nav a {
+    font-size: 10px;
+  }
+
+  .login-content {
+    padding: 36px 20px;
+  }
+
+  .login-content h1 {
+    font-size: 40px;
+    margin-bottom: 28px;
+  }
+
+  .form-group label {
+    font-size: 18px;
+  }
+
+  .login-button {
+    font-size: 20px;
+  }
+}
