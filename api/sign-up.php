@@ -32,13 +32,13 @@ if (empty($input)) {$rawInput = file_get_contents("php://input");
     $input = json_decode($rawInput, true) ?? [];
 }
 
-// CSRF / XSRF Check (if token passed in header or payload)
-$xsrfToken = $_SERVER['HTTP_X_XSRF_TOKEN'] ?? $input['csrf_token'] ?? null;
-if (isset($_SESSION['csrf_token']) && !hash_equals($_SESSION['csrf_token'], (string)$xsrfToken)) {
-    http_response_code(403);
-    echo json_encode(["error" => "Invalid or missing XSRF token."]);
-    exit();
-}
+//// CSRF / XSRF Check (if token passed in header or payload)
+//$xsrfToken = $_SERVER['HTTP_X_XSRF_TOKEN'] ?? $input['csrf_token'] ?? null;
+//if (isset($_SESSION['csrf_token']) && !hash_equals($_SESSION['csrf_token'], (string)$xsrfToken)) {
+//    http_response_code(403);
+//    echo json_encode(["error" => "Invalid or missing XSRF token."]);
+//    exit();
+//}
 
 $rawUsername =$input['username'] ?? null;
 $rawPassword =$input['password'] ?? null;
@@ -103,8 +103,8 @@ $role =$rawRole;
 // 4. DATABASE CONNECTIVITY & PREPARED STATEMENTS
 // -----------------------------------------------------------------------------
 $dsn = "mysql:host=localhost;dbname=cse442_db;charset=utf8mb4";
-$db_user = "db_username";
-$db_pass = "db_password";
+$db_user = "root";
+$db_pass = "";
 
 try {
     $pdo = new PDO($dsn, $db_user,$db_pass, [
