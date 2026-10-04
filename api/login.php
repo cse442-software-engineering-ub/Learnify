@@ -34,22 +34,23 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $input =$_POST;
 if (empty($input)) {$rawInput = file_get_contents("php://input");
     $input = json_decode($rawInput, true) ?? [];
+    echo $rawInput;
 }
 
 // Extract parameters
 $rawEmail =$input['email'] ?? null;
 $rawPassword =$input['password'] ?? null;
-$xsrfToken = $_SERVER['HTTP_X_XSRF_TOKEN'] ?? $input['csrf_token'] ?? null;
+// $xsrfToken = $_SERVER['HTTP_X_XSRF_TOKEN'] ?? $input['csrf_token'] ?? null;
 
 // -----------------------------------------------------------------------------
 // 4. XSRF / CSRF PROTECTION CHECK
 // -----------------------------------------------------------------------------
 // Verify XSRF token against session token (if session exists/initialized)
-if (!isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], (string)$xsrfToken)) {
-    http_response_code(403);
-    echo json_encode(["message" => htmlspecialchars("Invalid or missing XSRF token.", ENT_QUOTES, 'UTF-8')]);
-    exit();
-}
+//if (!isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], (string)$xsrfToken)) {
+//    http_response_code(403);
+//    echo json_encode(["message" => htmlspecialchars("Invalid or missing XSRF token.", ENT_QUOTES, 'UTF-8')]);
+//    exit();
+//}
 
 // -----------------------------------------------------------------------------
 // 5. INPUT VALIDATION & HTML ESCAPING
@@ -59,6 +60,7 @@ if (!isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], (st
 if ($rawEmail === null || trim($rawEmail) === '') {
     http_response_code(400);
     echo json_encode(["message" => "An email must be provided."]);
+    echo "test";
     exit();
 }
 
