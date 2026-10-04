@@ -64,7 +64,7 @@ CREATE TABLE discussion_post (
   user_id integer,
   created_at datetime not null,
   title varchar(100) not null,
-  body varchar(500),
+  body varchar(3000),
   constraint discussion_post_on_board foreign key (course_id) references discussion_board (course_id),
   constraint user_creates_discussion_post foreign key (user_id) references `user` (user_id)
 );
@@ -74,7 +74,7 @@ CREATE TABLE discussion_replies (
   post_id integer,
   user_id integer,
   created_at datetime not null,
-  body varchar(500),
+  body varchar(3000),
   constraint user_replies_to_discussion foreign key (user_id) references `user` (user_id),
   constraint reply_to_discussion_post foreign key (post_id) references discussion_post (post_id)
 );
@@ -134,7 +134,8 @@ CREATE TABLE note (
 CREATE TABLE study_group (
   group_id integer auto_increment primary key,
   `name` varchar(100) not null,
-  `description` varchar(150)
+  `description` varchar(150),
+  max_members integer
 );
 
 CREATE TABLE study_group_post (
