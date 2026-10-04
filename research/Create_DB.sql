@@ -144,7 +144,7 @@ CREATE TABLE study_group_post (
   user_id integer,
   created_at datetime not null, -- Order by time posted
   title varchar(100) not null,
-  body varchar(500),
+  body varchar(3000),
   constraint user_creates_post foreign key (user_id) references `user` (user_id),
   constraint post_in_study_group foreign key (group_id) references study_group (group_id)
 );
@@ -154,7 +154,7 @@ CREATE TABLE study_group_reply (
   post_id integer,
   user_id integer,
   created_at datetime not null, -- Order by time replied
-  body varchar(500),
+  body varchar(3000),
   constraint user_creates_reply foreign key (user_id) references `user` (user_id),
   constraint reply_to_study_group_post foreign key (post_id) references study_group_post (post_id)
 );
