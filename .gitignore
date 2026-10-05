@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 db_config.php
 .env
+.cache/
+test-results/
+playwright-report/

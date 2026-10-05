@@ -1,0 +1,15 @@
+Options -MultiViews
+RewriteEngine On
+
+# GET serves the React page; POST /study-groups/create serves JSON.
+RewriteCond %{REQUEST_METHOD} !^(GET|HEAD)$
+RewriteRule ^study-groups/create/?$ api/study_groups.php?action=create [QSA,L]
+
+# Keep server configuration and service helpers private.
+RewriteRule ^api/(db_config[^/]*|study_group_service|router)\.php$ - [F,L]
+
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+RewriteRule ^ index.html [L]
