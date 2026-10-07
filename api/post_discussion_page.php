@@ -144,8 +144,8 @@ if ((strlen($rawProfessorID) > 10 && $rawProfessorID[0] != "-") || strlen($rawPr
 // 6. DATABASE CONNECTION
 // -----------------------------------------------------------------------------
 $dsn = "mysql:host=localhost:3306;dbname=cse442_2026_fall_team_t_db;charset=utf8mb4";
-$db_user = "rgallag"; // NOTE: !!! CHANGE THIS WITH ENV VARIABLES !!!
-$db_pass = "50560016";
+$db_user = "db_username"; // NOTE: !!! CHANGE THIS WITH ENV VARIABLES !!!
+$db_pass = "db_password";
 
 try {
     $pdo = new PDO($dsn, $db_user,$db_pass, [
