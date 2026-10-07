@@ -15,27 +15,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 // -----------------------------------------------------------------------------
-// 2. DATABASE CONNECTION
-// -----------------------------------------------------------------------------
-$host    = 'localhost';$dbname  = 'cse442_2026_fall_team_t_db';
-$db_user = 'jianhuid';$db_pass = '50635573';
-
-$dsn = "mysql:host=$host;dbname=$dbname;charset=utf8mb4";
-
-try {
-    $pdo = new PDO($dsn, $db_user,$db_pass, [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        PDO::ATTR_EMULATE_PREPARES => false
-    ]);
-} catch (PDOException $e) {
-    http_response_code(500);
-    echo json_encode(["message" => "Database connection error."]);
-    exit();
-}
-
-// -----------------------------------------------------------------------------
-// 3. REQUEST METHOD CHECK
+// 2. REQUEST METHOD CHECK
 // -----------------------------------------------------------------------------
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
@@ -44,11 +24,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // -----------------------------------------------------------------------------
-// 4. PARSE INPUT DATA
+// 3. PARSE INPUT DATA (Handles JSON and Form-Data)
 // -----------------------------------------------------------------------------
 $input =$_POST;
-
-if (empty($input['email']) || empty($input['password'])) {$rawInput = file_get_contents("php://input");
+$rawInput = file_get_contents("php://input");
+if (!empty($rawInput)) {
     $jsonInput = json_decode($rawInput, true);
     if (is_array($jsonInput)) {$input = array_merge($input,$jsonInput);
     }
@@ -58,7 +38,7 @@ $rawEmail    =$input['email'] ?? null;
 $rawPassword =$input['password'] ?? null;
 
 // -----------------------------------------------------------------------------
-// 5. INPUT VALIDATION
+// 4. INPUT VALIDATION
 // -----------------------------------------------------------------------------
 if ($rawEmail === null || trim($rawEmail) === '') {
     http_response_code(400);
@@ -72,7 +52,7 @@ if ($rawPassword === null || trim($rawPassword) === '') {
     exit();
 }
 
-$email = trim($rawEmail);
+$email    = trim($rawEmail);
 $password =$rawPassword;
 
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -82,38 +62,58 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 }
 
 // -----------------------------------------------------------------------------
-// 6. DATABASE QUERY & AUTHENTICATION
+// 5. DATABASE CONNECTION & AUTHENTICATION
 // -----------------------------------------------------------------------------
-$stmt =$pdo->prepare("SELECT user_id, password FROM `user` WHERE email = :email");
-$stmt->execute([':email' =>$email]);
-$user =$stmt->fetch();
+$host    = 'localhost';
+$dbname  = 'cse442_2026_fall_team_t_db';$db_user = 'jianhuid';
+$db_pass = '50635573';$dsn     = "mysql:host=$host;dbname=$dbname;charset=utf8mb4";
 
-if (!$user) {
-    http_response_code(401);
-    echo json_encode(["message" => "Invalid email or login credentials."]);
+try {
+    $pdo = new PDO($dsn, $db_user,$db_pass, [
+        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES   => false
+    ]);
+
+    // Query User by Email
+    $stmt =$pdo->prepare("SELECT user_id, password FROM `user` WHERE email = :email");
+    $stmt->execute([':email' =>$email]);
+    $user =$stmt->fetch();
+
+    if (!$user) {
+        http_response_code(401);
+        echo json_encode(["message" => "Invalid email or login credentials."]);
+        exit();
+    }
+
+    // Verify Bcrypt Password Hash
+    if (!password_verify($password,$user['password'])) {
+        http_response_code(401);
+        echo json_encode(["message" => "Invalid password or login credentials."]);
+        exit();
+    }
+
+    // Generate Token and Update User
+    $authToken = hash('sha256', random_bytes(32));
+
+    $updateStmt =$pdo->prepare("UPDATE `user` SET auth_token = :token WHERE user_id = :id");
+    $updateStmt->execute([
+        ':token' => $authToken,
+        ':id'    => $user['user_id']
+    ]);
+
+    http_response_code(200);
+    echo json_encode([
+        "message"    => "User successfully logged in.",
+        "auth_token" => $authToken
+    ]);
+    exit();
+
+} catch (PDOException $e) {
+    http_response_code(500);
+    echo json_encode([
+        "message" => "Database error encountered.",
+        "debug"   => $e->getMessage()
+    ]);
     exit();
 }
-
-if (!password_verify($password,$user['password'])) {
-    http_response_code(401);
-    echo json_encode(["message" => "Invalid password or login credentials."]);
-    exit();
-}
-
-// -----------------------------------------------------------------------------
-// 7. SUCCESS RESPONSE & TOKEN GENERATION
-// -----------------------------------------------------------------------------
-$authToken = hash('sha256', random_bytes(32));
-
-$updateStmt =$pdo->prepare("UPDATE `user` SET auth_token = :token WHERE user_id = :id");
-$updateStmt->execute([
-    ':token' => $authToken,
-    ':id'    => $user['user_id']
-]);
-
-http_response_code(200);
-echo json_encode([
-    "message"    => "User successfully logged in.",
-    "auth_token" => $authToken
-]);
-exit();
