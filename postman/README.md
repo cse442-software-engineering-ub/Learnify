@@ -1,4 +1,10 @@
-# Modify Email Postman tests
+# Postman collections
+
+For password reset, see [Password reset setup and verification](PASSWORD_RESET.md).
+Import `learnify-password-reset.postman_collection.json` and its local environment
+to run the ten password-reset scenarios.
+
+## Modify Email Postman tests
 
 1. In Postman, import `learnify-email.postman_collection.json` and `learnify-email.local.postman_environment.json`.
 2. Select the **Learnify Email - Supplied Test Tokens** environment.
