@@ -1,3 +1,4 @@
+import Sidebar, { SidebarLayout } from '../sidebar/Sidebar'
 import './Home.css'
 
 function Home() {
@@ -15,38 +16,8 @@ function Home() {
         </nav>
       </header>
 
-      <div className="home-layout">
-        <aside className="home-sidebar">
-          <button className="sidebar-item active">
-            <span>⌂</span>
-            <small>Home</small>
-          </button>
-
-          <button className="sidebar-item">
-            <span>▣</span>
-            <small>Notes</small>
-          </button>
-
-          <button className="sidebar-item">
-            <span>▤</span>
-            <small>Discussion</small>
-          </button>
-
-          <button className="sidebar-item">
-            <span>▢</span>
-            <small>Schedule</small>
-          </button>
-
-          <button className="sidebar-item">
-            <span>▱</span>
-            <small>Flashcards</small>
-          </button>
-
-          <button className="sidebar-item">
-            <span>♙</span>
-            <small>Study Group</small>
-          </button>
-        </aside>
+      <SidebarLayout>
+        <Sidebar />
 
         <main className="home-main">
           <section className="home-welcome">
@@ -250,39 +221,9 @@ function Home() {
             </aside>
           </div>
         </main>
-      </div>
+      </SidebarLayout>
 
-      <nav className="mobile-bottom-nav">
-        <button className="mobile-active">
-          ⌂
-          <span>Home</span>
-        </button>
 
-        <button>
-          ▣
-          <span>Notes</span>
-        </button>
-
-        <button>
-          ▤
-          <span>Discussion</span>
-        </button>
-
-        <button>
-          ▢
-          <span>Schedule</span>
-        </button>
-
-        <button>
-          ▱
-          <span>Flashcards</span>
-        </button>
-
-        <button>
-          ♙
-          <span>Study Group</span>
-        </button>
-      </nav>
     </div>
   )
 }
