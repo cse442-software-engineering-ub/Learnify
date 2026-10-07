@@ -1,9 +1,11 @@
 <?php
 header("Content-Type: application/json");
 
-$dsn = "mysql:host=localhost;dbname=cse442_db;charset=utf8mb4";
-$db_user = "db_username";
-$db_pass = "db_password";
+// Database credentials
+$host    = 'localhost';$dbname  = 'cse442_2026_fall_team_t_db';
+$db_user = 'jianhuid';$db_pass = '50635573';
+$dsn = "mysql:host=$host;dbname=$dbname;charset=utf8mb4";
+
 
 try {
     $pdo = new PDO($dsn, $db_user, $db_pass, [
