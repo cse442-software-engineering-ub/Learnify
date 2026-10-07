@@ -125,8 +125,8 @@ if (!password_verify($password,$user['password'])) {
 // -----------------------------------------------------------------------------
 // 7. SUCCESS RESPONSE & TOKEN GENERATION
 // -----------------------------------------------------------------------------
-// Test 1: Generate secure 64-character token
-$authToken = bin2hex(random_bytes(32));
+// Test 1: Generate secure 64-character SHA-256 token
+$authToken = hash('sha256', random_bytes(32));
 
 // Prepared statement to update auth_token
 $updateStmt =$pdo->prepare("UPDATE `user` SET auth_token = :token WHERE user_id = :id");
