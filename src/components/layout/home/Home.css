@@ -1,0 +1,446 @@
+.study-space {
+  margin: 0 0 7px;
+
+  color: #6246c5;
+
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.home-welcome h1 {
+  margin: 0 0 5px;
+
+  font-size: 26px;
+  line-height: 1.15;
+
+  font-weight: 700;
+}
+
+.welcome-subtitle {
+  margin: 0;
+
+  color: #777777;
+
+  font-size: 11px;
+}
+
+/* QUICK ACTION BOX */
+
+.quick-actions {
+  margin-top: 20px;
+
+  min-height: 74px;
+
+  padding: 15px 18px;
+
+  border-radius: 10px;
+
+  background: #f0edff;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 20px;
+}
+
+.quick-actions h2 {
+  margin: 0 0 3px;
+
+  font-size: 13px;
+}
+
+.quick-actions p {
+  margin: 0;
+
+  color: #666666;
+
+  font-size: 10px;
+}
+
+.quick-buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.quick-buttons button {
+  height: 30px;
+
+  padding: 0 15px;
+
+  border: none;
+  border-radius: 9px;
+
+  background: #ffffff;
+
+  color: #6047c3;
+
+  font-size: 10px;
+}
+
+.quick-buttons .primary-action {
+  background: #684dc9;
+  color: #ffffff;
+}
+
+/* CONTENT GRID */
+
+.home-content-grid {
+  margin-top: 20px;
+
+  display: grid;
+  grid-template-columns: 1fr 230px;
+
+  gap: 18px;
+}
+
+/* RECENT NOTES */
+
+.section-heading-row {
+  margin-bottom: 10px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.section-heading-row h2,
+.upcoming-section h2,
+.folders-section h2 {
+  margin: 0;
+
+  font-size: 16px;
+}
+
+.section-heading-row a {
+  color: #6047c3;
+
+  font-size: 9px;
+
+  text-decoration: none;
+}
+
+.notes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 12px;
+}
+
+.note-card {
+  min-height: 125px;
+
+  padding: 12px;
+
+  border: 1px solid #dddddd;
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+}
+
+.note-title-row {
+  display: flex;
+  align-items: center;
+
+  gap: 9px;
+}
+
+.note-icon {
+  width: 28px;
+  height: 28px;
+
+  border-radius: 6px;
+
+  background: #eeeaff;
+
+  color: #7657db;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.note-title-row h3 {
+  margin: 0 0 2px;
+
+  font-size: 11px;
+}
+
+.note-title-row span {
+  color: #7356d8;
+
+  font-size: 8px;
+}
+
+.note-card > p {
+  min-height: 24px;
+
+  margin: 11px 0 9px;
+
+  color: #666666;
+
+  font-size: 9px;
+  line-height: 1.35;
+}
+
+.note-actions {
+  display: flex;
+  align-items: center;
+
+  gap: 6px;
+}
+
+.note-actions button {
+  min-height: 23px;
+
+  padding: 0 9px;
+
+  border: 1px solid #ddd8fa;
+  border-radius: 5px;
+
+  background: #ffffff;
+
+  color: #6245c4;
+
+  font-size: 8px;
+}
+
+.note-actions .more-button {
+  border: none;
+
+  color: #111111;
+
+  font-size: 12px;
+}
+
+/* RIGHT COLUMN */
+
+.home-right-column {
+  display: flex;
+  flex-direction: column;
+
+  gap: 16px;
+}
+
+.upcoming-section,
+.folders-section {
+  border-radius: 8px;
+
+  background: #f7f5ff;
+
+  padding: 13px;
+}
+
+.event-card {
+  margin-top: 12px;
+
+  display: grid;
+  grid-template-columns: 42px 1fr;
+
+  gap: 9px;
+
+  align-items: center;
+}
+
+.date-box {
+  width: 42px;
+  height: 46px;
+
+  border-radius: 5px;
+
+  background: #eeeaff;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.date-box span {
+  color: #6b4cd0;
+
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.date-box strong {
+  color: #6b4cd0;
+
+  font-size: 15px;
+}
+
+.event-card h3 {
+  margin: 0 0 3px;
+
+  font-size: 10px;
+}
+
+.event-card p {
+  margin: 0;
+
+  color: #666666;
+
+  font-size: 8px;
+}
+
+.schedule-button {
+  width: 100%;
+  height: 27px;
+
+  margin-top: 12px;
+
+  border: 1px solid #ddd8fa;
+  border-radius: 5px;
+
+  background: #ffffff;
+
+  color: #6245c4;
+
+  font-size: 8px;
+}
+
+.folders-section > p {
+  margin: 4px 0 12px;
+
+  color: #777777;
+
+  font-size: 8px;
+}
+
+.folder-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+
+  gap: 8px;
+}
+
+.folder-grid button {
+  height: 28px;
+
+  border: none;
+  border-radius: 5px;
+
+  background: #ffffff;
+
+  color: #6047c3;
+
+  font-size: 8px;
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+  .study-space {
+    font-size: 8px;
+  }
+
+  .home-welcome h1 {
+    max-width: 220px;
+
+    font-size: 24px;
+  }
+
+  .welcome-subtitle {
+    display: none;
+  }
+
+  .quick-actions {
+    display: block;
+
+    padding: 12px;
+
+    margin-top: 12px;
+  }
+
+  .quick-actions h2 {
+    font-size: 10px;
+  }
+
+  .quick-actions p {
+    display: none;
+  }
+
+  .quick-buttons {
+    margin-top: 10px;
+
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 8px;
+  }
+
+  .quick-buttons button {
+    width: 100%;
+
+    padding: 0 7px;
+
+    font-size: 8px;
+  }
+
+  .quick-buttons button:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .home-content-grid {
+    display: block;
+
+    margin-top: 18px;
+  }
+
+  .section-heading-row h2,
+  .upcoming-section h2,
+  .folders-section h2 {
+    font-size: 13px;
+  }
+
+  .notes-grid {
+    display: block;
+  }
+
+  .note-card {
+    min-height: auto;
+
+    margin-bottom: 12px;
+  }
+
+  .note-card:nth-child(n + 4) {
+    display: none;
+  }
+
+  .home-right-column {
+    margin-top: 15px;
+  }
+
+  .upcoming-section,
+  .folders-section {
+    background: #ffffff;
+
+    padding: 0;
+  }
+
+  .event-card {
+    margin-top: 10px;
+  }
+
+  .folder-grid {
+    grid-template-columns: repeat(4, 1fr);
+
+    gap: 5px;
+  }
+
+  .folder-grid button {
+    padding: 0 4px;
+
+    font-size: 7px;
+  }
+
+}
+
+/* Keep headings legible on the light home surface in either system theme. */
+.home-page h1,
+.home-page h2 {
+  color: inherit;
+}

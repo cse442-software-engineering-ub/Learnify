@@ -1,0 +1,26 @@
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  max-width: none;
+}
+
+body {
+  display: block;
+  min-width: 320px;
+  background: #ffffff;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+#root {
+  text-align: left;
+}
+
+* {
+  box-sizing: border-box;
+}
+
