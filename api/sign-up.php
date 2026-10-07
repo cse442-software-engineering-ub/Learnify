@@ -102,9 +102,9 @@ $role =$rawRole;
 // -----------------------------------------------------------------------------
 // 4. DATABASE CONNECTIVITY & PREPARED STATEMENTS
 // -----------------------------------------------------------------------------
-$dsn = "mysql:host=localhost;dbname=cse442_db;charset=utf8mb4";
-$db_user = "root";
-$db_pass = "";
+$host    = 'localhost';$dbname  = 'cse442_2026_fall_team_t_db';
+$db_user = 'jianhuid';$db_pass = '50635573';
+$dsn = "mysql:host=$host;dbname=$dbname;charset=utf8mb4";
 
 try {
     $pdo = new PDO($dsn, $db_user,$db_pass, [
