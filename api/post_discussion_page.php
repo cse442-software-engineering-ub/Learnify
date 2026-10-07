@@ -127,7 +127,7 @@ if (strlen($rawCode) > 10) {
 }
 
 // Test 11 - Description too long
-if (strlen($rawCourseName) > 100) {
+if (strlen($rawDescription) > 100) {
     http_response_code(400);
     echo json_encode(['error' => 'Description too large']);
     exit();
@@ -139,7 +139,6 @@ if ((strlen($rawProfessorID) > 10 && $rawProfessorID[0] != "-") || strlen($rawPr
     echo json_encode(['error' => 'Professor ID too large']);
     exit();
 }
-
 
 // -----------------------------------------------------------------------------
 // 6. DATABASE CONNECTION
@@ -194,12 +193,12 @@ $found = $stmt->execute([':professor_id' => $rawProfessorID]);
 $assignedProfessor = $stmt->fetch();
 
 if ($assignedProfessor['role'] != 'Professor') {
-    http_response_code(400);
+    http_response_code(403);
     echo json_encode(['error' => 'User ID not associated with Professor']);
     exit();
 }
 
-if ($assignedProfessor['user_id'] != $user['user_id']) {
+if ($assignedProfessor['user_id'] != $user['user_id'] && $user['role'] != 'Admin') {
     http_response_code(403);
     echo json_encode(['error' => 'Professor ID not associated with Authentication Token']);
     exit();
