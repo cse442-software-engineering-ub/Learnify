@@ -27,3 +27,6 @@ db_config.php
 .cache/
 test-results/
 playwright-report/
+
+# Local Postman environments contain authentication tokens.
+postman/*.local.postman_environment.json

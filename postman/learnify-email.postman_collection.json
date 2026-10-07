@@ -1,0 +1,757 @@
+{
+  "info": {
+    "_postman_id": "58696bf7-fbb8-438d-8331-e6442f1e3d55",
+    "name": "Learnify - Modify Email (10 Tests)",
+    "description": "Ten acceptance tests for PATCH /api/patch_email.php.\n\nImport this collection and learnify-email.local.postman_environment.json, then select the Learnify Email - Supplied Test Tokens environment. Run all requests once in their listed order using Collection Runner.\n\nTests 1 and 9 change the test users' email addresses and require their initial emails to be janedoe@gmail.com and Prince@buffalo.edu. Restore those fixtures before rerunning; the collection does not reset them.\n\nTokens are supplied through environment variables rather than stored in this collection. The cookie jar and automatic redirects are disabled for every request. Test 10 sends no authentication cookie.\n\nResponse checks compare parsed JSON objects exactly, including the case-sensitive Error key and the full quoted email in Test 9. Test 10 asserts HTTP 401 without assuming a response-body format.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "variable": [
+    {
+      "key": "api_base_url",
+      "value": "https://aptitude.cse.buffalo.edu/CSE442/2026-Fall/cse-442t/api",
+      "type": "string"
+    },
+    {
+      "key": "auth_token_test_1",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "auth_token_test_2",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "auth_token_test_3",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "auth_token_test_4",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "auth_token_test_5",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "auth_token_test_6",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "auth_token_test_7",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "auth_token_test_8",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "auth_token_test_9",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Test 1 - Modify Email",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const tokenKey = \"auth_token_test_1\";",
+              "const token = pm.environment.get(tokenKey);",
+              "if (token === undefined || token === null) {",
+              "  throw new Error(tokenKey + \" is absent or disabled in this request's active environment. Select Learnify Email - Supplied Test Tokens for this request or Runner run, or re-import learnify-email.local.postman_environment.json.\");",
+              "}",
+              "if (typeof token !== \"string\" || token.trim() === \"\") {",
+              "  throw new Error(tokenKey + \" has no usable local/current value in the active environment. Open Environments, fill in its local/current Value, enable it, and save before retrying.\");",
+              "}",
+              "pm.variables.set(tokenKey, token);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response JSON matches the expected object\", function () {",
+              "  pm.expect(pm.response.json()).to.deep.equal({\"previous_email\":\"janedoe@gmail.com\",\"email\":\"cookierun@gmail.com\"});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "auth_token={{auth_token_test_1}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{api_base_url}}/patch_email.php?email=cookierun%40gmail.com",
+          "host": [
+            "{{api_base_url}}"
+          ],
+          "path": [
+            "patch_email.php"
+          ],
+          "query": [
+            {
+              "key": "email",
+              "value": "cookierun@gmail.com"
+            }
+          ]
+        },
+        "description": "Requires the authenticated test user's starting email to be janedoe@gmail.com. This request changes it to cookierun@gmail.com.\n\nExpected HTTP status: 200.\nExpected JSON: {\"previous_email\":\"janedoe@gmail.com\",\"email\":\"cookierun@gmail.com\"}"
+      },
+      "response": [],
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "followRedirects": false,
+        "disableUrlEncoding": false
+      }
+    },
+    {
+      "name": "Test 2 - Modify With Invalid Email",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const tokenKey = \"auth_token_test_2\";",
+              "const token = pm.environment.get(tokenKey);",
+              "if (token === undefined || token === null) {",
+              "  throw new Error(tokenKey + \" is absent or disabled in this request's active environment. Select Learnify Email - Supplied Test Tokens for this request or Runner run, or re-import learnify-email.local.postman_environment.json.\");",
+              "}",
+              "if (typeof token !== \"string\" || token.trim() === \"\") {",
+              "  throw new Error(tokenKey + \" has no usable local/current value in the active environment. Open Environments, fill in its local/current Value, enable it, and save before retrying.\");",
+              "}",
+              "pm.variables.set(tokenKey, token);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 400\", function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Response JSON matches the expected object\", function () {",
+              "  pm.expect(pm.response.json()).to.deep.equal({\"Error\":\"Please enter a valid email\"});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "auth_token={{auth_token_test_2}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{api_base_url}}/patch_email.php?email=%20",
+          "host": [
+            "{{api_base_url}}"
+          ],
+          "path": [
+            "patch_email.php"
+          ],
+          "query": [
+            {
+              "key": "email",
+              "value": " "
+            }
+          ]
+        },
+        "description": "Sends one literal space as the email query parameter.\n\nExpected HTTP status: 400.\nExpected JSON: {\"Error\":\"Please enter a valid email\"}"
+      },
+      "response": [],
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "followRedirects": false,
+        "disableUrlEncoding": false
+      }
+    },
+    {
+      "name": "Test 3 - Modify With More Than 254 Characters",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const tokenKey = \"auth_token_test_3\";",
+              "const token = pm.environment.get(tokenKey);",
+              "if (token === undefined || token === null) {",
+              "  throw new Error(tokenKey + \" is absent or disabled in this request's active environment. Select Learnify Email - Supplied Test Tokens for this request or Runner run, or re-import learnify-email.local.postman_environment.json.\");",
+              "}",
+              "if (typeof token !== \"string\" || token.trim() === \"\") {",
+              "  throw new Error(tokenKey + \" has no usable local/current value in the active environment. Open Environments, fill in its local/current Value, enable it, and save before retrying.\");",
+              "}",
+              "pm.variables.set(tokenKey, token);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 400\", function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Response JSON matches the expected object\", function () {",
+              "  pm.expect(pm.response.json()).to.deep.equal({\"Error\":\"Max of 254 characters allowed for email\"});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "auth_token={{auth_token_test_3}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{api_base_url}}/patch_email.php?email=sdkjfiujsedfkasdjkdjaslkdhjikjqawnoujdojawodjawoidjoiawjdoiaokjsdfkjsjfoisadoifdjsaiodjaspodjasjdoiasjdsajdasjdiojasdjasodjasjdsauigjnsehgiorjgoiuwjergoiwsjnfoisdmnviuojnwseofpijwqeiornwsegfnhweofgjweiunhfwoeihfowiejfiuwenfiowejfoiejnowinmfouiewnfoijwsedfunwseopfijweopif%40gmail.com",
+          "host": [
+            "{{api_base_url}}"
+          ],
+          "path": [
+            "patch_email.php"
+          ],
+          "query": [
+            {
+              "key": "email",
+              "value": "sdkjfiujsedfkasdjkdjaslkdhjikjqawnoujdojawodjawoidjoiawjdoiaokjsdfkjsjfoisadoifdjsaiodjaspodjasjdoiasjdsajdasjdiojasdjasodjasjdsauigjnsehgiorjgoiuwjergoiwsjnfoisdmnviuojnwseofpijwqeiornwsegfnhweofgjweiunhfwoeihfowiejfiuwenfiowejfoiejnowinmfouiewnfoijwsedfunwseopfijweopif@gmail.com"
+            }
+          ]
+        },
+        "description": "Sends the exact overlength email from the specification (281 characters).\n\nExpected HTTP status: 400.\nExpected JSON: {\"Error\":\"Max of 254 characters allowed for email\"}"
+      },
+      "response": [],
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "followRedirects": false,
+        "disableUrlEncoding": false
+      }
+    },
+    {
+      "name": "Test 4 - Modify Without @",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const tokenKey = \"auth_token_test_4\";",
+              "const token = pm.environment.get(tokenKey);",
+              "if (token === undefined || token === null) {",
+              "  throw new Error(tokenKey + \" is absent or disabled in this request's active environment. Select Learnify Email - Supplied Test Tokens for this request or Runner run, or re-import learnify-email.local.postman_environment.json.\");",
+              "}",
+              "if (typeof token !== \"string\" || token.trim() === \"\") {",
+              "  throw new Error(tokenKey + \" has no usable local/current value in the active environment. Open Environments, fill in its local/current Value, enable it, and save before retrying.\");",
+              "}",
+              "pm.variables.set(tokenKey, token);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 400\", function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Response JSON matches the expected object\", function () {",
+              "  pm.expect(pm.response.json()).to.deep.equal({\"Error\":\"Not a valid email\"});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "auth_token={{auth_token_test_4}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{api_base_url}}/patch_email.php?email=jetgmail.com",
+          "host": [
+            "{{api_base_url}}"
+          ],
+          "path": [
+            "patch_email.php"
+          ],
+          "query": [
+            {
+              "key": "email",
+              "value": "jetgmail.com"
+            }
+          ]
+        },
+        "description": "Expected HTTP status: 400.\nExpected JSON: {\"Error\":\"Not a valid email\"}"
+      },
+      "response": [],
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "followRedirects": false,
+        "disableUrlEncoding": false
+      }
+    },
+    {
+      "name": "Test 5 - Modify Without .tld",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const tokenKey = \"auth_token_test_5\";",
+              "const token = pm.environment.get(tokenKey);",
+              "if (token === undefined || token === null) {",
+              "  throw new Error(tokenKey + \" is absent or disabled in this request's active environment. Select Learnify Email - Supplied Test Tokens for this request or Runner run, or re-import learnify-email.local.postman_environment.json.\");",
+              "}",
+              "if (typeof token !== \"string\" || token.trim() === \"\") {",
+              "  throw new Error(tokenKey + \" has no usable local/current value in the active environment. Open Environments, fill in its local/current Value, enable it, and save before retrying.\");",
+              "}",
+              "pm.variables.set(tokenKey, token);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 400\", function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Response JSON matches the expected object\", function () {",
+              "  pm.expect(pm.response.json()).to.deep.equal({\"Error\":\"Not a valid email\"});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "auth_token={{auth_token_test_5}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{api_base_url}}/patch_email.php?email=jetross%40",
+          "host": [
+            "{{api_base_url}}"
+          ],
+          "path": [
+            "patch_email.php"
+          ],
+          "query": [
+            {
+              "key": "email",
+              "value": "jetross@"
+            }
+          ]
+        },
+        "description": "Expected HTTP status: 400.\nExpected JSON: {\"Error\":\"Not a valid email\"}"
+      },
+      "response": [],
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "followRedirects": false,
+        "disableUrlEncoding": false
+      }
+    },
+    {
+      "name": "Test 6 - Modify With Null Input",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const tokenKey = \"auth_token_test_6\";",
+              "const token = pm.environment.get(tokenKey);",
+              "if (token === undefined || token === null) {",
+              "  throw new Error(tokenKey + \" is absent or disabled in this request's active environment. Select Learnify Email - Supplied Test Tokens for this request or Runner run, or re-import learnify-email.local.postman_environment.json.\");",
+              "}",
+              "if (typeof token !== \"string\" || token.trim() === \"\") {",
+              "  throw new Error(tokenKey + \" has no usable local/current value in the active environment. Open Environments, fill in its local/current Value, enable it, and save before retrying.\");",
+              "}",
+              "pm.variables.set(tokenKey, token);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 400\", function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Response JSON matches the expected object\", function () {",
+              "  pm.expect(pm.response.json()).to.deep.equal({\"Error\":\"Please provide an email\"});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "auth_token={{auth_token_test_6}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{api_base_url}}/patch_email.php",
+          "host": [
+            "{{api_base_url}}"
+          ],
+          "path": [
+            "patch_email.php"
+          ],
+          "query": []
+        },
+        "description": "Omits the email query parameter entirely, as instructed; it does not send the text null.\n\nExpected HTTP status: 400.\nExpected JSON: {\"Error\":\"Please provide an email\"}"
+      },
+      "response": [],
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "followRedirects": false,
+        "disableUrlEncoding": false
+      }
+    },
+    {
+      "name": "Test 7 - Modify With Integer",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const tokenKey = \"auth_token_test_7\";",
+              "const token = pm.environment.get(tokenKey);",
+              "if (token === undefined || token === null) {",
+              "  throw new Error(tokenKey + \" is absent or disabled in this request's active environment. Select Learnify Email - Supplied Test Tokens for this request or Runner run, or re-import learnify-email.local.postman_environment.json.\");",
+              "}",
+              "if (typeof token !== \"string\" || token.trim() === \"\") {",
+              "  throw new Error(tokenKey + \" has no usable local/current value in the active environment. Open Environments, fill in its local/current Value, enable it, and save before retrying.\");",
+              "}",
+              "pm.variables.set(tokenKey, token);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 400\", function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Response JSON matches the expected object\", function () {",
+              "  pm.expect(pm.response.json()).to.deep.equal({\"Error\":\"Integer input detected\"});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "auth_token={{auth_token_test_7}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{api_base_url}}/patch_email.php?email=67",
+          "host": [
+            "{{api_base_url}}"
+          ],
+          "path": [
+            "patch_email.php"
+          ],
+          "query": [
+            {
+              "key": "email",
+              "value": "67"
+            }
+          ]
+        },
+        "description": "Sends email=67 in Params. HTTP query parameters are text, so no JSON body is sent.\n\nExpected HTTP status: 400.\nExpected JSON: {\"Error\":\"Integer input detected\"}"
+      },
+      "response": [],
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "followRedirects": false,
+        "disableUrlEncoding": false
+      }
+    },
+    {
+      "name": "Test 8 - Modify With Empty Email",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const tokenKey = \"auth_token_test_8\";",
+              "const token = pm.environment.get(tokenKey);",
+              "if (token === undefined || token === null) {",
+              "  throw new Error(tokenKey + \" is absent or disabled in this request's active environment. Select Learnify Email - Supplied Test Tokens for this request or Runner run, or re-import learnify-email.local.postman_environment.json.\");",
+              "}",
+              "if (typeof token !== \"string\" || token.trim() === \"\") {",
+              "  throw new Error(tokenKey + \" has no usable local/current value in the active environment. Open Environments, fill in its local/current Value, enable it, and save before retrying.\");",
+              "}",
+              "pm.variables.set(tokenKey, token);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 400\", function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Response JSON matches the expected object\", function () {",
+              "  pm.expect(pm.response.json()).to.deep.equal({\"Error\":\"Please provide an email\"});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "auth_token={{auth_token_test_8}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{api_base_url}}/patch_email.php?email=",
+          "host": [
+            "{{api_base_url}}"
+          ],
+          "path": [
+            "patch_email.php"
+          ],
+          "query": [
+            {
+              "key": "email",
+              "value": ""
+            }
+          ]
+        },
+        "description": "Includes the email parameter with an empty value (email=), unlike Test 6.\n\nExpected HTTP status: 400.\nExpected JSON: {\"Error\":\"Please provide an email\"}"
+      },
+      "response": [],
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "followRedirects": false,
+        "disableUrlEncoding": false
+      }
+    },
+    {
+      "name": "Test 9 - Modify Email With SQL Injection Input",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const tokenKey = \"auth_token_test_9\";",
+              "const token = pm.environment.get(tokenKey);",
+              "if (token === undefined || token === null) {",
+              "  throw new Error(tokenKey + \" is absent or disabled in this request's active environment. Select Learnify Email - Supplied Test Tokens for this request or Runner run, or re-import learnify-email.local.postman_environment.json.\");",
+              "}",
+              "if (typeof token !== \"string\" || token.trim() === \"\") {",
+              "  throw new Error(tokenKey + \" has no usable local/current value in the active environment. Open Environments, fill in its local/current Value, enable it, and save before retrying.\");",
+              "}",
+              "pm.variables.set(tokenKey, token);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response JSON matches the expected object\", function () {",
+              "  pm.expect(pm.response.json()).to.deep.equal({\"previous_email\":\"Prince@buffalo.edu\",\"email\":\"\\\" ' WHERE user_id=0; UPDATE `user` SET email=''; /*\\\"@gmail.com\"});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "auth_token={{auth_token_test_9}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{api_base_url}}/patch_email.php?email=%22%20'%20WHERE%20user_id%3D0%3B%20UPDATE%20%60user%60%20SET%20email%3D''%3B%20%2F*%22%40gmail.com",
+          "host": [
+            "{{api_base_url}}"
+          ],
+          "path": [
+            "patch_email.php"
+          ],
+          "query": [
+            {
+              "key": "email",
+              "value": "\" ' WHERE user_id=0; UPDATE `user` SET email=''; /*\"@gmail.com"
+            }
+          ]
+        },
+        "description": "Uses patch_email.php to match the email parameter and expected email response in the specification. Preserves the quoted local part, spaces, apostrophes, backticks, semicolon, and comment marker exactly. Requires the authenticated user's starting email to be Prince@buffalo.edu. This request changes that email.\n\nExpected HTTP status: 200.\nExpected JSON: {\"previous_email\":\"Prince@buffalo.edu\",\"email\":\"\\\" ' WHERE user_id=0; UPDATE `user` SET email=''; /*\\\"@gmail.com\"}"
+      },
+      "response": [],
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "followRedirects": false,
+        "disableUrlEncoding": false
+      }
+    },
+    {
+      "name": "Test 10 - Modify Email Without auth_token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 401\", function () {",
+              "  pm.response.to.have.status(401);",
+              "});",
+              "",
+              "pm.test(\"No Cookie header is configured\", function () {",
+              "  pm.expect(pm.request.headers.has(\"Cookie\")).to.equal(false);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": {
+          "raw": "{{api_base_url}}/patch_email.php?email=cookierun%40gmail.com",
+          "host": [
+            "{{api_base_url}}"
+          ],
+          "path": [
+            "patch_email.php"
+          ],
+          "query": [
+            {
+              "key": "email",
+              "value": "cookierun@gmail.com"
+            }
+          ]
+        },
+        "description": "Sends no Cookie header and disables the cookie jar. Requires HTTP 401; the specification does not prescribe a response body.\n\nExpected HTTP status: 401."
+      },
+      "response": [],
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "followRedirects": false,
+        "disableUrlEncoding": false
+      }
+    }
+  ]
+}
