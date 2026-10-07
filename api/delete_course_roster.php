@@ -60,16 +60,16 @@ $rawUserID = $input['user_id'] ?? null;
 // -----------------------------------------------------------------------------
 
 // Check if course ID is a number
-if (!ctype_digit($rawProfessorID)) {
+if (!ctype_digit($rawCourseID)) {
     http_response_code(400);
-    echo json_encode(['error' => 'Invalid Professor ID']);
+    echo json_encode(['error' => 'Invalid Course ID']);
     exit();
 }
 
 // Check if User ID is a number
 if (!ctype_digit($rawUserID)) {
     http_response_code(400);
-    echo json_encode(['error' => 'Invalid Professor ID']);
+    echo json_encode(['error' => 'Invalid User ID']);
     exit();
 }
 
@@ -86,7 +86,7 @@ if ((strlen($rawCourseID) > 10 && $rawCourseID[0] != "-") || strlen($rawCourseID
 // Test 9: User ID too long
 if ((strlen($rawUserID) > 10 && $rawUserID[0] != "-") || strlen($rawUserID) > 11) {
     http_response_code(400);
-    echo json_encode(['error' => 'Course ID too long']);
+    echo json_encode(['error' => 'User ID too long']);
     exit();
 }
 
@@ -145,7 +145,7 @@ if ($user['role'] == "Professor") {
 
     if ($professor_id != $user["user_id"]) {
         http_response_code(403);
-        echo json_encode(["error" => "User not authorized"]);
+        echo json_encode(["error" => "User not professor of course"]);
         exit();
     }
 }
@@ -166,7 +166,7 @@ if ($deleted_user == null) {
 }
 
 // Test 5 - Verify that the course exists
-$get_course_stmt = $pdo->prepare("SELECT * FROM course WHERE user_id = :course_id");
+$get_course_stmt = $pdo->prepare("SELECT * FROM course WHERE course_id = :course_id");
 $found = $get_course_stmt->execute([":course_id" => $rawCourseID]);
 $course = $get_course_stmt->fetch();
 
@@ -178,7 +178,7 @@ if ($course == null) {
 
 // Test 3 - See if the user is enrolled in this course
 $get_course_enrollment_stmt = $pdo->prepare("SELECT * FROM course_enrollment WHERE user_id = :user_id AND course_id = :course_id");
-$found = $get_course_enrollment_stmt->execute([":user_id" => $user_info['user_id'], ":course_id" => $rawCourseID]);
+$found = $get_course_enrollment_stmt->execute([":user_id" => $rawUserID, ":course_id" => $rawCourseID]);
 $course_enrollment = $get_course_enrollment_stmt->fetch();
 
 if ($course_enrollment == null) {
@@ -189,8 +189,9 @@ if ($course_enrollment == null) {
 
 // Tests 1 & 2 - Successfully Delete Course Registration
 else { // Everything looks good. Delete from database
-    $delete_course_registration_stmt = $pdo->prepare("DELETE FROM course_enrollment WHERE user_id = :user_id");
-    $found = $delete_course_registration_stmt->execute([":user_id" => $user_info['user_id']]);
+
+    $delete_course_registration_stmt = $pdo->prepare("DELETE FROM course_enrollment WHERE user_id = :user_id AND course_id = :course_id");
+    $found = $delete_course_registration_stmt->execute([":user_id" => $rawUserID, ":course_id" => $rawCourseID]);
 
     echo json_encode(['message' => 'User deleted from course registry']);
     exit();
