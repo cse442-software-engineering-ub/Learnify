@@ -1,4 +1,4 @@
-import Home from './components/layout/home/Home'
+import Home from './components/features/home/Home'
 
 function App() {
   return <Home />

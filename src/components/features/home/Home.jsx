@@ -1,5 +1,6 @@
 import PageLayout from '../../layout/page/PageLayout'
 import QuickActions from '../../layout/quick-actions/QuickActions'
+import Upcoming from './upcoming/Upcoming'
 
 const sectionHeadingClass = 'm-0 text-[13px] text-inherit min-[701px]:text-[16px]'
 const noteCardClass = 'mb-[12px] rounded-[8px] border border-[#ddd] bg-white p-[12px] shadow-[0_2px_5px_rgba(0,0,0,0.04)] min-[701px]:mb-0 min-[701px]:min-h-[125px]'
@@ -7,7 +8,7 @@ const noteButtonClass = 'min-h-[23px] rounded-[5px] border border-[#ddd8fa] bg-w
 const sideSectionClass = 'rounded-[8px] bg-white p-0 min-[701px]:bg-[#f7f5ff] min-[701px]:p-[13px]'
 const folderButtonClass = 'h-[28px] rounded-[5px] border-0 bg-white px-[4px] text-[7px] text-[#6047c3] min-[701px]:px-0 min-[701px]:text-[8px]'
 
-function Home({ isAuthenticated = false, onLogout, quickActionProps = {} }) {
+function Home({ isAuthenticated = false, onLogout, quickActionProps = {}, upcomingProps = {} }) {
   return (
     <PageLayout isAuthenticated={isAuthenticated} onLogout={onLogout} className="home-page">
       <section>
@@ -141,49 +142,7 @@ function Home({ isAuthenticated = false, onLogout, quickActionProps = {} }) {
         </section>
 
         <aside className="mt-[15px] flex flex-col gap-[16px] min-[701px]:mt-0">
-          <section className={sideSectionClass}>
-            <h2 className={sectionHeadingClass}>Upcoming</h2>
-
-            <div className="mt-[10px] grid grid-cols-[42px_1fr] items-center gap-[9px] min-[701px]:mt-[12px]">
-              <div className="flex h-[46px] w-[42px] flex-col items-center justify-center rounded-[5px] bg-[#eeeaff]">
-                <span className="text-[8px] font-bold text-[#6b4cd0]">SEP</span>
-                <strong className="text-[15px] text-[#6b4cd0]">21</strong>
-              </div>
-
-              <div>
-                <h3 className="m-0 mb-[3px] text-[10px]">442 Sprint 1 End</h3>
-                <p className="m-0 text-[8px] text-[#666]">CSE 442 · All day</p>
-              </div>
-            </div>
-
-            <div className="mt-[10px] grid grid-cols-[42px_1fr] items-center gap-[9px] min-[701px]:mt-[12px]">
-              <div className="flex h-[46px] w-[42px] flex-col items-center justify-center rounded-[5px] bg-[#eeeaff]">
-                <span className="text-[8px] font-bold text-[#6b4cd0]">SEP</span>
-                <strong className="text-[15px] text-[#6b4cd0]">28</strong>
-              </div>
-
-              <div>
-                <h3 className="m-0 mb-[3px] text-[10px]">CSE-312 A01</h3>
-                <p className="m-0 text-[8px] text-[#666]">CSE 312 · All day</p>
-              </div>
-            </div>
-
-            <div className="mt-[10px] grid grid-cols-[42px_1fr] items-center gap-[9px] min-[701px]:mt-[12px]">
-              <div className="flex h-[46px] w-[42px] flex-col items-center justify-center rounded-[5px] bg-[#eeeaff]">
-                <span className="text-[8px] font-bold text-[#6b4cd0]">NOV</span>
-                <strong className="text-[15px] text-[#6b4cd0]">10</strong>
-              </div>
-
-              <div>
-                <h3 className="m-0 mb-[3px] text-[10px]">STA-301 Exam</h3>
-                <p className="m-0 text-[8px] text-[#666]">STA 301 · 2pm–4pm</p>
-              </div>
-            </div>
-
-            <button className="mt-[12px] h-[27px] w-full rounded-[5px] border border-[#ddd8fa] bg-white text-[8px] text-[#6245c4]">
-              View schedule →
-            </button>
-          </section>
+          <Upcoming {...upcomingProps} />
 
           <section className={sideSectionClass}>
             <h2 className={sectionHeadingClass}>Pinned Folders</h2>
