@@ -1,20 +1,11 @@
 import Sidebar, { SidebarLayout } from '../sidebar/Sidebar'
+import Navbar from '../navbar/Navbar'
 import './Home.css'
 
-function Home() {
+function Home({ isAuthenticated = false, onLogout }) {
   return (
     <div className="home-page">
-      <header className="home-header">
-        <div className="home-logo">LEARNIFY</div>
-
-        <nav className="home-top-nav">
-          <a href="#">About</a>
-          <a href="#">Contact</a>
-          <a href="#">Login</a>
-          <span>/</span>
-          <a href="#">Create Account</a>
-        </nav>
-      </header>
+      <Navbar isAuthenticated={isAuthenticated} onLogout={onLogout} />
 
       <SidebarLayout>
         <Sidebar />
