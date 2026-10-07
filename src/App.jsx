@@ -1,8 +1,7 @@
-
-import Home from './components/layout/home/Home'
+import PageLayout from './components/layout/page/PageLayout'
 
 function App() {
-  return <Home />
+  return <PageLayout />
 }
 
 export default App
