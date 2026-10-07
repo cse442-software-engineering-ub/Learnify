@@ -1,0 +1,809 @@
+{
+  "info": {
+    "_postman_id": "905c7836-a5c4-4ca7-961a-62fc8d0f8d6d",
+    "name": "Learnify - Modify Personal Information (10 Tests)",
+    "description": "Ten acceptance tests for PATCH /api/patch_personal_information.php.\n\nImport this collection and learnify-personal-information.local.postman_environment.json, then select Learnify Personal Information - Supplied Test Tokens. Run all ten requests once in their listed order using Collection Runner.\n\nThis collection preserves the supplied status codes and expected JSON. Test 7 interprets the unspecified first_name value as empty. Test 5 uses numeric-looking query text because Params cannot carry JSON numeric types. Test 10's 76-character first name is expected to succeed even though Test 8's error specifies a 50-character maximum; this conflict is intentionally documented rather than silently resolved.\n\nInitial fixtures: Test 1 Bob Pepper; Test 3 Alex with an empty last name; Test 6 You Tube; Test 7 JP Morgan; Test 10 You Tube. Tests 1, 3, and 10 change these account names; restore their fixtures before rerunning.\n\nTokens come from the selected local environment and are not stored in this collection. Cookie jars and automatic redirects are disabled for every request. Test 9 sends no Cookie header and asserts HTTP 400 with an authentication-related error message.\n\nResponse assertions compare complete parsed JSON objects, including the case-sensitive Error key and the full injection-test input. Database isolation is not proven by the response-only check in Test 10.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "variable": [
+    {
+      "key": "api_base_url",
+      "value": "https://aptitude.cse.buffalo.edu/CSE442/2026-Fall/cse-442t/api",
+      "type": "string"
+    },
+    {
+      "key": "auth_token_test_1",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "auth_token_test_2",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "auth_token_test_3",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "auth_token_test_4",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "auth_token_test_5",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "auth_token_test_6",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "auth_token_test_7",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "auth_token_test_8",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "auth_token_test_10",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Test 1 - Modify Name With First Name and Last Name",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const tokenKey = \"auth_token_test_1\";",
+              "const token = pm.environment.get(tokenKey);",
+              "if (token === undefined || token === null) {",
+              "  throw new Error(tokenKey + \" is absent or disabled in this request's active environment. Select Learnify Personal Information - Supplied Test Tokens for this request or Runner run, or re-import learnify-personal-information.local.postman_environment.json.\");",
+              "}",
+              "if (typeof token !== \"string\" || token.trim() === \"\") {",
+              "  throw new Error(tokenKey + \" has no usable local/current value in the active environment. Open Environments, fill in its local/current Value, enable it, and save before retrying.\");",
+              "}",
+              "pm.variables.set(tokenKey, token);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response JSON matches the expected object\", function () {",
+              "  pm.expect(pm.response.json()).to.deep.equal({\"previous_first_name\":\"Bob\",\"previous_last_name\":\"Pepper\",\"first_name\":\"Alex\",\"last_name\":\"Morgan\"});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "auth_token={{auth_token_test_1}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{api_base_url}}/patch_personal_information.php?first_name=Alex&last_name=Morgan",
+          "host": [
+            "{{api_base_url}}"
+          ],
+          "path": [
+            "patch_personal_information.php"
+          ],
+          "query": [
+            {
+              "key": "first_name",
+              "value": "Alex"
+            },
+            {
+              "key": "last_name",
+              "value": "Morgan"
+            }
+          ]
+        },
+        "description": "Requires the authenticated test user's starting name to be Bob Pepper. Changes that user's name to Alex Morgan.\n\nExpected HTTP status: 200.\nExpected JSON: {\"previous_first_name\":\"Bob\",\"previous_last_name\":\"Pepper\",\"first_name\":\"Alex\",\"last_name\":\"Morgan\"}"
+      },
+      "response": [],
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "followRedirects": false,
+        "disableUrlEncoding": false
+      }
+    },
+    {
+      "name": "Test 2 - Modify Name With Malformed Request",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const tokenKey = \"auth_token_test_2\";",
+              "const token = pm.environment.get(tokenKey);",
+              "if (token === undefined || token === null) {",
+              "  throw new Error(tokenKey + \" is absent or disabled in this request's active environment. Select Learnify Personal Information - Supplied Test Tokens for this request or Runner run, or re-import learnify-personal-information.local.postman_environment.json.\");",
+              "}",
+              "if (typeof token !== \"string\" || token.trim() === \"\") {",
+              "  throw new Error(tokenKey + \" has no usable local/current value in the active environment. Open Environments, fill in its local/current Value, enable it, and save before retrying.\");",
+              "}",
+              "pm.variables.set(tokenKey, token);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 400\", function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Response JSON matches the expected object\", function () {",
+              "  pm.expect(pm.response.json()).to.deep.equal({\"Error\":\"Please enter a first name\"});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "auth_token={{auth_token_test_2}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{api_base_url}}/patch_personal_information.php?last_name=Jimmy",
+          "host": [
+            "{{api_base_url}}"
+          ],
+          "path": [
+            "patch_personal_information.php"
+          ],
+          "query": [
+            {
+              "key": "last_name",
+              "value": "Jimmy"
+            }
+          ]
+        },
+        "description": "Omits the first_name query parameter entirely.\n\nExpected HTTP status: 400.\nExpected JSON: {\"Error\":\"Please enter a first name\"}"
+      },
+      "response": [],
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "followRedirects": false,
+        "disableUrlEncoding": false
+      }
+    },
+    {
+      "name": "Test 3 - Modify Name With First Name Only",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const tokenKey = \"auth_token_test_3\";",
+              "const token = pm.environment.get(tokenKey);",
+              "if (token === undefined || token === null) {",
+              "  throw new Error(tokenKey + \" is absent or disabled in this request's active environment. Select Learnify Personal Information - Supplied Test Tokens for this request or Runner run, or re-import learnify-personal-information.local.postman_environment.json.\");",
+              "}",
+              "if (typeof token !== \"string\" || token.trim() === \"\") {",
+              "  throw new Error(tokenKey + \" has no usable local/current value in the active environment. Open Environments, fill in its local/current Value, enable it, and save before retrying.\");",
+              "}",
+              "pm.variables.set(tokenKey, token);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response JSON matches the expected object\", function () {",
+              "  pm.expect(pm.response.json()).to.deep.equal({\"previous_first_name\":\"Alex\",\"previous_last_name\":\"\",\"first_name\":\"Peep\",\"last_name\":\"\"});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "auth_token={{auth_token_test_3}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{api_base_url}}/patch_personal_information.php?first_name=Peep&last_name=",
+          "host": [
+            "{{api_base_url}}"
+          ],
+          "path": [
+            "patch_personal_information.php"
+          ],
+          "query": [
+            {
+              "key": "first_name",
+              "value": "Peep"
+            },
+            {
+              "key": "last_name",
+              "value": ""
+            }
+          ]
+        },
+        "description": "Requires the authenticated test user's starting name to be Alex with an empty last name. Includes last_name= explicitly.\n\nExpected HTTP status: 200.\nExpected JSON: {\"previous_first_name\":\"Alex\",\"previous_last_name\":\"\",\"first_name\":\"Peep\",\"last_name\":\"\"}"
+      },
+      "response": [],
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "followRedirects": false,
+        "disableUrlEncoding": false
+      }
+    },
+    {
+      "name": "Test 4 - Modify With No First and Last Name",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const tokenKey = \"auth_token_test_4\";",
+              "const token = pm.environment.get(tokenKey);",
+              "if (token === undefined || token === null) {",
+              "  throw new Error(tokenKey + \" is absent or disabled in this request's active environment. Select Learnify Personal Information - Supplied Test Tokens for this request or Runner run, or re-import learnify-personal-information.local.postman_environment.json.\");",
+              "}",
+              "if (typeof token !== \"string\" || token.trim() === \"\") {",
+              "  throw new Error(tokenKey + \" has no usable local/current value in the active environment. Open Environments, fill in its local/current Value, enable it, and save before retrying.\");",
+              "}",
+              "pm.variables.set(tokenKey, token);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 400\", function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Response JSON matches the expected object\", function () {",
+              "  pm.expect(pm.response.json()).to.deep.equal({\"Error\":\"Please enter a first name\"});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "auth_token={{auth_token_test_4}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{api_base_url}}/patch_personal_information.php?first_name=%20&last_name=%20",
+          "host": [
+            "{{api_base_url}}"
+          ],
+          "path": [
+            "patch_personal_information.php"
+          ],
+          "query": [
+            {
+              "key": "first_name",
+              "value": " "
+            },
+            {
+              "key": "last_name",
+              "value": " "
+            }
+          ]
+        },
+        "description": "Sends one literal space for each name; these are neither empty nor omitted values.\n\nExpected HTTP status: 400.\nExpected JSON: {\"Error\":\"Please enter a first name\"}"
+      },
+      "response": [],
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "followRedirects": false,
+        "disableUrlEncoding": false
+      }
+    },
+    {
+      "name": "Test 5 - Modify With Numbers",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const tokenKey = \"auth_token_test_5\";",
+              "const token = pm.environment.get(tokenKey);",
+              "if (token === undefined || token === null) {",
+              "  throw new Error(tokenKey + \" is absent or disabled in this request's active environment. Select Learnify Personal Information - Supplied Test Tokens for this request or Runner run, or re-import learnify-personal-information.local.postman_environment.json.\");",
+              "}",
+              "if (typeof token !== \"string\" || token.trim() === \"\") {",
+              "  throw new Error(tokenKey + \" has no usable local/current value in the active environment. Open Environments, fill in its local/current Value, enable it, and save before retrying.\");",
+              "}",
+              "pm.variables.set(tokenKey, token);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 400\", function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Response JSON matches the expected object\", function () {",
+              "  pm.expect(pm.response.json()).to.deep.equal({\"Error\":\"Name must be a string\"});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "auth_token={{auth_token_test_5}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{api_base_url}}/patch_personal_information.php?first_name=6&last_name=7.1",
+          "host": [
+            "{{api_base_url}}"
+          ],
+          "path": [
+            "patch_personal_information.php"
+          ],
+          "query": [
+            {
+              "key": "first_name",
+              "value": "6"
+            },
+            {
+              "key": "last_name",
+              "value": "7.1"
+            }
+          ]
+        },
+        "description": "Sends first_name=6 and last_name=7.1 in Params. HTTP query values are text; this tests numeric-looking values, not JSON number types.\n\nExpected HTTP status: 400.\nExpected JSON: {\"Error\":\"Name must be a string\"}"
+      },
+      "response": [],
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "followRedirects": false,
+        "disableUrlEncoding": false
+      }
+    },
+    {
+      "name": "Test 6 - Modify With Same First and Last Name",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const tokenKey = \"auth_token_test_6\";",
+              "const token = pm.environment.get(tokenKey);",
+              "if (token === undefined || token === null) {",
+              "  throw new Error(tokenKey + \" is absent or disabled in this request's active environment. Select Learnify Personal Information - Supplied Test Tokens for this request or Runner run, or re-import learnify-personal-information.local.postman_environment.json.\");",
+              "}",
+              "if (typeof token !== \"string\" || token.trim() === \"\") {",
+              "  throw new Error(tokenKey + \" has no usable local/current value in the active environment. Open Environments, fill in its local/current Value, enable it, and save before retrying.\");",
+              "}",
+              "pm.variables.set(tokenKey, token);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response JSON matches the expected object\", function () {",
+              "  pm.expect(pm.response.json()).to.deep.equal({\"previous_first_name\":\"You\",\"previous_last_name\":\"Tube\",\"first_name\":\"You\",\"last_name\":\"Tube\"});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "auth_token={{auth_token_test_6}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{api_base_url}}/patch_personal_information.php?first_name=You&last_name=Tube",
+          "host": [
+            "{{api_base_url}}"
+          ],
+          "path": [
+            "patch_personal_information.php"
+          ],
+          "query": [
+            {
+              "key": "first_name",
+              "value": "You"
+            },
+            {
+              "key": "last_name",
+              "value": "Tube"
+            }
+          ]
+        },
+        "description": "Requires the authenticated test user's starting name to be You Tube. Sends the same first and last names.\n\nExpected HTTP status: 200.\nExpected JSON: {\"previous_first_name\":\"You\",\"previous_last_name\":\"Tube\",\"first_name\":\"You\",\"last_name\":\"Tube\"}"
+      },
+      "response": [],
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "followRedirects": false,
+        "disableUrlEncoding": false
+      }
+    },
+    {
+      "name": "Test 7 - Modify With Empty Name",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const tokenKey = \"auth_token_test_7\";",
+              "const token = pm.environment.get(tokenKey);",
+              "if (token === undefined || token === null) {",
+              "  throw new Error(tokenKey + \" is absent or disabled in this request's active environment. Select Learnify Personal Information - Supplied Test Tokens for this request or Runner run, or re-import learnify-personal-information.local.postman_environment.json.\");",
+              "}",
+              "if (typeof token !== \"string\" || token.trim() === \"\") {",
+              "  throw new Error(tokenKey + \" has no usable local/current value in the active environment. Open Environments, fill in its local/current Value, enable it, and save before retrying.\");",
+              "}",
+              "pm.variables.set(tokenKey, token);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response JSON matches the expected object\", function () {",
+              "  pm.expect(pm.response.json()).to.deep.equal({\"previous_first_name\":\"JP\",\"previous_last_name\":\"Morgan\",\"first_name\":\"JP\",\"last_name\":\"Morgan\"});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "auth_token={{auth_token_test_7}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{api_base_url}}/patch_personal_information.php?first_name=&last_name=",
+          "host": [
+            "{{api_base_url}}"
+          ],
+          "path": [
+            "patch_personal_information.php"
+          ],
+          "query": [
+            {
+              "key": "first_name",
+              "value": ""
+            },
+            {
+              "key": "last_name",
+              "value": ""
+            }
+          ]
+        },
+        "description": "Interprets the unspecified first_name value in the supplied steps as an empty string. Includes first_name=&last_name= explicitly. Requires the authenticated test user's starting name to be JP Morgan and expects both names to remain unchanged.\n\nExpected HTTP status: 200.\nExpected JSON: {\"previous_first_name\":\"JP\",\"previous_last_name\":\"Morgan\",\"first_name\":\"JP\",\"last_name\":\"Morgan\"}"
+      },
+      "response": [],
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "followRedirects": false,
+        "disableUrlEncoding": false
+      }
+    },
+    {
+      "name": "Test 8 - Modify With More Than 20 Letters",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const tokenKey = \"auth_token_test_8\";",
+              "const token = pm.environment.get(tokenKey);",
+              "if (token === undefined || token === null) {",
+              "  throw new Error(tokenKey + \" is absent or disabled in this request's active environment. Select Learnify Personal Information - Supplied Test Tokens for this request or Runner run, or re-import learnify-personal-information.local.postman_environment.json.\");",
+              "}",
+              "if (typeof token !== \"string\" || token.trim() === \"\") {",
+              "  throw new Error(tokenKey + \" has no usable local/current value in the active environment. Open Environments, fill in its local/current Value, enable it, and save before retrying.\");",
+              "}",
+              "pm.variables.set(tokenKey, token);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 400\", function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Response JSON matches the expected object\", function () {",
+              "  pm.expect(pm.response.json()).to.deep.equal({\"Error\":\"Both first and last name can only have 50 characters maximum\"});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "auth_token={{auth_token_test_8}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{api_base_url}}/patch_personal_information.php?first_name=Jugemu%20Jugemu%20Gok%C5%8D-no%20Surikire%20Kaijarisuigyo-no%20Suigy%C5%8Dmatsu%20Unraimatsu%20F%C5%ABraimatsu%20Kuunerutokoro-ni%20Sumutokoro%20Yaburak%C5%8Dji-no%20Burak%C5%8Dji%20Paipopaipo%20Paipo-no%20Sh%C5%ABringan%20Sh%C5%ABringan-no%20G%C5%ABrindai%20G%C5%ABrindai-no%20Ponpokop%C4%AB-no%20Ponpokon%C4%81-no%20Ch%C5%8Dky%C5%ABmei-no%20Ch%C5%8Dsuke&last_name=",
+          "host": [
+            "{{api_base_url}}"
+          ],
+          "path": [
+            "patch_personal_information.php"
+          ],
+          "query": [
+            {
+              "key": "first_name",
+              "value": "Jugemu Jugemu Gokō-no Surikire Kaijarisuigyo-no Suigyōmatsu Unraimatsu Fūraimatsu Kuunerutokoro-ni Sumutokoro Yaburakōji-no Burakōji Paipopaipo Paipo-no Shūringan Shūringan-no Gūrindai Gūrindai-no Ponpokopī-no Ponpokonā-no Chōkyūmei-no Chōsuke"
+            },
+            {
+              "key": "last_name",
+              "value": ""
+            }
+          ]
+        },
+        "description": "Preserves the exact long Unicode name from the supplied steps. The title mentions 20 letters, while the required error specifies a 50-character maximum; this input exceeds both.\n\nExpected HTTP status: 400.\nExpected JSON: {\"Error\":\"Both first and last name can only have 50 characters maximum\"}"
+      },
+      "response": [],
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "followRedirects": false,
+        "disableUrlEncoding": false
+      }
+    },
+    {
+      "name": "Test 9 - Modify Without auth_token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 400\", function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"No Cookie header is configured\", function () {",
+              "  pm.expect(pm.request.headers.has(\"Cookie\")).to.equal(false);",
+              "});",
+              "",
+              "pm.test(\"Response indicates an authentication or authorization error\", function () {",
+              "  let body;",
+              "  try {",
+              "    body = pm.response.json();",
+              "  } catch (error) {",
+              "    body = pm.response.text();",
+              "  }",
+              "  const message = typeof body === \"string\" ? body : JSON.stringify(body);",
+              "  pm.expect(message).to.match(/auth(?:entication|enticated|orization|orized)?|unauthenticated|unauthori[sz]ed|not\\s+logged\\s+in|log[\\s-]?in\\s+required|(?:missing|invalid|expired|required)[\\s\\S]{0,60}(?:token|cookie)|(?:token|cookie)[\\s\\S]{0,60}(?:missing|invalid|expired|required)|(?:access|permission)[\\s\\S]{0,30}denied/i);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": {
+          "raw": "{{api_base_url}}/patch_personal_information.php?first_name=Alex&last_name=Morgan",
+          "host": [
+            "{{api_base_url}}"
+          ],
+          "path": [
+            "patch_personal_information.php"
+          ],
+          "query": [
+            {
+              "key": "first_name",
+              "value": "Alex"
+            },
+            {
+              "key": "last_name",
+              "value": "Morgan"
+            }
+          ]
+        },
+        "description": "Sends no Cookie header, disables the cookie jar, and expects HTTP 400 exactly as specified. The response must indicate an authentication or authorization error; no exact JSON body was supplied.\n\nExpected HTTP status: 400."
+      },
+      "response": [],
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "followRedirects": false,
+        "disableUrlEncoding": false
+      }
+    },
+    {
+      "name": "Test 10 - Modify With SQL Injection",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const tokenKey = \"auth_token_test_10\";",
+              "const token = pm.environment.get(tokenKey);",
+              "if (token === undefined || token === null) {",
+              "  throw new Error(tokenKey + \" is absent or disabled in this request's active environment. Select Learnify Personal Information - Supplied Test Tokens for this request or Runner run, or re-import learnify-personal-information.local.postman_environment.json.\");",
+              "}",
+              "if (typeof token !== \"string\" || token.trim() === \"\") {",
+              "  throw new Error(tokenKey + \" has no usable local/current value in the active environment. Open Environments, fill in its local/current Value, enable it, and save before retrying.\");",
+              "}",
+              "pm.variables.set(tokenKey, token);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response JSON matches the expected object\", function () {",
+              "  pm.expect(pm.response.json()).to.deep.equal({\"previous_first_name\":\"You\",\"previous_last_name\":\"Tube\",\"first_name\":\"test\\\" WHERE user_id=0; UPDATE `user_info` SET first_name = 'SQLInjection';--\",\"last_name\":\"Smith\"});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "auth_token={{auth_token_test_10}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{api_base_url}}/patch_personal_information.php?first_name=test%22%20WHERE%20user_id%3D0%3B%20UPDATE%20%60user_info%60%20SET%20first_name%20%3D%20%27SQLInjection%27%3B--&last_name=Smith",
+          "host": [
+            "{{api_base_url}}"
+          ],
+          "path": [
+            "patch_personal_information.php"
+          ],
+          "query": [
+            {
+              "key": "first_name",
+              "value": "test\" WHERE user_id=0; UPDATE `user_info` SET first_name = 'SQLInjection';--"
+            },
+            {
+              "key": "last_name",
+              "value": "Smith"
+            }
+          ]
+        },
+        "description": "Requires the authenticated test user's starting name to be You Tube. Preserves the literal double quote after test, backticks, apostrophes, spaces, semicolons, and comment marker. The returned first_name must match the whole 76-character input. This HTTP 200 expectation conflicts with Test 8's stated 50-character limit; both original assertions are preserved. Checking this response alone does not verify that other database rows remained unchanged.\n\nExpected HTTP status: 200.\nExpected JSON: {\"previous_first_name\":\"You\",\"previous_last_name\":\"Tube\",\"first_name\":\"test\\\" WHERE user_id=0; UPDATE `user_info` SET first_name = 'SQLInjection';--\",\"last_name\":\"Smith\"}"
+      },
+      "response": [],
+      "protocolProfileBehavior": {
+        "disableCookies": true,
+        "followRedirects": false,
+        "disableUrlEncoding": false
+      }
+    }
+  ]
+}
