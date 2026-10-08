@@ -1,6 +1,6 @@
 # Learnify
 
-Learnify is a study dashboard built with React, Vite, and Tailwind CSS.
+Learnify is a study app built with React, Vite, and Tailwind CSS.
 
 ## Run locally
 
@@ -31,7 +31,17 @@ Press **Ctrl+C** in the terminal to stop the server.
 
 ## What the development app currently displays
 
-The app opens the **Home dashboard** by default. It includes:
+The app opens the **landing page** at `/`. The available routes are:
+
+- `/`: Landing page.
+- `/home`: Home dashboard.
+- `/test`: Existing test screen.
+
+The landing page reuses the logo, schedule sample, study photo, and quiz image in
+`public/images`. It uses the existing shared Navbar. On desktop, feature text and
+images appear side by side. Below 701px, the features stack vertically.
+
+The **Home dashboard** at `/home` includes:
 
 - A black header with the Learnify logo, Login, and Create Account links.
 - Navigation for Home, Notes, Quizzes, Discussion, Schedule, Flashcards,
@@ -54,9 +64,10 @@ notes, events, and folders are not loaded from a signed-in account or database.
 The header starts in its signed-out state.
 
 Quick actions link to `/notes`, `/quizzes`, and `/schedule`. Navigation and account
-links also have destination URLs, but the React app currently renders Home for
-all paths. Dedicated destination pages and handlers for the note, schedule, and
-folder buttons still need to be connected.
+links also have destination URLs. Dedicated destination pages and handlers for
+the note, schedule, and folder buttons still need to be connected. The landing
+page's Sign Up buttons target `/signup`; that route is pending a future signup
+page.
 
 `npm run dev` starts the React frontend only. It does not run the PHP endpoints in
 `api/` or start a database. PHP and database configuration are not needed to view

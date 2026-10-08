@@ -1,16 +1,16 @@
 import { useSyncExternalStore } from 'react'
-import homeIcon from '../../../assets/IconHome.svg'
-import notesIcon from '../../../assets/Image (Notes).svg'
-import quizzesIcon from '../../../assets/Quizzes.svg'
-import discussionIcon from '../../../assets/Image (Discussion).svg'
-import calendarIcon from '../../../assets/Calendar.svg'
-import folderIcon from '../../../assets/Folder.svg'
-import settingsIcon from '../../../assets/Settings.svg'
-import studyGroupIcon from '../../../assets/Image (Study Group).svg'
+const homeIcon = '/assets/IconHome.svg'
+const notesIcon = '/assets/Image (Notes).svg'
+const quizzesIcon = '/assets/Quizzes.svg'
+const discussionIcon = '/assets/Image (Discussion).svg'
+const calendarIcon = '/assets/Calendar.svg'
+const folderIcon = '/assets/Folder.svg'
+const settingsIcon = '/assets/Settings.svg'
+const studyGroupIcon = '/assets/Image (Study Group).svg'
 import './Sidebar.css'
 
 export const sidebarItems = [
-  { id: 'home', label: 'Home', href: '/', icon: homeIcon, mobileOrder: 0 },
+  { id: 'home', label: 'Home', href: '/home', icon: homeIcon, mobileOrder: 0 },
   { id: 'notes', label: 'Notes', href: '/notes', icon: notesIcon, mobileOrder: 1 },
   { id: 'quizzes', label: 'Quizzes', href: '/quizzes', icon: quizzesIcon, mobileOrder: 2 },
   { id: 'discussion', label: 'Discussion', href: '/discussion', icon: discussionIcon, mobileOrder: 6 },
