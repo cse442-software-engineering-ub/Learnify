@@ -1,4 +1,4 @@
-import learnifyLogo from '../../../assets/Learnify_Logo.png'
+import learnifyLogo from '../../assets/Learnify_Logo.png'
 
 // The page supplies verified authentication state and its logout handler.
 // Destination props let other pages use their existing routes.
