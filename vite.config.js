@@ -3,7 +3,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command, isPreview }) => ({
   plugins: [react(), tailwindcss()],
-  base: './',
-})
+  base: command === 'serve' && !isPreview ? '/' : '/CSE442/2026-Fall/cse-442t/',
+}))

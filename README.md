@@ -1,6 +1,6 @@
 # Learnify
 
-Learnify is a study dashboard built with React, Vite, and Tailwind CSS.
+Learnify is a study app built with React, Vite, and Tailwind CSS.
 
 ## Run locally
 
@@ -31,7 +31,24 @@ Press **Ctrl+C** in the terminal to stop the server.
 
 ## What the development app currently displays
 
-The app opens the **Home dashboard** by default. It includes:
+The app opens the **landing page** at `/`. The available routes are:
+
+- `/`: Landing page.
+- `/home`: Home dashboard.
+- `/test`: Existing test screen.
+- `/test2`: Second test screen with links to Home and the first test.
+
+Navigation uses React Router's `HashRouter` in `src/App.jsx`. Share URLs with the
+hash included, such as **http://localhost:5173/#/home**,
+**http://localhost:5173/#/test**, and **http://localhost:5173/#/test2**. Internal
+links use route paths such as `to="/home"`; the deployment directory is not a
+router `basename`. Sidebar selection follows `useLocation().pathname`.
+
+The landing page reuses the logo, schedule sample, study photo, and quiz image in
+`public/images`. It uses the existing shared Navbar. On desktop, feature text and
+images appear side by side. Below 701px, the features stack vertically.
+
+The **Home dashboard** at `/home` includes:
 
 - A black header with the Learnify logo, Login, and Create Account links.
 - Navigation for Home, Notes, Quizzes, Discussion, Schedule, Flashcards,
@@ -56,9 +73,11 @@ tasks and events start empty and are not fetched yet.
 The header starts in its signed-out state.
 
 Quick actions link to `/notes`, `/quizzes`, and `/schedule`. Navigation and account
-links also have destination URLs, but the React app currently renders Home for
-all paths. Dedicated pages still need to be added, and note and folder buttons
-still need handlers.
+
+links also have destination URLs. Notes, Quizzes, Schedule, Signup, and the other
+navigation destinations still need page components and routes. A link alone does
+not implement a destination page. Handlers for the note, schedule, and folder
+buttons also still need to be connected.
 
 `npm run dev` starts the React frontend only. It does not run the PHP endpoints in
 `api/` or start a database. PHP and database configuration are not needed to view
@@ -93,3 +112,24 @@ An empty array shows the placeholder. `isLoading` shows a loading message, and
 | `npm run build` | Create a production frontend build in `dist/`. |
 | `npm run preview` | Serve the production build locally after running `npm run build`. |
 | `npm run lint` | Check the JavaScript and JSX with Oxlint. |
+
+## Build and deployment
+
+After frontend changes, run `npm run lint` and `npm run build` from this directory.
+Development uses `/` as its asset base; production builds and previews use
+`/CSE442/2026-Fall/cse-442t/`. Use `import.meta.env.BASE_URL` for public image and
+icon paths, while keeping internal page destinations as route paths.
+
+The production dashboard URL is
+**https://aptitude.cse.buffalo.edu/CSE442/2026-Fall/cse-442t/#/home**. A URL ending
+in `/home` without `#` depends on server fallback support.
+
+For an authorized deployment, upload all contents of `dist/`, including
+`index.html`, `assets/`, and `images/`, directly into
+`/data/web/CSE442/2026-Fall/cse-442t/`. Do not nest another `dist/` directory.
+Hash routes need no per-page HTML files or Apache rewrite updates; `.htaccess`
+is optional. To add a future page, create its component, add its `<Route>` in
+`src/App.jsx`, and add internal links.
+
+FileZilla and aptitude access remain read-only unless remote changes are
+explicitly authorized. Local changes and builds do not authorize uploads.
