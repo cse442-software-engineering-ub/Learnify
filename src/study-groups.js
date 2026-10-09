@@ -64,7 +64,8 @@ export async function createStudyGroup(form) {
   let response
 
   try {
-    response = await fetch(`/api/post_study_group.php?${params.toString()}`, {
+    const apiBase = import.meta.env.BASE_URL.replace(/\/$/, '')
+    response = await fetch(`${apiBase}/api/post_study_group.php?${params.toString()}`, {
       method: 'POST',
       credentials: 'include',
     })
