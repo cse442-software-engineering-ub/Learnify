@@ -47,6 +47,9 @@ router `basename`. Sidebar selection follows `useLocation().pathname`.
 The landing page reuses the logo, schedule sample, study photo, and quiz image in
 `public/images`. It uses the existing shared Navbar. On desktop, feature text and
 images appear side by side. Below 701px, the features stack vertically.
+Its component and styles live in `src/pages/landing-page/`. Shared PageLayout,
+Navbar, and Sidebar code lives in `src/components/layout/`, with Navbar and
+Sidebar in their own subfolders.
 
 The **Home dashboard** at `/home` includes:
 
@@ -60,6 +63,9 @@ The **Home dashboard** at `/home` includes:
 - An Upcoming section displaying **No upcoming tasks or events yet.** and a View
   schedule link.
 - Four pinned course folders: CSE-312, CSE-442, EAS-360, and STA-301.
+
+The dashboard code is grouped under `src/pages/home/`: `Home.jsx`,
+`upcoming/` for Upcoming and UpcomingCard, and `quick-actions/` for QuickActions.
 
 On desktop, navigation appears in a left sidebar and the dashboard uses columns.
 On smaller screens (below 701px), navigation moves to the bottom, dashboard
@@ -85,7 +91,7 @@ the current sample dashboard.
 
 ### Connecting upcoming data later
 
-`Upcoming` and `UpcomingCard` live in `src/components/features/home/upcoming/`.
+`Upcoming` and `UpcomingCard` live in `src/pages/home/upcoming/`.
 Keep fetching in the parent and pass its results through `Home`'s `upcomingProps`:
 
 ```jsx

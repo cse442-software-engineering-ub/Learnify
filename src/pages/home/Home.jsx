@@ -1,8 +1,8 @@
 
 import { Link } from 'react-router-dom'
-import PageLayout from '../components/layout/PageLayout'
-import QuickActions from '../components/quick-actions/QuickActions'
-import Upcoming from '../components/upcoming/Upcoming'
+import PageLayout from '../../components/layout/PageLayout'
+import QuickActions from './quick-actions/QuickActions'
+import Upcoming from './upcoming/Upcoming'
 
 const sectionHeadingClass = 'm-0 text-[13px] text-inherit min-[701px]:text-[16px]'
 const noteCardClass = 'mb-[12px] rounded-[8px] border border-[#ddd] bg-white p-[12px] shadow-[0_2px_5px_rgba(0,0,0,0.04)] min-[701px]:mb-0 min-[701px]:min-h-[125px]'

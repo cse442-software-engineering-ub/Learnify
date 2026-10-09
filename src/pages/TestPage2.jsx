@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import Navbar from '../components/navbar/Navbar'
+import Navbar from '../components/layout/navbar/Navbar'
 
 const linkClassName = 'rounded-[6px] bg-[#6246c5] px-4 py-2 text-sm font-semibold text-white no-underline hover:bg-[#5037ad] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6246c5]'
 
