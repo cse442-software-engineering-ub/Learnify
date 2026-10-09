@@ -10,6 +10,12 @@ function TestPage() {
       >
         Go to Home
       </Link>
+      <Link
+        to="/test2"
+        className="rounded-[6px] bg-[#6246c5] px-4 py-2 text-sm font-semibold text-white no-underline hover:bg-[#5037ad] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6246c5]"
+      >
+        Go to Second Test
+      </Link>
     </main>
   )
 }
