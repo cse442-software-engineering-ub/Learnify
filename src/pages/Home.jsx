@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import PageLayout from '../components/layout/PageLayout'
 import QuickActions from '../components/quick-actions/QuickActions'
 
@@ -26,7 +27,7 @@ function Home({ isAuthenticated = false, onLogout, quickActionProps = {} }) {
         <section>
           <div className="mb-[10px] flex items-center justify-between">
             <h2 className={sectionHeadingClass}>Recent Notes</h2>
-            <a href="#" className="text-[9px] text-[#6047c3] no-underline">View all notes →</a>
+            <Link to="/notes" className="text-[9px] text-[#6047c3] no-underline">View all notes →</Link>
           </div>
 
           <div className="min-[701px]:grid min-[701px]:grid-cols-2 min-[701px]:gap-[12px]">

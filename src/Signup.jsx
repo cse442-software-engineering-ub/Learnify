@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import Navbar from './components/navbar/Navbar'
 import './Signup.css'
 
 function Signup() {
@@ -8,17 +9,7 @@ function Signup() {
 
   return (
     <div className="signup-page">
-      <header className="signup-header">
-        <Link to="/" className="signup-logo">
-          LEARNIFY
-        </Link>
-
-        <nav className="signup-nav">
-          <a href="#about">About</a>
-          <a href="#contact">Contact</a>
-          <Link to="/login">Login</Link>
-        </nav>
-      </header>
+      <Navbar />
 
       <main className="signup-main">
         <section className="signup-left">

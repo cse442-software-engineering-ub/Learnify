@@ -1,13 +1,14 @@
-import { useSyncExternalStore } from 'react'
-const homeIcon = '/assets/IconHome.svg'
-const notesIcon = '/assets/Image (Notes).svg'
-const quizzesIcon = '/assets/Quizzes.svg'
-const discussionIcon = '/assets/Image (Discussion).svg'
-const calendarIcon = '/assets/Calendar.svg'
-const folderIcon = '/assets/Folder.svg'
-const settingsIcon = '/assets/Settings.svg'
-const studyGroupIcon = '/assets/Image (Study Group).svg'
+import { Link, parsePath, useLocation } from 'react-router-dom'
 import './Sidebar.css'
+
+const homeIcon = `${import.meta.env.BASE_URL}assets/IconHome.svg`
+const notesIcon = `${import.meta.env.BASE_URL}assets/Image (Notes).svg`
+const quizzesIcon = `${import.meta.env.BASE_URL}assets/Quizzes.svg`
+const discussionIcon = `${import.meta.env.BASE_URL}assets/Image (Discussion).svg`
+const calendarIcon = `${import.meta.env.BASE_URL}assets/Calendar.svg`
+const folderIcon = `${import.meta.env.BASE_URL}assets/Folder.svg`
+const settingsIcon = `${import.meta.env.BASE_URL}assets/Settings.svg`
+const studyGroupIcon = `${import.meta.env.BASE_URL}assets/Image (Study Group).svg`
 
 export const sidebarItems = [
   { id: 'home', label: 'Home', href: '/home', icon: homeIcon, mobileOrder: 0 },
@@ -16,7 +17,7 @@ export const sidebarItems = [
   { id: 'discussion', label: 'Discussion', href: '/discussion', icon: discussionIcon, mobileOrder: 6 },
   { id: 'schedule', label: 'Schedule', href: '/schedule', icon: calendarIcon, mobileOrder: 3 },
   { id: 'flashcards', label: 'Flashcards', href: '/flashcards', icon: folderIcon, mobileOrder: 4 },
-  { id: 'study-group', label: 'Study Group', href: '/study-group', icon: studyGroupIcon, mobileOrder: 5 },
+  { id: 'study-group', label: 'Study Group', href: '/study-groups', icon: studyGroupIcon, mobileOrder: 5 },
   { id: 'settings', label: 'Settings', href: '/settings', icon: settingsIcon, mobileOrder: 7 },
 ]
 
@@ -35,26 +36,20 @@ export function SidebarLayout({ children, className = '' }) {
   )
 }
 
-function subscribeToLocation(onChange) {
-  window.addEventListener('popstate', onChange)
-  return () => window.removeEventListener('popstate', onChange)
-}
-
-const getPathname = () => window.location.pathname
 const normalizePath = (path) => path.replace(/\/+$/, '') || '/'
 
-// The URL selects the active item by default; routers can supply activePage explicitly.
-// Customize destinations with items; use onNavigate to integrate client-side routing.
-function Sidebar({ activePage, items = sidebarItems, onNavigate }) {
-  const pathname = useSyncExternalStore(subscribeToLocation, getPathname, () => '/')
+// React Router selects the active item, including when using hash routes.
+// Customize destinations with items or supply onNavigate for custom behavior.
+function Sidebar({ items = sidebarItems, onNavigate }) {
+  const { pathname } = useLocation()
   const currentPath = normalizePath(pathname)
   const matchingItem = items
     .filter((item) => {
-      const path = normalizePath(new URL(item.href, window.location.href).pathname)
+      const path = normalizePath(parsePath(item.href).pathname ?? '/')
       return currentPath === path || (path !== '/' && currentPath.startsWith(`${path}/`))
     })
     .sort((a, b) => b.href.length - a.href.length)[0]
-  const currentPage = activePage ?? matchingItem?.id
+  const currentPage = matchingItem?.id
   return (
     <nav
       aria-label="Study navigation"
@@ -71,7 +66,7 @@ function Sidebar({ activePage, items = sidebarItems, onNavigate }) {
       "
     >
       {items.map((item, index) => (
-        <a
+        <Link
           key={item.id}
           className="
             group order-(--mobile-order) box-border flex min-h-[44px] min-w-0 flex-1
@@ -83,7 +78,7 @@ function Sidebar({ activePage, items = sidebarItems, onNavigate }) {
             min-[701px]:rounded-[5px] min-[701px]:border min-[701px]:border-[#999]
             min-[701px]:hover:border-[#c4b5fd] min-[701px]:aria-[current=page]:border-[#c4b5fd]
           "
-          href={item.href}
+          to={item.href}
           aria-current={currentPage === item.id ? 'page' : undefined}
           style={{ '--mobile-order': item.mobileOrder ?? index }}
           onClick={(event) => {
@@ -104,7 +99,7 @@ function Sidebar({ activePage, items = sidebarItems, onNavigate }) {
           <span className="max-w-full text-[8px] leading-[1.2] tracking-normal min-[701px]:text-[9px]">
             {item.label}
           </span>
-        </a>
+        </Link>
       ))}
     </nav>
   )

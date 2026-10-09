@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import Navbar from './components/navbar/Navbar'
 import './Login.css'
 
 function UserIcon() {
@@ -34,17 +35,7 @@ function Login() {
 
   return (
     <div className="login-page">
-      <header className="login-header">
-        <Link to="/" className="login-logo">
-          LEARNIFY
-        </Link>
-
-        <nav className="login-nav">
-          <a href="#about">About</a>
-          <a href="#contact">Contact</a>
-          <Link to="/register">Create Account</Link>
-        </nav>
-      </header>
+      <Navbar />
 
       <main className="login-main">
         <h1>Login</h1>
@@ -94,7 +85,7 @@ function Login() {
             </button>
 
             <p className="signup-text">
-              New to Learnify? <Link to="/register">Create Account</Link>
+              New to Learnify? <Link to="/signup">Create Account</Link>
             </p>
           </div>
         </form>
