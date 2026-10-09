@@ -66,13 +66,22 @@ try {
     }
 
     // -------------------------------------------------------------------------
-    // 5. DETERMINE TARGET USER ID
+    // 5. DETERMINE TARGET USER ID & VALIDATE BOUNDS
     // -------------------------------------------------------------------------
-    // If ?user_id=... parameter is provided, use it; otherwise default to logged-in user
     if (isset($_GET['user_id']) && trim($_GET['user_id']) !== '') {
-        $targetUserId =$_GET['user_id'];
+        $rawUserId = trim($_GET['user_id']);
+
+        // Check if string length exceeds max digits or value exceeds 32-bit signed int bounds
+        // MySQL INT range: -2,147,483,648 to 2,147,483,647
+        if (strlen($rawUserId) > 10 || !ctype_digit($rawUserId) || (float)$rawUserId > 2147483647) {
+            http_response_code(404);
+            echo json_encode(["error" => "User ID too long."]);
+            exit();
+        }
+
+        $targetUserId = (int)$rawUserId;
     } else {
-        $targetUserId =$authenticatedUser['user_id'];
+        $targetUserId = $authenticatedUser['user_id'];
     }
 
     // -------------------------------------------------------------------------
