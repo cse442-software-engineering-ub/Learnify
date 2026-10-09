@@ -2,8 +2,8 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 
 const config = {
   forgot_password_url: 'https://aptitude.cse.buffalo.edu/CSE442/2026-Fall/cse-442t/api/forgot_password.php',
-  reset_password_url: '',
-  login_url: '',
+  reset_password_url: 'https://aptitude.cse.buffalo.edu/CSE442/2026-Fall/cse-442t/api/reset_password.php',
+  login_url: 'https://aptitude.cse.buffalo.edu/CSE442/2026-Fall/cse-442t/api/login.php',
   account_email: 'janedoe@gmail.com',
   new_password: 'NewPassword123!',
   rejected_password: 'AnotherPassword123!',
@@ -25,14 +25,14 @@ const config = {
   login_success_path: 'auth_token',
   login_success_value: 'true',
   login_success_status: '200',
-  login_failure_status: '',
+  login_failure_status: '401',
   login_failure_message_path: 'Error',
-  invalid_token_status: '',
-  expired_token_status: '',
-  reused_token_status: '',
-  unknown_email_status: '',
+  invalid_token_status: '400',
+  expired_token_status: '410',
+  reused_token_status: '400',
+  unknown_email_status: '200',
   unknown_email_message_path: 'message',
-  unknown_email_message: '',
+  unknown_email_message: 'If an account exists for this email, a password reset request was successfully created. Check your email.',
 }
 
 const stages = [
@@ -299,7 +299,7 @@ const previous = existsSync(environmentPath) ? JSON.parse(readFileSync(environme
 const existing = new Map((previous?.values || []).map(variable => [variable.key, variable]))
 const fixtures = {
   expired_reset_token: 'b7e1a146da745e383d0128fced4d0c5999347f5056c374cb203cc45963bffc63',
-  expected_reset_token: '70656ab85dae7fec199a17879b58c20b7f0c434d8fcab12c3c86af75cfcad148',
+  expected_reset_token: '',
 }
 output('learnify-password-reset.local.postman_environment.json', {
   id: previous?.id || 'd7ef0350-c8cb-49b2-8639-7c1a066e38e1',

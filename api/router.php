@@ -1,7 +1,7 @@
 <?php
 // Router for the local PHP development server, not required by Apache.
 $path = rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
-if (preg_match('#/(?:db_config[^/]*|study_group_service|router)\.php$#', $path)) {
+if (preg_match('#/(?:db_config[^/]*|study_group_service|account_service|account_http|router)\.php$#', $path)) {
     http_response_code(403);
     exit;
 }
@@ -12,6 +12,10 @@ if (preg_match('#/study-groups/create/?$#', $path) && !in_array($_SERVER['REQUES
 }
 if (preg_match('#/api/study_groups\.php$#', $path)) {
     require __DIR__ . '/study_groups.php';
+    exit;
+}
+if (preg_match('#/api/(forgot_password|reset_password|login)\.php$#', $path, $matches)) {
+    require __DIR__ . '/' . $matches[1] . '.php';
     exit;
 }
 $documentRoot = realpath($_SERVER['DOCUMENT_ROOT']);

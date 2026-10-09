@@ -30,11 +30,14 @@ function studyGroupDatabase(): PDO
     if ($name === '' || $user === '') {
         throw new StudyGroupError('Study group service is not configured', 503);
     }
-    return new PDO("mysql:host=$host;dbname=$name;charset=utf8mb4", $user, $password, [
+    $database = new PDO("mysql:host=$host;dbname=$name;charset=utf8mb4", $user, $password, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES => false,
     ]);
+    // Account login stores expirations in UTC.
+    $database->exec("SET time_zone = '+00:00'");
+    return $database;
 }
 
 function studyGroupToken(): string

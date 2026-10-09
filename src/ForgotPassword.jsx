@@ -1,5 +1,6 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './ForgotPassword.css'
+import { requestPasswordReset, resetPassword } from './password-reset.js'
 
 const appPath = (path) => `${import.meta.env.BASE_URL}${path}`
 
@@ -44,27 +45,67 @@ const features = [
   { type: 'calendar', title: 'Stay organized', description: 'Manage your classes and schedule.' },
 ]
 
-export default function ForgotPassword() {
+export default function ForgotPassword({ reset = false }) {
   const [email, setEmail] = useState('')
   const [error, setError] = useState('')
   const [status, setStatus] = useState('')
   const emailInput = useRef(null)
+  const [password, setPassword] = useState('')
+  const [confirmation, setConfirmation] = useState('')
+  const [token] = useState(() => new URLSearchParams(window.location.search).get('reset_token') || '')
+  const [pending, setPending] = useState(false)
+  const [completed, setCompleted] = useState(false)
+  useEffect(() => {
+    if (reset && token) window.history.replaceState({}, '', window.location.pathname)
+  }, [reset, token])
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault()
+    if (pending || completed) return
     setStatus('')
-    if (!email.trim()) {
-      setError('Please enter your email address.')
-      emailInput.current?.focus()
-      return
-    }
-    if (emailInput.current.validity.typeMismatch) {
-      setError('Please enter a valid email address.')
-      emailInput.current?.focus()
-      return
+    if (reset) {
+      if (token.length !== 64 || !/^[a-f0-9]{64}$/.test(token)) {
+        setError('This reset link is invalid. Please request a new link.')
+        return
+      }
+      if ([...password].length < 12) {
+        setError('Please use at least 12 characters for your password.')
+        return
+      }
+      if (password !== confirmation) {
+        setError('Your passwords must match.')
+        return
+      }
+    } else {
+      if (!email.trim()) {
+        setError('Please enter your email address.')
+        emailInput.current?.focus()
+        return
+      }
+      if (emailInput.current.validity.typeMismatch) {
+        setError('Please enter a valid email address.')
+        emailInput.current?.focus()
+        return
+      }
     }
     setError('')
-    setStatus('Password reset email is not available yet. Please contact support for help accessing your account.')
+    setPending(true)
+    try {
+      const options = { baseUrl: import.meta.env.BASE_URL }
+      const message = reset
+        ? await resetPassword(token, password, options)
+        : await requestPasswordReset(email, options)
+      setStatus(message)
+      if (reset) {
+        setCompleted(true)
+        setPassword('')
+        setConfirmation('')
+      }
+    } catch (failure) {
+      setError(failure.message)
+    } finally {
+      setPending(false)
+    }
   }
 
   return (
@@ -97,18 +138,31 @@ export default function ForgotPassword() {
             </ul>
           </section>
           <section className="forgot-card" aria-labelledby="forgot-title">
-            <h2 id="forgot-title">Forgot Password</h2>
-            <p className="forgot-description">Enter your account email and we'll send you a reset link.</p>
+            <h2 id="forgot-title">{reset ? 'Reset Password' : 'Forgot Password'}</h2>
+            <p className="forgot-description">{reset ? 'Choose a new password for your account.' : "Enter your account email and we'll send you a reset link."}</p>
             <form className="forgot-form" onSubmit={submit} noValidate>
+              {reset ? <>
+                <label htmlFor="new-password">New password:</label>
+                <div className="forgot-email-field">
+                  <input id="new-password" type="password" autoComplete="new-password" required disabled={pending || completed} value={password} aria-invalid={Boolean(error)} aria-describedby={error ? 'password-guidance reset-error' : 'password-guidance'} onChange={(event) => { setPassword(event.target.value); setError('') }} />
+                </div>
+                <p id="password-guidance">Use at least 12 characters.</p>
+                <label htmlFor="confirm-password">Confirm password:</label>
+                <div className="forgot-email-field">
+                  <input id="confirm-password" type="password" aria-invalid={Boolean(error)} aria-describedby={error ? 'reset-error' : undefined} autoComplete="new-password" required disabled={pending || completed} value={confirmation} onChange={(event) => { setConfirmation(event.target.value); setError('') }} />
+                </div>
+              </> : <>
               <label htmlFor="reset-email">Email:</label>
               <div className={`forgot-email-field${error ? ' has-error' : ''}`}>
                 <span className="forgot-envelope" aria-hidden="true">✉</span>
-                <input ref={emailInput} id="reset-email" name="email" type="email" autoComplete="email" inputMode="email" placeholder="you@example.edu" required value={email} aria-invalid={Boolean(error)} aria-describedby={error ? 'reset-error' : undefined} onChange={(event) => { setEmail(event.target.value); setError(''); setStatus('') }} />
+                <input ref={emailInput} id="reset-email" name="email" type="email" disabled={pending} autoComplete="email" inputMode="email" placeholder="you@example.edu" required value={email} aria-invalid={Boolean(error)} aria-describedby={error ? 'reset-error' : undefined} onChange={(event) => { setEmail(event.target.value); setError(''); setStatus('') }} />
               </div>
+              </>}
               {error && <p className="forgot-error" id="reset-error" role="alert">{error}</p>}
-              <button className="forgot-submit" type="submit">Send Reset Link</button>
+              <button className="forgot-submit" type="submit" disabled={pending || completed}>{pending ? 'Sending…' : completed ? 'Password Changed' : reset ? 'Change Password' : 'Send Reset Link'}</button>
               {status && <p className="forgot-status" role="status">{status}</p>}
             </form>
+            {reset && <p className="forgot-login"><a href={appPath('forgot-password')}>Request a new reset link</a></p>}
             <p className="forgot-login">Remember your password?<a href={appPath('login')}>Log in</a></p>
           </section>
         </div>

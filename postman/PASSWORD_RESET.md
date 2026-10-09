@@ -6,6 +6,16 @@ password works, and Test 9 replays that identical token. Missing configuration,
 failed prerequisites, unexpected status codes and contradictory success/error
 responses cannot count as successful tests.
 
+## Implemented backend
+
+The PHP backend is now included. See [backend setup and test fixtures](../api/PASSWORD_RESET.md).
+The shareable environment is configured for /api/reset_password.php and /api/login.php,
+400 invalid/reused tokens, 410 expired tokens, 401 login failure, and the generic 200
+unknown-email response. Use a dedicated test server with token exposure enabled as
+documented there, point all URL variables at that server, and seed the expired fixture.
+Keep expected_reset_token blank because valid tokens are random. Existing local imports
+retain their settings and must be updated to this contract manually.
+
 ## Import and run
 
 1. Import `learnify-password-reset.postman_collection.json` and
@@ -65,14 +75,13 @@ Optional settings:
 - `created_message`, `changed_message`, `invalid_token_message`,
   `expired_token_message`, `reused_token_message`, `required_email_message` and
   `invalid_email_message` enable exact message comparisons. Blank values use
-  semantic text checks. These checks are conveniences, not a documented API
-  schema; configure the exact messages when the API contract is available.
+  semantic text checks. The implementation's exact API messages are documented in ../api/PASSWORD_RESET.md.
 - `account_email`, `new_password` and `rejected_password` default to the supplied
   Jane account, `NewPassword123!` and `AnotherPassword123!`. The two passwords
   must differ for Test 9.
 - `expected_reset_token` enables the exact Test 1 comparison. The local
-  environment contains the supplied `70656ab85dae7fec199a17879b58c20b7f0c434d8fcab12c3c86af75cfcad148`.
-  Clear this value when testing random tokens; the fixed-token assertion is then
+  environment may contain the supplied `70656ab85dae7fec199a17879b58c20b7f0c434d8fcab12c3c86af75cfcad148`.
+  New environments leave it blank. Clear this value in older imports when testing random tokens; the fixed-token assertion is then
   explicitly skipped. A configured fixture mismatch fails Test 1 and blocks Test 2.
 
 Configuration is read directly from the active environment, falling back to

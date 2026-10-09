@@ -44,7 +44,7 @@ $createdTokenHashes = [];
 try {
     $database = studyGroupDatabase();
     $addToken = $database->prepare('INSERT INTO study_group_auth_tokens (token_hash, user_id, expires_at) VALUES (?, ?, ?)');
-    $addToken->execute([hash('sha256', $token), $userId, date('Y-m-d H:i:s', time() + 86400)]);
+    $addToken->execute([hash('sha256', $token), $userId, gmdate('Y-m-d H:i:s', time() + 86400)]);
     $createdTokenHashes[] = hash('sha256', $token);
     $addToken->execute([hash('sha256', $expiredToken), $userId, '2000-01-01 00:00:00']);
     $createdTokenHashes[] = hash('sha256', $expiredToken);

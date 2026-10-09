@@ -2,7 +2,7 @@
 
 ## Forgot Password frontend
 
-The root URL and `/forgot-password` show the responsive Forgot Password page from the supplied desktop/mobile reference. On small screens, the feature introduction and desktop navigation are hidden and the reset card is centered. The email field validates required and malformed values. Email delivery is not implemented: valid submissions display a support message until a reset endpoint is connected. The Log in link targets `/login`.
+The root URL and `/forgot-password` show the responsive Forgot Password page from the supplied desktop/mobile reference. On small screens, the feature introduction and desktop navigation are hidden and the reset card is centered. The email field validates required and malformed values. Valid submissions call the PHP password-reset endpoint, which sends an expiring reset link after server mail configuration. `/reset-password` accepts the link and submits the new password. The Log in link targets `/login`.
 
 React study group creation and listing, with a PHP/MySQL creation endpoint. The creation page follows the supplied Learnify reference, including the responsive form, black navigation bar, purple wordmark, and optional session details.
 
@@ -39,7 +39,7 @@ After an existing student login succeeds, store its token hash server-side using
 
 ```sql
 INSERT INTO study_group_auth_tokens (token_hash, user_id, expires_at)
-VALUES (SHA2('REPLACE_WITH_TEST_TOKEN', 256), 101, DATE_ADD(CURRENT_TIMESTAMP, INTERVAL 1 DAY));
+VALUES (SHA2('REPLACE_WITH_TEST_TOKEN', 256), 101, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 1 DAY));
 ```
 
 Provision the supplied test tokens against the corresponding test student IDs before running the Postman scenarios. Tokens are not shipped in source code. A login should create an unpredictable token (for example, `bin2hex(random_bytes(32))`), store only its hash, and remove its record on logout.
@@ -93,3 +93,9 @@ php tests/study-group-service.php
 These checks create temporary fixtures, test authorization, group creation, creator membership, duplicate rejection, validation, and private-group listing, and clean up their own fixtures. They do not target the production database. Test the Apache rewrite and HTTP responses separately through the supplied Postman scenarios.
 
 For backend Test 3 in the supplied scenarios, query the submitted name, `No Course Code`, rather than `No Course Group`, when checking that no row was inserted.
+
+## Password-reset backend
+
+`POST /api/forgot_password.php`, `POST /api/reset_password.php`, and `POST /api/login.php` now implement password reset and the login verification. The forgot endpoint also accepts `reset_token` and `password` for the supplied Test 2. Apply `database/password_reset.sql` and configure the existing DB credentials before using them.
+
+See [backend setup, API contract, Postman fixtures and verification](api/PASSWORD_RESET.md). Token exposure is restricted to explicit test mode with a dedicated test database; valid tokens are random, expiring and single-use. Run `php tests/password-reset-backend.php` with a dedicated `_test` database to exercise the actual PHP endpoints and check rejected requests do not mutate accounts.

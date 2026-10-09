@@ -260,6 +260,7 @@ function App() {
   const [createdGroup, setCreatedGroup] = useState(null)
   const isGroupList = path === groupsPath
   const isCreatePage = path === createPath
+  const isResetPassword = path === appPath('reset-password')
   const isForgotPassword = path === appPath('forgot-password') || path === basePath || path === ''
   useEffect(() => {
     const updatePath = () => setPath(window.location.pathname.replace(/\/$/, ''))
@@ -267,14 +268,14 @@ function App() {
     return () => window.removeEventListener('popstate', updatePath)
   }, [])
   useEffect(() => {
-    document.title = `${isForgotPassword ? 'Forgot Password' : isGroupList ? 'Study Groups' : isCreatePage ? 'Create a Study Group' : 'Page not found'} | Learnify`
-  }, [isGroupList, isCreatePage, isForgotPassword])
+    document.title = `${isResetPassword ? 'Reset Password' : isForgotPassword ? 'Forgot Password' : isGroupList ? 'Study Groups' : isCreatePage ? 'Create a Study Group' : 'Page not found'} | Learnify`
+  }, [isGroupList, isCreatePage, isForgotPassword, isResetPassword])
   function navigate(nextPath) {
     window.history.pushState({}, '', nextPath)
     setPath(nextPath)
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
-  if (isForgotPassword) return <ForgotPassword />
+  if (isForgotPassword || isResetPassword) return <ForgotPassword key={isResetPassword ? 'reset' : 'forgot'} reset={isResetPassword} />
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>

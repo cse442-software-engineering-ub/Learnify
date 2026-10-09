@@ -8,7 +8,8 @@
     "build": "vite build && node scripts/copy-api.mjs",
     "lint": "oxlint",
     "test": "node --test tests/*.test.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:backend": "php tests/password-reset-backend.php"
   },
   "dependencies": {
     "react": "^19.2.8",
