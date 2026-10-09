@@ -17,7 +17,7 @@ export const sidebarItems = [
   { id: 'discussion', label: 'Discussion', href: '/discussion', icon: discussionIcon, mobileOrder: 6 },
   { id: 'schedule', label: 'Schedule', href: '/schedule', icon: calendarIcon, mobileOrder: 3 },
   { id: 'flashcards', label: 'Flashcards', href: '/flashcards', icon: folderIcon, mobileOrder: 4 },
-  { id: 'study-group', label: 'Study Group', href: '/study-group', icon: studyGroupIcon, mobileOrder: 5 },
+  { id: 'study-group', label: 'Study Group', href: '/study-groups', icon: studyGroupIcon, mobileOrder: 5 },
   { id: 'settings', label: 'Settings', href: '/settings', icon: settingsIcon, mobileOrder: 7 },
 ]
 
