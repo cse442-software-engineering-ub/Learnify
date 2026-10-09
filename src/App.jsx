@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { COURSES, EMPTY_GROUP, createStudyGroup, getStudyGroups, validateGroup } from './study-groups.js'
 import './App.css'
+import ForgotPassword from './ForgotPassword.jsx'
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '')
 const appPath = (path) => `${basePath}/${path}`
@@ -258,20 +259,22 @@ function App() {
   const [path, setPath] = useState(window.location.pathname.replace(/\/$/, ''))
   const [createdGroup, setCreatedGroup] = useState(null)
   const isGroupList = path === groupsPath
-  const isCreatePage = path === createPath || path === basePath || path === ''
+  const isCreatePage = path === createPath
+  const isForgotPassword = path === appPath('forgot-password') || path === basePath || path === ''
   useEffect(() => {
     const updatePath = () => setPath(window.location.pathname.replace(/\/$/, ''))
     window.addEventListener('popstate', updatePath)
     return () => window.removeEventListener('popstate', updatePath)
   }, [])
   useEffect(() => {
-    document.title = `${isGroupList ? 'Study Groups' : isCreatePage ? 'Create a Study Group' : 'Page not found'} | Learnify`
-  }, [isGroupList, isCreatePage])
+    document.title = `${isForgotPassword ? 'Forgot Password' : isGroupList ? 'Study Groups' : isCreatePage ? 'Create a Study Group' : 'Page not found'} | Learnify`
+  }, [isGroupList, isCreatePage, isForgotPassword])
   function navigate(nextPath) {
     window.history.pushState({}, '', nextPath)
     setPath(nextPath)
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
+  if (isForgotPassword) return <ForgotPassword />
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>

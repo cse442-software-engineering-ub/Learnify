@@ -1,5 +1,9 @@
 # Learnify
 
+## Forgot Password frontend
+
+The root URL and `/forgot-password` show the responsive Forgot Password page from the supplied desktop/mobile reference. On small screens, the feature introduction and desktop navigation are hidden and the reset card is centered. The email field validates required and malformed values. Email delivery is not implemented: valid submissions display a support message until a reset endpoint is connected. The Log in link targets `/login`.
+
 React study group creation and listing, with a PHP/MySQL creation endpoint. The creation page follows the supplied Learnify reference, including the responsive form, black navigation bar, purple wordmark, and optional session details.
 
 ## Local frontend
@@ -11,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:5173/study-groups/create`. The root URL also opens the creation page. `/study-groups` is the list page.
+Open `http://localhost:5173/study-groups/create`. The root URL opens the Forgot Password page. `/study-groups` is the list page.
 
 ```sh
 npm test
