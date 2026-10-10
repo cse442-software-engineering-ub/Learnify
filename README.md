@@ -56,18 +56,19 @@ The **Home dashboard** at `/home` includes:
 - A welcome message displaying **Welcome back, User1202**.
 - A lavender quick action bar with **+ New note**, **Create quiz**, and
   **Add event / task** links. The links turn light lavender on hover.
-- Six sample recent notes with View note, Edit, and more options buttons.
+- Up to six recent notes fetched from `api/get_recent_notes.php`, with View note,
+  Edit, and more options buttons.
 - Three sample upcoming events and a View schedule button.
 - Four pinned course folders: CSE-312, CSE-442, EAS-360, and STA-301.
 
 On desktop, navigation appears in a left sidebar and the dashboard uses columns.
 On smaller screens (below 701px), navigation moves to the bottom, dashboard
-sections stack, and only the first three recent notes are shown.
+sections stack, and all fetched recent notes remain visible.
 
 ### Current functionality
 
-The dashboard currently uses hardcoded sample content. The displayed username,
-notes, events, and folders are not loaded from a signed-in account or database.
+The displayed username, upcoming events, and folders use hardcoded sample content.
+Recent notes are loaded from the API using the existing authentication cookie.
 The header starts in its signed-out state.
 
 Quick actions link to `/notes`, `/quizzes`, and `/schedule`. Navigation and account
@@ -77,8 +78,24 @@ not implement a destination page. Handlers for the note, schedule, and folder
 buttons also still need to be connected.
 
 `npm run dev` starts the React frontend only. It does not run the PHP endpoints in
-`api/` or start a database. PHP and database configuration are not needed to view
-the current sample dashboard.
+`api/` or start a database. Recent notes will show a load error until a local PHP
+API and database are available; the rest of the sample dashboard can still be
+viewed.
+
+### Recent notes data
+
+RecentNotes and NoteCard live in `src/pages/home/recent-notes/`. The request to
+`get_recent_notes.php` uses `credentials: 'include'` to send the existing
+`auth_token` cookie. It expects a top-level singular `note` array containing
+records with `note_id`, `title`, and `body` fields.
+Only the first six response entries are considered. Invalid entries are skipped
+without filling their places from later entries.
+
+Blank bodies are valid. Bodies with 100 or more Unicode characters display the
+first 100 followed by the literal suffix ` ...`, including at exactly 100
+characters. Newline-containing bodies are rejected individually, so an otherwise
+valid response may display fewer notes. Malformed responses show the empty
+state plus **Error: Failed to load notes**.
 
 ## Other commands
 
