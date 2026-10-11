@@ -1,16 +1,10 @@
-
-import { Link } from 'react-router-dom'
 import Upcoming from './upcoming/Upcoming'
-import PageLayout from '../components/layout/PageLayout'
-import QuickActions from '../components/quick-actions/QuickActions'
-import RecentNotes from './home/recent-notes/RecentNotes'
-import DiscussionPages from './home/discussion-pages/DiscussionPages'
+import PageLayout from '../../components/layout/PageLayout'
+import QuickActions from './quick-actions/QuickActions'
+import RecentNotes from './recent-notes/RecentNotes'
+import DiscussionPages from './discussion-pages/DiscussionPages'
 
-
-const sectionHeadingClass = 'm-0 text-[13px] text-inherit min-[701px]:text-[16px]'
-const sideSectionClass = 'rounded-[8px] bg-white p-0 min-[701px]:bg-[#f7f5ff] min-[701px]:p-[13px]'
-
-function Home({ isAuthenticated = false, onLogout, quickActionProps = {}, recentNotesProps = {}, discussionPagesProps = {} }) {
+function Home({ isAuthenticated = false, onLogout, quickActionProps = {}, recentNotesProps = {}, discussionPagesProps = {}, upcomingProps = {} }) {
 
   return (
     <PageLayout isAuthenticated={isAuthenticated} onLogout={onLogout} className="home-page">
