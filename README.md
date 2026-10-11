@@ -59,7 +59,8 @@ The **Home dashboard** at `/home` includes:
 - Up to six recent notes fetched from `api/get_recent_notes.php`, with View note,
   Edit, and more options buttons.
 - Three sample upcoming events and a View schedule button.
-- Four pinned course folders: CSE-312, CSE-442, EAS-360, and STA-301.
+- Discussion Pages fetched from `api/get_enrolled_courses.php`, with four course
+  codes initially and a View More button to reveal the remaining courses.
 
 On desktop, navigation appears in a left sidebar and the dashboard uses columns.
 On smaller screens (below 701px), navigation moves to the bottom, dashboard
@@ -67,20 +68,21 @@ sections stack, and all fetched recent notes remain visible.
 
 ### Current functionality
 
-The displayed username, upcoming events, and folders use hardcoded sample content.
-Recent notes are loaded from the API using the existing authentication cookie.
+The displayed username and upcoming events use hardcoded sample content.
+Recent notes and discussion pages load from their APIs using the existing
+authentication cookie.
 The header starts in its signed-out state.
 
 Quick actions link to `/notes`, `/quizzes`, and `/schedule`. Navigation and account
 links also have destination URLs. Notes, Quizzes, Schedule, Signup, and the other
 navigation destinations still need page components and routes. A link alone does
-not implement a destination page. Handlers for the note, schedule, and folder
-buttons also still need to be connected.
+not implement a destination page. Handlers for the note and schedule buttons
+also still need to be connected.
 
 `npm run dev` starts the React frontend only. It does not run the PHP endpoints in
 `api/` or start a database. Recent notes will show a load error until a local PHP
 API and database are available; the rest of the sample dashboard can still be
-viewed.
+viewed. Discussion pages also show a load error until their API is available.
 
 ### Recent notes data
 
@@ -96,6 +98,29 @@ first 100 followed by the literal suffix ` ...`, including at exactly 100
 characters. Newline-containing bodies are rejected individually, so an otherwise
 valid response may display fewer notes. Malformed responses show the empty
 state plus **Error: Failed to load notes**.
+
+### Discussion pages data
+
+DiscussionPages lives in `src/pages/home/discussion-pages/`. Its GET request to
+`api/get_enrolled_courses.php` uses `credentials: 'include'`. It expects
+`{"course_enrollment": [{"course_id": 1131, "code": "CSE 300", "name": "Software Engineering", "professor_id": 3001}]}`.
+The API supplies accepted enrollments sorted by `course_id`; the component
+preserves that order. An empty `course_enrollment` array shows the empty state,
+and non-success responses (including authentication failures with HTTP 401)
+show the load error. The request has no body or user ID; the browser sends the
+existing `auth_token` cookie when its host, path, and security rules allow it.
+The earlier UI fixtures' `courses` array and flat `"courses[0].course_id"`,
+`"courses[0].code"`, and `"courses[0].name"` keys are also supported.
+
+Only course codes are displayed. Codes must be nonblank, single-line strings
+with at most 10 Unicode characters, matching the `course.code` database column.
+Course IDs must be unique positive integers. Invalid records are skipped with
+an error count; empty and failed responses display the invite-code guidance.
+View More expands the initial four links to include all valid courses.
+
+Links point to `/discussion_pages/:course_id` through HashRouter. The enrolled
+courses endpoint and discussion destination page are not implemented in this
+checkout; they must be supplied separately for live data and destination content.
 
 ## Other commands
 
