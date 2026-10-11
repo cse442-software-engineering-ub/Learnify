@@ -1,12 +1,12 @@
 import PageLayout from '../components/layout/PageLayout'
 import QuickActions from '../components/quick-actions/QuickActions'
 import RecentNotes from './home/recent-notes/RecentNotes'
+import DiscussionPages from './home/discussion-pages/DiscussionPages'
 
 const sectionHeadingClass = 'm-0 text-[13px] text-inherit min-[701px]:text-[16px]'
 const sideSectionClass = 'rounded-[8px] bg-white p-0 min-[701px]:bg-[#f7f5ff] min-[701px]:p-[13px]'
-const folderButtonClass = 'h-[28px] rounded-[5px] border-0 bg-white px-[4px] text-[7px] text-[#6047c3] min-[701px]:px-0 min-[701px]:text-[8px]'
 
-function Home({ isAuthenticated = false, onLogout, quickActionProps = {}, recentNotesProps = {} }) {
+function Home({ isAuthenticated = false, onLogout, quickActionProps = {}, recentNotesProps = {}, discussionPagesProps = {} }) {
   return (
     <PageLayout isAuthenticated={isAuthenticated} onLogout={onLogout} className="home-page">
       <section>
@@ -69,18 +69,7 @@ function Home({ isAuthenticated = false, onLogout, quickActionProps = {}, recent
             </button>
           </section>
 
-          <section className={sideSectionClass}>
-            <h2 className={sectionHeadingClass}>Pinned Folders</h2>
-
-            <p className="m-0 mt-[4px] mb-[12px] text-[8px] text-[#777]">Your courses, close at hand.</p>
-
-            <div className="grid grid-cols-4 gap-[5px] min-[701px]:grid-cols-2 min-[701px]:gap-[8px]">
-              <button className={folderButtonClass}>/ CSE-312</button>
-              <button className={folderButtonClass}>/ CSE-442</button>
-              <button className={folderButtonClass}>/ EAS-360</button>
-              <button className={folderButtonClass}>/ STA-301</button>
-            </div>
-          </section>
+          <DiscussionPages {...discussionPagesProps} />
         </aside>
       </div>
     </PageLayout>
