@@ -34,19 +34,26 @@ if (!empty($rawInput)) {
     }
 }
 
-$rawEmail    =$input['email'] ?? null;
-$rawPassword =$input['password'] ?? null;
+$rawEmail      =$input['email'] ?? null;
+$rawPassword   =$input['password'] ?? null;
+$rawRememberMe = $input['remember_me'] ?? $input['remember'] ?? false;
+
+// Convert remember_me input to strict boolean
+$rememberMe = filter_var($rawRememberMe, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+if ($rememberMe === null) {
+    $rememberMe = ($rawRememberMe === '1' || $rawRememberMe === 'true' || $rawRememberMe === 'on');
+}
 
 // -----------------------------------------------------------------------------
 // 4. INPUT VALIDATION
 // -----------------------------------------------------------------------------
-if ($rawEmail === null || trim($rawEmail) === '') {
+if ($rawEmail === null ||  trim($rawEmail) === '') {
     http_response_code(400);
     echo json_encode(["message" => "An email must be provided."]);
     exit();
 }
 
-if ($rawPassword === null || trim($rawPassword) === '') {
+if ($rawPassword === null ||  trim($rawPassword) === '') {
     http_response_code(400);
     echo json_encode(["message" => "A password must be provided."]);
     exit();
@@ -64,9 +71,16 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 // -----------------------------------------------------------------------------
 // 5. DATABASE CONNECTION & AUTHENTICATION
 // -----------------------------------------------------------------------------
-$host    = 'localhost';
-$dbname  = 'cse442_2026_fall_team_t_db';$db_user = 'jianhuid';
-$db_pass = '50635573';$dsn     = "mysql:host=$host;dbname=$dbname;charset=utf8mb4";
+$configFile = __DIR__ . '/db_config.php';
+if (file_exists($configFile)) {
+    require_once $configFile;
+}
+
+$host    =$dbHost ?? 'localhost';
+$dbname  =$dbName ?? 'cse442_2026_fall_team_t_db';
+$db_user =$dbUser ?? 'jianhuid';
+$db_pass =$dbPass ?? '50635573';
+$dsn     = "mysql:host=$host;dbname=$dbname;charset=utf8mb4";
 
 try {
     $pdo = new PDO($dsn, $db_user,$db_pass, [
@@ -75,8 +89,8 @@ try {
         PDO::ATTR_EMULATE_PREPARES   => false
     ]);
 
-    // Query User by Email
-    $stmt =$pdo->prepare("SELECT user_id, password FROM `user` WHERE email = :email");
+    // Query User by Email (including auth_token for verification check)
+    $stmt =$pdo->prepare("SELECT user_id, password, auth_token FROM `user` WHERE email = :email");
     $stmt->execute([':email' =>$email]);
     $user =$stmt->fetch();
 
@@ -93,6 +107,13 @@ try {
         exit();
     }
 
+    // Unverified Account Check (auth_token IS NULL or empty)
+    if ($user['auth_token'] === null ||  trim($user['auth_token']) === '') {
+        http_response_code(403);
+        echo json_encode(["message" => "Your email has not been verified. Please verify your email before logging in."]);
+        exit();
+    }
+
     // Generate Token and Update User
     $authToken = hash('sha256', random_bytes(32));
 
@@ -102,10 +123,23 @@ try {
         ':id'    => $user['user_id']
     ]);
 
+    // Determine cookie lifetime: 30 days if remember_me is true, session-only (0) if false
+    $cookieLifetime =$rememberMe ? (time() + (30 * 24 * 60 * 60)) : 0;
+
+    setcookie("auth_token", $authToken, [
+        'expires'  => $cookieLifetime,
+        'path'     => '/',
+        'domain'   => '',
+        'secure'   => isset($_SERVER['HTTPS']) &&$_SERVER['HTTPS'] === 'on',
+        'httponly' => true,
+        'samesite' => 'Lax'
+    ]);
+
     http_response_code(200);
     echo json_encode([
-        "message"    => "User successfully logged in.",
-        "auth_token" => $authToken
+        "message"     => "User successfully logged in.",
+        "auth_token"  => $authToken,
+        "remember_me" => $rememberMe
     ]);
     exit();
 

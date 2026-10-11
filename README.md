@@ -59,35 +59,78 @@ The **Home dashboard** at `/home` includes:
 - A welcome message displaying **Welcome back, User1202**.
 - A lavender quick action bar with **+ New note**, **Create quiz**, and
   **Add event / task** links. The links turn light lavender on hover.
-- Six sample recent notes with View note, Edit, and more options buttons.
-- An Upcoming section displaying **No upcoming tasks or events yet.** and a View
-  schedule link.
-- Four pinned course folders: CSE-312, CSE-442, EAS-360, and STA-301.
+
+- Up to six recent notes fetched from `api/get_recent_notes.php`, with View note,
+  Edit, and more options buttons.
+- Three sample upcoming events and a View schedule button.
+- Discussion Pages fetched from `api/get_enrolled_courses.php`, with four course
+  codes initially and a View More button to reveal the remaining courses.
+
 
 The dashboard code is grouped under `src/pages/home/`: `Home.jsx`,
 `upcoming/` for Upcoming and UpcomingCard, and `quick-actions/` for QuickActions.
 
 On desktop, navigation appears in a left sidebar and the dashboard uses columns.
 On smaller screens (below 701px), navigation moves to the bottom, dashboard
-sections stack, and only the first three recent notes are shown.
+sections stack, and all fetched recent notes remain visible.
 
 ### Current functionality
 
-The dashboard currently uses hardcoded sample content. The displayed username,
-notes, and folders are not loaded from a signed-in account or database. Upcoming
-tasks and events start empty and are not fetched yet.
+The displayed username and upcoming events use hardcoded sample content.
+Recent notes and discussion pages load from their APIs using the existing
+authentication cookie.
+
 The header starts in its signed-out state.
 
 Quick actions link to `/notes`, `/quizzes`, and `/schedule`. Navigation and account
 
 links also have destination URLs. Notes, Quizzes, Schedule, Signup, and the other
 navigation destinations still need page components and routes. A link alone does
-not implement a destination page. Handlers for the note, schedule, and folder
-buttons also still need to be connected.
+not implement a destination page. Handlers for the note and schedule buttons
+also still need to be connected.
 
 `npm run dev` starts the React frontend only. It does not run the PHP endpoints in
-`api/` or start a database. PHP and database configuration are not needed to view
-the current sample dashboard.
+`api/` or start a database. Recent notes will show a load error until a local PHP
+API and database are available; the rest of the sample dashboard can still be
+viewed. Discussion pages also show a load error until their API is available.
+
+### Recent notes data
+
+RecentNotes and NoteCard live in `src/pages/home/recent-notes/`. The request to
+`get_recent_notes.php` uses `credentials: 'include'` to send the existing
+`auth_token` cookie. It expects a top-level singular `note` array containing
+records with `note_id`, `title`, and `body` fields.
+Only the first six response entries are considered. Invalid entries are skipped
+without filling their places from later entries.
+
+Blank bodies are valid. Bodies with 100 or more Unicode characters display the
+first 100 followed by the literal suffix ` ...`, including at exactly 100
+characters. Newline-containing bodies are rejected individually, so an otherwise
+valid response may display fewer notes. Malformed responses show the empty
+state plus **Error: Failed to load notes**.
+
+### Discussion pages data
+
+DiscussionPages lives in `src/pages/home/discussion-pages/`. Its GET request to
+`api/get_enrolled_courses.php` uses `credentials: 'include'`. It expects
+`{"course_enrollment": [{"course_id": 1131, "code": "CSE 300", "name": "Software Engineering", "professor_id": 3001}]}`.
+The API supplies accepted enrollments sorted by `course_id`; the component
+preserves that order. An empty `course_enrollment` array shows the empty state,
+and non-success responses (including authentication failures with HTTP 401)
+show the load error. The request has no body or user ID; the browser sends the
+existing `auth_token` cookie when its host, path, and security rules allow it.
+The earlier UI fixtures' `courses` array and flat `"courses[0].course_id"`,
+`"courses[0].code"`, and `"courses[0].name"` keys are also supported.
+
+Only course codes are displayed. Codes must be nonblank, single-line strings
+with at most 10 Unicode characters, matching the `course.code` database column.
+Course IDs must be unique positive integers. Invalid records are skipped with
+an error count; empty and failed responses display the invite-code guidance.
+View More expands the initial four links to include all valid courses.
+
+Links point to `/discussion_pages/:course_id` through HashRouter. The enrolled
+courses endpoint and discussion destination page are not implemented in this
+checkout; they must be supplied separately for live data and destination content.
 
 ### Connecting upcoming data later
 

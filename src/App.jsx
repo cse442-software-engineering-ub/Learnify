@@ -7,7 +7,7 @@ import Home from './pages/home/Home'
 import LandingPage from './pages/landing-page/LandingPage'
 import StudyGroups from './pages/StudyGroups'
 import TestPage from './test/TestPage'
-import TestPage2 from './pages/TestPage2'
+import TestPage2 from './test/TestPage2'
 
 
 function App() {
