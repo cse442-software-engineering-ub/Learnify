@@ -81,21 +81,28 @@ sections stack, and all fetched recent notes remain visible.
 The welcome message, recent notes, and discussion pages load from their APIs
 using the existing authentication cookie. The welcome request uses GET without
 a `user_id` parameter to retrieve the current user's profile. A missing or blank
-first name, a malformed response, or a failed request displays **Welcome back!**.
+first name displays **Welcome back!**. Home uses the profile from the shared
+session instead of making a separate welcome request. An invalid or failed
+initial session check shows a retry screen; a failed background check retains
+the authenticated user and their previous profile.
 Upcoming receives its items from the caller through `upcomingProps` and displays
 its empty message when no items are supplied.
 
-`AuthContext.jsx` owns shared session state for Navbar and Login. It checks
+`AuthContext.jsx` owns shared session state for Navbar, Login, and Home. It checks
 `get_user_info.php` with the existing cookie when the app starts. Login updates
 this same state. Navbar shows Account Settings and Logout for authenticated
 users, and the logo links to `/home`. Signed-out users see Login/Create Account
 and the logo links to the landing page. PageLayout, Home, and StudyGroups allow
 Navbar to read the context instead of forcing a default authentication value.
+Home and Study Group routes wait for the initial session check and redirect
+signed-out users to `/login`.
 
 The profile is checked when the app regains focus, becomes visible, and every
 30 seconds while visible. A profile HTTP 401 clears the shared session; other
 request failures retain an already authenticated session. These checks keep the
-Navbar account links and logo destination in sync with the session.
+Navbar account links and logo destination in sync with the session. HTTP 401
+from either Home data loader or Study Group creation also clears the shared
+session immediately, causing the protected route to redirect to Login.
 
 Logout sends a credentialed POST to `api/logout.php`, then checks that
 `get_user_info.php` returns 401 before clearing the shared state and redirecting
@@ -103,20 +110,22 @@ to Login. The backend team still needs to provide `logout.php`; it must revoke
 the stored token and expire the HttpOnly `auth_token` cookie. Until then, Logout
 shows an error and keeps the current authentication state.
 
-Home-specific edits were reverted for this Navbar branch. Their implementation
-notes and a patch for reapplying them are saved in `HOME_PAGE_CHANGES.md`.
+The Home implementation restored on this branch is documented in
+`HOME_PAGE_CHANGES.md`, including API contracts, local validation, remaining
+work, and the original restoration patch.
 
 Quick actions link to `/notes`, `/quizzes`, and `/schedule`. Navigation and account
-
-links also have destination URLs. Notes, Quizzes, Schedule, Signup, and the other
+links also have destination URLs. Notes, Quizzes, Schedule, and the other
 navigation destinations still need page components and routes. A link alone does
-not implement a destination page. Handlers for the note and schedule buttons
-also still need to be connected.
+not implement a destination page. Recent note actions navigate to
+`/view-notes/:note_id` and `/edit-notes/:note_id`; those destination pages still
+need routes and components.
 
 `npm run dev` starts the React frontend only. It does not run the PHP endpoints in
 `api/` or start a database. Recent notes will show a load error until a local PHP
-API and database are available; the rest of the sample dashboard can still be
-viewed. Discussion pages also show a load error until their API is available.
+API and database are available. Protected pages also require a working profile
+API to check the login session. Discussion pages show a load error until their
+API is available.
 
 ### Recent notes data
 
@@ -133,6 +142,13 @@ characters. Newline-containing bodies are rejected individually, so an otherwise
 valid response may display fewer notes. Malformed responses show the empty
 state plus **Error: Failed to load notes**.
 
+Each card has enabled View note, Edit, and three-dot buttons. View and Edit
+navigate using that card's note ID; all Edit links use `/edit-notes/:note_id`.
+The three-dot button opens a modal share popup with a read-only absolute URL
+ending in `#/view-notes/:note_id` and a Share button that copies it. Copy success
+and failure have visible feedback. Close, Escape, or clicking the backdrop
+dismisses the popup. Custom action callbacks can override these defaults.
+
 ### Discussion pages data
 
 DiscussionPages lives in `src/pages/home/discussion-pages/`. Its GET request to
@@ -140,9 +156,11 @@ DiscussionPages lives in `src/pages/home/discussion-pages/`. Its GET request to
 `{"course_enrollment": [{"course_id": 1131, "code": "CSE 300", "name": "Software Engineering", "professor_id": 3001}]}`.
 The API supplies accepted enrollments sorted by `course_id`; the component
 preserves that order. An empty `course_enrollment` array shows the empty state,
-and non-success responses (including authentication failures with HTTP 401)
-show the load error. The request has no body or user ID; the browser sends the
-existing `auth_token` cookie when its host, path, and security rules allow it.
+and ordinary request failures show the load error. HTTP 401 clears the shared
+session and redirects protected Home to Login. A standalone component without
+an auth provider still shows the load error. The request has no body or user ID;
+the browser sends the existing `auth_token` cookie when its host, path, and
+security rules allow it.
 The earlier UI fixtures' `courses` array and flat `"courses[0].course_id"`,
 `"courses[0].code"`, and `"courses[0].name"` keys are also supported.
 
@@ -153,8 +171,8 @@ an error count; empty and failed responses display the invite-code guidance.
 View More expands the initial four links to include all valid courses.
 
 Links point to `/discussion_pages/:course_id` through HashRouter. The enrolled
-courses endpoint and discussion destination page are not implemented in this
-checkout; they must be supplied separately for live data and destination content.
+courses endpoint exists in this checkout; the discussion destination page still
+needs a route and component.
 
 ### Connecting upcoming data later
 

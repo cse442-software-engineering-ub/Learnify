@@ -61,12 +61,14 @@ export async function loadRecentNotes({
     });
 
     if (!response.ok) {
-      throw new Error(RECENT_NOTES_LOAD_ERROR);
+      const error = new Error(RECENT_NOTES_LOAD_ERROR);
+      error.status = response.status;
+      throw error;
     }
 
     return parseRecentNotes(await response.json());
   } catch (error) {
-    if (error?.name === 'AbortError') {
+    if (error?.name === 'AbortError' || error?.status) {
       throw error;
     }
 

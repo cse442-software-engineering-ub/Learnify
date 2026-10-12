@@ -81,11 +81,15 @@ export async function loadDiscussionPages({ apiUrl, signal } = {}) {
       signal,
     });
 
-    if (!response.ok) throw new Error(DISCUSSION_PAGES_LOAD_ERROR);
+    if (!response.ok) {
+      const error = new Error(DISCUSSION_PAGES_LOAD_ERROR);
+      error.status = response.status;
+      throw error;
+    }
 
     return parseDiscussionPages(await response.json());
   } catch (error) {
-    if (error?.name === 'AbortError') throw error;
+    if (error?.name === 'AbortError' || error?.status) throw error;
     throw new Error(DISCUSSION_PAGES_LOAD_ERROR);
   }
 }

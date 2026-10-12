@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { Navigate } from 'react-router-dom'
 import { logIn } from './login-api'
 
 const userInfoApiUrl = `${import.meta.env.BASE_URL}api/get_user_info.php`
@@ -147,4 +148,24 @@ export function AuthProvider({ children, profileApiUrl = userInfoApiUrl, logoutA
 
 export function useAuth() {
   return useContext(AuthContext)
+}
+
+export function RequireAuth({ children }) {
+  const auth = useAuth()
+  if (auth?.isAuthenticated) return children
+
+  if (auth?.isCheckingAuth) {
+    return <main className="flex min-h-screen items-center justify-center p-6"><p role="status">Checking session…</p></main>
+  }
+
+  if (auth?.sessionError) {
+    return (
+      <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
+        <p role="alert">{auth.sessionError}</p>
+        <button type="button" onClick={() => void auth.refreshSession()} className="rounded-md bg-[#6246c5] px-5 py-2 font-semibold text-white hover:bg-[#5037ad] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6246c5]">Try again</button>
+      </main>
+    )
+  }
+
+  return <Navigate to="/login" replace />
 }

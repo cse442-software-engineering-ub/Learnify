@@ -73,6 +73,12 @@ export async function createStudyGroup(form) {
     throw new Error('Could not connect to the study group service.')
   }
 
+  if (response.status === 401) {
+    const error = new Error('Please log in before creating a study group.')
+    error.status = response.status
+    throw error
+  }
+
   let data
 
   try {
@@ -82,10 +88,6 @@ export async function createStudyGroup(form) {
   }
 
   if (!response.ok) {
-    if (response.status === 401) {
-      throw new Error('Please log in before creating a study group.')
-    }
-
     throw new Error(data.error || 'Study group creation failed.')
   }
 

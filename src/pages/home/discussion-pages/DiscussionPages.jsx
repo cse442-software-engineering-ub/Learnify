@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../../../AuthContext'
 import {
   DISCUSSION_PAGES_EMPTY_MESSAGE,
   DISCUSSION_PAGES_LOAD_ERROR,
@@ -62,6 +63,7 @@ export function DiscussionPagesSection({
 
 function DiscussionPages({ apiUrl = defaultApiUrl }) {
   const [state, setState] = useState({ courses: [], isLoading: true, error: null, isExpanded: false })
+  const expireSession = useAuth()?.expireSession
 
   useEffect(() => {
     const controller = new AbortController()
@@ -73,8 +75,12 @@ function DiscussionPages({ apiUrl = defaultApiUrl }) {
         if (!controller.signal.aborted) {
           setState({ ...result, isLoading: false, isExpanded: false })
         }
-      } catch {
+      } catch (error) {
         if (!controller.signal.aborted) {
+          if (error.status === 401 && expireSession) {
+            expireSession()
+            return
+          }
           setState({ courses: [], isLoading: false, error: DISCUSSION_PAGES_LOAD_ERROR, isExpanded: false })
         }
       }
@@ -82,7 +88,7 @@ function DiscussionPages({ apiUrl = defaultApiUrl }) {
 
     void fetchCourses()
     return () => controller.abort()
-  }, [apiUrl])
+  }, [apiUrl, expireSession])
 
   return <DiscussionPagesSection {...state} onExpand={() => setState((previous) => ({ ...previous, isExpanded: true }))} />
 }
