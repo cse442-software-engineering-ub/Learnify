@@ -35,7 +35,7 @@ if (!$authToken && (isset($headers['Cookie']) || isset($headers['cookie']))) {
 
 if (!$authToken || trim($authToken) === '') {
     http_response_code(401);
-    echo json_encode(["error" => "Unauthorized access. Missing auth_token in headers or cookies."]);
+    echo json_encode(["error" => "Unauthorized access. Missing auth_token in headers."]);
     exit();
 }
 
