@@ -1,5 +1,3 @@
-
-
 import { HashRouter, Route, Routes } from 'react-router-dom'
 import Signup from './Signup'
 import Login from './Login'
