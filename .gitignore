@@ -24,3 +24,5 @@ dist-ssr
 *.sw?
 db_config.php
 .env
+# Local frontend verification screenshots
+.cache/verification/
