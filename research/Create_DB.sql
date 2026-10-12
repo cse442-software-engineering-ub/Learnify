@@ -208,7 +208,7 @@ CREATE TABLE task (
 CREATE TABLE password_resets (
   `email` varchar(254) PRIMARY KEY,
   reset_token char(64),
-  constraint reset_associated_with_email foreign_key (email) references `user` (email)
+  constraint reset_associated_with_email foreign key (email) references `user` (email)
 );
 
 
