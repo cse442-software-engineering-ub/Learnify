@@ -205,6 +205,12 @@ CREATE TABLE task (
   constraint user_has_task foreign key (user_id) references `user` (user_id)
 );
 
+CREATE TABLE password_resets (
+  `email` varchar(254) PRIMARY KEY,
+  reset_token varchar char(64),
+  constraint reset_associated_with_email foreign_key (email) references `user` (email)
+);
+
 
 -- ADD CONSTRAINTS TO TABLES
 ALTER TABLE `user` AUTO_INCREMENT = 100;
