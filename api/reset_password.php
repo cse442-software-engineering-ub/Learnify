@@ -57,7 +57,7 @@ if (empty($input)) {$rawInput = file_get_contents("php://input");
 //    exit();
 //}
 
-$rawResetToken =$input['reset-token'] ?? null;
+$rawResetToken =$input['reset_token'] ?? null;
 $rawPassword =$input['password'] ?? null;
 
 // -----------------------------------------------------------------------------

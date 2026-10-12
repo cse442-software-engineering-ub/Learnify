@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 //}
 
 $input = $_GET;
-$rawResetToken = $input['reset-token'] ?? null;
+$rawResetToken = $input['reset_token'] ?? null;
 
 // -----------------------------------------------------------------------------
 // 5. JSON PARAMETER CHECKS
