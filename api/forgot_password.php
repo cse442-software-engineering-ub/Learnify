@@ -125,9 +125,16 @@ if (strlen($rawEmail) > 254) {
 // -----------------------------------------------------------------------------
 // 6. DATABASE CONNECTION
 // -----------------------------------------------------------------------------
-$dsn = "mysql:host=localhost;dbname=cse442_2026_fall_team_t_db;charset=utf8mb4";
-$db_user = "root"; // NOTE: !!! CHANGE THIS WITH ENV VARIABLES !!!
-$db_pass = "";
+$configFile = __DIR__ . '/db_config.php';
+if (file_exists($configFile)) {
+    require_once $configFile;
+}
+
+$host    =$dbHost ?? 'localhost';
+$dbname  =$dbName ?? 'cse442_2026_fall_team_t_db';
+$db_user =$dbUser ?? 'jianhuid';
+$db_pass =$dbPass ?? '50635573';
+$dsn     = "mysql:host=$host;dbname=$dbname;charset=utf8mb4";
 
 try {
     $pdo = new PDO($dsn, $db_user,$db_pass, [
@@ -144,73 +151,75 @@ try {
 }
 
 
-$password_reset_token = hash('sha256', random_bytes(32));
-$add_password_reset_stmt = $pdo->prepare("REPLACE INTO password_resets (email, reset_token) VALUES (:email, :reset_token);");
-
-$added = $add_password_reset_stmt->execute([
-    ":email" => $rawEmail,
-    ":reset_token" => $password_reset_token
-]);
-
-// -----------------------------------------------------------------------------
-// 8. SEND PASSWORD RESET EMAIL
-// -----------------------------------------------------------------------------
-
-//Create a new PHPMailer instance
-$mail = new PHPMailer();
-
-//Tell PHPMailer to use SMTP
-$mail->isSMTP();
-
-//Enable SMTP debugging
-$mail->SMTPDebug = SMTP::DEBUG_SERVER;
-$mail->SMTPDebug = 0;
-$mail->isHTML(true);
-
-//Set the hostname of the mail server
-$mail->Host = 'smtp.gmail.com';
-//Use `$mail->Host = gethostbyname('smtp.gmail.com');`
-//if your network does not support SMTP over IPv6,
-//though this may cause issues with TLS
-
-//Set the SMTP port number:
-// - 465 for SMTP with implicit TLS, a.k.a. RFC8314 SMTPS or
-// - 587 for SMTP+STARTTLS
-$mail->Port = 465;
-
-//Set the encryption mechanism to use:
-// - SMTPS (implicit TLS on port 465) or
-// - STARTTLS (explicit TLS on port 587)
-$mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
-
-//Whether to use SMTP authentication
-$mail->SMTPAuth = true;
-
-//Username to use for SMTP authentication - use full email address for gmail
-$mail->Username = 'sitelearnify@gmail.com';
-
-//Password to use for SMTP authentication
-//For Gmail accounts with 2-Step Verification enabled, use an app password:
-//https://support.google.com/accounts/answer/185833
-$mail->Password = '<REMOVED>'; // Robin has this. Need to add to env variables
-
-//Set who the message is to be sent from
-//Note that with gmail you can only use your account address (same as `Username`)
-//or predefined aliases that you have configured within your account.
-//Do not use user-submitted addresses in here
-$mail->setFrom('sitelearnify@gmail.com', 'Learnify');
-
-//Set who the message is to be sent to
-
-$get_user_info_stmt = $pdo->prepare("SELECT user_info.user_id, user_info.first_name, user_info.last_name, `user`.email FROM user_info JOIN `user` ON user_info.user_id WHERE `user`.user_id = user_info.user_id AND `user`.email = :email;");
-$found = $get_user_info_stmt->execute([":email" => $rawEmail]);
-$user_info = $get_user_info_stmt->fetch();
 
 $get_user_stmt = $pdo->prepare("SELECT * FROM `user` WHERE email= :email;");
 $found = $get_user_stmt->execute([":email" => $rawEmail]);
 $user = $get_user_stmt->fetch();
 
 if ($user) {
+    $password_reset_token = hash('sha256', random_bytes(32));
+    $add_password_reset_stmt = $pdo->prepare("REPLACE INTO password_resets (email, reset_token) VALUES (:email, :reset_token);");
+
+    $added = $add_password_reset_stmt->execute([
+        ":email" => $rawEmail,
+        ":reset_token" => $password_reset_token
+    ]);
+
+    // -----------------------------------------------------------------------------
+    // 8. SEND PASSWORD RESET EMAIL
+    // -----------------------------------------------------------------------------
+
+    //Create a new PHPMailer instance
+    $mail = new PHPMailer();
+
+    //Tell PHPMailer to use SMTP
+    $mail->isSMTP();
+
+    //Enable SMTP debugging
+    $mail->SMTPDebug = SMTP::DEBUG_SERVER;
+    $mail->SMTPDebug = 0;
+    $mail->isHTML(true);
+
+    //Set the hostname of the mail server
+    $mail->Host = 'smtp.gmail.com';
+    //Use `$mail->Host = gethostbyname('smtp.gmail.com');`
+    //if your network does not support SMTP over IPv6,
+    //though this may cause issues with TLS
+
+    //Set the SMTP port number:
+    // - 465 for SMTP with implicit TLS, a.k.a. RFC8314 SMTPS or
+    // - 587 for SMTP+STARTTLS
+    $mail->Port = 465;
+
+    //Set the encryption mechanism to use:
+    // - SMTPS (implicit TLS on port 465) or
+    // - STARTTLS (explicit TLS on port 587)
+    $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
+
+    //Whether to use SMTP authentication
+    $mail->SMTPAuth = true;
+
+    //Username to use for SMTP authentication - use full email address for gmail
+    $mail->Username = 'sitelearnify@gmail.com';
+
+    //Password to use for SMTP authentication
+    //For Gmail accounts with 2-Step Verification enabled, use an app password:
+    //https://support.google.com/accounts/answer/185833
+    $mail->Password = 'psqa nuzm dpbv ikla '; // Robin has this. Need to add to env variables
+
+    //Set who the message is to be sent from
+    //Note that with gmail you can only use your account address (same as `Username`)
+    //or predefined aliases that you have configured within your account.
+    //Do not use user-submitted addresses in here
+    $mail->setFrom('sitelearnify@gmail.com', 'Learnify');
+
+    //Set who the message is to be sent to
+
+    $get_user_info_stmt = $pdo->prepare("SELECT user_info.user_id, user_info.first_name, user_info.last_name, `user`.email FROM user_info JOIN `user` ON user_info.user_id WHERE `user`.user_id = user_info.user_id AND `user`.email = :email;");
+    $found = $get_user_info_stmt->execute([":email" => $rawEmail]);
+    $user_info = $get_user_info_stmt->fetch();
+
+
     if ($user_info['first_name'] && $user_info['last_name']) {
         $mail->addAddress($rawEmail, $rawFirstName . " " . $rawLastName);
     }

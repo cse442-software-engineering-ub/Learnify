@@ -120,9 +120,16 @@ if (strlen($rawPassword) < 6 || strlen($rawPassword) > 60) {
 // -----------------------------------------------------------------------------
 // 6. DATABASE CONNECTION
 // -----------------------------------------------------------------------------
-$dsn = "mysql:host=localhost;dbname=cse442_2026_fall_team_t_db;charset=utf8mb4";
-$db_user = "root"; // NOTE: !!! CHANGE THIS WITH ENV VARIABLES !!!
-$db_pass = "";
+$configFile = __DIR__ . '/db_config.php';
+if (file_exists($configFile)) {
+    require_once $configFile;
+}
+
+$host    =$dbHost ?? 'localhost';
+$dbname  =$dbName ?? 'cse442_2026_fall_team_t_db';
+$db_user =$dbUser ?? 'jianhuid';
+$db_pass =$dbPass ?? '50635573';
+$dsn     = "mysql:host=$host;dbname=$dbname;charset=utf8mb4";
 
 try {
     $pdo = new PDO($dsn, $db_user,$db_pass, [
@@ -143,15 +150,16 @@ $get_reset_token_info_stmt = $pdo->prepare("SELECT * FROM password_resets WHERE 
 $found = $get_reset_token_info_stmt->execute([":reset_token" => $rawResetToken]);
 $reset_token_info = $get_reset_token_info_stmt->fetch();
 
-//var_dump($reset_token_info);
+
 if ($reset_token_info) { // Reset token exists, so update the password
     $hashedPassword = password_hash($rawPassword, PASSWORD_BCRYPT);
     $update_password_stmt = $pdo->prepare("UPDATE `user` SET `password` = :password WHERE email = :email;");
     $updated = $update_password_stmt->execute([":password" => $hashedPassword, ":email" => $reset_token_info['email']]);
     
     // Remove reset-token
+    
     $remove_reset_token_stmt = $pdo->prepare("DELETE FROM password_resets WHERE email = :email;");
-    $updated = $update_password_stmt->execute([":email" => $reset_token_info['email']]);
+    $updated = $remove_reset_token_stmt->execute([":email" => $reset_token_info['email']]);
 
     http_response_code(200);
     echo json_encode([
@@ -161,6 +169,6 @@ if ($reset_token_info) { // Reset token exists, so update the password
 else {
     http_response_code(400);
     echo json_encode([
-    "error" => "Invalid reset token",
+    "error" => "Reset token is invalid",
     ]);
 }
