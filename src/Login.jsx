@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Navbar from './components/layout/navbar/Navbar'
 import { logIn } from './login-api'
+import { useAuth } from './AuthContext'
 
 const loginApiUrl = `${import.meta.env.BASE_URL}api/login.php`
 const inputIconClassName = 'pointer-events-none absolute top-1/2 left-[11px] size-[18px] -translate-y-1/2 fill-none stroke-[#273248] stroke-[1.7] [stroke-linecap:round] [stroke-linejoin:round]'
@@ -35,6 +36,7 @@ function LockIcon() {
 }
 
 function Login() {
+  const auth = useAuth()
   const navigate = useNavigate()
   const requestRef = useRef(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -53,7 +55,7 @@ function Login() {
     setIsSubmitting(true)
 
     try {
-      await logIn({
+      await (auth?.login ?? logIn)({
         apiUrl: loginApiUrl,
         email: formData.get('email'),
         password: formData.get('password'),

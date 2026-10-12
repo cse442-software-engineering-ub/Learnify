@@ -53,7 +53,8 @@ Sidebar in their own subfolders.
 
 The **Home dashboard** at `/home` includes:
 
-- A black header with the Learnify logo, Login, and Create Account links.
+- A black header with the Learnify logo and account links reflecting the shared
+  authentication state.
 - Navigation for Home, Notes, Quizzes, Discussion, Schedule, Flashcards,
   Study Group, and Settings.
 - A welcome message using the user's first name and optional surname from
@@ -84,7 +85,26 @@ first name, a malformed response, or a failed request displays **Welcome back!**
 Upcoming receives its items from the caller through `upcomingProps` and displays
 its empty message when no items are supplied.
 
-The header starts in its signed-out state.
+`AuthContext.jsx` owns shared session state for Navbar and Login. It checks
+`get_user_info.php` with the existing cookie when the app starts. Login updates
+this same state. Navbar shows Account Settings and Logout for authenticated
+users, and the logo links to `/home`. Signed-out users see Login/Create Account
+and the logo links to the landing page. PageLayout, Home, and StudyGroups allow
+Navbar to read the context instead of forcing a default authentication value.
+
+The profile is checked when the app regains focus, becomes visible, and every
+30 seconds while visible. A profile HTTP 401 clears the shared session; other
+request failures retain an already authenticated session. These checks keep the
+Navbar account links and logo destination in sync with the session.
+
+Logout sends a credentialed POST to `api/logout.php`, then checks that
+`get_user_info.php` returns 401 before clearing the shared state and redirecting
+to Login. The backend team still needs to provide `logout.php`; it must revoke
+the stored token and expire the HttpOnly `auth_token` cookie. Until then, Logout
+shows an error and keeps the current authentication state.
+
+Home-specific edits were reverted for this Navbar branch. Their implementation
+notes and a patch for reapplying them are saved in `HOME_PAGE_CHANGES.md`.
 
 Quick actions link to `/notes`, `/quizzes`, and `/schedule`. Navigation and account
 

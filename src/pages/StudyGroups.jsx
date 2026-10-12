@@ -7,7 +7,7 @@ import {
   validateGroup,
 } from '../study-groups'
 
-function StudyGroups({ isAuthenticated = true, onLogout }) {
+function StudyGroups({ isAuthenticated, onLogout }) {
   const [form, setForm] = useState({ ...EMPTY_GROUP })
   const [errors, setErrors] = useState({})
   const [requestError, setRequestError] = useState('')

@@ -8,7 +8,7 @@ import { DEFAULT_WELCOME_TEXT, loadWelcomeText } from './welcome-text'
 
 const userInfoApiUrl = `${import.meta.env.BASE_URL}api/get_user_info.php`
 
-function Home({ isAuthenticated = false, onLogout, quickActionProps = {}, recentNotesProps = {}, discussionPagesProps = {}, upcomingProps = {} }) {
+function Home({ isAuthenticated, onLogout, quickActionProps = {}, recentNotesProps = {}, discussionPagesProps = {}, upcomingProps = {} }) {
   const [welcomeText, setWelcomeText] = useState(DEFAULT_WELCOME_TEXT)
 
   useEffect(() => {
