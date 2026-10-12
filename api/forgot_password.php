@@ -192,7 +192,7 @@ $mail->Username = 'sitelearnify@gmail.com';
 //Password to use for SMTP authentication
 //For Gmail accounts with 2-Step Verification enabled, use an app password:
 //https://support.google.com/accounts/answer/185833
-$mail->Password = 'beex mjft pfml uczg'; // Robin has this. Need to add to env variables
+$mail->Password = '<REMOVED>'; // Robin has this. Need to add to env variables
 
 //Set who the message is to be sent from
 //Note that with gmail you can only use your account address (same as `Username`)
