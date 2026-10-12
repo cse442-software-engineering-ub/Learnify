@@ -4,6 +4,7 @@ import { formatNotePreview } from './recent-notes'
 import { getEditNotePath, getViewNotePath } from './note-actions'
 import NoteShareDialog from './NoteShareDialog'
 
+const notesIcon = `${import.meta.env.BASE_URL}assets/Image (Notes).svg`
 const noteCardClass = 'min-w-0 rounded-[8px] border border-[#ddd] bg-white p-[12px] shadow-[0_2px_5px_rgba(0,0,0,0.04)] min-[701px]:min-h-[125px]'
 const noteButtonClass = 'min-h-[23px] cursor-pointer rounded-[5px] border border-[#ddd8fa] bg-white px-[9px] text-[8px] text-[#6245c4] hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6245c4]'
 
@@ -17,7 +18,9 @@ function NoteCard({ note, onViewNote, onEditNote, onMoreActions }) {
     <>
       <article className={noteCardClass}>
         <div className="flex min-w-0 items-center gap-[9px]">
-          <div aria-hidden="true" className="flex size-[28px] shrink-0 items-center justify-center rounded-[6px] bg-[#eeeaff] text-[#7657db]">▧</div>
+          <div aria-hidden="true" className="flex size-[28px] shrink-0 items-center justify-center rounded-[6px] bg-[#eeeaff]">
+            <img src={notesIcon} alt="" className="block size-[20px] object-contain" />
+          </div>
           <h3 className="m-0 min-w-0 wrap-break-word text-[11px]">{note.title}</h3>
         </div>
 
