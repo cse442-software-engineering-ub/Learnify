@@ -47,20 +47,29 @@ router `basename`. Sidebar selection follows `useLocation().pathname`.
 The landing page reuses the logo, schedule sample, study photo, and quiz image in
 `public/images`. It uses the existing shared Navbar. On desktop, feature text and
 images appear side by side. Below 701px, the features stack vertically.
+Its component and styles live in `src/pages/landing-page/`. Shared PageLayout,
+Navbar, and Sidebar code lives in `src/components/layout/`, with Navbar and
+Sidebar in their own subfolders.
 
 The **Home dashboard** at `/home` includes:
 
 - A black header with the Learnify logo, Login, and Create Account links.
 - Navigation for Home, Notes, Quizzes, Discussion, Schedule, Flashcards,
   Study Group, and Settings.
-- A welcome message displaying **Welcome back, User1202**.
+- A welcome message using the user's first name and optional surname from
+  `api/get_user_info.php`, with **Welcome back!** as the fallback.
 - A lavender quick action bar with **+ New note**, **Create quiz**, and
   **Add event / task** links. The links turn light lavender on hover.
+
 - Up to six recent notes fetched from `api/get_recent_notes.php`, with View note,
   Edit, and more options buttons.
-- Three sample upcoming events and a View schedule button.
-- Discussion Pages fetched from `api/get_enrolled_courses.php`, with four course
+- Upcoming tasks and events supplied through Home's props, with a View schedule button.
+- Discussion Boards fetched from `api/get_enrolled_courses.php`, with four course
   codes initially and a View More button to reveal the remaining courses.
+
+
+The dashboard code is grouped under `src/pages/home/`: `Home.jsx`,
+`upcoming/` for Upcoming and UpcomingCard, and `quick-actions/` for QuickActions.
 
 On desktop, navigation appears in a left sidebar and the dashboard uses columns.
 On smaller screens (below 701px), navigation moves to the bottom, dashboard
@@ -68,12 +77,17 @@ sections stack, and all fetched recent notes remain visible.
 
 ### Current functionality
 
-The displayed username and upcoming events use hardcoded sample content.
-Recent notes and discussion pages load from their APIs using the existing
-authentication cookie.
+The welcome message, recent notes, and discussion pages load from their APIs
+using the existing authentication cookie. The welcome request uses GET without
+a `user_id` parameter to retrieve the current user's profile. A missing or blank
+first name, a malformed response, or a failed request displays **Welcome back!**.
+Upcoming receives its items from the caller through `upcomingProps` and displays
+its empty message when no items are supplied.
+
 The header starts in its signed-out state.
 
 Quick actions link to `/notes`, `/quizzes`, and `/schedule`. Navigation and account
+
 links also have destination URLs. Notes, Quizzes, Schedule, Signup, and the other
 navigation destinations still need page components and routes. A link alone does
 not implement a destination page. Handlers for the note and schedule buttons
@@ -121,6 +135,28 @@ View More expands the initial four links to include all valid courses.
 Links point to `/discussion_pages/:course_id` through HashRouter. The enrolled
 courses endpoint and discussion destination page are not implemented in this
 checkout; they must be supplied separately for live data and destination content.
+
+### Connecting upcoming data later
+
+`Upcoming` and `UpcomingCard` live in `src/pages/home/upcoming/`.
+Keep fetching in the parent and pass its results through `Home`'s `upcomingProps`:
+
+```jsx
+<Home upcomingProps={{ items: upcomingItems, isLoading, error }} />
+```
+
+Normalize each task or event into `{ id, type, title, date, course, timeLabel }`.
+`id` must be stable and unique within its `type` (`task` or `event`). `date` can be
+a `YYYY-MM-DD` string or an ISO timestamp with an explicit timezone; timestamps
+display in the browser's timezone. Map an event's `start_at` or a task's `deadline`
+to `date` after normalizing the API's date format. Missing dates display **No date**.
+`course` and `timeLabel` are optional display text. Pass the items in the order
+they should appear; these components do not filter or sort them.
+
+An empty array shows the placeholder. `isLoading` shows a loading message, and
+`error` accepts a user-facing error string. `emptyMessage`, `scheduleHref`, and
+`onNavigate` can also be supplied through `upcomingProps`; `onNavigate` receives
+`('schedule', scheduleHref)` when the schedule link is clicked normally.
 
 ## Other commands
 

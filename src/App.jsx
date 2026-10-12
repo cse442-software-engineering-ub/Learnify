@@ -1,12 +1,14 @@
 
+
 import { HashRouter, Route, Routes } from 'react-router-dom'
 import Signup from './Signup'
 import Login from './Login'
-import Home from './pages/Home'
-import LandingPage from './pages/LandingPage'
+import Home from './pages/home/Home'
+import LandingPage from './pages/landing-page/LandingPage'
 import StudyGroups from './pages/StudyGroups'
 import TestPage from './test/TestPage'
 import TestPage2 from './test/TestPage2'
+
 
 function App() {
   return (
