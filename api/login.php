@@ -41,19 +41,19 @@ $rawRememberMe = $input['remember_me'] ?? $input['remember'] ?? false;
 // Convert remember_me input to strict boolean
 $rememberMe = filter_var($rawRememberMe, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
 if ($rememberMe === null) {
-    $rememberMe = ($rawRememberMe === '1' || $rawRememberMe === 'true' || $rawRememberMe === 'on');
+    $rememberMe = ($rawRememberMe === '1' || $rawRememberMe === 'true' ||$rawRememberMe === 'on');
 }
 
 // -----------------------------------------------------------------------------
 // 4. INPUT VALIDATION
 // -----------------------------------------------------------------------------
-if ($rawEmail === null ||  trim($rawEmail) === '') {
+if ($rawEmail === null || trim($rawEmail) === '') {
     http_response_code(400);
     echo json_encode(["message" => "An email must be provided."]);
     exit();
 }
 
-if ($rawPassword === null ||  trim($rawPassword) === '') {
+if ($rawPassword === null || trim($rawPassword) === '') {
     http_response_code(400);
     echo json_encode(["message" => "A password must be provided."]);
     exit();
@@ -108,7 +108,7 @@ try {
     }
 
     // Unverified Account Check (auth_token IS NULL or empty)
-    if ($user['auth_token'] === null ||  trim($user['auth_token']) === '') {
+    if ($user['auth_token'] === null || trim($user['auth_token']) === '') {
         http_response_code(403);
         echo json_encode(["message" => "Your email has not been verified. Please verify your email before logging in."]);
         exit();
@@ -123,7 +123,7 @@ try {
         ':id'    => $user['user_id']
     ]);
 
-    // Determine cookie lifetime: 30 days if remember_me is true, session-only (0) if false
+    // Set cookie expiration: 1 month (30 days) if remember_me is true, 0 (session-only) otherwise
     $cookieLifetime =$rememberMe ? (time() + (30 * 24 * 60 * 60)) : 0;
 
     setcookie("auth_token", $authToken, [
