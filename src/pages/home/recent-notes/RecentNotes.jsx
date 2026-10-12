@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../../../AuthContext'
 import NoteCard from './NoteCard'
 import {
   loadRecentNotes,
@@ -50,6 +51,7 @@ export function RecentNotesSection({
 
 function RecentNotes({ apiUrl = defaultApiUrl, ...sectionProps }) {
   const [state, setState] = useState({ notes: [], isLoading: true, error: null })
+  const expireSession = useAuth()?.expireSession
 
   useEffect(() => {
     const controller = new AbortController()
@@ -61,8 +63,12 @@ function RecentNotes({ apiUrl = defaultApiUrl, ...sectionProps }) {
         if (!controller.signal.aborted) {
           setState({ ...result, isLoading: false })
         }
-      } catch {
+      } catch (error) {
         if (!controller.signal.aborted) {
+          if (error.status === 401 && expireSession) {
+            expireSession()
+            return
+          }
           setState({ notes: [], isLoading: false, error: RECENT_NOTES_LOAD_ERROR })
         }
       }
@@ -70,7 +76,7 @@ function RecentNotes({ apiUrl = defaultApiUrl, ...sectionProps }) {
 
     void fetchNotes()
     return () => controller.abort()
-  }, [apiUrl])
+  }, [apiUrl, expireSession])
 
   return <RecentNotesSection {...sectionProps} {...state} />
 }

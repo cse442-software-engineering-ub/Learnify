@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useAuth } from '../AuthContext'
 import PageLayout from '../components/layout/PageLayout'
 import {
   COURSES,
@@ -8,6 +9,7 @@ import {
 } from '../study-groups'
 
 function StudyGroups({ isAuthenticated, onLogout }) {
+  const expireSession = useAuth()?.expireSession
   const [form, setForm] = useState({ ...EMPTY_GROUP })
   const [errors, setErrors] = useState({})
   const [requestError, setRequestError] = useState('')
@@ -55,6 +57,10 @@ function StudyGroups({ isAuthenticated, onLogout }) {
 
       setForm({ ...EMPTY_GROUP })
     } catch (error) {
+      if (error.status === 401 && expireSession) {
+        expireSession()
+        return
+      }
       if (error.validationErrors) {
         setErrors(error.validationErrors)
       }

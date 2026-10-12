@@ -1,31 +1,14 @@
-import { useEffect, useState } from 'react'
 import Upcoming from './upcoming/Upcoming'
 import PageLayout from '../../components/layout/PageLayout'
 import QuickActions from './quick-actions/QuickActions'
 import RecentNotes from './recent-notes/RecentNotes'
 import DiscussionPages from './discussion-pages/DiscussionPages'
-import { DEFAULT_WELCOME_TEXT, loadWelcomeText } from './welcome-text'
-
-const userInfoApiUrl = `${import.meta.env.BASE_URL}api/get_user_info.php`
+import { getWelcomeText } from './welcome-text'
+import { useAuth } from '../../AuthContext'
 
 function Home({ isAuthenticated, onLogout, quickActionProps = {}, recentNotesProps = {}, discussionPagesProps = {}, upcomingProps = {} }) {
-  const [welcomeText, setWelcomeText] = useState(DEFAULT_WELCOME_TEXT)
-
-  useEffect(() => {
-    const controller = new AbortController()
-
-    async function fetchWelcomeText() {
-      try {
-        const text = await loadWelcomeText({ apiUrl: userInfoApiUrl, signal: controller.signal })
-        if (!controller.signal.aborted) setWelcomeText(text)
-      } catch {
-        if (!controller.signal.aborted) setWelcomeText(DEFAULT_WELCOME_TEXT)
-      }
-    }
-
-    void fetchWelcomeText()
-    return () => controller.abort()
-  }, [])
+  const auth = useAuth()
+  const welcomeText = getWelcomeText({ user_info: auth?.user })
 
   return (
     <PageLayout isAuthenticated={isAuthenticated} onLogout={onLogout} className="home-page">
