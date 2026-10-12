@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+import Navbar from './components/layout/navbar/Navbar'
 import './Login.css'
 
 function UserIcon() {
@@ -27,22 +29,17 @@ function LockIcon() {
 }
 
 function Login() {
+  function handleSubmit(event) {
+    event.preventDefault()
+  }
+
   return (
     <div className="login-page">
-      <header className="login-header">
-        <div className="login-logo">LEARNIFY</div>
-
-        <nav className="login-nav">
-          <a href="#">About</a>
-          <a href="#">Contact</a>
-          <a href="#">Create Account</a>
-        </nav>
-      </header>
+      <Navbar />
 
       <main className="login-main">
         <h1>Login</h1>
-
-        <form className="login-form">
+        <form className="login-form" onSubmit={handleSubmit}>
           <div className="login-row">
             <label htmlFor="username">Username:</label>
 
@@ -51,8 +48,10 @@ function Login() {
 
               <input
                 id="username"
+                name="username"
                 type="text"
                 placeholder="Enter username"
+                autoComplete="username"
               />
             </div>
           </div>
@@ -61,7 +60,7 @@ function Login() {
             <label htmlFor="password">Password:</label>
 
             <div className="password-column">
-              <a href="#" className="forgot-password">
+              <a href="#forgot-password" className="forgot-password">
                 Forgot password?
               </a>
 
@@ -70,8 +69,10 @@ function Login() {
 
                 <input
                   id="password"
+                  name="password"
                   type="password"
                   placeholder="Enter password"
+                  autoComplete="current-password"
                 />
               </div>
             </div>
@@ -83,7 +84,7 @@ function Login() {
             </button>
 
             <p className="signup-text">
-              New to Learnify? <a href="#">Create Account</a>
+              New to Learnify? <Link to="/signup">Create Account</Link>
             </p>
           </div>
         </form>
