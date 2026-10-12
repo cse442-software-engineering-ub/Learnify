@@ -67,6 +67,12 @@ export function AuthProvider({ children, profileApiUrl = userInfoApiUrl, logoutA
 
   useEffect(() => {
     mountedRef.current = true
+    // Remove obsolete token copies saved by the earlier frontend implementation.
+    try {
+      window.sessionStorage.removeItem('learnify.session-token')
+    } catch {
+      // Cookie authentication also works when browser storage is unavailable.
+    }
     void refreshSession()
 
     const checkVisibleSession = () => {

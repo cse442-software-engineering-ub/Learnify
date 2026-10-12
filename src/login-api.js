@@ -23,19 +23,19 @@ export async function logIn({ apiUrl, email, password, signal }) {
     throw new Error(INVALID_RESPONSE_MESSAGE);
   }
 
-  if (!response.ok) {
+  if (!response.ok || data?.error) {
     const message = typeof data?.message === 'string' && data.message.trim()
       ? data.message
-      : 'Login failed. Please try again.';
+      : typeof data?.error === 'string' && data.error.trim()
+        ? data.error
+        : 'Login failed. Please try again.';
     throw new Error(message);
   }
 
   if (
     data === null ||
     typeof data !== 'object' ||
-    Array.isArray(data) ||
-    typeof data.auth_token !== 'string' ||
-    !/^[a-f0-9]{64}$/i.test(data.auth_token)
+    Array.isArray(data)
   ) {
     throw new Error(INVALID_RESPONSE_MESSAGE);
   }

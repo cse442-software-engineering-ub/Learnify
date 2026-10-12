@@ -1,0 +1,3 @@
+# Let direct discussion links reach the React app; existing PHP/static files
+# continue to be served normally. Hash links also work without this fallback.
+FallbackResource /CSE442/2026-Fall/cse-442t/index.html
