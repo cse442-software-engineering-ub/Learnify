@@ -1,50 +1,20 @@
-import { useState } from 'react'
-import './App.css'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import Home from './pages/Home'
+import LandingPage from './pages/LandingPage'
+import StudyGroups from './pages/StudyGroups'
+import TestPage from './test/TestPage'
 
 function App() {
-  const [note, setNote] = useState(null)
-  const [loading, setLoading] = useState(false)
-
-const loadNote = async () => {
-  setLoading(true)
-
-  try {
-    const response = await fetch(
-      'https://aptitude.cse.buffalo.edu/CSE442/2026-Fall/cse-442t/api/get_note.php'
-    )
-
-    const data = await response.json()
-    setNote(data)
-  } catch (error) {
-    console.error('Error loading note:', error)
-  } finally {
-    setLoading(false)
-  }
-}
-
   return (
-    <main className="page">
-      <div className="card">
-        <p className="label">LEARNIFY POC</p>
-
-        <h1>Notes Demo</h1>
-
-        <p className="description">
-          This page demonstrates how Learnify can retrieve and display note data.
-        </p>
-
-        <button onClick={loadNote}>
-          {loading ? 'Loading...' : 'Load Demo Note'}
-        </button>
-
-        {note && (
-          <div className="note">
-            <h2>{note.title}</h2>
-            <p>{note.content}</p>
-          </div>
-        )}
-      </div>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/home" element={<Home />} />
+        <Route path="/study-groups" element={<StudyGroups />} />
+        <Route path="/study-groups/create" element={<StudyGroups />} />
+        <Route path="/test" element={<TestPage />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
 
