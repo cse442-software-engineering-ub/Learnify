@@ -6,6 +6,8 @@ import LandingPage from './pages/landing-page/LandingPage'
 import StudyGroups from './pages/StudyGroups'
 import ForgotPassword from './pages/password-recovery/ForgotPassword'
 import ResetPassword from './pages/password-recovery/ResetPassword'
+import TestPage from './test/TestPage'
+import TestPage2 from './test/TestPage2'
 import { AuthProvider, RequireAuth } from './AuthContext'
 import DiscussionList from './components/DiscussionPost/discussion_list'
 import DiscussionPages from './pages/home/discussion-pages/DiscussionPages'
@@ -31,6 +33,8 @@ function App() {
           <Route path="/discussion_posts/:courseId" element={<RequireAuth><DiscussionList /></RequireAuth>} />
           <Route path="/discussion_pages/:courseId/settings.html" element={<RequireAuth><DiscussionSettings /></RequireAuth>} />
           <Route path="/discussion_posts/:courseId/settings.html" element={<RequireAuth><DiscussionSettings /></RequireAuth>} />
+          <Route path="/test" element={<TestPage />} />
+          <Route path="/test2" element={<TestPage2 />} />
         </Routes>
       </AuthProvider>
     </HashRouter>
