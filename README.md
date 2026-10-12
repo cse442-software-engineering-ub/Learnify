@@ -35,6 +35,8 @@ The app opens the **landing page** at `/`. The available routes are:
 
 - `/`: Landing page.
 - `/home`: Home dashboard.
+- `/discussion`: All enrolled discussion boards, reached from the Discussion sidebar button.
+- `/discussion_pages/:courseId`: Discussion post list (also accepts `/discussion_posts/:courseId`).
 - `/test`: Existing test screen.
 - `/test2`: Second test screen with links to Home and the first test.
 
@@ -90,7 +92,9 @@ its empty message when no items are supplied.
 
 `AuthContext.jsx` owns shared session state for Navbar, Login, and Home. It checks
 `get_user_info.php` with the existing cookie when the app starts. Login updates
-this same state. Navbar shows Account Settings and Logout for authenticated
+this same state. API requests send the HttpOnly authentication cookie with
+`credentials: 'include'`; the frontend does not retain a copy of the login token
+or send a custom authentication header. Navbar shows Account Settings and Logout for authenticated
 users, and the logo links to `/home`. Signed-out users see Login/Create Account
 and the logo links to the landing page. PageLayout, Home, and StudyGroups allow
 Navbar to read the context instead of forcing a default authentication value.
@@ -169,10 +173,19 @@ with at most 10 Unicode characters, matching the `course.code` database column.
 Course IDs must be unique positive integers. Invalid records are skipped with
 an error count; empty and failed responses display the invite-code guidance.
 View More expands the initial four links to include all valid courses.
+The sidebar's Discussion button opens `/discussion`, which reuses this list
+inside PageLayout and shows all enrolled course boards immediately.
+Join a Course opens a demo popup with a registration-code input. Register for
+Course displays a coming-soon message until the joining API is available.
 
-Links point to `/discussion_pages/:course_id` through HashRouter. The enrolled
-courses endpoint exists in this checkout; the discussion destination page still
-needs a route and component.
+Links point to `/discussion_pages/:course_id` through HashRouter. The discussion
+list now uses the shared responsive navigation and loads board information,
+posts, and author profiles. It rejects invalid or duplicate posts, hides board
+information when access is denied, and exposes moderation controls according to
+the signed-in user's role and ownership. PHP list/delete endpoints still need
+to be supplied. The New Post and Settings links target their course's
+`create_post.html` and `settings.html` pages; those destinations still need
+implementation.
 
 ### Connecting upcoming data later
 
@@ -219,7 +232,10 @@ For an authorized deployment, upload all contents of `dist/`, including
 `index.html`, `assets/`, and `images/`, directly into
 `/data/web/CSE442/2026-Fall/cse-442t/`. Do not nest another `dist/` directory.
 Hash routes need no per-page HTML files or Apache rewrite updates; `.htaccess`
-is optional. To add a future page, create its component, add its `<Route>` in
+is optional for those links. Plain discussion URLs use the fallback in
+`public/.htaccess` and normalize to the corresponding hash route. The server
+must allow this Apache configuration for those direct URLs to work.
+To add a future page, create its component, add its `<Route>` in
 `src/App.jsx`, and add internal links.
 
 FileZilla and aptitude access remain read-only unless remote changes are

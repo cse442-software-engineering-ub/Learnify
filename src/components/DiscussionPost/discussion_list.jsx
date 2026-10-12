@@ -1,251 +1,141 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import '/src/common.css'; // Test 1 Requirement
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useAuth } from '../../AuthContext'
+import PageLayout from '../layout/PageLayout'
+import {
+  DISCUSSION_EMPTY_MESSAGE,
+  deleteDiscussionPost,
+  formatDiscussionDate,
+  loadDiscussionList,
+} from './discussion-list-api'
+
+const baseUrl = import.meta.env.BASE_URL
+const controlClass = 'inline-flex min-h-[38px] shrink-0 cursor-pointer items-center justify-center rounded-md border px-3 py-2 text-[12px] no-underline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6246c5]'
+const buttonClass = `${controlClass} border-[#ddd8fa] bg-white text-[#6246c5] hover:bg-[#eeeaff]`
+const newPostClass = `${controlClass} border-[#6246c5] bg-[#6246c5] text-white hover:bg-[#5037ad]`
+const initialState = { courseInfo: null, posts: [], failedCount: 0, error: null, isLoading: true }
 
 export default function DiscussionList() {
-    const { courseId = '950' } = useParams();
-    const navigate = useNavigate();
+  const { courseId } = useParams()
+  const navigate = useNavigate()
+  const auth = useAuth()
+  const user = auth?.user
+  const expireSession = auth?.expireSession
+  const [state, setState] = useState(initialState)
+  const [reloadVersion, setReloadVersion] = useState(0)
+  const [deletingPostId, setDeletingPostId] = useState(null)
+  const [actionError, setActionError] = useState(null)
 
-    const [courseInfo, setCourseInfo] = useState({ code: '', name: '', description: '', professorId: null });
-    const [posts, setPosts] = useState([]);
-    const [currentUser, setCurrentUser] = useState(null);
-    const [errorMessage, setErrorMessage] = useState('');
-    const [failedPostsCount, setFailedPostsCount] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController()
+    setState(initialState)
+    setActionError(null)
 
-    // Escape HTML string to sanitize inputs (Test 12)
-    const sanitize = (str) => {
-        if (!str) return '';
-        return String(str)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#039;');
-    };
-
-    // Format MySQL DATETIME to 'Oct 31 2026' format
-    const formatDate = (dateStr) => {
-        if (!dateStr) return '';
-        const date = new Date(dateStr);
-        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        return `${months[date.getMonth()]} ${date.getDate()} ${date.getFullYear()}`;
-    };
-
-    useEffect(() => {
-        async function fetchData() {
-            try {
-                // 1. Fetch Current User Context
-                const userRes = await fetch('/api/get_current_user.php');
-                let user = null;
-                if (userRes.ok) {
-                    user = await userRes.json();
-                    setCurrentUser(user);
-                }
-
-                // 2. Fetch Course & Discussion Board Info
-                const infoRes = await fetch(`/api/get_discussion_info.php?course_id=${courseId}`);
-                const infoData = await infoRes.json();
-
-                if (infoData.error) {
-                    setErrorMessage(`Error: ${infoData.error}`);
-                    return;
-                }
-
-                setCourseInfo({
-                    code: infoData['course code'] || '',
-                    name: infoData['course name'] || '',
-                    description: infoData['description'] || infoData['course description'] || '',
-                    professorId: infoData.professor_user_id
-                });
-
-                // 3. Fetch Posts List
-                const postsRes = await fetch(`/api/get_discussion_post_list.php?course_id=${courseId}`);
-                const postsData = await postsRes.json();
-
-                if (postsData.error) {
-                    if (postsData.error === "User not authenticated") {
-                        navigate('/login'); // Redirect to login (Test 8)
-                        return;
-                    }
-                    setErrorMessage(`Error: ${postsData.error}`);
-                    return;
-                }
-
-                // Process Posts & Authors
-                const postsObj = postsData.posts || {};
-                const postKeys = Object.keys(postsObj);
-                const seenKeys = new Set();
-                let validPosts = [];
-                let failedCount = 0;
-
-                for (const key of postKeys) {
-                    const post = postsObj[key];
-                    if (!post || !post.title || seenKeys.has(key)) {
-                        failedCount++;
-                        if (seenKeys.has(key)) failedCount++; // Count duplicates twice (Test 7)
-                        continue;
-                    }
-                    seenKeys.add(key);
-                    post.post_id = key;
-                    validPosts.push(post);
-                }
-
-                if (failedCount > 0) {
-                    setFailedPostsCount(failedCount);
-                }
-
-                // Fetch Author Names
-                const postsWithAuthors = await Promise.all(
-                    validPosts.map(async (post) => {
-                        try {
-                            const uRes = await fetch(`/api/get_user_info.php?user_id=${post.user_id}`);
-                            if (uRes.ok) {
-                                const uData = await uRes.json();
-                                const fullName = `${uData.first_name || ''} ${uData.last_name || ''}`.trim();
-                                return { ...post, authorName: fullName };
-                            }
-                        } catch (e) {
-                            failedCount++;
-                        }
-                        return { ...post, authorName: 'Unknown' };
-                    })
-                );
-
-                setPosts(postsWithAuthors);
-
-            } catch (err) {
-                setErrorMessage("An unexpected error occurred while loading the discussion page.");
-            }
+    async function fetchDiscussion() {
+      try {
+        const result = await loadDiscussionList({ courseId, baseUrl, signal: controller.signal })
+        if (!controller.signal.aborted) setState({ ...result, isLoading: false })
+      } catch (error) {
+        if (controller.signal.aborted) return
+        if (error.status === 401) {
+          expireSession?.()
+          navigate('/login', { replace: true })
+          return
         }
+        setState({ ...initialState, isLoading: false, error: error.message })
+      }
+    }
 
-        fetchData();
-    }, [courseId, navigate]);
+    void fetchDiscussion()
+    return () => controller.abort()
+  }, [courseId, expireSession, navigate, reloadVersion])
 
-    // Delete Post Handler (Test 15)
-    const handleDelete = async (postId) => {
-        await fetch('/api/delete_post.php', {
-            method: 'DELETE',
-            headers: {
-                'Content-Type': 'application/json',
-                'auth_token': currentUser ? currentUser.auth_token : ''
-            },
-            body: JSON.stringify({ post_id: parseInt(postId, 10) })
-        });
-        window.location.reload();
-    };
+  const isStaff = Boolean(user && state.courseInfo && (
+    user.role === 'Admin' || Number(user.user_id) === Number(state.courseInfo.professorId)
+  ))
 
-    const isStaff = currentUser && (currentUser.role === 'Admin' || currentUser.user_id === courseInfo.professorId);
+  async function handleDelete(postId) {
+    if (deletingPostId !== null) return
+    setDeletingPostId(postId)
+    setActionError(null)
+    try {
+      await deleteDiscussionPost({ postId, baseUrl })
+      setReloadVersion((version) => version + 1)
+    } catch (error) {
+      if (error.status === 401) {
+        expireSession?.()
+        navigate('/login', { replace: true })
+      } else {
+        setActionError(error.message)
+      }
+    } finally {
+      setDeletingPostId(null)
+    }
+  }
 
-    return (
-        <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#f8f9fa' }}>
+  return (
+    <PageLayout className="discussion-page">
+      <Link to="/discussion" className={`${buttonClass} mb-5 gap-2`}>
+        <span aria-hidden="true">←</span>
+        Back to Discussion Boards
+      </Link>
+      {(state.error || actionError) && <p role="alert" className="mb-5 rounded-md bg-red-50 p-3 text-[13px] text-red-800">{state.error || actionError}</p>}
+      {state.failedCount > 0 && <p role="alert" className="mb-5 rounded-md bg-red-50 p-3 text-[13px] text-red-800">Error: {state.failedCount} {state.failedCount === 1 ? 'post' : 'posts'} failed to load</p>}
 
-            {/* Desktop Navbar (Test 1) */}
-            <nav className="sidebar" style={{ width: '220px', background: '#fff', borderRight: '1px solid #e0e0e0', position: 'fixed', height: '100vh', padding: '20px 0' }}>
-                <a href="/home" style={{ padding: '12px 24px', display: 'block', textDecoration: 'none', color: '#555' }}>Home</a>
-                <a href="/notes" style={{ padding: '12px 24px', display: 'block', textDecoration: 'none', color: '#555' }}>Notes</a>
-                <a href="/discussion" className="active" style={{ padding: '12px 24px', display: 'block', textDecoration: 'none', color: '#005bbb', background: '#e8f0fe', borderLeft: '4px solid #005bbb' }}>Discussion</a>
-                <a href="/schedule" style={{ padding: '12px 24px', display: 'block', textDecoration: 'none', color: '#555' }}>Schedule</a>
-                <a href="/flashcards" style={{ padding: '12px 24px', display: 'block', textDecoration: 'none', color: '#555' }}>Flashcards</a>
-                <a href="/study-group" style={{ padding: '12px 24px', display: 'block', textDecoration: 'none', color: '#555' }}>Study Group</a>
-            </nav>
-
-            {/* Main Content Area */}
-            <main style={{ marginLeft: '220px', padding: '30px', flex: 1, maxWidth: '1000px' }}>
-
-                {/* Error Banners (Test 6, 7, 9, 10, 14) */}
-                {errorMessage && (
-                    <div className="error-banner" style={{ background: '#f8d7da', color: '#721c24', padding: '12px', borderRadius: '4px', marginBottom: '15px' }}>
-                        {errorMessage}
-                    </div>
-                )}
-                {failedPostsCount > 0 && !errorMessage && (
-                    <div className="error-banner" style={{ background: '#f8d7da', color: '#721c24', padding: '12px', borderRadius: '4px', marginBottom: '15px' }}>
-                        {`Error: ${failedPostsCount} ${failedPostsCount === 1 ? 'post' : 'posts'} failed to load`}
-                    </div>
-                )}
-
-                {/* Course Header */}
-                <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px', wordWrap: 'break-word', overflowWrap: 'break-word' }}>
-                    <div style={{ maxWidth: '70%' }}>
-                        <h1 style={{ fontSize: '24px', fontWeight: 'bold' }}>
-                            {courseInfo.code} {courseInfo.name}
-                        </h1>
-                        <p style={{ color: '#666', marginTop: '8px' }}>{courseInfo.description}</p>
-                    </div>
-                    <div style={{ display: 'flex', gap: '10px' }}>
-                        {isStaff && (
-                            <button
-                                onClick={() => window.location.href = `https://aptitude.cse.buffalo.edu/CSE442/2026-Fall/cse-442t/discussion_pages/${courseId}/settings.html`}
-                                style={{ padding: '8px 16px', background: '#6c757d', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-                            >
-                                Settings
-                            </button>
-                        )}
-                        <button style={{ padding: '8px 16px', background: '#6c757d', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
-                            Leave Course
-                        </button>
-                    </div>
-                </header>
-
-                {/* Toolbar */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
-                    <div style={{ fontWeight: 'bold' }}>
-                        {`${posts.length} ${posts.length === 1 ? 'post' : 'posts'}`}
-                    </div>
-                    {!errorMessage.includes("Student is not member") && !errorMessage.includes("Professor is not member") && (
-                        <button
-                            onClick={() => window.location.href = `https://aptitude.cse.buffalo.edu/CSE442/2026-Fall/cse-442t/discussion_pages/${courseId}/create_post.html`}
-                            style={{ padding: '8px 16px', background: '#005bbb', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-                        >
-                            New Post
-                        </button>
-                    )}
-                </div>
-
-                {/* Posts List or Empty State */}
-                {posts.length === 0 ? (
-                    <div style={{ background: '#fff', padding: '40px', textAlign: 'center', border: '1px solid #e0e0e0', borderRadius: '6px', color: '#666' }}>
-                        No posts yet. Be the first to start a discussion!
-                    </div>
-                ) : (
-                    posts.map((post) => {
-                        const canDelete = isStaff || (currentUser && currentUser.user_id === post.user_id);
-                        return (
-                            <div key={post.post_id} style={{ background: '#fff', border: '1px solid #e0e0e0', borderRadius: '6px', padding: '16px', marginBottom: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                <div style={{ maxWidth: '80%' }}>
-                                    <a
-                                        href={`/discussion_pages/${courseId}/post/${post.post_id}`}
-                                        style={{ fontSize: '16px', fontWeight: 'bold', color: '#1a0dab', textDecoration: 'none', wordWrap: 'break-word' }}
-                                    >
-                                        {sanitize(post.title)}
-                                    </a>
-                                    <div style={{ fontSize: '13px', color: '#70757a', marginTop: '6px', wordWrap: 'break-word' }}>
-                                        By {sanitize(post.authorName)} | Date posted: {formatDate(post.created_at)} | Replies: {post.no_replies ?? 0}
-                                    </div>
-                                </div>
-                                {canDelete && (
-                                    <button
-                                        onClick={() => handleDelete(post.post_id)}
-                                        style={{ background: '#dc3545', color: '#fff', border: 'none', padding: '4px 8px', borderRadius: '4px', fontSize: '12px', cursor: 'pointer' }}
-                                    >
-                                        Delete
-                                    </button>
-                                )}
-                            </div>
-                        );
-                    })
-                )}
-            </main>
-
-            {/* Mobile Bottom Navbar (Test 1) */}
-            <nav className="mobile-nav" style={{ display: 'none', position: 'fixed', bottom: 0, left: 0, right: 0, background: '#fff', borderTop: '1px solid #e0e0e0', justifyContent: 'space-around', padding: '10px 0' }}>
-                <a href="/home" style={{ textDecoration: 'none', color: '#555', fontSize: '12px' }}>Home</a>
-                <a href="/notes" style={{ textDecoration: 'none', color: '#555', fontSize: '12px' }}>Notes</a>
-                <a href="/discussion" className="active" style={{ textDecoration: 'none', color: '#005bbb', fontSize: '12px', fontWeight: 'bold' }}>Discussion</a>
-                <a href="/schedule" style={{ textDecoration: 'none', color: '#555', fontSize: '12px' }}>Schedule</a>
-                <a href="/flashcards" style={{ textDecoration: 'none', color: '#555', fontSize: '12px' }}>Flashcards</a>
-                <a href="/study-group" style={{ textDecoration: 'none', color: '#555', fontSize: '12px' }}>Study Group</a>
-            </nav>
+      <header className="mb-6 flex min-w-0 flex-wrap items-start justify-between gap-4">
+        {state.courseInfo && (
+          <div className="min-w-0 flex-[1_1_260px]">
+            <h1 className="m-0 text-[24px] leading-snug font-bold tracking-normal wrap-anywhere text-[#111]">
+              {state.courseInfo.code} {state.courseInfo.name}
+            </h1>
+            <p className="mt-2 text-[13px] leading-relaxed wrap-anywhere text-[#666]">{state.courseInfo.description}</p>
+          </div>
+        )}
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
+          {isStaff && <a href={`${baseUrl}discussion_pages/${courseId}/settings.html`} className={buttonClass}>Settings</a>}
+          <div className="flex items-center gap-[20px]">
+            <button type="button" className={buttonClass}>Leave Course</button>
+            {state.courseInfo && !state.error && <a href={`${baseUrl}discussion_pages/${courseId}/create_post.html`} className={newPostClass}>New Post</a>}
+          </div>
         </div>
-    );
+      </header>
+
+      {state.isLoading ? (
+        <p role="status" className="text-[13px] text-[#666]">Loading discussion posts…</p>
+      ) : (
+        <section aria-label="Discussion posts">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="m-0 text-[14px] font-semibold">{state.posts.length} {state.posts.length === 1 ? 'post' : 'posts'}</p>
+          </div>
+          {state.posts.length === 0 ? (
+            <p className="rounded-lg border border-[#ddd] bg-[#faf9ff] px-4 py-10 text-center text-[13px] leading-relaxed text-[#666]">{DISCUSSION_EMPTY_MESSAGE}</p>
+          ) : (
+            <div className="grid gap-3">
+              {state.posts.map((post) => (
+                <article key={post.post_id} className="flex min-w-0 flex-wrap items-start justify-between gap-3 rounded-lg border border-[#ddd] bg-white p-4">
+                  <div className="min-w-0 flex-[1_1_200px]">
+                    <Link to={`/discussion_pages/${courseId}/post/${post.post_id}`} className="text-[15px] leading-relaxed font-medium wrap-anywhere text-[#6246c5] no-underline hover:underline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6246c5]">{post.title}</Link>
+                    <p className="mt-2 text-[12px] leading-relaxed wrap-anywhere text-[#666]">
+                      By {post.authorName} | Date posted: {formatDiscussionDate(post.created_at)} | Replies: {post.no_replies}
+                    </p>
+                  </div>
+                  {(isStaff || Number(user?.user_id) === Number(post.user_id)) && (
+                    <button
+                      type="button"
+                      aria-label={`Delete post: ${post.title}`}
+                      disabled={deletingPostId !== null}
+                      onClick={() => void handleDelete(post.post_id)}
+                      className="min-h-[34px] shrink-0 cursor-pointer rounded-md border border-red-200 px-3 py-1 text-[12px] text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-red-700 disabled:cursor-wait disabled:opacity-60"
+                    >
+                      {deletingPostId === post.post_id ? 'Deleting…' : 'Delete'}
+                    </button>
+                  )}
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+    </PageLayout>
+  )
 }

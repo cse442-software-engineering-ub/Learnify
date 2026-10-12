@@ -7,6 +7,9 @@ import StudyGroups from './pages/StudyGroups'
 import TestPage from './test/TestPage'
 import TestPage2 from './test/TestPage2'
 import { AuthProvider, RequireAuth } from './AuthContext'
+import DiscussionList from './components/DiscussionPost/discussion_list'
+import DiscussionPages from './pages/home/discussion-pages/DiscussionPages'
+import PageLayout from './components/layout/PageLayout'
 
 
 function App() {
@@ -20,6 +23,9 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/study-groups" element={<RequireAuth><StudyGroups /></RequireAuth>} />
           <Route path="/study-groups/create" element={<RequireAuth><StudyGroups /></RequireAuth>} />
+          <Route path="/discussion" element={<RequireAuth><PageLayout><DiscussionPages fullPage /></PageLayout></RequireAuth>} />
+          <Route path="/discussion_pages/:courseId" element={<RequireAuth><DiscussionList /></RequireAuth>} />
+          <Route path="/discussion_posts/:courseId" element={<RequireAuth><DiscussionList /></RequireAuth>} />
           <Route path="/test" element={<TestPage />} />
           <Route path="/test2" element={<TestPage2 />} />
         </Routes>

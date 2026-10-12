@@ -91,6 +91,7 @@ try {
     $infoStmt =$pdo->prepare("
         SELECT 
             u.user_id,
+            u.role,
             ui.first_name,
             ui.last_name,
             ui.pronouns,
@@ -115,6 +116,7 @@ try {
     echo json_encode([
         "user_info" => [
             "user_id"    => (int)$userInfo['user_id'],
+            "role"       => (string)$userInfo['role'],
             "first_name" => (string)($userInfo['first_name'] ?? ''),
             "last_name"  => $userInfo['last_name'] !== null ? (string)$userInfo['last_name'] : "",
             "pronouns"   => $userInfo['pronouns'] !== null ? (string)$userInfo['pronouns'] : "",
