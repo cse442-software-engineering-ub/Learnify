@@ -10,6 +10,7 @@ import { AuthProvider, RequireAuth } from './AuthContext'
 import DiscussionList from './components/DiscussionPost/discussion_list'
 import DiscussionPages from './pages/home/discussion-pages/DiscussionPages'
 import PageLayout from './components/layout/PageLayout'
+import DiscussionSettings from './components/DiscussionPost/DiscussionSettings'
 
 
 function App() {
@@ -26,6 +27,8 @@ function App() {
           <Route path="/discussion" element={<RequireAuth><PageLayout><DiscussionPages fullPage /></PageLayout></RequireAuth>} />
           <Route path="/discussion_pages/:courseId" element={<RequireAuth><DiscussionList /></RequireAuth>} />
           <Route path="/discussion_posts/:courseId" element={<RequireAuth><DiscussionList /></RequireAuth>} />
+          <Route path="/discussion_pages/:courseId/settings.html" element={<RequireAuth><DiscussionSettings /></RequireAuth>} />
+          <Route path="/discussion_posts/:courseId/settings.html" element={<RequireAuth><DiscussionSettings /></RequireAuth>} />
           <Route path="/test" element={<TestPage />} />
           <Route path="/test2" element={<TestPage2 />} />
         </Routes>
