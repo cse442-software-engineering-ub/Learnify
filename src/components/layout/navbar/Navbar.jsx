@@ -1,42 +1,83 @@
-import learnifyLogo from '../../../assets/Learnify_Logo.png'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../../../AuthContext'
 
-// The page supplies verified authentication state and its logout handler.
-// Destination props let other pages use their existing routes.
+const learnifyLogo = `${import.meta.env.BASE_URL}images/Learnify_Logo.png`
+
+// Shared authentication drives navigation; explicit props support other callers.
 function Navbar({
-  isAuthenticated = false,
+  isAuthenticated,
   onLogout,
-  homeHref = '/',
+  homeHref,
   loginHref = '/login',
   signupHref = '/signup',
   settingsHref = '/settings',
 }) {
+  const auth = useAuth()
+  const navigate = useNavigate()
+  const requestPendingRef = useRef(false)
+  const mountedRef = useRef(true)
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
+  const [logoutError, setLogoutError] = useState('')
+  const authenticated = isAuthenticated ?? auth?.isAuthenticated ?? false
+  const logoHref = homeHref ?? (authenticated ? '/home' : '/')
+  const logoutPending = isLoggingOut || Boolean(auth?.isLoggingOut)
   const linkClassName = 'rounded-sm text-inherit no-underline hover:text-[#c4b5fd] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c4b5fd]'
+
+  useEffect(() => {
+    mountedRef.current = true
+    return () => { mountedRef.current = false }
+  }, [])
+
+  async function handleLogout() {
+    if (requestPendingRef.current || logoutPending) return
+    requestPendingRef.current = true
+    setIsLoggingOut(true)
+    setLogoutError('')
+
+    try {
+      const logout = onLogout ?? auth?.logout
+      if (!logout) throw new Error('Logout is not available yet.')
+      await logout()
+      if (mountedRef.current) navigate(loginHref, { replace: true })
+    } catch (error) {
+      if (mountedRef.current && error?.name !== 'AbortError') setLogoutError(error.message || 'Could not log out. Please try again.')
+    } finally {
+      requestPendingRef.current = false
+      if (mountedRef.current) setIsLoggingOut(false)
+    }
+  }
 
   return (
     <header className="flex min-h-[var(--header-height,60px)] w-full flex-wrap items-center justify-between gap-3 bg-black px-[14px] py-2 font-[Arial,Helvetica,sans-serif] min-[701px]:min-h-[var(--header-height,78px)] min-[701px]:px-[34px]">
-      <a href={homeHref} aria-label="Learnify home" className={linkClassName}>
+      <Link to={logoHref} aria-label="Learnify home" className={linkClassName}>
         <img
           src={learnifyLogo}
           alt="Learnify"
           className="block h-auto w-[112px] min-[701px]:w-[140px]"
         />
-      </a>
+      </Link>
 
-      <nav aria-label="Account navigation" className="flex items-center gap-2 text-[11px] font-semibold leading-normal text-white min-[701px]:gap-3 min-[701px]:text-[12px]">
-        {isAuthenticated ? (
-          <>
-            <a href={settingsHref} className={linkClassName}>Account Settings</a>
-            <span aria-hidden="true">/</span>
-            <button type="button" onClick={onLogout} className={`${linkClassName} cursor-pointer border-0 bg-transparent p-0 [font:inherit]`}>Logout</button>
-          </>
-        ) : (
-          <>
-            <a href={loginHref} className={linkClassName}>Login</a>
-            <span aria-hidden="true">/</span>
-            <a href={signupHref} className={linkClassName}>Create Account</a>
-          </>
-        )}
-      </nav>
+      <div className="flex max-w-full flex-col items-end gap-1 text-white">
+        <nav aria-label="Account navigation" className="flex items-center gap-2 text-[11px] font-semibold leading-normal min-[701px]:gap-3 min-[701px]:text-[12px]">
+          {!authenticated && isAuthenticated === undefined && auth?.isCheckingAuth ? (
+            <span role="status">Checking session…</span>
+          ) : authenticated ? (
+            <>
+              <Link to={settingsHref} className={linkClassName}>Account Settings</Link>
+              <span aria-hidden="true">/</span>
+              <button type="button" onClick={handleLogout} disabled={logoutPending} className={`${linkClassName} cursor-pointer border-0 bg-transparent p-0 [font:inherit] disabled:cursor-wait disabled:opacity-65`}>{logoutPending ? 'Logging out…' : 'Logout'}</button>
+            </>
+          ) : (
+            <>
+              <Link to={loginHref} className={linkClassName}>Login</Link>
+              <span aria-hidden="true">/</span>
+              <Link to={signupHref} className={linkClassName}>Create Account</Link>
+            </>
+          )}
+        </nav>
+        {logoutError && <p role="alert" className="m-0 max-w-[280px] text-right text-[11px] leading-relaxed text-[#fca5a5]">{logoutError}</p>}
+      </div>
     </header>
   )
 }

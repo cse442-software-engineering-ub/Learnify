@@ -1,0 +1,86 @@
+import { useLayoutEffect, useRef, useState } from 'react'
+import { copyNoteLink, getNoteShareUrl } from './note-actions'
+
+function NoteShareDialog({ id, note, onClose }) {
+  const dialogRef = useRef(null)
+  const inputRef = useRef(null)
+  const mountedRef = useRef(false)
+  const copyPendingRef = useRef(false)
+  const [link] = useState(() => getNoteShareUrl(note.note_id))
+  const [isCopying, setIsCopying] = useState(false)
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current
+    mountedRef.current = true
+    dialog.showModal()
+    inputRef.current.focus()
+    inputRef.current.select()
+    return () => {
+      mountedRef.current = false
+      if (dialog.open) dialog.close()
+    }
+  }, [])
+
+  async function handleShare() {
+    if (copyPendingRef.current) return
+    copyPendingRef.current = true
+    setIsCopying(true)
+    setMessage('')
+    setError('')
+
+    try {
+      await copyNoteLink(link, inputRef.current, { isActive: () => mountedRef.current })
+      if (mountedRef.current) setMessage('Link copied!')
+    } catch {
+      if (mountedRef.current) setError('Could not copy the link. Select it and copy it manually.')
+    } finally {
+      copyPendingRef.current = false
+      if (mountedRef.current) setIsCopying(false)
+    }
+  }
+
+  return (
+    <dialog
+      id={id}
+      ref={dialogRef}
+      aria-labelledby={`${id}-title`}
+      className="m-auto w-[420px] max-w-[calc(100%_-_32px)] rounded-[10px] border border-[#ddd8fa] bg-white p-0 text-[#111] shadow-xl backdrop:bg-black/40"
+      onCancel={(event) => {
+        event.preventDefault()
+        onClose()
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
+    >
+      <div className="p-5">
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <h2 id={`${id}-title`} className="m-0 min-w-0 text-[16px] leading-snug font-semibold wrap-break-word">Share {note.title}</h2>
+          <button type="button" onClick={onClose} aria-label="Close share popup" className="shrink-0 rounded p-1 text-[16px] leading-none text-[#555] hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6245c4]">×</button>
+        </div>
+
+        <label htmlFor={`${id}-link`} className="mb-2 block text-[13px] font-semibold">Note link</label>
+        <input
+          id={`${id}-link`}
+          ref={inputRef}
+          type="text"
+          readOnly
+          value={link}
+          onFocus={(event) => event.currentTarget.select()}
+          className="w-full rounded-md border border-[#bbb] bg-[#fafafa] px-3 py-2 text-[13px] text-[#111] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6245c4]"
+        />
+
+        {message && <p role="status" className="mb-0 text-[13px] text-[#4b338f]">{message}</p>}
+        {error && <p role="alert" className="mb-0 text-[13px] text-red-700">{error}</p>}
+
+        <div className="mt-4 flex justify-end">
+          <button type="button" onClick={handleShare} disabled={isCopying} aria-busy={isCopying} className="rounded-md bg-[#6245c4] px-5 py-2 text-[13px] font-semibold text-white hover:bg-[#5037ad] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6245c4] disabled:cursor-wait disabled:opacity-60">{isCopying ? 'Copying…' : 'Share'}</button>
+        </div>
+      </div>
+    </dialog>
+  )
+}
+
+export default NoteShareDialog
