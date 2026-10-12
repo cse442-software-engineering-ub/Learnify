@@ -1,1 +1,188 @@
 # Learnify
+
+Learnify is a study app built with React, Vite, and Tailwind CSS.
+
+## Run locally
+
+### Requirements
+
+- Node.js 22.12 or newer and npm.
+- A local copy of this repository.
+
+### Start the development server
+
+From the project root (the folder containing `package.json`), install dependencies:
+
+```sh
+npm ci
+```
+
+Start the development server:
+
+```sh
+npm run dev
+```
+
+Open the local URL printed in the terminal, usually **http://localhost:5173/**.
+Vite uses another port if 5173 is already in use. Changes to the source files
+update the page while the server is running.
+
+Press **Ctrl+C** in the terminal to stop the server.
+
+## What the development app currently displays
+
+The app opens the **landing page** at `/`. The available routes are:
+
+- `/`: Landing page.
+- `/home`: Home dashboard.
+- `/test`: Existing test screen.
+- `/test2`: Second test screen with links to Home and the first test.
+
+Navigation uses React Router's `HashRouter` in `src/App.jsx`. Share URLs with the
+hash included, such as **http://localhost:5173/#/home**,
+**http://localhost:5173/#/test**, and **http://localhost:5173/#/test2**. Internal
+links use route paths such as `to="/home"`; the deployment directory is not a
+router `basename`. Sidebar selection follows `useLocation().pathname`.
+
+The landing page reuses the logo, schedule sample, study photo, and quiz image in
+`public/images`. It uses the existing shared Navbar. On desktop, feature text and
+images appear side by side. Below 701px, the features stack vertically.
+Its component and styles live in `src/pages/landing-page/`. Shared PageLayout,
+Navbar, and Sidebar code lives in `src/components/layout/`, with Navbar and
+Sidebar in their own subfolders.
+
+The **Home dashboard** at `/home` includes:
+
+- A black header with the Learnify logo, Login, and Create Account links.
+- Navigation for Home, Notes, Quizzes, Discussion, Schedule, Flashcards,
+  Study Group, and Settings.
+- A welcome message using the user's first name and optional surname from
+  `api/get_user_info.php`, with **Welcome back!** as the fallback.
+- A lavender quick action bar with **+ New note**, **Create quiz**, and
+  **Add event / task** links. The links turn light lavender on hover.
+
+- Up to six recent notes fetched from `api/get_recent_notes.php`, with View note,
+  Edit, and more options buttons.
+- Upcoming tasks and events supplied through Home's props, with a View schedule button.
+- Discussion Boards fetched from `api/get_enrolled_courses.php`, with four course
+  codes initially and a View More button to reveal the remaining courses.
+
+
+The dashboard code is grouped under `src/pages/home/`: `Home.jsx`,
+`upcoming/` for Upcoming and UpcomingCard, and `quick-actions/` for QuickActions.
+
+On desktop, navigation appears in a left sidebar and the dashboard uses columns.
+On smaller screens (below 701px), navigation moves to the bottom, dashboard
+sections stack, and all fetched recent notes remain visible.
+
+### Current functionality
+
+The welcome message, recent notes, and discussion pages load from their APIs
+using the existing authentication cookie. The welcome request uses GET without
+a `user_id` parameter to retrieve the current user's profile. A missing or blank
+first name, a malformed response, or a failed request displays **Welcome back!**.
+Upcoming receives its items from the caller through `upcomingProps` and displays
+its empty message when no items are supplied.
+
+The header starts in its signed-out state.
+
+Quick actions link to `/notes`, `/quizzes`, and `/schedule`. Navigation and account
+
+links also have destination URLs. Notes, Quizzes, Schedule, Signup, and the other
+navigation destinations still need page components and routes. A link alone does
+not implement a destination page. Handlers for the note and schedule buttons
+also still need to be connected.
+
+`npm run dev` starts the React frontend only. It does not run the PHP endpoints in
+`api/` or start a database. Recent notes will show a load error until a local PHP
+API and database are available; the rest of the sample dashboard can still be
+viewed. Discussion pages also show a load error until their API is available.
+
+### Recent notes data
+
+RecentNotes and NoteCard live in `src/pages/home/recent-notes/`. The request to
+`get_recent_notes.php` uses `credentials: 'include'` to send the existing
+`auth_token` cookie. It expects a top-level singular `note` array containing
+records with `note_id`, `title`, and `body` fields.
+Only the first six response entries are considered. Invalid entries are skipped
+without filling their places from later entries.
+
+Blank bodies are valid. Bodies with 100 or more Unicode characters display the
+first 100 followed by the literal suffix ` ...`, including at exactly 100
+characters. Newline-containing bodies are rejected individually, so an otherwise
+valid response may display fewer notes. Malformed responses show the empty
+state plus **Error: Failed to load notes**.
+
+### Discussion pages data
+
+DiscussionPages lives in `src/pages/home/discussion-pages/`. Its GET request to
+`api/get_enrolled_courses.php` uses `credentials: 'include'`. It expects
+`{"course_enrollment": [{"course_id": 1131, "code": "CSE 300", "name": "Software Engineering", "professor_id": 3001}]}`.
+The API supplies accepted enrollments sorted by `course_id`; the component
+preserves that order. An empty `course_enrollment` array shows the empty state,
+and non-success responses (including authentication failures with HTTP 401)
+show the load error. The request has no body or user ID; the browser sends the
+existing `auth_token` cookie when its host, path, and security rules allow it.
+The earlier UI fixtures' `courses` array and flat `"courses[0].course_id"`,
+`"courses[0].code"`, and `"courses[0].name"` keys are also supported.
+
+Only course codes are displayed. Codes must be nonblank, single-line strings
+with at most 10 Unicode characters, matching the `course.code` database column.
+Course IDs must be unique positive integers. Invalid records are skipped with
+an error count; empty and failed responses display the invite-code guidance.
+View More expands the initial four links to include all valid courses.
+
+Links point to `/discussion_pages/:course_id` through HashRouter. The enrolled
+courses endpoint and discussion destination page are not implemented in this
+checkout; they must be supplied separately for live data and destination content.
+
+### Connecting upcoming data later
+
+`Upcoming` and `UpcomingCard` live in `src/pages/home/upcoming/`.
+Keep fetching in the parent and pass its results through `Home`'s `upcomingProps`:
+
+```jsx
+<Home upcomingProps={{ items: upcomingItems, isLoading, error }} />
+```
+
+Normalize each task or event into `{ id, type, title, date, course, timeLabel }`.
+`id` must be stable and unique within its `type` (`task` or `event`). `date` can be
+a `YYYY-MM-DD` string or an ISO timestamp with an explicit timezone; timestamps
+display in the browser's timezone. Map an event's `start_at` or a task's `deadline`
+to `date` after normalizing the API's date format. Missing dates display **No date**.
+`course` and `timeLabel` are optional display text. Pass the items in the order
+they should appear; these components do not filter or sort them.
+
+An empty array shows the placeholder. `isLoading` shows a loading message, and
+`error` accepts a user-facing error string. `emptyMessage`, `scheduleHref`, and
+`onNavigate` can also be supplied through `upcomingProps`; `onNavigate` receives
+`('schedule', scheduleHref)` when the schedule link is clicked normally.
+
+## Other commands
+
+| Command | Purpose |
+| --- | --- |
+| `npm run build` | Create a production frontend build in `dist/`. |
+| `npm run preview` | Serve the production build locally after running `npm run build`. |
+| `npm run lint` | Check the JavaScript and JSX with Oxlint. |
+
+## Build and deployment
+
+After frontend changes, run `npm run lint` and `npm run build` from this directory.
+Development uses `/` as its asset base; production builds and previews use
+`/CSE442/2026-Fall/cse-442t/`. Use `import.meta.env.BASE_URL` for public image and
+icon paths, while keeping internal page destinations as route paths.
+
+The production dashboard URL is
+**https://aptitude.cse.buffalo.edu/CSE442/2026-Fall/cse-442t/#/home**. A URL ending
+in `/home` without `#` depends on server fallback support.
+
+For an authorized deployment, upload all contents of `dist/`, including
+`index.html`, `assets/`, and `images/`, directly into
+`/data/web/CSE442/2026-Fall/cse-442t/`. Do not nest another `dist/` directory.
+Hash routes need no per-page HTML files or Apache rewrite updates; `.htaccess`
+is optional. To add a future page, create its component, add its `<Route>` in
+`src/App.jsx`, and add internal links.
+
+FileZilla and aptitude access remain read-only unless remote changes are
+explicitly authorized. Local changes and builds do not authorize uploads.

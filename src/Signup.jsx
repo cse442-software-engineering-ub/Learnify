@@ -1,17 +1,15 @@
+import { Link } from 'react-router-dom'
+import Navbar from './components/layout/navbar/Navbar'
 import './Signup.css'
 
 function Signup() {
+  function handleSubmit(event) {
+    event.preventDefault()
+  }
+
   return (
     <div className="signup-page">
-      <header className="signup-header">
-        <div className="signup-logo">LEARNIFY</div>
-
-        <nav className="signup-nav">
-          <a href="#">About</a>
-          <a href="#">Contact</a>
-          <a href="#">Login</a>
-        </nav>
-      </header>
+      <Navbar />
 
       <main className="signup-main">
         <section className="signup-left">
@@ -60,39 +58,47 @@ function Signup() {
           <h2>Create Account</h2>
           <p className="card-subtitle">Fill in your details to get started.</p>
 
-          <form className="signup-form">
-            <label htmlFor="username">Username:</label>
+          <form className="signup-form" onSubmit={handleSubmit}>
+            <label htmlFor="signup-username">Username:</label>
             <input
-              id="username"
+              id="signup-username"
+              name="username"
               type="text"
               placeholder="Choose a username"
+              autoComplete="username"
             />
 
-            <label htmlFor="email">Email:</label>
+            <label htmlFor="signup-email">Email:</label>
             <input
-              id="email"
+              id="signup-email"
+              name="email"
               type="email"
               placeholder="you@example.edu"
+              autoComplete="email"
             />
 
-            <label htmlFor="password">Password:</label>
+            <label htmlFor="signup-password">Password:</label>
             <input
-              id="password"
+              id="signup-password"
+              name="password"
               type="password"
               placeholder="Create a password"
+              autoComplete="new-password"
             />
 
-            <label htmlFor="confirm-password">Confirm password:</label>
+            <label htmlFor="signup-confirm-password">Confirm password:</label>
             <input
-              id="confirm-password"
+              id="signup-confirm-password"
+              name="confirmPassword"
               type="password"
               placeholder="Confirm your password"
+              autoComplete="new-password"
             />
 
             <button type="submit">Sign Up</button>
 
             <p className="login-link">
-              Already have an account? <a href="#">Log in</a>
+              Already have an account? <Link to="/login">Log in</Link>
             </p>
           </form>
         </section>
