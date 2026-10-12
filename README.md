@@ -56,14 +56,15 @@ The **Home dashboard** at `/home` includes:
 - A black header with the Learnify logo, Login, and Create Account links.
 - Navigation for Home, Notes, Quizzes, Discussion, Schedule, Flashcards,
   Study Group, and Settings.
-- A welcome message displaying **Welcome back, User1202**.
+- A welcome message using the user's first name and optional surname from
+  `api/get_user_info.php`, with **Welcome back!** as the fallback.
 - A lavender quick action bar with **+ New note**, **Create quiz**, and
   **Add event / task** links. The links turn light lavender on hover.
 
 - Up to six recent notes fetched from `api/get_recent_notes.php`, with View note,
   Edit, and more options buttons.
-- Three sample upcoming events and a View schedule button.
-- Discussion Pages fetched from `api/get_enrolled_courses.php`, with four course
+- Upcoming tasks and events supplied through Home's props, with a View schedule button.
+- Discussion Boards fetched from `api/get_enrolled_courses.php`, with four course
   codes initially and a View More button to reveal the remaining courses.
 
 
@@ -76,9 +77,12 @@ sections stack, and all fetched recent notes remain visible.
 
 ### Current functionality
 
-The displayed username and upcoming events use hardcoded sample content.
-Recent notes and discussion pages load from their APIs using the existing
-authentication cookie.
+The welcome message, recent notes, and discussion pages load from their APIs
+using the existing authentication cookie. The welcome request uses GET without
+a `user_id` parameter to retrieve the current user's profile. A missing or blank
+first name, a malformed response, or a failed request displays **Welcome back!**.
+Upcoming receives its items from the caller through `upcomingProps` and displays
+its empty message when no items are supplied.
 
 The header starts in its signed-out state.
 

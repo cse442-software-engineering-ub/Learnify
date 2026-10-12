@@ -24,7 +24,7 @@ export function DiscussionPagesSection({
 
   return (
     <section aria-labelledby={headingId} className="min-w-0 rounded-[8px] bg-white p-0 min-[701px]:bg-[#f7f5ff] min-[701px]:p-[13px]">
-      <h2 id={headingId} className="m-0 text-[13px] text-inherit min-[701px]:text-[16px]">Discussion Pages</h2>
+      <h2 id={headingId} className="m-0 text-[13px] text-inherit min-[701px]:text-[16px]">Discussion Boards</h2>
       <p className="m-0 mt-[4px] mb-[12px] text-[8px] text-[#777]">Your courses, close at hand.</p>
 
       {error && <p role="alert" className="mb-3 text-[11px] text-red-700">{error}</p>}
