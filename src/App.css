@@ -1,165 +1,82 @@
-
-.site-header { height: 76px; background: var(--header); }
-.header-inner { max-width: 1280px; height: 100%; padding: 0 72px 0 60px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
-.logo { text-decoration: none; color: white; }
-.brand-logo { display: block; width: 126px; height: 44px; object-fit: contain; }
-.site-header nav { display: flex; align-items: center; gap: 36px; width: 166px; height: 45px; }
-.site-header nav a { color: white; font-size: 14px; font-weight: 500; text-decoration: none; }
-.site-header nav a:hover { color: #cbc6ff; }
-.auth-layout { max-width: 1280px; min-height: calc(100svh - 76px); margin: 0 auto; padding: 48px 60px; display: grid; grid-template-columns: 510px 536px; justify-content: center; align-items: center; gap: 54px; }
-.benefits { width: 510px; }
-.eyebrow { margin: 0 0 13px; color: var(--muted); font-size: 12px; font-weight: 500; line-height: 15px; }
-.benefits h2 { margin: 0 0 13px; font-size: 43px; font-weight: 700; line-height: 52px; letter-spacing: 0; }
-.intro { margin: 0; font-size: 16px; line-height: 19px; }
-.benefit-list { display: flex; flex-direction: column; gap: 22px; padding: 38px 0 0; margin: 0; list-style: none; }
-.benefit-list li { display: flex; align-items: center; gap: 16px; min-height: 54px; }
-.benefit-icon { display: flex; justify-content: center; align-items: center; flex: 0 0 47px; width: 47px; height: 47px; border-radius: 10px; background: var(--lilac); color: var(--primary); font-size: 23px; font-weight: 700; }
-.benefit-list h3 { margin: 0 0 4px; font-size: 17px; line-height: 21px; font-weight: 700; }
-.benefit-list p { margin: 0; font-size: 13px; line-height: 16px; color: var(--muted); }
-.form-panel { display: flex; justify-content: center; align-items: center; width: 536px; min-height: 616px; }
-.auth-card { width: 446px; max-width: 100%; padding: 36px 36px 32px; border-radius: 14px; background: var(--surface); box-shadow: 0 6px 20px rgba(0,0,0,.13); display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
-.auth-card h1 { margin: 0; font-size: 29px; font-weight: 700; line-height: 35px; letter-spacing: 0; }
-.auth-card h1:focus { outline: none; }
-.card-description { margin: 0; width: 100%; font-size: 13px; line-height: 16px; color: var(--muted); overflow-wrap: anywhere; }
-.card-description strong { font-weight: 600; }
-.auth-form { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; width: 100%; margin: 0; }
-.field { display: flex; flex-direction: column; gap: 9px; width: 352px; max-width: 100%; min-height: 88px; }
-.field label { font-size: 13px; font-weight: 600; line-height: 16px; }
-.field input { width: 100%; height: 54px; border: 1.5px solid var(--border); border-radius: 7px; background: var(--surface); padding: 0 16px; color: var(--ink); font-family: inherit; font-size: 14px; line-height: normal; transition: border-color .15s, box-shadow .15s; }
-.field input::placeholder { color: var(--muted); opacity: 1; }
-.field input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(97,93,240,.12); }
-.field input:disabled { background: #f6f6fa; }
-.field-error { gap: 7px; min-height: 114px; }
-.field-error input { border-color: var(--danger); }
-.field-message { margin: 0; color: var(--danger); font-size: 12px; font-weight: 500; line-height: 17px; }
-.primary-button { display: flex; align-items: center; justify-content: center; width: 352px; max-width: 100%; min-height: 54px; padding: 12px 16px; border: 0; border-radius: 8px; background: var(--primary); color: white; font-size: 16px; font-weight: 500; line-height: 20px; text-align: center; cursor: pointer; transition: background .15s; }
-.primary-button:hover:not(:disabled) { background: #504bde; }
-.primary-button:disabled { cursor: wait; opacity: .65; }
-.login-hint { width: 100%; min-height: 27px; display: flex; justify-content: center; align-items: center; gap: 4px; margin: 0; font-size: 12px; line-height: 15px; }
-.login-hint a { font-weight: 500; text-decoration: none; }
-.alert { width: 100%; margin: 0; background: var(--danger-bg); color: var(--danger); padding: 15px 14px; border-radius: 7px; font-size: 14px; font-weight: 600; line-height: 17px; }
-.alert-success { background: #edf8f2; color: var(--success); }
-.success-icon { display: flex; align-items: center; justify-content: center; width: 58px; height: 58px; border-radius: 50%; background: var(--lilac); color: var(--success); font-weight: 700; font-size: 32px; line-height: 39px; }
-.success-card .card-description { font-size: 14px; line-height: 17px; }
-.mobile-copy { display: none; }
-.forgot-link { align-self: flex-end; padding: 0 22px 2px 0; font-size: 12px; text-decoration: none; }
-.text-button { border: 0; background: none; padding: 0; color: var(--primary); font-size: inherit; cursor: pointer; }
-.text-button:disabled { cursor: wait; opacity: .6; }
-.resend-hint { margin: 0; font-size: 12px; line-height: 18px; color: var(--muted); }
-.demo-email { width: 100%; border: 1px solid var(--border); padding: 12px; border-radius: 7px; color: var(--muted); font-size: 12px; line-height: 18px; }
-.demo-email summary { color: var(--primary); cursor: pointer; }
-.demo-email p { margin: 8px 0; }
-.account-email { margin: 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
-.logout-button { font-size: 13px; align-self: center; padding: 8px; }
-.note { width: 100%; padding: 16px; border-radius: 8px; background: var(--lilac); }
-.note h2 { font-size: 18px; margin: 0 0 8px; }
-.note p { font-size: 14px; line-height: 1.5; margin: 0; }
-@media (max-width: 1199px) and (min-width: 769px) {
-  .auth-layout { padding: 48px 36px; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 36px; }
-  .benefits, .form-panel { width: 100%; }
-  .benefits h2 { font-size: 38px; line-height: 46px; }
-  .desktop-break { display: none; }
-  .auth-card { padding: 30px 26px; }
-}
-@media (max-width: 768px) {
-  .header-inner { padding: 0 18px; }
-  .brand-logo { width: 146px; height: 45px; }
-  .site-header nav { display: none; }
-  .auth-layout { display: flex; align-items: flex-start; justify-content: center; min-height: calc(100svh - 76px); padding: clamp(48px, calc(50svh - 236px), 158px) 18px 48px; }
-  .benefits { display: none; }
-  .form-panel { width: 100%; min-height: 0; max-width: 400px; }
-  .auth-card { width: 100%; padding: 30px 22px; border-radius: 12px; box-shadow: 0 5px 16px rgba(0,0,0,.12); gap: 16px; }
-  .auth-card h1 { font-size: 25px; line-height: 30px; }
-  .card-description, .success-card .card-description { font-size: 12px; line-height: 15px; }
-  .auth-form { gap: 16px; }
-  .reset-card .card-description { min-height: 30px; }
-  .field { gap: 8px; width: 100%; min-height: 82px; }
-  .field input { height: 50px; border-width: 1.25px; border-radius: 6px; padding: 0 14px; font-size: 16px; }
-  .field input::placeholder { font-size: 12px; }
-  .field-error { min-height: 109px; }
-  .primary-button { width: 100%; min-height: 52px; font-size: 14px; line-height: 17px; border-radius: 7px; }
-  .login-hint { min-height: 26px; font-size: 11px; line-height: 13px; gap: 3px; flex-wrap: wrap; }
-  .alert { padding: 12px; border-radius: 6px; font-size: 12px; line-height: 15px; }
-  .success-icon { width: 50px; height: 50px; font-size: 27px; line-height: 33px; }
-  .desktop-copy { display: none; }
-  .mobile-copy { display: inline; }
-  .forgot-link { padding-right: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .field input, .primary-button { transition: none; }
+* {
+  box-sizing: border-box;
 }
 
-/* Figma 18:38 and 18:99 — Forgot Password reference */
-.input-wrap { position: relative; width: 100%; }
-.reference-page { min-height: 100svh; background: #fafafa; color: #070707; }
-.reference-header { height: 98px; background: #000; }
-.reference-header .header-inner { padding: 0 64px 0 45.5118px; }
-.reference-logo { display: block; width: 203.1698px; height: 66.0699px; transform: translateY(6.0475px); }
-.reference-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.reference-header .reference-nav { width: 408px; height: 23px; gap: 0; }
-.reference-nav a { font-size: 16px; line-height: 23px; letter-spacing: -.08px; color: #fafafa; font-weight: 500; }
-.reference-nav .nav-about { width: 47px; margin-right: 59px; }
-.reference-nav .nav-contact { width: 61px; margin-right: 56px; }
-.account-navigation { display: flex; align-items: center; gap: 8px; white-space: nowrap; color: #fafafa; font-size: 16px; line-height: 23px; }
-.reference-page .auth-layout { min-height: calc(100svh - 98px); padding: 0 58px; grid-template-columns: 495px 436px; gap: 120px; justify-content: start; }
-.reference-page .benefits { width: 495px; height: 510px; padding-top: 10px; transform: translateY(11px); }
-.reference-page .eyebrow { color: #333; font-size: 11px; line-height: 13px; font-weight: 400; margin-bottom: 12px; }
-.reference-page .benefits h2 { color: #070707; font-size: 42px; line-height: 51px; margin-bottom: 12px; }
-.reference-page .intro { color: #333; font-size: 16px; line-height: 19px; }
-.reference-page .benefit-list { gap: 38px; padding: 54px 0 0 12px; }
-.reference-page .benefit-list li { min-height: 60px; gap: 27px; }
-.reference-page .benefit-icon { flex-basis: 48px; width: 48px; height: 48px; border-radius: 11px; background: #e7e1ff; }
-.reference-page .benefit-icon img { display: block; }
-.reference-page .benefit-list li > div { height: 51px; }
-.reference-page .benefit-list h3 { color: #070707; margin-bottom: 5px; }
-.reference-page .benefit-list p { color: #333; }
-.reference-page .form-panel { min-height: 0; width: 436px; transform: translateY(11px); }
-.forgot-card { width: 436px; padding: 35px 34px 36px; gap: 23px; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,.16); }
-.forgot-heading { width: 100%; display: flex; flex-direction: column; gap: 5px; }
-.forgot-card h1 { display: flex; align-items: center; gap: 5px; height: 45px; color: #070707; font-size: 32px; line-height: 39px; white-space: nowrap; }
-.forgot-card .card-description { color: #333; font-size: 13px; line-height: 16px; }
-.forgot-card .auth-form { gap: 23px; }
-.forgot-card .field { width: 100%; min-height: 84px; gap: 10px; }
-.forgot-card .field label { color: #070707; font-size: 14px; line-height: 17px; font-weight: 600; }
-.forgot-card .field input { height: 52px; padding: 0 16px 0 49.25px; border: 1.25px solid #ccd2da; border-radius: 7px; font-size: 13px; }
-.forgot-card .field input::placeholder { color: #9da4af; }
-.forgot-card .field input:focus { border-color: #615ff1; }
-.forgot-card .input-icon { position: absolute; top: 18px; left: 17.25px; color: #9da4af; font-size: 16px; line-height: 16px; pointer-events: none; }
-.forgot-card .field-error input { border-color: var(--danger); }
-.forgot-card .primary-button { width: 100%; min-height: 54px; border-radius: 7px; background: #615ff1; font-size: 15px; font-weight: 400; line-height: 18px; }
-.forgot-card .primary-button:hover:not(:disabled) { background: #504bde; }
-.forgot-card .login-hint { min-height: 22px; gap: 3px; color: #070707; font-size: 12px; line-height: 15px; }
-.forgot-card .login-hint a { color: #615ff1; text-decoration: underline; font-weight: 400; text-underline-position: from-font; }
-@media (max-width: 1199px) and (min-width: 769px) {
-  .reference-page .auth-layout { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 56px; padding: 48px 36px; }
-  .reference-page .benefits, .reference-page .form-panel { width: 100%; }
-  .reference-page .benefits { height: auto; }
-  .reference-page .benefits h2 { font-size: 38px; line-height: 46px; }
-  .reference-page .benefit-list li { gap: 20px; }
-  .reference-header .header-inner { padding-inline: 32px; }
-  .forgot-card { padding-inline: 24px; }
-  .forgot-card h1 { font-size: 28px; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #fafafa;
+  color: #212c27;
 }
-@media (max-width: 768px) {
-  .reference-header { height: 126px; }
-  .reference-header .header-inner { flex-direction: column; align-items: center; justify-content: flex-start; gap: 10.5px; padding: 8px 0 44.5px; }
-  .reference-logo { width: 140px; height: 46px; transform: translateX(8px); flex-shrink: 0; }
-  .reference-header .reference-nav { display: flex; width: 289px; height: 17px; transform: translateX(8px); flex-shrink: 0; }
-  .reference-nav a { font-family: 'Istok Web', Arial, sans-serif; font-size: 12px; font-weight: 700; line-height: 17px; letter-spacing: -.06px; }
-  .reference-nav .nav-about { width: 34px; margin-right: 41px; }
-  .reference-nav .nav-contact { width: 45px; margin-right: 34px; }
-  .account-navigation { gap: 5px; font-size: 12px; line-height: 17px; }
-  .reference-page .auth-layout { min-height: calc(100svh - 126px); padding: clamp(48px, calc(50svh - 232px), 162px) 18px 48px; gap: 0; }
-  .reference-page .form-panel { width: 100%; max-width: 400px; transform: none; }
-  .forgot-card { width: 100%; padding: 30px 22px 36px; gap: 28px; border-radius: 14px; }
-  .forgot-heading { min-height: 74px; }
-  .forgot-card h1 { height: 39px; font-size: 27px; line-height: 33px; }
-  .forgot-card .card-description { font-size: 12px; line-height: 15px; }
-  .forgot-card .auth-form { gap: 28px; }
-  .forgot-card .field { min-height: 81px; }
-  .forgot-card .field input { height: 49px; font-size: 16px; }
-  .forgot-card .field input::placeholder { font-size: 13px; }
-  .forgot-card .input-icon { top: 16.5px; }
-  .forgot-card .primary-button { min-height: 53px; font-size: 14px; line-height: 17px; }
-  .forgot-card .login-hint { font-size: 11px; line-height: 13px; }
+
+.page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+}
+
+.card {
+  width: 100%;
+  max-width: 600px;
+  background: white;
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+  text-align: center;
+}
+
+.label {
+  color: #5e4ab5;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+h1 {
+  margin: 0 0 16px;
+  font-size: 42px;
+}
+
+.description {
+  color: #666;
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+
+button {
+  background: #5e4ab5;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 12px 22px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+.note {
+  margin-top: 24px;
+  padding: 20px;
+  text-align: left;
+  background: #f7f7fb;
+  border-radius: 8px;
+}
+
+.note h2 {
+  margin-top: 0;
+}
+
+@media (max-width: 600px) {
+  .card {
+    padding: 24px;
+  }
+
+  h1 {
+    font-size: 32px;
+  }
 }
