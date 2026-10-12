@@ -92,7 +92,7 @@ export default function DiscussionList() {
           </div>
         )}
         <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
-          {isStaff && <a href={`${baseUrl}discussion_pages/${courseId}/settings.html`} className={buttonClass}>Settings</a>}
+          {isStaff && <Link to={`/discussion_pages/${courseId}/settings.html`} className={buttonClass}>Settings</Link>}
           <div className="flex items-center gap-[20px]">
             <button type="button" className={buttonClass}>Leave Course</button>
             {state.courseInfo && !state.error && <a href={`${baseUrl}discussion_pages/${courseId}/create_post.html`} className={newPostClass}>New Post</a>}

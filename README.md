@@ -37,6 +37,7 @@ The app opens the **landing page** at `/`. The available routes are:
 - `/home`: Home dashboard.
 - `/discussion`: All enrolled discussion boards, reached from the Discussion sidebar button.
 - `/discussion_pages/:courseId`: Discussion post list (also accepts `/discussion_posts/:courseId`).
+- `/discussion_pages/:courseId/settings.html`: Course settings (also accepts `/discussion_posts/:courseId/settings.html`).
 - `/test`: Existing test screen.
 - `/test2`: Second test screen with links to Home and the first test.
 
@@ -179,13 +180,57 @@ Join a Course opens a demo popup with a registration-code input. Register for
 Course displays a coming-soon message until the joining API is available.
 
 Links point to `/discussion_pages/:course_id` through HashRouter. The discussion
-list now uses the shared responsive navigation and loads board information,
+list uses the shared responsive navigation and loads board information,
 posts, and author profiles. It rejects invalid or duplicate posts, hides board
 information when access is denied, and exposes moderation controls according to
 the signed-in user's role and ownership. PHP list/delete endpoints still need
-to be supplied. The New Post and Settings links target their course's
-`create_post.html` and `settings.html` pages; those destinations still need
-implementation.
+to be supplied. Settings opens the routed course settings page. The New Post
+link still targets its course's unimplemented `create_post.html` destination.
+
+### Discussion settings
+
+The settings page reuses the desktop sidebar and mobile bottom navigation.
+Only the course's professor or an Admin can view its controls. Students redirect
+to the course post list before the settings loader sends either API request.
+Other professors are checked against `professor_user_id` before the roster is
+requested. HTTP 401 expires the shared session; access-denied responses return
+to the post list. These UI checks accompany the authorization that each backend
+endpoint must enforce.
+
+`get_discussion_info.php?course_id=...` supplies course code, name, description,
+and professor names. `get_course_roster.php?course_id=...` supplies an
+`enrolled_students` object keyed by student ID, with `first_name`, `last_name`,
+`email`, `is_enrolled`, and `invite_code`. Empty rosters retain an input row and
+Add student control. Invalid roster records or malformed JSON clear the roster
+and display a load error while retaining course info. Names and descriptions
+render as literal text, including HTML-looking values. Course info can be edited
+with Modify controls, and roster removal, invite regeneration, and course
+deletion require confirmation. Successful mutations refetch settings; course
+deletion returns to Home. Failed additions highlight the relevant input fields.
+
+Requests use cookie authentication, without storing a token or adding an
+`auth_token` header. The existing `post_roster.php` and
+`delete_course_roster.php` handlers require POST query parameters, so the frontend
+follows those contracts rather than the checklist's proposed POST JSON / DELETE
+JSON requests. Parameters are `course_id`, `first_name`, `last_name`, and `email`
+for addition, and `course_id` / `user_id` for removal.
+
+The following endpoints are absent locally and need backend integration:
+
+- `get_course_roster.php`, using the response above.
+- `patch_discussion_page.php`: proposed PATCH JSON `{course_id, code}`, `{course_id, name}`, or `{course_id, description}`; this edit contract needs confirmation with the backend team.
+- `patch_course_roster.php`: PATCH JSON `{course_id, user_id}`.
+- `delete_discussion_page.php`: DELETE JSON `{course_id}`.
+
+The frontend shows request failures instead of pretending unavailable mutations
+succeeded. Existing PHP name-length checks count bytes, whereas frontend limits
+count characters. The current add-roster handler also cannot match accounts
+whose surname is SQL NULL; displaying those roster entries is supported.
+
+Professor/Admin views have a disabled **Create Discussion Page** button on the
+discussion overview. Course creation is outside this task. The course
+list API currently returns accepted enrollments only; the backend still needs
+to include courses a professor owns for the teacher overview to list them.
 
 ### Connecting upcoming data later
 
