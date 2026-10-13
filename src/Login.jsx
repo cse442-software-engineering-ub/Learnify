@@ -107,7 +107,7 @@ function Login() {
                 <label htmlFor="password" className={`${fieldLabelClassName} m-0`}>Password:</label>
                 <Link to="/forgot-password" className="text-[12px] text-[#4f57ff]">
                   Forgot password?
-                </Link> dev
+                </Link>
               </div>
 
               <div className="relative w-full">

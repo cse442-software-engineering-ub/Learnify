@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import Navbar from '../../components/layout/navbar/Navbar'
 
-export const recoveryInputClassName = 'block h-[44px] w-full rounded-[2px] border border-[#c9c9c9] bg-white px-[12px] py-0 text-[16px] text-inherit [font-family:inherit] outline-none placeholder:text-[#737373] focus:border-[#6266f1] focus:ring-2 focus:ring-[#6266f1]/20 disabled:cursor-wait disabled:opacity-65'
+export const recoveryInputClassName = 'block h-[44px] w-full rounded-[2px] border border-[#c9c9c9] bg-white px-[12px] py-0 text-[16px] text-inherit [font-family:inherit] outline-none placeholder:text-[#737373] focus:border-[#6266f1] focus:ring-2 focus:ring-[#6266f1]/20 aria-invalid:border-[#b42318] aria-invalid:focus:border-[#b42318] aria-invalid:focus:ring-[#b42318]/20 disabled:cursor-wait disabled:opacity-65'
 export const recoveryButtonClassName = 'min-h-[44px] w-full cursor-pointer rounded-[2px] border-0 bg-[#6266f1] px-[12px] py-[10px] text-[16px] leading-[1.4] font-bold text-white [font-family:inherit] hover:bg-[#565be7] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6266f1] disabled:cursor-wait disabled:opacity-65'
 export const recoveryErrorClassName = 'm-0 mt-[8px] text-[13px] leading-[1.4] text-[#b42318]'
 export const recoveryLinkClassName = 'text-[#4f57ff] underline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6266f1]'

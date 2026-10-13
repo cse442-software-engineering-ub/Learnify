@@ -2,6 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { requestPasswordReset } from '../../password-reset-api'
 import PasswordRecoveryLayout, { recoveryButtonClassName, recoveryErrorClassName, recoveryInputClassName } from './PasswordRecoveryLayout'
 
+function validateEmail(value) {
+  const address = value.trim()
+  if (!address) return 'Email address is required.'
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address) || new TextEncoder().encode(address).length > 254) {
+    return 'Please enter a valid email address.'
+  }
+  return ''
+}
+
 export default function ForgotPassword() {
   const [email, setEmail] = useState('')
   const [fieldError, setFieldError] = useState('')
@@ -13,17 +22,24 @@ export default function ForgotPassword() {
 
   useEffect(() => () => requestRef.current?.abort(), [])
 
+  function handleEmailChange(event) {
+    const value = event.target.value
+    setEmail(value)
+    if (fieldError) setFieldError(validateEmail(value))
+    setError('')
+  }
+
   async function handleSubmit(event) {
     event.preventDefault()
     if (requestRef.current) return
     const address = email.trim()
+    const validationError = validateEmail(address)
     setError('')
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address) || new TextEncoder().encode(address).length > 254) {
-      setFieldError('Please enter a valid email address.')
+    setFieldError(validationError)
+    if (validationError) {
       inputRef.current?.focus()
       return
     }
-    setFieldError('')
     const controller = new AbortController()
     requestRef.current = controller
     setIsSubmitting(true)
@@ -51,7 +67,22 @@ export default function ForgotPassword() {
       ) : (
         <form onSubmit={handleSubmit} noValidate aria-busy={isSubmitting} className="m-0 w-full">
           <label htmlFor="reset-email" className="mb-[6px] block text-[16px] leading-[1.2] font-bold">Email:</label>
-          <input ref={inputRef} id="reset-email" name="email" type="email" autoComplete="email" placeholder="you@example.edu" required value={email} onChange={(event) => { setEmail(event.target.value); setFieldError(''); setError('') }} disabled={isSubmitting} aria-invalid={Boolean(fieldError)} aria-describedby={fieldError ? 'reset-email-error' : undefined} className={recoveryInputClassName} />
+          <input
+            ref={inputRef}
+            id="reset-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.edu"
+            required
+            value={email}
+            onChange={handleEmailChange}
+            onBlur={(event) => setFieldError(validateEmail(event.target.value))}
+            disabled={isSubmitting}
+            aria-invalid={Boolean(fieldError)}
+            aria-describedby={fieldError ? 'reset-email-error' : undefined}
+            className={recoveryInputClassName}
+          />
           {fieldError && <p id="reset-email-error" role="alert" className={recoveryErrorClassName}>{fieldError}</p>}
           {error && <p role="alert" className={recoveryErrorClassName}>{error}</p>}
           <button type="submit" disabled={isSubmitting} className={`${recoveryButtonClassName} mt-[20px]`}>{isSubmitting ? 'Sending…' : 'Send Reset Link'}</button>

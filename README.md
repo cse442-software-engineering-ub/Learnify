@@ -34,27 +34,18 @@ Press **Ctrl+C** in the terminal to stop the server.
 The app opens the **landing page** at `/`. The available routes are:
 
 - `/`: Landing page.
-- `/login`: Login.
-- `/signup`: Create an account.
 - `/forgot-password`: Request a password reset email.
-- `/reset-password?reset-token=...`: Set a new password using an emailed link.
-
+- `/reset-password?reset-token=...`: Choose a new password using an emailed link.
 - `/home`: Home dashboard.
 - `/discussion`: All enrolled discussion boards, reached from the Discussion sidebar button.
 - `/discussion_pages/:courseId`: Discussion post list (also accepts `/discussion_posts/:courseId`).
 - `/discussion_pages/:courseId/settings.html`: Course settings (also accepts `/discussion_posts/:courseId/settings.html`).
-
-Navigation uses React Router's `HashRouter` in `src/App.jsx`. Share URLs with the
-hash included, such as **http://localhost:5173/#/home** and
-**http://localhost:5173/#/forgot-password**. Internal
-
 - `/test`: Existing test screen.
 - `/test2`: Second test screen with links to Home and the first test.
 
 Navigation uses React Router's `HashRouter` in `src/App.jsx`. Share URLs with the
 hash included, such as **http://localhost:5173/#/home**,
 **http://localhost:5173/#/test**, and **http://localhost:5173/#/test2**. Internal
-
 links use route paths such as `to="/home"`; the deployment directory is not a
 router `basename`. Sidebar selection follows `useLocation().pathname`.
 
@@ -143,6 +134,27 @@ API and database are available. Protected pages also require a working profile
 API to check the login session. Discussion pages show a load error until their
 API is available.
 
+### Password recovery
+
+Login's **Forgot password?** link opens `/#/forgot-password`. Recovery pages live
+in `src/pages/password-recovery/` and reuse the shared Navbar and account-page
+styles. `src/password-reset-api.js` connects them to the existing PHP endpoints:
+
+- `forgot_password.php`: POST with `email` in the query string.
+- `check_reset_token.php`: POST with `reset_token` in the query string.
+- `reset_password.php`: POST JSON with `reset_token` and `password`.
+
+Email validation runs on blur and submit. Invalid addresses display
+**Please enter a valid email address.** with a red input border, including while
+focused. Empty addresses display **Email address is required.** Valid edits clear
+the error and red styling. Invalid and empty addresses cannot submit a request.
+
+Emailed `reset-password?reset-token=...` links normalize to the corresponding hash
+route before React starts; plain links require the existing Apache fallback in
+`public/.htaccess`. The reset form checks the token, requires matching password
+confirmation, and returns to Login with a success notice. Vite serves the
+frontend only; real emails and password updates require the configured PHP API,
+database, and SMTP service.
 
 ### Recent notes data
 
@@ -289,9 +301,7 @@ For an authorized deployment, upload all contents of `dist/`, including
 `index.html`, `assets/`, and `images/`, directly into
 `/data/web/CSE442/2026-Fall/cse-442t/`. Do not nest another `dist/` directory.
 Hash routes need no per-page HTML files or Apache rewrite updates; `.htaccess`
-
-is optional for those links. Plain reset and discussion URLs use the fallback in
-
+is optional for those links. Plain discussion URLs use the fallback in
 `public/.htaccess` and normalize to the corresponding hash route. The server
 must allow this Apache configuration for those direct URLs to work.
 To add a future page, create its component, add its `<Route>` in
