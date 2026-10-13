@@ -75,6 +75,12 @@ if (strlen($rawEmail) > 254) {
 // 6. JSON PARAMETER CHECKS
 // -----------------------------------------------------------------------------
 
+if ($rawEmail == null || $rawEmail == "") {
+    http_response_code(400);
+    echo json_encode(["error" => "Please provide an email"]);
+    exit();
+}
+
 $email = trim($rawEmail);
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     http_response_code(400);
