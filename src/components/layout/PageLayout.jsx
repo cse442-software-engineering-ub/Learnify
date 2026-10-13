@@ -1,11 +1,11 @@
-import Navbar from '../navbar/Navbar'
-import Sidebar, { SidebarLayout } from '../sidebar/Sidebar'
+import Navbar from './navbar/Navbar'
+import Sidebar, { SidebarLayout } from './sidebar/Sidebar'
 import './PageLayout.css'
 
-// Add each page's content as children. Navigation and authentication stay with the caller.
+// Pages can override navigation; Navbar otherwise reads the shared authentication state.
 function PageLayout({
   children,
-  isAuthenticated = false,
+  isAuthenticated,
   onLogout,
   navbarProps = {},
   sidebarProps = {},
