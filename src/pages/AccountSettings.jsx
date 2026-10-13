@@ -11,7 +11,6 @@ function AccountSettings() {
     first_name: '',
     last_name: '',
     email: '',
-    username: '',
   })
 
   const [errors, setErrors] = useState({})
@@ -53,18 +52,8 @@ function AccountSettings() {
       newErrors.first_name = 'First name is required.'
     }
 
-    if (!form.last_name.trim()) {
-      newErrors.last_name = 'Last name is required.'
-    }
-
-    if (!form.email.trim()) {
-      newErrors.email = 'Email address is required.'
-    } else if (!EMAIL_PATTERN.test(form.email.trim())) {
+    if (form.email.trim() && !EMAIL_PATTERN.test(form.email.trim())) {
       newErrors.email = 'Please enter a valid email address.'
-    }
-
-    if (!form.username.trim()) {
-      newErrors.username = 'Username is required.'
     }
 
     return newErrors
@@ -96,7 +85,7 @@ function AccountSettings() {
     })
 
     const response = await fetch(
-      `/api/patch_email.php?${params.toString()}`,
+      `api/patch_email.php?${params.toString()}`,
       {
         method: 'PATCH',
         credentials: 'include',
@@ -113,7 +102,7 @@ function AccountSettings() {
     })
 
     const response = await fetch(
-      `/api/patch_personal_information.php?${params.toString()}`,
+      `api/patch_personal_information.php?${params.toString()}`,
       {
         method: 'PATCH',
         credentials: 'include',
@@ -142,7 +131,10 @@ function AccountSettings() {
     setRequestError('')
 
     try {
-      await updateEmail()
+      if (form.email.trim()) {
+        await updateEmail()
+      }
+
       await updatePersonalInformation()
 
       setMessage('Account information updated successfully.')
@@ -158,7 +150,6 @@ function AccountSettings() {
       first_name: user?.first_name || '',
       last_name: user?.last_name || '',
       email: '',
-      username: '',
     })
 
     setErrors({})
@@ -292,31 +283,6 @@ function AccountSettings() {
             )}
           </div>
 
-          <div>
-            <label
-              htmlFor="username"
-              className="mb-1 block text-[12px] font-semibold"
-            >
-              Username
-            </label>
-
-            <input
-              id="username"
-              name="username"
-              value={form.username}
-              onChange={updateField}
-              placeholder="Username"
-              className={`w-full rounded-[6px] border px-3 py-2 text-[13px] ${
-                errors.username ? 'border-red-600' : 'border-[#bbb]'
-              }`}
-            />
-
-            {errors.username && (
-              <p className="mt-1 text-[11px] text-red-700">
-                {errors.username}
-              </p>
-            )}
-          </div>
         </div>
 
         <div className="mt-5 rounded-[6px] bg-[#f7f5ff] px-4 py-3 text-[11px] text-[#6246c5]">
@@ -375,6 +341,9 @@ function AccountSettings() {
 
           <button
             type="button"
+            onClick={() => {
+              window.location.hash = '/forgot-password'
+            }}
             className="rounded-[6px] bg-[#eeeaff] px-5 py-2 text-[12px] font-semibold text-[#6246c5]"
           >
             Reset Password
