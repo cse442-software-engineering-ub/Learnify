@@ -1,4 +1,5 @@
 export const DISCUSSION_EMPTY_MESSAGE = 'No posts yet. Be the first to start a discussion!';
+export const DISCUSSION_POSTS_LOAD_ERROR = 'Error: Failed to load discussion posts';
 
 const LOAD_ERROR = 'Error: Failed to load discussion page';
 const DELETE_ERROR = 'Error: Failed to delete post';
@@ -152,7 +153,7 @@ function parseCourseInfo(data) {
 function parsePosts(data, raw, courseId) {
   if (!data || typeof data !== 'object' || Array.isArray(data)
     || !data.posts || typeof data.posts !== 'object' || Array.isArray(data.posts)) {
-    throw requestError(LOAD_ERROR);
+    throw requestError(DISCUSSION_POSTS_LOAD_ERROR);
   }
 
   const counts = postKeyCounts(raw);
@@ -190,16 +191,35 @@ function authorName(data) {
   return name || null;
 }
 
-export async function loadDiscussionList({ courseId, baseUrl = '/', signal } = {}) {
+export async function loadDiscussionList({ courseId, baseUrl = '/', signal, loadPosts = true } = {}) {
   const id = positiveInteger(courseId);
   if (id === null) throw requestError('Error: Discussion board does not exist', 404);
   const options = { method: 'GET', credentials: 'include', signal };
-  const [infoResponse, listResponse] = await Promise.all([
+  if (!loadPosts) {
+    const response = await readResponse(apiUrl(baseUrl, `get_discussion_info.php?course_id=${id}`), options);
+    return { courseInfo: parseCourseInfo(response.data), posts: [], failedCount: 0, error: null, postsError: null, postsAvailable: false };
+  }
+  const [infoResult, listResult] = await Promise.allSettled([
     readResponse(apiUrl(baseUrl, `get_discussion_info.php?course_id=${id}`), options),
-    readResponse(apiUrl(baseUrl, `get_discussion_post_list.php?course_id=${id}`), options),
+    readResponse(apiUrl(baseUrl, `get_discussion_post_list.php?course_id=${id}`), options, DISCUSSION_POSTS_LOAD_ERROR),
   ]);
-  const courseInfo = parseCourseInfo(infoResponse.data);
-  const parsed = parsePosts(listResponse.data, listResponse.raw, id);
+
+  // Course information remains useful even when the separate posts service is
+  // unavailable. Session expiry and cancellation still stop the whole load.
+  for (const result of [infoResult, listResult]) {
+    if (result.status === 'rejected' && (result.reason?.name === 'AbortError' || result.reason?.status === 401)) {
+      throw result.reason;
+    }
+  }
+  if (infoResult.status === 'rejected') throw infoResult.reason;
+  const courseInfo = parseCourseInfo(infoResult.value.data);
+  let parsed;
+  try {
+    if (listResult.status === 'rejected') throw listResult.reason;
+    parsed = parsePosts(listResult.value.data, listResult.value.raw, id);
+  } catch (error) {
+    return { courseInfo, posts: [], failedCount: 0, error: null, postsError: error.message || DISCUSSION_POSTS_LOAD_ERROR, postsAvailable: true };
+  }
   const withAuthors = await Promise.all(parsed.posts.map(async (post) => {
     try {
       const response = await readResponse(apiUrl(baseUrl, `get_user_info.php?user_id=${post.user_id}`), options);
@@ -212,7 +232,7 @@ export async function loadDiscussionList({ courseId, baseUrl = '/', signal } = {
   }));
 
   const posts = withAuthors.filter(Boolean);
-  return { courseInfo, posts, failedCount: parsed.failedCount + withAuthors.length - posts.length, error: null };
+  return { courseInfo, posts, failedCount: parsed.failedCount + withAuthors.length - posts.length, error: null, postsError: null, postsAvailable: true };
 }
 
 export async function deleteDiscussionPost({ postId, baseUrl = '/', signal } = {}) {

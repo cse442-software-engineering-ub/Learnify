@@ -9,11 +9,12 @@ import ResetPassword from './pages/password-recovery/ResetPassword'
 import TestPage from './test/TestPage'
 import TestPage2 from './test/TestPage2'
 import { AuthProvider, RequireAuth } from './AuthContext'
-import DiscussionList from './components/DiscussionPost/discussion_list'
-import DiscussionPages from './pages/home/discussion-pages/DiscussionPages'
+import DiscussionList from './pages/discussion/board/DiscussionList'
+import DiscussionPages from './pages/discussion/overview/DiscussionPages'
 import PageLayout from './components/layout/PageLayout'
-import DiscussionSettings from './components/DiscussionPost/DiscussionSettings'
+import DiscussionSettings from './pages/discussion/settings/DiscussionSettings'
 import AccountSettings from './pages/AccountSettings'
+import DiscussionPageCreation from './pages/discussion/creation/DiscussionPageCreation'
 
 
 function App() {
@@ -31,6 +32,7 @@ function App() {
           <Route path="/settings" element={<RequireAuth><AccountSettings /></RequireAuth>} />
           <Route path="/study-groups/create" element={<RequireAuth><StudyGroups /></RequireAuth>} />
           <Route path="/discussion" element={<RequireAuth><PageLayout><DiscussionPages fullPage /></PageLayout></RequireAuth>} />
+          <Route path="/discussion/create" element={<RequireAuth><DiscussionPageCreation /></RequireAuth>} />
           <Route path="/discussion_pages/:courseId" element={<RequireAuth><DiscussionList /></RequireAuth>} />
           <Route path="/discussion_posts/:courseId" element={<RequireAuth><DiscussionList /></RequireAuth>} />
           <Route path="/discussion_pages/:courseId/settings.html" element={<RequireAuth><DiscussionSettings /></RequireAuth>} />

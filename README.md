@@ -38,6 +38,7 @@ The app opens the **landing page** at `/`. The available routes are:
 - `/reset-password?reset-token=...`: Choose a new password using an emailed link.
 - `/home`: Home dashboard.
 - `/discussion`: All enrolled discussion boards, reached from the Discussion sidebar button.
+- `/discussion/create`: Professor-only course and discussion board creation.
 - `/discussion_pages/:courseId`: Discussion post list (also accepts `/discussion_posts/:courseId`).
 - `/discussion_pages/:courseId/settings.html`: Course settings (also accepts `/discussion_posts/:courseId/settings.html`).
 - `/test`: Existing test screen.
@@ -186,11 +187,12 @@ dismisses the popup. Custom action callbacks can override these defaults.
 
 ### Discussion pages data
 
-DiscussionPages lives in `src/pages/home/discussion-pages/`. Its GET request to
+DiscussionPages lives in `src/pages/discussion/overview/`. Its GET request to
 `api/get_enrolled_courses.php` uses `credentials: 'include'`. It expects
 `{"course_enrollment": [{"course_id": 1131, "code": "CSE 300", "name": "Software Engineering", "professor_id": 3001}]}`.
-The API supplies accepted enrollments sorted by `course_id`; the component
-preserves that order. An empty `course_enrollment` array shows the empty state,
+The API supplies accepted enrollments and courses owned by the authenticated
+professor, sorted by `course_id` without duplicates; the component preserves
+that order. Pending enrollments remain excluded. An empty `course_enrollment` array shows the empty state,
 and ordinary request failures show the load error. HTTP 401 clears the shared
 session and redirects protected Home to Login. A standalone component without
 an auth provider still shows the load error. The request has no body or user ID;
@@ -210,12 +212,12 @@ Join a Course opens a demo popup with a registration-code input. Register for
 Course displays a coming-soon message until the joining API is available.
 
 Links point to `/discussion_pages/:course_id` through HashRouter. The discussion
-list uses the shared responsive navigation and loads board information,
-posts, and author profiles. It rejects invalid or duplicate posts, hides board
-information when access is denied, and exposes moderation controls according to
-the signed-in user's role and ownership. PHP list/delete endpoints still need
-to be supplied. Settings opens the routed course settings page. The New Post
-link still targets its course's unimplemented `create_post.html` destination.
+screen uses shared responsive navigation and loads board information. Discussion
+posts are outside the current user stories, so the screen skips the unavailable
+posts API and shows a coming-soon message. The New Post link is hidden.
+The existing posts loader remains available for later integration. PHP list/delete
+endpoints and the post creation page still need to be supplied. Settings opens
+the routed course settings page, with access based on role and ownership.
 
 ### Discussion settings
 
@@ -261,10 +263,53 @@ succeeded. Existing PHP name-length checks count bytes, whereas frontend limits
 count characters. The current add-roster handler also cannot match accounts
 whose surname is SQL NULL; displaying those roster entries is supported.
 
-Professor/Admin views have a disabled **Create Discussion Page** button on the
-discussion overview. Course creation is outside this task. The course
-list API currently returns accepted enrollments only; the backend still needs
-to include courses a professor owns for the teacher overview to list them.
+Professor views have a **Create Course** link on the discussion overview.
+Owned courses appear in this list without enrolling the professor as a student.
+
+### Discussion board creation
+
+Discussion frontend code is grouped under `src/pages/discussion/`: `overview/`
+contains the course list shared with Home, `creation/` contains the Create Course
+form, `board/` contains the course discussion screen, and `settings/` contains
+course settings. Each folder keeps its API helper alongside the page.
+
+Open **Discussion → Create Course**, or `/#/discussion/create`. The form uses
+the shared authenticated profile from `get_user_info.php`. Only a `Professor`
+can see or submit it, including when opening the route directly. Signed-out
+users return to Login. The layout follows the supplied examples and uses the
+existing desktop sidebar and mobile bottom navigation.
+
+Course Name and Course Number are required. Course Description and the roster
+are optional. Course fields enforce the PHP limits of 45, 10, and 100 UTF-8
+bytes respectively (the same character counts for ASCII text). Each added
+student row requires a name and valid email, and duplicate emails are rejected
+without sending a request. Removing a row preserves the other students' values.
+
+`post_discussion_page.php` receives a credentialed POST with query parameters
+`name`, `code`, `professor_id`, and `description`. The professor ID comes from
+the authenticated profile; a blank description sends the literal string `null`.
+After a valid `Course created` response, remaining students are registered
+through credentialed POST queries to `post_roster.php` with that same
+`course_id`, `first_name`, `last_name`, and `email`. Full names split at the
+first space, preserving the remaining surname; a single name sends `last_name=null`
+according to the endpoint's parameter convention. This assumes a single-word
+first name; mismatches are shown as registration errors.
+
+Successful creation redirects to `/#/discussion_pages/<course_id>`, which loads
+`get_discussion_info.php`. The page displays course success, the number of
+confirmed registrations, and each failed student with the API error. Registration
+failure never triggers another course request. Inputs and submission are locked
+while processing to prevent duplicate requests. A lost or invalid successful
+creation response requires checking the course before creating again; when its
+ID is available, the error includes a link to its board.
+
+API errors, malformed JSON, and connection failures display readable messages.
+Failed discussion-post requests do not hide valid course details. These existing
+backend limitations remain: `post_roster.php` does not convert the `null` surname
+sentinel to SQL NULL for name matching, and an SMTP failure can append text to
+its JSON response. Such responses are reported as failures instead of claiming
+successful registration. Live database, session-cookie, and email behavior must
+be checked against the configured PHP server.
 
 ### Connecting upcoming data later
 
@@ -314,6 +359,9 @@ Hash routes need no per-page HTML files or Apache rewrite updates; `.htaccess`
 is optional for those links. Plain discussion URLs use the fallback in
 `public/.htaccess` and normalize to the corresponding hash route. The server
 must allow this Apache configuration for those direct URLs to work.
+PHP files are separate from the Vite build. Deploy the updated
+`api/get_enrolled_courses.php` to the server's `api/` directory to apply the
+professor course visibility fix.
 To add a future page, create its component, add its `<Route>` in
 `src/App.jsx`, and add internal links.
 
