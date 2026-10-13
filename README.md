@@ -208,12 +208,16 @@ with Modify controls, and roster removal, invite regeneration, and course
 deletion require confirmation. Successful mutations refetch settings; course
 deletion returns to Home. Failed additions highlight the relevant input fields.
 
+Both enrolled and pending students are displayed; `is_enrolled: "False"` displays
+Pending. Student records normally belong inside `enrolled_students`; numeric-ID
+records beside that object are also supported for the published test fixtures.
+
 Requests use cookie authentication, without storing a token or adding an
-`auth_token` header. The existing `post_roster.php` and
-`delete_course_roster.php` handlers require POST query parameters, so the frontend
-follows those contracts rather than the checklist's proposed POST JSON / DELETE
-JSON requests. Parameters are `course_id`, `first_name`, `last_name`, and `email`
-for addition, and `course_id` / `user_id` for removal.
+`auth_token` header. `post_roster.php` uses POST query parameters: `course_id`,
+`first_name`, `last_name`, and `email`. Student removal sends DELETE JSON
+`{"course_id": 442, "user_id": 800}` to `delete_course_roster.php`. That PHP handler
+also accepts legacy POST query requests. Deploy the updated PHP handler together
+with the frontend so DELETE requests are accepted.
 
 The following endpoints are absent locally and need backend integration:
 
