@@ -24,9 +24,9 @@ if (session_status() === PHP_SESSION_NONE) {
 // -----------------------------------------------------------------------------
 // 2. REQUEST METHOD CHECK
 // -----------------------------------------------------------------------------
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+if ($_SERVER['REQUEST_METHOD'] !== 'DELETE') {
     http_response_code(405);
-    echo json_encode(["message" => htmlspecialchars("Method not allowed. Only POST requests are accepted.", ENT_QUOTES, 'UTF-8')]);
+    echo json_encode(["message" => htmlspecialchars("Method not allowed. Only DELETE requests are accepted.", ENT_QUOTES, 'UTF-8')]);
     exit();
 }
 
@@ -93,9 +93,16 @@ if ((strlen($rawUserID) > 10 && $rawUserID[0] != "-") || strlen($rawUserID) > 11
 // -----------------------------------------------------------------------------
 // 6. DATABASE CONNECTION
 // -----------------------------------------------------------------------------
-$dsn = "mysql:host=localhost:3306;dbname=cse442_2026_fall_team_t_db;charset=utf8mb4";
-$db_user = "db_username"; // NOTE: !!! CHANGE THIS WITH ENV VARIABLES !!!
-$db_pass = "db_password";
+$configFile = __DIR__ . '/db_config.php';
+if (file_exists($configFile)) {
+    require_once $configFile;
+}
+
+$host    =$dbHost ?? 'localhost';
+$dbname  =$dbName ?? 'cse442_2026_fall_team_t_db';
+$db_user =$dbUser ?? 'jianhuid';
+$db_pass =$dbPass ?? '50635573';
+$dsn     = "mysql:host=$host;dbname=$dbname;charset=utf8mb4";
 
 try {
     $pdo = new PDO($dsn, $db_user,$db_pass, [
