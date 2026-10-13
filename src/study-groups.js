@@ -1,19 +1,5 @@
-export const COURSES = [
-  { code: 'CSE115', name: 'Introduction to Computer Science I' },
-  { code: 'CSE116', name: 'Introduction to Computer Science II' },
-  { code: 'CSE191', name: 'Discrete Structures' },
-  { code: 'CSE220', name: 'Systems Programming' },
-  { code: 'CSE250', name: 'Data Structures' },
-  { code: 'CSE312', name: 'Web Applications' },
-  { code: 'CSE331', name: 'Algorithms and Complexity' },
-  { code: 'CSE341', name: 'Computer Organization' },
-  { code: 'CSE421', name: 'Introduction to Operating Systems' },
-  { code: 'CSE442', name: 'Software Engineering' },
-]
-
 export const EMPTY_GROUP = {
   group_name: '',
-  course_code: '',
   group_size: '5',
   description: '',
 }
@@ -29,10 +15,6 @@ export function validateGroup(form) {
     errors.group_name = 'Group name is required.'
   } else if (groupName.length > 100) {
     errors.group_name = 'Group name must be 100 characters or fewer.'
-  }
-
-  if (!form.course_code) {
-    errors.course_code = 'Please select a valid class.'
   }
 
   if (!Number.isInteger(groupSize) || groupSize < 2 || groupSize > 100) {
@@ -95,7 +77,6 @@ export async function createStudyGroup(form) {
   return {
     group_id: data.group_id,
     group_name: form.group_name.trim(),
-    course_code: form.course_code,
     group_size: Number(form.group_size),
     description: form.description.trim(),
   }

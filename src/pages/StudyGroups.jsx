@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import PageLayout from '../components/layout/PageLayout'
 import {
-  COURSES,
   EMPTY_GROUP,
   createStudyGroup,
   validateGroup,
@@ -121,39 +120,6 @@ function StudyGroups({ isAuthenticated = true, onLogout }) {
 
           <div>
             <label
-              htmlFor="course_code"
-              className="mb-1 block text-[12px] font-semibold"
-            >
-              Course
-            </label>
-
-            <select
-              id="course_code"
-              name="course_code"
-              value={form.course_code}
-              onChange={updateField}
-              className="w-full rounded-[6px] border border-[#bbb] px-3 py-2 text-[13px]"
-            >
-              <option value="">
-                Select a course
-              </option>
-
-              {COURSES.map((course) => (
-                <option key={course.code} value={course.code}>
-                  {course.code} — {course.name}
-                </option>
-              ))}
-            </select>
-
-            {errors.course_code && (
-              <p className="mt-1 text-[11px] text-red-700">
-                {errors.course_code}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <label
               htmlFor="group_size"
               className="mb-1 block text-[12px] font-semibold"
             >
@@ -243,10 +209,6 @@ function StudyGroups({ isAuthenticated = true, onLogout }) {
                 key={group.group_id}
                 className="rounded-[8px] border border-[#ddd] bg-white p-4"
               >
-                <span className="rounded-[5px] bg-[#eeeaff] px-2 py-1 text-[10px] font-semibold text-[#6246c5]">
-                  {group.course_code}
-                </span>
-
                 <h3 className="mt-3 mb-1 text-[15px]">
                   {group.group_name}
                 </h3>
