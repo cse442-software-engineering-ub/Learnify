@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { checkResetToken, resetPassword, validateResetPassword } from '../../password-reset-api'
 import PasswordRecoveryLayout, { recoveryButtonClassName, recoveryErrorClassName, recoveryInputClassName } from './PasswordRecoveryLayout'
 
@@ -69,11 +69,7 @@ function ResetPasswordForm({ token }) {
     }
   }
 
-  if (status === 'success') return (
-    <PasswordRecoveryLayout title="Password Updated!" description="Your password has been reset successfully. Sign in with your new password.">
-      <Link to="/login?password-reset=success" replace className={`${recoveryButtonClassName} block text-center no-underline`}>Back to Login</Link>
-    </PasswordRecoveryLayout>
-  )
+  if (status === 'success') return <Navigate to="/login?password-reset=success" replace />
 
   if (status === 'invalid') return (
     <PasswordRecoveryLayout title="Reset Link Invalid" description="This link is invalid or has already been used. Request a new reset link to continue.">

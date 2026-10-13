@@ -149,10 +149,11 @@ Email validation runs on blur and submit. Invalid addresses display
 focused. Empty addresses display **Email address is required.** Valid edits clear
 the error and red styling. Invalid and empty addresses cannot submit a request.
 
-Emailed `reset-password?reset-token=...` links normalize to the corresponding hash
-route before React starts; plain links require the existing Apache fallback in
+New reset emails link directly to `/#/reset-password?reset-token=...`, matching
+the app's hash routes. Older plain `reset-password?reset-token=...` links still
+normalize before React starts and require the existing Apache fallback in
 `public/.htaccess`. The reset form checks the token, requires matching password
-confirmation, and returns to Login with a success notice. Vite serves the
+confirmation, and redirects automatically to Login with a success notice. Vite serves the
 frontend only; real emails and password updates require the configured PHP API,
 database, and SMTP service.
 
