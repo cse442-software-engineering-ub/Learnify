@@ -138,8 +138,16 @@ try {
 // 7. VERIFY AUTHENTICATION & AUTHORIZATION
 // -----------------------------------------------------------------------------
 
-// Test 7: No auth token
 $auth_token = $_COOKIE["auth_token"];
+if (!$auth_token) {
+    //$auth_token = $_SERVER('HTTP_AUTH_TOKEN');
+    foreach (getallheaders() as $name => $value) {
+        if ($name == 'auth_token') {
+            $auth_token = $value;
+        }
+    }
+}
+
 //echo "Auth token: " . $_COOKIE["auth_token"];
 $stmt =$pdo->prepare("SELECT * FROM `user` WHERE auth_token = :auth_token");
 
