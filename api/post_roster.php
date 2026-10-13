@@ -178,9 +178,16 @@ if (strlen($rawEmail) > 254) {
 // -----------------------------------------------------------------------------
 // 6. DATABASE CONNECTION
 // -----------------------------------------------------------------------------
-$dsn = "mysql:host=localhost:3306;dbname=cse442_2026_fall_team_t_db;charset=utf8mb4";
-$db_user = "db_username"; // NOTE: !!! CHANGE THIS WITH ENV VARIABLES !!!
-$db_pass = "db_password";
+$configFile = __DIR__ . '/db_config.php';
+if (file_exists($configFile)) {
+    require_once $configFile;
+}
+
+$host    =$dbHost ?? 'localhost';
+$dbname  =$dbName ?? 'cse442_2026_fall_team_t_db';
+$db_user =$dbUser ?? 'jianhuid';
+$db_pass =$dbPass ?? '50635573';
+$dsn     = "mysql:host=$host;dbname=$dbname;charset=utf8mb4";
 
 try {
     $pdo = new PDO($dsn, $db_user,$db_pass, [
@@ -343,18 +350,18 @@ if ($success) {
     $mail->SMTPAuth = true;
 
     //Username to use for SMTP authentication - use full email address for gmail
-    $mail->Username = '<CHANGE EMAIL>'; // Robin's personal email
+    $mail->Username = 'sitelearnify@gmail.com'; 
 
     //Password to use for SMTP authentication
     //For Gmail accounts with 2-Step Verification enabled, use an app password:
     //https://support.google.com/accounts/answer/185833
-    $mail->Password = '<CHANGE PASSWORD>'; // Robin has this. Need to add to env variables
+    $mail->Password = 'psqa nuzm dpbv ikla'; // Need to add to env variables
 
     //Set who the message is to be sent from
     //Note that with gmail you can only use your account address (same as `Username`)
     //or predefined aliases that you have configured within your account.
     //Do not use user-submitted addresses in here
-    $mail->setFrom('<CHANGE EMAIL>', 'Robin Gallagher');
+    $mail->setFrom('sitelearnify@gmail.com', 'Learnify');
 
     //Set who the message is to be sent to
     if ($rawLastName) {
@@ -383,7 +390,7 @@ if ($success) {
     }
 
     //Replace the plain text body with one created manually
-    $mail->Body = 'Hi ' . $user_info['first_name'] . ',<br><br>Your professor has invited you to their discussion page on Learnify! You can join using the invite code below.<br><br><div style="text-align: center;">
+    $mail->Body = 'Hi ' . $user_info['first_name'] . ',<br><br>Your professor has invited you to their discussion page on Learnify! You can <a href="https://aptitude.cse.buffalo.edu/CSE442/2026-Fall/cse-442t/#/join-course">join</a> using the invite code below.<br><br><div style="text-align: center;">
 <b>Invite code: </b>' . $invite_code . '</div>';
 
     //send the message, check for errors
