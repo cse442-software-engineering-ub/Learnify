@@ -46,8 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'PATCH') {
 
 $input = $_GET;
 
-$rawFirstName = $input['first_name'] ?? null;
-$rawLastName = $input['last_name'] ?? null;
+$rawEmail = $input['email'] ?? null;
 
 // $xsrfToken = $_SERVER['HTTP_X_XSRF_TOKEN'] ?? $input['csrf_token'] ?? null;
 
@@ -129,7 +128,7 @@ if (!$auth_token) {
 
 $stmt =$pdo->prepare("SELECT * FROM `user` WHERE auth_token = :auth_token");
 
-$found = $stmt->execute([':auth_token' =>$auth_token]);
+$found = $stmt->execute([':auth_token' => $auth_token]);
 $user = $stmt->fetch();
 
 if ($user == null) { // User not authenticated
@@ -143,11 +142,12 @@ if ($user == null) { // User not authenticated
 // -----------------------------------------------------------------------------
 
 // Check if someone else has used this email
+
 $stmt =$pdo->prepare("SELECT * FROM `user` WHERE email = :email");
 $found = $stmt->execute([':email' => $rawEmail]);
-$user = $stmt->fetch();
+$other_user = $stmt->fetch();
 
-if ($user) {
+if ($other_user) {
     http_response_code(400);
     echo json_encode(["error" => "Email already in use"]);
     exit();
@@ -155,6 +155,9 @@ if ($user) {
 
 else {
     http_response_code(200);
+    $stmt =$pdo->prepare("UPDATE `user` SET email = :email WHERE auth_token = :auth_token");
+    $updated = $stmt->execute([':email' => $rawEmail, 'auth_token' => $auth_token]);
+
     echo json_encode([
         "previous_email" => $user['email'],
         "email" => $rawEmail
