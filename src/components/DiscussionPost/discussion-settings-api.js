@@ -140,7 +140,9 @@ function parseRoster(data) {
   if (!students || typeof students !== 'object' || Array.isArray(students)) throw requestError(INVALID_ROSTER_ERROR);
   const roster = [];
   const seenIds = new Set();
-  for (const [key, student] of Object.entries(students)) {
+  // Some roster responses place additional student-ID records beside the wrapper.
+  const entries = [...Object.entries(students), ...Object.entries(data).filter(([key]) => /^\d+$/.test(key))];
+  for (const [key, student] of entries) {
     const id = positiveInteger(key);
     const enrolled = enrollmentBoolean(student?.is_enrolled);
     const invite = inviteInteger(student?.invite_code);
@@ -208,7 +210,7 @@ export async function addCourseStudent({ courseId, student, baseUrl = '/', signa
 export async function removeCourseStudent({ courseId, userId, baseUrl = '/', signal } = {}) {
   const id = requireCourseId(courseId);
   const studentId = requireUserId(userId);
-  return readResponse(apiUrl(baseUrl, 'delete_course_roster.php', { course_id: id, user_id: studentId }), { method: 'POST', credentials: 'include', signal }, 'Error: Failed to remove student', true);
+  return readResponse(apiUrl(baseUrl, 'delete_course_roster.php'), jsonOptions('DELETE', { course_id: id, user_id: studentId }, signal), 'Error: Failed to remove student', true);
 }
 
 export async function regenerateCourseInvite({ courseId, userId, baseUrl = '/', signal } = {}) {
