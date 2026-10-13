@@ -11,6 +11,7 @@ import DiscussionList from './components/DiscussionPost/discussion_list'
 import DiscussionPages from './pages/home/discussion-pages/DiscussionPages'
 import PageLayout from './components/layout/PageLayout'
 import DiscussionSettings from './components/DiscussionPost/DiscussionSettings'
+import AccountSettings from './pages/AccountSettings'
 
 
 function App() {
@@ -23,6 +24,7 @@ function App() {
           <Route path="/signup" element={<Signup />} />
           <Route path="/login" element={<Login />} />
           <Route path="/study-groups" element={<RequireAuth><StudyGroups /></RequireAuth>} />
+          <Route path="/settings" element={<RequireAuth><AccountSettings /></RequireAuth>} />
           <Route path="/study-groups/create" element={<RequireAuth><StudyGroups /></RequireAuth>} />
           <Route path="/discussion" element={<RequireAuth><PageLayout><DiscussionPages fullPage /></PageLayout></RequireAuth>} />
           <Route path="/discussion_pages/:courseId" element={<RequireAuth><DiscussionList /></RequireAuth>} />
