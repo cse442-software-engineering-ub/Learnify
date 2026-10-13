@@ -193,7 +193,7 @@ else {
     http_response_code(200);
     echo json_encode([
         "previous_first_name" => $user_info['first_name'],
-        "previous_last_name" => $user_info['first_name'],
+        "previous_last_name" => $user_info['last_name'],
         "first_name" => $rawFirstName,
         "last_name" => $rawLastName
         ]);
