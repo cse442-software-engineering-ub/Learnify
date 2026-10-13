@@ -1,4 +1,5 @@
-import Navbar from '../components/navbar/Navbar'
+import { Link } from 'react-router-dom'
+import Navbar from '../../components/layout/navbar/Navbar'
 import './LandingPage.css'
 
 const features = [
@@ -7,7 +8,7 @@ const features = [
     title: 'Start The Semester Off Strong',
     subtitle: 'Upload tests, classes, assignments, and everyday tasks to stay organized',
     description: 'Easy schedule and task upload to keep track of all your work, tests, and chores throughout the semester.',
-    image: '/images/feature_sample.png',
+    image: `${import.meta.env.BASE_URL}images/feature_sample.png`,
     imageAlt: 'Learnify weekly schedule with classes, assignments, and study time',
     imageWidth: 985,
     imageHeight: 750,
@@ -17,7 +18,7 @@ const features = [
     title: 'Stay On Track',
     subtitle: 'Upload Your Notes In One Place And Stay On Top Of Your Classes',
     description: 'Scan and upload your notes to stay organized and have all of them in one place. You can also share notes with peers to help each other out and study together.',
-    image: '/images/stock image 1.png',
+    image: `${import.meta.env.BASE_URL}images/stock image 1.png`,
     imageAlt: 'Student studying with her notes and laptop in a library',
     imageWidth: 500,
     imageHeight: 333,
@@ -27,7 +28,7 @@ const features = [
     title: 'Small Habits. Big Results',
     subtitle: 'Quiz yourself using your own material to study and practice for exams.',
     description: 'Create quizzes to test yourself using your own material, along with the ability to edit them to your own liking.',
-    image: '/images/image 1.png',
+    image: `${import.meta.env.BASE_URL}images/image 1.png`,
     imageAlt: 'Quizzical baby with a question mark above his head',
     imageWidth: 500,
     imageHeight: 333,
@@ -48,7 +49,7 @@ function LandingPage({ signupHref = '/signup' }) {
             that works for you, stay on top of everyday tasks, and turn your own
             notes into practice for your next exam.
           </p>
-          <a className="landing-signup" href={signupHref}>Sign Up</a>
+          <Link className="landing-signup" to={signupHref}>Sign Up</Link>
         </section>
 
         <section id="about" className="landing-features" aria-label="What you can do with Learnify">
@@ -59,7 +60,7 @@ function LandingPage({ signupHref = '/signup' }) {
                 <h3>{feature.subtitle}</h3>
                 <p>{feature.description}</p>
                 {feature.showSignup && (
-                  <a className="landing-signup" href={signupHref}>Sign Up</a>
+                  <Link className="landing-signup" to={signupHref}>Sign Up</Link>
                 )}
               </div>
               <img

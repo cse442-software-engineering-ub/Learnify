@@ -35,20 +35,20 @@ if (!$authToken && (isset($headers['Cookie']) || isset($headers['cookie']))) {
 
 if (!$authToken || trim($authToken) === '') {
     http_response_code(401);
-    echo json_encode(["error" => "Unauthorized access. Missing auth_token in headers or cookies."]);
+    echo json_encode(["error" => "Unauthorized access. Missing auth_token in headers."]);
     exit();
 }
 
 // -----------------------------------------------------------------------------
 // 3. DATABASE CONNECTION & RETRIEVAL
 // -----------------------------------------------------------------------------
-//$host    = 'localhost';$dbname  = 'cse442_2026_fall_team_t_db';
-//$db_user = 'jianhuid';$db_pass = '50635573';
+$host    = 'localhost';$dbname  = 'cse442_2026_fall_team_t_db';
+$db_user = 'jianhuid';$db_pass = '50635573';
 
-$host    = '127.0.0.1'; // or 'localhost'
-$dbname  = 'cse442_2026_fall_team_t_db'; // Ensure this database exists in phpMyAdmin
-$db_user = 'root';      // Default XAMPP MySQL user
-$db_pass = '';
+//$host    = '127.0.0.1'; // or 'localhost'
+//$dbname  = 'cse442_2026_fall_team_t_db'; // Ensure this database exists in phpMyAdmin
+//$db_user = 'root';      // Default XAMPP MySQL user
+//$db_pass = '';
 
 try {
     $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $db_user,$db_pass, [

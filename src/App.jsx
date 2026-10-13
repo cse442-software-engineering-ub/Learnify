@@ -1,20 +1,39 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
-import Home from './pages/Home'
-import LandingPage from './pages/LandingPage'
+import { HashRouter, Route, Routes } from 'react-router-dom'
+import Signup from './Signup'
+import Login from './Login'
+import Home from './pages/home/Home'
+import LandingPage from './pages/landing-page/LandingPage'
 import StudyGroups from './pages/StudyGroups'
 import TestPage from './test/TestPage'
+import TestPage2 from './test/TestPage2'
+import { AuthProvider, RequireAuth } from './AuthContext'
+import DiscussionList from './components/DiscussionPost/discussion_list'
+import DiscussionPages from './pages/home/discussion-pages/DiscussionPages'
+import PageLayout from './components/layout/PageLayout'
+import DiscussionSettings from './components/DiscussionPost/DiscussionSettings'
+
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/home" element={<Home />} />
-        <Route path="/study-groups" element={<StudyGroups />} />
-        <Route path="/study-groups/create" element={<StudyGroups />} />
-        <Route path="/test" element={<TestPage />} />
-      </Routes>
-    </BrowserRouter>
+    <HashRouter>
+      <AuthProvider>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/home" element={<RequireAuth><Home /></RequireAuth>} />
+          <Route path="/signup" element={<Signup />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/study-groups" element={<RequireAuth><StudyGroups /></RequireAuth>} />
+          <Route path="/study-groups/create" element={<RequireAuth><StudyGroups /></RequireAuth>} />
+          <Route path="/discussion" element={<RequireAuth><PageLayout><DiscussionPages fullPage /></PageLayout></RequireAuth>} />
+          <Route path="/discussion_pages/:courseId" element={<RequireAuth><DiscussionList /></RequireAuth>} />
+          <Route path="/discussion_posts/:courseId" element={<RequireAuth><DiscussionList /></RequireAuth>} />
+          <Route path="/discussion_pages/:courseId/settings.html" element={<RequireAuth><DiscussionSettings /></RequireAuth>} />
+          <Route path="/discussion_posts/:courseId/settings.html" element={<RequireAuth><DiscussionSettings /></RequireAuth>} />
+          <Route path="/test" element={<TestPage />} />
+          <Route path="/test2" element={<TestPage2 />} />
+        </Routes>
+      </AuthProvider>
+    </HashRouter>
   )
 }
 

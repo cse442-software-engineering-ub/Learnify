@@ -48,13 +48,13 @@ if ($rememberMe === null) {
 // -----------------------------------------------------------------------------
 // 4. INPUT VALIDATION
 // -----------------------------------------------------------------------------
-if ($rawEmail === null || trim($rawEmail) === '') {
+if ($rawEmail === null ||  trim($rawEmail) === '') {
     http_response_code(400);
     echo json_encode(["message" => "An email must be provided."]);
     exit();
 }
 
-if ($rawPassword === null || trim($rawPassword) === '') {
+if ($rawPassword === null ||  trim($rawPassword) === '') {
     http_response_code(400);
     echo json_encode(["message" => "A password must be provided."]);
     exit();
