@@ -96,11 +96,11 @@ export function AuthProvider({ children, profileApiUrl = userInfoApiUrl, logoutA
     }
   }, [cancelProfileRequest, refreshSession])
 
-  const login = useCallback(async ({ apiUrl = loginApiUrl, email, password, signal }) => {
+  const login = useCallback(async ({ apiUrl = loginApiUrl, email, password, rememberMe = false, signal }) => {
     if (authRequestPendingRef.current) throw new Error('Please wait for the current account request to finish.')
     authRequestPendingRef.current = true
     try {
-      await logIn({ apiUrl, email, password, signal })
+      await logIn({ apiUrl, email, password, rememberMe, signal })
       if (mountedRef.current && !signal?.aborted) {
         cancelProfileRequest()
         setSession({ user: null, isAuthenticated: true, isCheckingAuth: false, sessionError: null })
