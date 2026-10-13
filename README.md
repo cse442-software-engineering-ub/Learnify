@@ -34,6 +34,8 @@ Press **Ctrl+C** in the terminal to stop the server.
 The app opens the **landing page** at `/`. The available routes are:
 
 - `/`: Landing page.
+- `/forgot-password`: Request a password reset email.
+- `/reset-password?reset-token=...`: Choose a new password using an emailed link.
 - `/home`: Home dashboard.
 - `/discussion`: All enrolled discussion boards, reached from the Discussion sidebar button.
 - `/discussion_pages/:courseId`: Discussion post list (also accepts `/discussion_posts/:courseId`).
@@ -131,6 +133,28 @@ need routes and components.
 API and database are available. Protected pages also require a working profile
 API to check the login session. Discussion pages show a load error until their
 API is available.
+
+### Password recovery
+
+Login's **Forgot password?** link opens `/#/forgot-password`. Recovery pages live
+in `src/pages/password-recovery/` and reuse the shared Navbar and account-page
+styles. `src/password-reset-api.js` connects them to the existing PHP endpoints:
+
+- `forgot_password.php`: POST with `email` in the query string.
+- `check_reset_token.php`: POST with `reset_token` in the query string.
+- `reset_password.php`: POST JSON with `reset_token` and `password`.
+
+Email validation runs on blur and submit. Invalid addresses display
+**Please enter a valid email address.** with a red input border, including while
+focused. Empty addresses display **Email address is required.** Valid edits clear
+the error and red styling. Invalid and empty addresses cannot submit a request.
+
+Emailed `reset-password?reset-token=...` links normalize to the corresponding hash
+route before React starts; plain links require the existing Apache fallback in
+`public/.htaccess`. The reset form checks the token, requires matching password
+confirmation, and returns to Login with a success notice. Vite serves the
+frontend only; real emails and password updates require the configured PHP API,
+database, and SMTP service.
 
 ### Recent notes data
 

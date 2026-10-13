@@ -4,6 +4,8 @@ import Login from './Login'
 import Home from './pages/home/Home'
 import LandingPage from './pages/landing-page/LandingPage'
 import StudyGroups from './pages/StudyGroups'
+import ForgotPassword from './pages/password-recovery/ForgotPassword'
+import ResetPassword from './pages/password-recovery/ResetPassword'
 import TestPage from './test/TestPage'
 import TestPage2 from './test/TestPage2'
 import { AuthProvider, RequireAuth } from './AuthContext'
@@ -23,6 +25,8 @@ function App() {
           <Route path="/home" element={<RequireAuth><Home /></RequireAuth>} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/study-groups" element={<RequireAuth><StudyGroups /></RequireAuth>} />
           <Route path="/settings" element={<RequireAuth><AccountSettings /></RequireAuth>} />
           <Route path="/study-groups/create" element={<RequireAuth><StudyGroups /></RequireAuth>} />

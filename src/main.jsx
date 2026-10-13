@@ -3,12 +3,14 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 
-// Accept direct discussion URLs alongside existing hash links.
+// Accept emailed reset links and direct discussion URLs alongside hash links.
 const baseUrl = import.meta.env.BASE_URL
 const directPath = window.location.pathname.startsWith(baseUrl)
   ? window.location.pathname.slice(baseUrl.length)
   : ''
-if (!window.location.hash && /^discussion_(pages|posts)\/\d+(?:\/settings\.html)?\/?$/.test(directPath)) {
+if (!window.location.hash && /^(forgot-password|reset-password)\/?$/.test(directPath)) {
+  window.history.replaceState(null, '', `${baseUrl}#/${directPath.replace(/\/$/, '')}${window.location.search}`)
+} else if (!window.location.hash && /^discussion_(pages|posts)\/\d+(?:\/settings\.html)?\/?$/.test(directPath)) {
   window.history.replaceState(null, '', `${baseUrl}${window.location.search}#/${directPath}`)
 }
 

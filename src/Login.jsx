@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import Navbar from './components/layout/navbar/Navbar'
 import { logIn } from './login-api'
 import { useAuth } from './AuthContext'
@@ -38,6 +38,7 @@ function LockIcon() {
 function Login() {
   const auth = useAuth()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const requestRef = useRef(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState('')
@@ -79,6 +80,8 @@ function Login() {
           <h1 id="login-heading" className="m-0 mb-[6px] text-center text-[30px] leading-[1.15] font-bold tracking-[-0.5px] text-inherit [font-family:inherit] min-[601px]:text-[34px]">Login</h1>
           <p className="m-0 mb-[24px] text-center text-[13px] leading-[1.4] text-[#444]">Sign in to your study space.</p>
 
+          {searchParams.get('password-reset') === 'success' && <p role="status" className="m-0 mb-[18px] text-[13px] leading-[1.4] text-[#166534]">Your password has been reset. Sign in with your new password.</p>}
+
           <form className="m-0 w-full" onSubmit={handleSubmit} onChange={() => setError('')} aria-busy={isSubmitting}>
             <div className="mb-[18px] w-full">
               <label htmlFor="email" className={`${fieldLabelClassName} mb-[6px]`}>Email:</label>
@@ -102,9 +105,9 @@ function Login() {
             <div className="mb-[18px] w-full">
               <div className="mb-[6px] flex flex-wrap items-baseline justify-between gap-x-[12px] gap-y-[4px]">
                 <label htmlFor="password" className={`${fieldLabelClassName} m-0`}>Password:</label>
-                <a href="#forgot-password" className="text-[12px] text-[#4f57ff]">
+                <Link to="/forgot-password" className="text-[12px] text-[#4f57ff]">
                   Forgot password?
-                </a>
+                </Link>
               </div>
 
               <div className="relative w-full">
