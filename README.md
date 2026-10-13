@@ -104,6 +104,11 @@ Navbar to read the context instead of forcing a default authentication value.
 Home and Study Group routes wait for the initial session check and redirect
 signed-out users to `/login`.
 
+Login's **Remember me** checkbox is unchecked by default. Checked logins send
+`remember_me: true` to `login.php`, which keeps the HttpOnly authentication cookie
+for 30 days. Unchecked logins use a session cookie. The checkbox is disabled
+while login is pending, and passwords and tokens are not saved in browser storage.
+
 The profile is checked when the app regains focus, becomes visible, and every
 30 seconds while visible. A profile HTTP 401 clears the shared session; other
 request failures retain an already authenticated session. These checks keep the

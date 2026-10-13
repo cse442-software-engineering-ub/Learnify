@@ -1,13 +1,13 @@
 const INVALID_RESPONSE_MESSAGE = 'The login service returned an invalid response. Please try again.';
 
-export async function logIn({ apiUrl, email, password, signal }) {
+export async function logIn({ apiUrl, email, password, rememberMe = false, signal }) {
   let response;
   try {
     response = await fetch(apiUrl, {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email.trim(), password }),
+      body: JSON.stringify({ email: email.trim(), password, remember_me: rememberMe }),
       signal,
     });
   } catch (error) {

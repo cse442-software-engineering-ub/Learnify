@@ -60,6 +60,7 @@ function Login() {
         apiUrl: loginApiUrl,
         email: formData.get('email'),
         password: formData.get('password'),
+        rememberMe: formData.get('rememberMe') === 'on',
         signal: controller.signal,
       })
       if (!controller.signal.aborted) navigate('/home', { replace: true })
@@ -125,6 +126,17 @@ function Login() {
                 />
               </div>
             </div>
+
+            <label htmlFor="remember-me" className="mb-[18px] flex w-fit cursor-pointer items-center gap-[8px] text-[14px] leading-[1.4] text-[#333] has-disabled:cursor-wait has-disabled:opacity-65">
+              <input
+                id="remember-me"
+                name="rememberMe"
+                type="checkbox"
+                disabled={isSubmitting}
+                className="size-[16px] shrink-0 cursor-pointer accent-[#6266f1] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6266f1] disabled:cursor-wait"
+              />
+              Remember me
+            </label>
 
             <div className="w-full">
               {error && <p className="m-0 mb-[12px] text-[13px] leading-[1.4] text-[#b42318]" role="alert">{error}</p>}
