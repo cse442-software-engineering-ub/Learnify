@@ -86,6 +86,7 @@ export default function DiscussionPageCreation() {
           courseCreation: {
             courseId: result.courseId,
             registeredCount: result.registrations.filter((registration) => registration.success).length,
+            successes: result.registrations.filter((registration) => registration.success).map(({ student }) => ({ name: student.name, email: student.email })),
             failures: result.registrations.filter((registration) => !registration.success).map(({ student, error }) => ({ name: student.name, email: student.email, error })),
           },
         },

@@ -28,6 +28,7 @@ export default function DiscussionList() {
   const [actionError, setActionError] = useState(null)
   const creation = location.state?.courseCreation
   const courseCreation = creation && Number(creation.courseId) === Number(courseId) ? creation : null
+  const registrationSuccesses = Array.isArray(courseCreation?.successes) ? courseCreation.successes : []
   const registrationFailures = Array.isArray(courseCreation?.failures) ? courseCreation.failures : []
   const registeredCount = Number.isSafeInteger(courseCreation?.registeredCount) && courseCreation.registeredCount >= 0 ? courseCreation.registeredCount : 0
 
@@ -88,6 +89,15 @@ export default function DiscussionList() {
         <div className="mb-5 rounded-lg bg-[#6047b7] p-4 text-[13px] leading-relaxed text-white shadow-sm">
           <p role="status" className="m-0 font-semibold">Course created successfully.</p>
           {registeredCount > 0 && <p className="mt-1">{registeredCount} {registeredCount === 1 ? 'student was' : 'students were'} registered successfully.</p>}
+          {registrationSuccesses.length > 0 && (
+            <ul aria-label="Successfully registered students" className="mt-2 list-disc space-y-1 pl-5">
+              {registrationSuccesses.map((student, index) => (
+                <li key={`${student.email}-${index}`} className="wrap-anywhere">
+                  {student.name || student.email || 'Student'}{student.name && student.email ? ` (${student.email})` : ''}
+                </li>
+              ))}
+            </ul>
+          )}
           {registrationFailures.length > 0 && (
             <div role="alert" className="mt-3 rounded-md border border-red-200 bg-red-50 p-3 text-red-800">
               <p className="m-0 font-semibold">{registrationFailures.length} {registrationFailures.length === 1 ? 'student could' : 'students could'} not be registered:</p>
