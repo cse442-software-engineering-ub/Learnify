@@ -107,13 +107,6 @@ try {
         exit();
     }
 
-    // Unverified Account Check (auth_token IS NULL or empty)
-    if ($user['auth_token'] === null || trim($user['auth_token']) === '') {
-        http_response_code(403);
-        echo json_encode(["message" => "Your email has not been verified. Please verify your email before logging in."]);
-        exit();
-    }
-
     // Generate Token and Update User
     $authToken = hash('sha256', random_bytes(32));
 
