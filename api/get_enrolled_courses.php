@@ -85,7 +85,7 @@ try {
 // 4. VERIFY AUTHENTICATED USER
 // -----------------------------------------------------------------------------
 try {
-    $authStmt =$pdo->prepare("SELECT user_id FROM `user` WHERE auth_token = :token");
+    $authStmt =$pdo->prepare("SELECT user_id, role FROM `user` WHERE auth_token = :token");
     $authStmt->execute([':token' =>$authToken]);
     $authenticatedUser =$authStmt->fetch(PDO::FETCH_ASSOC);
 
@@ -99,7 +99,7 @@ try {
     $userId = (int)$authenticatedUser['user_id'];
 
     // -------------------------------------------------------------------------
-    // 5. FETCH ENROLLED COURSES (ce.is_enrolled = 1 ONLY)
+    // 5. FETCH ACCEPTED ENROLLMENTS AND THE PROFESSOR'S OWN COURSES
     // -------------------------------------------------------------------------
     $coursesStmt =$pdo->prepare("
         SELECT 
@@ -107,12 +107,22 @@ try {
             c.name,
             c.code,
             c.professor_id
-        FROM `course_enrollment` ce
-        JOIN `course` c ON ce.course_id = c.course_id
-        WHERE ce.user_id = :user_id AND ce.is_enrolled = 1
+        FROM `course` c
+        WHERE (:is_professor = 1 AND c.professor_id = :professor_id)
+            OR EXISTS (
+                SELECT 1
+                FROM `course_enrollment` ce
+                WHERE ce.course_id = c.course_id
+                    AND ce.user_id = :user_id
+                    AND ce.is_enrolled = 1
+            )
         ORDER BY c.course_id ASC
     ");
-    $coursesStmt->execute([':user_id' =>$userId]);
+    $coursesStmt->execute([
+        ':is_professor' => $authenticatedUser['role'] === 'Professor' ? 1 : 0,
+        ':professor_id' => $userId,
+        ':user_id' => $userId
+    ]);
     $rawCourses =$coursesStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
     $formattedCourses = [];
