@@ -16,6 +16,8 @@ function AccountSettings() {
 
   const [errors, setErrors] = useState({})
   const [message, setMessage] = useState('')
+  const [requestError, setRequestError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
     if (!user) return
@@ -41,6 +43,7 @@ function AccountSettings() {
     }))
 
     setMessage('')
+    setRequestError('')
   }
 
   function validateForm() {
@@ -67,18 +70,87 @@ function AccountSettings() {
     return newErrors
   }
 
-  function handleSubmit(event) {
+  async function parseResponse(response) {
+    let data = {}
+
+    try {
+      data = await response.json()
+    } catch {
+      throw new Error('The account service returned an invalid response.')
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        data.Error ||
+        data.error ||
+        'Unable to update account information.'
+      )
+    }
+
+    return data
+  }
+
+  async function updateEmail() {
+    const params = new URLSearchParams({
+      email: form.email.trim(),
+    })
+
+    const response = await fetch(
+      `/api/patch_email.php?${params.toString()}`,
+      {
+        method: 'PATCH',
+        credentials: 'include',
+      }
+    )
+
+    return parseResponse(response)
+  }
+
+  async function updatePersonalInformation() {
+    const params = new URLSearchParams({
+      first_name: form.first_name.trim(),
+      last_name: form.last_name.trim(),
+    })
+
+    const response = await fetch(
+      `/api/patch_personal_information.php?${params.toString()}`,
+      {
+        method: 'PATCH',
+        credentials: 'include',
+      }
+    )
+
+    return parseResponse(response)
+  }
+
+  async function handleSubmit(event) {
     event.preventDefault()
+
+    if (submitting) return
 
     const validationErrors = validateForm()
     setErrors(validationErrors)
 
     if (Object.keys(validationErrors).length > 0) {
       setMessage('')
+      setRequestError('')
       return
     }
 
-    setMessage('Account information is ready to be saved.')
+    setSubmitting(true)
+    setMessage('')
+    setRequestError('')
+
+    try {
+      await updateEmail()
+      await updatePersonalInformation()
+
+      setMessage('Account information updated successfully.')
+    } catch (error) {
+      setRequestError(error.message)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   function handleCancel() {
@@ -91,6 +163,7 @@ function AccountSettings() {
 
     setErrors({})
     setMessage('')
+    setRequestError('')
   }
 
   return (
@@ -250,6 +323,15 @@ function AccountSettings() {
           Your updated details will appear across your Learnify account after saving.
         </div>
 
+        {requestError && (
+          <p
+            role="alert"
+            className="mt-4 rounded-[6px] bg-red-50 p-3 text-[12px] text-red-700"
+          >
+            {requestError}
+          </p>
+        )}
+
         {message && (
           <p
             role="status"
@@ -263,16 +345,18 @@ function AccountSettings() {
           <button
             type="button"
             onClick={handleCancel}
-            className="rounded-[6px] border border-[#ccc] bg-white px-5 py-2 text-[12px] font-semibold text-[#555]"
+            disabled={submitting}
+            className="rounded-[6px] border border-[#ccc] bg-white px-5 py-2 text-[12px] font-semibold text-[#555] disabled:opacity-60"
           >
             Cancel
           </button>
 
           <button
             type="submit"
-            className="rounded-[6px] border-0 bg-[#6246c5] px-5 py-2 text-[12px] font-semibold text-white"
+            disabled={submitting}
+            className="rounded-[6px] border-0 bg-[#6246c5] px-5 py-2 text-[12px] font-semibold text-white disabled:opacity-60"
           >
-            Save Changes
+            {submitting ? 'Saving…' : 'Save Changes'}
           </button>
         </div>
       </form>
