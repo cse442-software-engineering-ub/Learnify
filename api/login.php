@@ -44,6 +44,7 @@ if ($rememberMe === null) {
     $rememberMe = ($rawRememberMe === '1' || $rawRememberMe === 'true' ||$rawRememberMe === 'on');
 }
 
+// rename commit message
 // -----------------------------------------------------------------------------
 // 4. INPUT VALIDATION
 // -----------------------------------------------------------------------------
