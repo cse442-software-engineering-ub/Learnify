@@ -96,8 +96,11 @@ export function DiscussionPagesSection({
   const headingId = `${sectionId}-heading`
   const coursesId = `${sectionId}-courses`
   const joinDialogId = `${sectionId}-join-course`
-  const user = useAuth()?.user
-  const canCreate = user?.role === 'Professor' || user?.role === 'Admin'
+  const auth = useAuth()
+  const user = auth?.user
+  const isCheckingAuth = Boolean(auth?.isCheckingAuth)
+  const canCreate = !isCheckingAuth && user?.role === 'Professor'
+  const canJoin = !isCheckingAuth && user?.role === 'Student'
   const [isJoinOpen, setIsJoinOpen] = useState(false)
   const visibleCourses = fullPage || isExpanded ? courses : courses.slice(0, INITIAL_DISCUSSION_PAGE_COUNT)
   const Heading = fullPage ? 'h1' : 'h2'
@@ -106,18 +109,16 @@ export function DiscussionPagesSection({
     <section aria-labelledby={headingId} className={fullPage ? 'min-w-0' : 'min-w-0 rounded-[8px] bg-white p-0 min-[701px]:bg-[#f7f5ff] min-[701px]:p-[13px]'}>
       <div className={fullPage ? 'flex flex-wrap items-center justify-between gap-3' : 'block'}>
         <Heading id={headingId} className={fullPage ? 'm-0 text-[26px] leading-snug font-bold tracking-normal text-inherit' : 'm-0 text-[13px] text-inherit min-[701px]:text-[16px]'}>Discussion Boards</Heading>
-        {fullPage && (canCreate ? (
-          <button
-            type="button"
-            aria-label="Create Discussion Page"
-            title="Discussion page creation is coming soon."
-            disabled
-            className="inline-flex min-h-[32px] shrink-0 cursor-not-allowed items-center justify-center gap-1.5 rounded-[7px] bg-[#6047b7] px-2.5 py-1 text-[12px] leading-tight font-semibold text-white opacity-70"
+        {fullPage && canCreate && (
+          <Link
+            to="/discussion/create"
+            className="inline-flex min-h-[32px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[7px] bg-[#6047b7] px-2.5 py-1 text-[12px] leading-tight font-semibold text-white no-underline hover:bg-[#5037ad] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#684dc9]"
           >
             <span aria-hidden="true" className="text-[16px] leading-none">+</span>
-            Create Discussion Page
-          </button>
-        ) : (
+            Create Course
+          </Link>
+        )}
+        {fullPage && canJoin && (
           <button
             type="button"
             aria-haspopup="dialog"
@@ -129,7 +130,7 @@ export function DiscussionPagesSection({
             <span aria-hidden="true" className="text-[16px] leading-none">+</span>
             Join a Course
           </button>
-        ))}
+        )}
       </div>
       <p className={fullPage ? 'mt-2 mb-6 text-[13px] leading-relaxed text-[#777]' : 'm-0 mt-[4px] mb-[12px] text-[8px] text-[#777]'}>{fullPage ? 'Choose a course to open its discussion board.' : 'Your courses, close at hand.'}</p>
 
@@ -162,7 +163,7 @@ export function DiscussionPagesSection({
           )}
         </>
       )}
-      {fullPage && isJoinOpen && <JoinCourseDialog id={joinDialogId} onClose={() => setIsJoinOpen(false)} />}
+      {fullPage && canJoin && isJoinOpen && <JoinCourseDialog id={joinDialogId} onClose={() => setIsJoinOpen(false)} />}
     </section>
   )
 }

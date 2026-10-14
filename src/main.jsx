@@ -12,6 +12,8 @@ if (!window.location.hash && /^(forgot-password|reset-password)\/?$/.test(direct
   window.history.replaceState(null, '', `${baseUrl}#/${directPath.replace(/\/$/, '')}${window.location.search}`)
 } else if (!window.location.hash && /^discussion_(pages|posts)\/\d+(?:\/settings\.html)?\/?$/.test(directPath)) {
   window.history.replaceState(null, '', `${baseUrl}${window.location.search}#/${directPath}`)
+} else if (!window.location.hash && /^discussion\/create\/?$/.test(directPath)) {
+  window.history.replaceState(null, '', `${baseUrl}${window.location.search}#/discussion/create`)
 }
 
 createRoot(document.getElementById('root')).render(

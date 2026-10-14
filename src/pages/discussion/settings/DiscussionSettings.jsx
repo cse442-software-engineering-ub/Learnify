@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { useAuth } from '../../AuthContext'
-import PageLayout from '../layout/PageLayout'
+import { useAuth } from '../../../AuthContext'
+import PageLayout from '../../../components/layout/PageLayout'
 import {
   addCourseStudent,
   deleteDiscussionPage,

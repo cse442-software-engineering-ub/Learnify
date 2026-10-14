@@ -2,7 +2,7 @@ import Upcoming from './upcoming/Upcoming'
 import PageLayout from '../../components/layout/PageLayout'
 import QuickActions from './quick-actions/QuickActions'
 import RecentNotes from './recent-notes/RecentNotes'
-import DiscussionPages from './discussion-pages/DiscussionPages'
+import DiscussionPages from '../discussion/overview/DiscussionPages'
 import { getWelcomeText } from './welcome-text'
 import { useAuth } from '../../AuthContext'
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { useAuth } from '../../AuthContext'
-import PageLayout from '../layout/PageLayout'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useAuth } from '../../../AuthContext'
+import PageLayout from '../../../components/layout/PageLayout'
 import {
   DISCUSSION_EMPTY_MESSAGE,
   deleteDiscussionPost,
@@ -13,10 +13,11 @@ const baseUrl = import.meta.env.BASE_URL
 const controlClass = 'inline-flex min-h-[38px] shrink-0 cursor-pointer items-center justify-center rounded-md border px-3 py-2 text-[12px] no-underline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6246c5]'
 const buttonClass = `${controlClass} border-[#ddd8fa] bg-white text-[#6246c5] hover:bg-[#eeeaff]`
 const newPostClass = `${controlClass} border-[#6246c5] bg-[#6246c5] text-white hover:bg-[#5037ad]`
-const initialState = { courseInfo: null, posts: [], failedCount: 0, error: null, isLoading: true }
+const initialState = { courseInfo: null, posts: [], failedCount: 0, error: null, postsError: null, postsAvailable: false, isLoading: true }
 
 export default function DiscussionList() {
   const { courseId } = useParams()
+  const location = useLocation()
   const navigate = useNavigate()
   const auth = useAuth()
   const user = auth?.user
@@ -25,6 +26,11 @@ export default function DiscussionList() {
   const [reloadVersion, setReloadVersion] = useState(0)
   const [deletingPostId, setDeletingPostId] = useState(null)
   const [actionError, setActionError] = useState(null)
+  const creation = location.state?.courseCreation
+  const courseCreation = creation && Number(creation.courseId) === Number(courseId) ? creation : null
+  const registrationSuccesses = Array.isArray(courseCreation?.successes) ? courseCreation.successes : []
+  const registrationFailures = Array.isArray(courseCreation?.failures) ? courseCreation.failures : []
+  const registeredCount = Number.isSafeInteger(courseCreation?.registeredCount) && courseCreation.registeredCount >= 0 ? courseCreation.registeredCount : 0
 
   useEffect(() => {
     const controller = new AbortController()
@@ -33,7 +39,7 @@ export default function DiscussionList() {
 
     async function fetchDiscussion() {
       try {
-        const result = await loadDiscussionList({ courseId, baseUrl, signal: controller.signal })
+        const result = await loadDiscussionList({ courseId, baseUrl, signal: controller.signal, loadPosts: false })
         if (!controller.signal.aborted) setState({ ...result, isLoading: false })
       } catch (error) {
         if (controller.signal.aborted) return
@@ -50,7 +56,7 @@ export default function DiscussionList() {
     return () => controller.abort()
   }, [courseId, expireSession, navigate, reloadVersion])
 
-  const isStaff = Boolean(user && state.courseInfo && (
+  const isStaff = Boolean(!auth?.isCheckingAuth && user && state.courseInfo && (
     user.role === 'Admin' || Number(user.user_id) === Number(state.courseInfo.professorId)
   ))
 
@@ -79,35 +85,65 @@ export default function DiscussionList() {
         <span aria-hidden="true">←</span>
         Back to Discussion Boards
       </Link>
+      {courseCreation && (
+        <div className="mb-5 rounded-lg bg-[#6047b7] p-4 text-[13px] leading-relaxed text-white shadow-sm">
+          <p role="status" className="m-0 font-semibold">Course created successfully.</p>
+          {registeredCount > 0 && <p className="mt-1">{registeredCount} {registeredCount === 1 ? 'student was' : 'students were'} registered successfully.</p>}
+          {registrationSuccesses.length > 0 && (
+            <ul aria-label="Successfully registered students" className="mt-2 list-disc space-y-1 pl-5">
+              {registrationSuccesses.map((student, index) => (
+                <li key={`${student.email}-${index}`} className="wrap-anywhere">
+                  {student.name || student.email || 'Student'}{student.name && student.email ? ` (${student.email})` : ''}
+                </li>
+              ))}
+            </ul>
+          )}
+          {registrationFailures.length > 0 && (
+            <div role="alert" className="mt-3 rounded-md border border-red-200 bg-red-50 p-3 text-red-800">
+              <p className="m-0 font-semibold">{registrationFailures.length} {registrationFailures.length === 1 ? 'student could' : 'students could'} not be registered:</p>
+              <ul className="mt-2 list-disc space-y-1 pl-5">
+                {registrationFailures.map((failure, index) => (
+                  <li key={`${failure.email}-${index}`} className="wrap-anywhere">
+                    {failure.name || failure.email || 'Student'}{failure.name && failure.email ? ` (${failure.email})` : ''}: {failure.error || 'Registration failed.'}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
       {(state.error || actionError) && <p role="alert" className="mb-5 rounded-md bg-red-50 p-3 text-[13px] text-red-800">{state.error || actionError}</p>}
+      {state.postsError && <p role="alert" className="mb-5 rounded-md bg-red-50 p-3 text-[13px] text-red-800">{state.postsError}</p>}
       {state.failedCount > 0 && <p role="alert" className="mb-5 rounded-md bg-red-50 p-3 text-[13px] text-red-800">Error: {state.failedCount} {state.failedCount === 1 ? 'post' : 'posts'} failed to load</p>}
 
       <header className="mb-6 flex min-w-0 flex-wrap items-start justify-between gap-4">
         {state.courseInfo && (
           <div className="min-w-0 flex-[1_1_260px]">
             <h1 className="m-0 text-[24px] leading-snug font-bold tracking-normal wrap-anywhere text-[#111]">
-              {state.courseInfo.code} {state.courseInfo.name}
+              {state.courseInfo.code} — {state.courseInfo.name}
             </h1>
-            <p className="mt-2 text-[13px] leading-relaxed wrap-anywhere text-[#666]">{state.courseInfo.description}</p>
+            {state.courseInfo.description.trim() && <p className="mt-2 text-[13px] leading-relaxed wrap-anywhere text-[#666]">{state.courseInfo.description}</p>}
           </div>
         )}
         <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
           {isStaff && <Link to={`/discussion_pages/${courseId}/settings.html`} className={buttonClass}>Settings</Link>}
           <div className="flex items-center gap-[20px]">
             <button type="button" className={buttonClass}>Leave Course</button>
-            {state.courseInfo && !state.error && <a href={`${baseUrl}discussion_pages/${courseId}/create_post.html`} className={newPostClass}>New Post</a>}
+            {state.courseInfo && !state.error && state.postsAvailable && <a href={`${baseUrl}discussion_pages/${courseId}/create_post.html`} className={newPostClass}>New Post</a>}
           </div>
         </div>
       </header>
 
       {state.isLoading ? (
-        <p role="status" className="text-[13px] text-[#666]">Loading discussion posts…</p>
-      ) : (
+        <p role="status" className="text-[13px] text-[#666]">Loading course details…</p>
+      ) : !state.error && !state.postsError && !state.postsAvailable ? (
+        <p className="rounded-lg border border-[#ddd] bg-[#faf9ff] px-4 py-10 text-center text-[13px] leading-relaxed text-[#666]">Discussion posts are coming soon.</p>
+      ) : !state.error && !state.postsError ? (
         <section aria-label="Discussion posts">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <p className="m-0 text-[14px] font-semibold">{state.posts.length} {state.posts.length === 1 ? 'post' : 'posts'}</p>
           </div>
-          {state.posts.length === 0 ? (
+          {state.posts.length === 0 && state.failedCount === 0 ? (
             <p className="rounded-lg border border-[#ddd] bg-[#faf9ff] px-4 py-10 text-center text-[13px] leading-relaxed text-[#666]">{DISCUSSION_EMPTY_MESSAGE}</p>
           ) : (
             <div className="grid gap-3">
@@ -135,7 +171,7 @@ export default function DiscussionList() {
             </div>
           )}
         </section>
-      )}
+      ) : null}
     </PageLayout>
   )
 }
