@@ -120,6 +120,12 @@
   object-fit: contain;
 }
 
+.landing-feature-image--notes,
+.landing-feature-image--quizzes {
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
 @media (max-width: 1000px) and (min-width: 701px) {
   .landing-main {
     width: calc(100% - 64px);
