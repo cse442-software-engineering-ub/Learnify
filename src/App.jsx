@@ -1,50 +1,47 @@
-import { useState } from 'react'
-import './App.css'
+import { HashRouter, Route, Routes } from 'react-router-dom'
+import Signup from './Signup'
+import Login from './Login'
+import Home from './pages/home/Home'
+import LandingPage from './pages/landing-page/LandingPage'
+import StudyGroups from './pages/StudyGroups'
+import ForgotPassword from './pages/password-recovery/ForgotPassword'
+import ResetPassword from './pages/password-recovery/ResetPassword'
+import TestPage from './test/TestPage'
+import TestPage2 from './test/TestPage2'
+import { AuthProvider, RequireAuth } from './AuthContext'
+import DiscussionList from './pages/discussion/board/DiscussionList'
+import DiscussionPages from './pages/discussion/overview/DiscussionPages'
+import PageLayout from './components/layout/PageLayout'
+import DiscussionSettings from './pages/discussion/settings/DiscussionSettings'
+import AccountSettings from './pages/AccountSettings'
+import DiscussionPageCreation from './pages/discussion/creation/DiscussionPageCreation'
+
 
 function App() {
-  const [note, setNote] = useState(null)
-  const [loading, setLoading] = useState(false)
-
-const loadNote = async () => {
-  setLoading(true)
-
-  try {
-    const response = await fetch(
-      'https://aptitude.cse.buffalo.edu/CSE442/2026-Fall/cse-442t/get_note.php'
-    )
-
-    const data = await response.json()
-    setNote(data)
-  } catch (error) {
-    console.error('Error loading note:', error)
-  } finally {
-    setLoading(false)
-  }
-}
-
   return (
-    <main className="page">
-      <div className="card">
-        <p className="label">LEARNIFY POC</p>
-
-        <h1>Notes Demo</h1>
-
-        <p className="description">
-          This page demonstrates how Learnify can retrieve and display note data.
-        </p>
-
-        <button onClick={loadNote}>
-          {loading ? 'Loading...' : 'Load Demo Note'}
-        </button>
-
-        {note && (
-          <div className="note">
-            <h2>{note.title}</h2>
-            <p>{note.content}</p>
-          </div>
-        )}
-      </div>
-    </main>
+    <HashRouter>
+      <AuthProvider>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/home" element={<RequireAuth><Home /></RequireAuth>} />
+          <Route path="/signup" element={<Signup />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/study-groups" element={<RequireAuth><StudyGroups /></RequireAuth>} />
+          <Route path="/settings" element={<RequireAuth><AccountSettings /></RequireAuth>} />
+          <Route path="/study-groups/create" element={<RequireAuth><StudyGroups /></RequireAuth>} />
+          <Route path="/discussion" element={<RequireAuth><PageLayout><DiscussionPages fullPage /></PageLayout></RequireAuth>} />
+          <Route path="/discussion/create" element={<RequireAuth><DiscussionPageCreation /></RequireAuth>} />
+          <Route path="/discussion_pages/:courseId" element={<RequireAuth><DiscussionList /></RequireAuth>} />
+          <Route path="/discussion_posts/:courseId" element={<RequireAuth><DiscussionList /></RequireAuth>} />
+          <Route path="/discussion_pages/:courseId/settings.html" element={<RequireAuth><DiscussionSettings /></RequireAuth>} />
+          <Route path="/discussion_posts/:courseId/settings.html" element={<RequireAuth><DiscussionSettings /></RequireAuth>} />
+          <Route path="/test" element={<TestPage />} />
+          <Route path="/test2" element={<TestPage2 />} />
+        </Routes>
+      </AuthProvider>
+    </HashRouter>
   )
 }
 
