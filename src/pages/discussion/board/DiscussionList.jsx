@@ -31,6 +31,7 @@ export default function DiscussionList() {
   const registrationSuccesses = Array.isArray(courseCreation?.successes) ? courseCreation.successes : []
   const registrationFailures = Array.isArray(courseCreation?.failures) ? courseCreation.failures : []
   const registeredCount = Number.isSafeInteger(courseCreation?.registeredCount) && courseCreation.registeredCount >= 0 ? courseCreation.registeredCount : 0
+  const postCreated = Number(location.state?.postCreation?.courseId) === Number(courseId)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -85,6 +86,7 @@ export default function DiscussionList() {
         <span aria-hidden="true">←</span>
         Back to Discussion Boards
       </Link>
+      {postCreated && <p role="status" className="mb-5 rounded-lg bg-[#eeeaff] p-4 text-[13px] text-[#5037ad]">Post created successfully.</p>}
       {courseCreation && (
         <div className="mb-5 rounded-lg bg-[#6047b7] p-4 text-[13px] leading-relaxed text-white shadow-sm">
           <p role="status" className="m-0 font-semibold">Course created successfully.</p>
@@ -129,7 +131,7 @@ export default function DiscussionList() {
           {isStaff && <Link to={`/discussion_pages/${courseId}/settings.html`} className={buttonClass}>Settings</Link>}
           <div className="flex items-center gap-[20px]">
             <button type="button" className={buttonClass}>Leave Course</button>
-            {state.courseInfo && !state.error && state.postsAvailable && <a href={`${baseUrl}discussion_pages/${courseId}/create_post.html`} className={newPostClass}>New Post</a>}
+            {state.courseInfo && !state.error && <Link to={`/discussion_pages/${courseId}/create_post.html`} className={newPostClass}>New Post</Link>}
           </div>
         </div>
       </header>
@@ -137,7 +139,7 @@ export default function DiscussionList() {
       {state.isLoading ? (
         <p role="status" className="text-[13px] text-[#666]">Loading course details…</p>
       ) : !state.error && !state.postsError && !state.postsAvailable ? (
-        <p className="rounded-lg border border-[#ddd] bg-[#faf9ff] px-4 py-10 text-center text-[13px] leading-relaxed text-[#666]">Discussion posts are coming soon.</p>
+        <p className="rounded-lg border border-[#ddd] bg-[#faf9ff] px-4 py-10 text-center text-[13px] leading-relaxed text-[#666]">{DISCUSSION_EMPTY_MESSAGE}</p>
       ) : !state.error && !state.postsError ? (
         <section aria-label="Discussion posts">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">

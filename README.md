@@ -40,6 +40,7 @@ The app opens the **landing page** at `/`. The available routes are:
 - `/discussion`: All enrolled discussion boards, reached from the Discussion sidebar button.
 - `/discussion/create`: Professor-only course and discussion board creation.
 - `/discussion_pages/:courseId`: Discussion post list (also accepts `/discussion_posts/:courseId`).
+- `/discussion_pages/:courseId/create_post.html`: Create a discussion post (also accepts `/discussion_posts/:courseId/create_post.html`).
 - `/discussion_pages/:courseId/settings.html`: Course settings (also accepts `/discussion_posts/:courseId/settings.html`).
 - `/test`: Existing test screen.
 - `/test2`: Second test screen with links to Home and the first test.
@@ -212,12 +213,41 @@ Join a Course opens a demo popup with a registration-code input. Register for
 Course displays a coming-soon message until the joining API is available.
 
 Links point to `/discussion_pages/:course_id` through HashRouter. The discussion
-screen uses shared responsive navigation and loads board information. Discussion
-posts are outside the current user stories, so the screen skips the unavailable
-posts API and shows a coming-soon message. The New Post link is hidden.
+screen uses shared responsive navigation and loads board information. The screen
+skips the unavailable posts-list API and shows the "No posts yet" message. New Post
+opens the create-post form independently of that service.
 The existing posts loader remains available for later integration. PHP list/delete
-endpoints and the post creation page still need to be supplied. Settings opens
+endpoints still need to be supplied. Settings opens
 the routed course settings page, with access based on role and ownership.
+
+### Create a discussion post
+
+Open a course board and choose **New Post**, or navigate to
+`/#/discussion_pages/<course_id>/create_post.html`. Both discussion URL aliases
+and direct URLs are supported. The authenticated form loads the course name,
+reuses the desktop sidebar and mobile bottom navigation, and uses a white card
+with rounded, outlined fields on a lavender background on both screen sizes. The form uses Tailwind classes
+and the existing shared layout stylesheet.
+
+A title is required, following the Figma validation behavior. Blank or
+whitespace-only titles show **Your post needs a title.** without submitting.
+The title accepts up to 100 characters and the optional body up to 500.
+**Post** sends a credentialed JSON POST to `api/post_discussion_post.php` with
+`{course_id, title, body}`; `course_id` comes from the route and a blank body
+becomes JSON `null`. Successful responses return to the board with a success
+message. **Cancel** and the back button return without submitting. Fields and
+actions are disabled during submission to prevent duplicate requests.
+
+Request failures preserve the draft and show an error; an expired session returns
+to Login. This change is frontend-only: the create-post PHP endpoint is not yet
+present in this checkout, and post listing remains unavailable. Successful live
+creation requires that endpoint to be supplied by the backend.
+
+Run the request-contract tests with:
+
+```sh
+node --test src/pages/discussion/post-creation/discussion-post-creation-api.test.js
+```
 
 ### Discussion settings
 
@@ -270,8 +300,9 @@ Owned courses appear in this list without enrolling the professor as a student.
 
 Discussion frontend code is grouped under `src/pages/discussion/`: `overview/`
 contains the course list shared with Home, `creation/` contains the Create Course
-form, `board/` contains the course discussion screen, and `settings/` contains
-course settings. Each folder keeps its API helper alongside the page.
+form, `board/` contains the course discussion screen, `post-creation/` contains
+the New Post form, and `settings/` contains course settings. Each folder keeps its
+API helper alongside the page.
 
 Open **Discussion → Create Course**, or `/#/discussion/create`. The form uses
 the shared authenticated profile from `get_user_info.php`. Only a `Professor`
