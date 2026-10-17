@@ -40,6 +40,7 @@ The app opens the **landing page** at `/`. The available routes are:
 - `/discussion`: All enrolled discussion boards, reached from the Discussion sidebar button.
 - `/discussion/create`: Professor-only course and discussion board creation.
 - `/discussion_pages/:courseId`: Discussion post list (also accepts `/discussion_posts/:courseId`).
+- `/discussion_posts/:courseId/:postId`: A single discussion post, its replies, and a comment text box. Existing `/discussion_pages/:courseId/post/:postId` links also work.
 - `/discussion_pages/:courseId/settings.html`: Course settings (also accepts `/discussion_posts/:courseId/settings.html`).
 - `/test`: Existing test screen.
 - `/test2`: Second test screen with links to Home and the first test.
@@ -212,12 +213,46 @@ Join a Course opens a demo popup with a registration-code input. Register for
 Course displays a coming-soon message until the joining API is available.
 
 Links point to `/discussion_pages/:course_id` through HashRouter. The discussion
-screen uses shared responsive navigation and loads board information. Discussion
-posts are outside the current user stories, so the screen skips the unavailable
-posts API and shows a coming-soon message. The New Post link is hidden.
-The existing posts loader remains available for later integration. PHP list/delete
-endpoints and the post creation page still need to be supplied. Settings opens
+screen uses shared responsive navigation and loads board information. It also
+requests discussion posts; when the posts list endpoint returns 404, it retains
+the course details and shows a coming-soon message. When available, the list
+displays clickable post cards. The New Post link is hidden while posts are unavailable.
+PHP list/delete endpoints and the post creation page still need to be supplied. Settings opens
 the routed course settings page, with access based on role and ownership.
+
+### Viewing a discussion post
+
+The post detail frontend lives in `src/pages/discussion/post/`. Open
+`/#/discussion_posts/<course_id>/<post_id>`; plain URLs such as
+`/discussion_posts/1300/100/` normalize to the same hash route when the server's
+existing fallback serves React. Discussion remains selected in the shared
+desktop sidebar and mobile bottom navigation. The board's post cards link to
+this screen when the posts list is available. A missing list endpoint preserves
+the course details and coming-soon state.
+
+The screen uses credentialed GET requests to `get_discussion_post.php?post_id=…`,
+`get_discussion_replies.php?post_id=…`, and `get_user_info.php?user_id=…`.
+The existing post API returns `{"post":{"100":[1300,1160,"2026-10-31 12:30:34","First post","Body"]}}`.
+Replies use `{"replies":{"1170":[100,1161,"2026-10-31 12:35:45","Reply body"]}}`.
+Named records with the corresponding `course_id`, `post_id`, `user_id`,
+`created_at`, `title`, and `body` fields are supported too. Fixture overrides
+must contain valid JSON, with quoted object keys and arrays for positional values.
+
+Replies display in chronological order and only belong to the requested post.
+Author names come from their profiles, including names without surnames. Dates
+use each record's timestamp; timestamps within the last ten minutes show
+**Just now**. Bodies preserve line breaks and display HTML as literal text.
+Empty post bodies show **[This post was published with an empty body]**.
+
+A malformed or unavailable post hides all post and reply information. Invalid
+replies are skipped with an error count; a failed replies request retains the
+post and reports **Error: replies failed to load**. Authentication failures clear
+the session and return to Login; denied access displays the authorization error.
+
+This is a frontend implementation: `get_discussion_replies.php` is not supplied
+locally, and no comment submission endpoint is called. The comment text box is
+editable; its disabled Comment button and availability message explain that
+posting is coming soon. Draft text is not persisted or submitted.
 
 ### Discussion settings
 

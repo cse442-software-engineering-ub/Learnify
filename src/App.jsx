@@ -15,6 +15,7 @@ import PageLayout from './components/layout/PageLayout'
 import DiscussionSettings from './pages/discussion/settings/DiscussionSettings'
 import AccountSettings from './pages/AccountSettings'
 import DiscussionPageCreation from './pages/discussion/creation/DiscussionPageCreation'
+import DiscussionPost from './pages/discussion/post/DiscussionPost'
 
 
 function App() {
@@ -37,6 +38,10 @@ function App() {
           <Route path="/discussion_posts/:courseId" element={<RequireAuth><DiscussionList /></RequireAuth>} />
           <Route path="/discussion_pages/:courseId/settings.html" element={<RequireAuth><DiscussionSettings /></RequireAuth>} />
           <Route path="/discussion_posts/:courseId/settings.html" element={<RequireAuth><DiscussionSettings /></RequireAuth>} />
+          <Route path="/discussion_posts/:courseId/:postId" element={<RequireAuth><DiscussionPost /></RequireAuth>} />
+          <Route path="/discussion_pages/:courseId/:postId" element={<RequireAuth><DiscussionPost /></RequireAuth>} />
+          <Route path="/discussion_pages/:courseId/post/:postId" element={<RequireAuth><DiscussionPost /></RequireAuth>} />
+          <Route path="/discussion_posts/:courseId/post/:postId" element={<RequireAuth><DiscussionPost /></RequireAuth>} />
           <Route path="/test" element={<TestPage />} />
           <Route path="/test2" element={<TestPage2 />} />
         </Routes>

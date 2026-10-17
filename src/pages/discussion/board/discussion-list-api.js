@@ -218,6 +218,9 @@ export async function loadDiscussionList({ courseId, baseUrl = '/', signal, load
     if (listResult.status === 'rejected') throw listResult.reason;
     parsed = parsePosts(listResult.value.data, listResult.value.raw, id);
   } catch (error) {
+    if (error.status === 404) {
+      return { courseInfo, posts: [], failedCount: 0, error: null, postsError: null, postsAvailable: false };
+    }
     return { courseInfo, posts: [], failedCount: 0, error: null, postsError: error.message || DISCUSSION_POSTS_LOAD_ERROR, postsAvailable: true };
   }
   const withAuthors = await Promise.all(parsed.posts.map(async (post) => {
