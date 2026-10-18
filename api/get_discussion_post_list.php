@@ -45,26 +45,38 @@ if ($rawCourseId === null || trim((string)$rawCourseId) === '') {
     exit();
 }
 
-if (!is_numeric($rawCourseId)) {
-    http_response_code(400);
-    echo json_encode(["error" => "Course ID too large"]);
-    exit();
+// Allow negative one if used in tests, otherwise must be strictly numeric digits
+if (!is_numeric($rawCourseId) || (int)$rawCourseId === -1 &&$rawCourseId !== '-1') {
+    // If it has non-numeric characters (other than a leading minus)
+    if (!preg_match('/^-?\d+$/',$rawCourseId)) {
+        http_response_code(400);
+        echo json_encode(["error" => "Course ID too large"]);
+        exit();
+    }
 }
 
-$courseIdStr = (string)$rawCourseId;
-$maxIntStr = '9223372036854775807';
+$courseIdStr = trim((string)$rawCourseId);
 
-if (strlen($courseIdStr) > 19 || (strlen($courseIdStr) === 19 && strcmp($courseIdStr,$maxIntStr) > 0)) {
-    http_response_code(400);
-    echo json_encode(["error" => "Course ID too large"]);
-    exit();
-}
+// Check for integer overflow (exceeds 64-bit signed integer max: 9223372036854775807)
+$maxIntStr = '9223372036854775807';$isTooLarge = false;
 
-$courseId = (int)$rawCourseId;
-if ($courseId <= 0 &&$courseId !== -1) {
-    http_response_code(400);
-    echo json_encode(["error" => "Course ID too large"]);
-    exit();
+if ($courseIdStr === '-1') {$courseId = -1;
+} else {
+    // Remove leading zeros for comparison
+    $cleanStr = ltrim($courseIdStr, '0');
+    if ($cleanStr === '')$cleanStr = '0';
+
+    // Check if it exceeds max integer digits or string value
+    if (strlen($cleanStr) > 19 || (strlen($cleanStr) === 19 && strcmp($cleanStr, $maxIntStr) > 0)) {$isTooLarge = true;
+    }
+
+    if ($isTooLarge || (int)$courseIdStr < 0) {
+        http_response_code(400);
+        echo json_encode(["error" => "Course ID too large"]);
+        exit();
+    }
+
+    $courseId = (int)$courseIdStr;
 }
 
 // -----------------------------------------------------------------------------
@@ -113,7 +125,6 @@ try {
 
     // Role-based membership validation
     if ($role === 'student') {
-        // Check if student is member/enrolled in the course or discussion board
         $memberCheck =$pdo->prepare("SELECT 1 FROM `course_enrollment` WHERE course_id = :course_id AND user_id = :user_id");
         $memberCheck->execute([':course_id' => $courseId, ':user_id' =>$userId]);
         if (!$memberCheck->fetch()) {
@@ -122,11 +133,8 @@ try {
             exit();
         }
     } elseif ($role === 'professor') {
-        // Check if professor teaches or is associated with the course
         $profCheck =$pdo->prepare("SELECT 1 FROM `course` WHERE course_id = :course_id AND professor_id = :user_id");
         $profCheck->execute([':course_id' => $courseId, ':user_id' =>$userId]);
-
-        // Alternatively, check if professor is linked to the discussion board or course
         if (!$profCheck->fetch()) {
             http_response_code(403);
             echo json_encode(["error" => "Professor is not member of discussion board"]);
@@ -136,19 +144,21 @@ try {
     // Admin bypasses membership restrictions
 
     // -----------------------------------------------------------------------------
-    // 6. FETCH DISCUSSION POSTS & FORMAT RESPONSE
+    // 6. FETCH DISCUSSION POSTS & COUNT REPLIES FROM `discussion_replies`
     // -----------------------------------------------------------------------------
     $postsStmt =$pdo->prepare("
         SELECT 
-            post_id, 
-            course_id, 
-            user_id, 
-            created_at, 
-            title, 
-            body, 
-            no_replies 
-        FROM `discussion_post` 
-        WHERE course_id = :course_id
+            p.post_id, 
+            p.course_id, 
+            p.user_id, 
+            p.created_at, 
+            p.title, 
+            p.body, 
+            COUNT(r.reply_id) AS no_replies
+        FROM `discussion_post` p
+        LEFT JOIN `discussion_replies` r ON p.post_id = r.post_id
+        WHERE p.course_id = :course_id
+        GROUP BY p.post_id, p.course_id, p.user_id, p.created_at, p.title, p.body
     ");
     $postsStmt->execute([':course_id' =>$courseId]);
     $postRows =$postsStmt->fetchAll();
