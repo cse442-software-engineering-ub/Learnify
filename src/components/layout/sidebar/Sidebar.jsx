@@ -43,7 +43,9 @@ const normalizePath = (path) => path.replace(/\/+$/, '') || '/'
 function Sidebar({ items = sidebarItems, onNavigate }) {
   const { pathname } = useLocation()
   const currentPath = normalizePath(pathname)
-  const navigationPath = /^\/discussion_(pages|posts)(\/|$)/.test(currentPath) ? '/discussion' : currentPath
+  const navigationPath = /^\/discussion_(pages|posts)(\/|$)/.test(currentPath)
+    ? '/discussion'
+    : currentPath === '/create-quiz' ? '/quizzes' : currentPath
   const matchingItem = items
     .filter((item) => {
       const path = normalizePath(parsePath(item.href).pathname ?? '/')
