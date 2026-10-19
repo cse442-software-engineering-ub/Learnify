@@ -53,6 +53,11 @@ API Input Example:
 }
 */
 
+// -----------------------------------------------------------------------------
+// 1. HELPER FUNCTIONS
+// -----------------------------------------------------------------------------
+
+
 class Quiz {
     public $title;
     public $description;
@@ -92,15 +97,24 @@ $quiz->init();
 $questions = [];
 
 function getAnswers($rawAnswers) {
+    //var_dump($rawAnswers);
     $answers = [];
     foreach ($rawAnswers as $rawAnswer) {
         $answer = new Answer();
         $answer->init();
         $answer->body = $rawAnswer['body'];
 
-        echo "IS CORRECT: " . $rawAnswer['is_correct'];
         $answer->is_correct = $rawAnswer['is_correct'];
-
+        /*if (is_null($rawAnswer['is_correct'])
+        if ($rawAnswer['is_correct'] === false) {
+            $answer->is_correct = false;
+        }
+        elseif ($rawAnswer['is_correct'] === true) {
+           $answer->is_correct = true;
+        }
+        else {
+            echo "?????";
+        }*/
         array_push($answers, $answer);
     }
     return $answers;
@@ -123,8 +137,36 @@ function getQuestions($rawQuestions) {
     return $questions;
 }
 
+function printQuizInformation($quiz) {
+    echo "TITLE: " . $quiz->title . "\n";
+    echo "DESCRIPTION: " . $quiz->description . "\n";
+    echo "NUMBER OF QUESTIONS: " . count($quiz->questions) . "\n";
+    echo "=== QUESTIONS ===\n";
+    foreach (range(0, (count($quiz->questions)) -1) as $i) {
+        echo "Question " . $i . " Body: " . $quiz->questions[$i]->body . "\n";
+
+        $q = $quiz->questions[$i];
+        foreach(range(0, (count($q->answers)) -1) as $j) {
+            echo "\tAnswer " . $j . " Body: " . $q->answers[$j]->body . "\n";
+            echo "\tIs correct?: ";
+
+            if (is_null($q->answers[$j]->is_correct)) {
+                echo "Null\n";
+            }
+            elseif ($q->answers[$j]->is_correct === true) {
+                echo "True\n";
+            }
+            else { 
+                echo "False\n";
+            }
+
+            echo "\n";
+        }
+    }
+}
+
 // -----------------------------------------------------------------------------
-// 1. SECURITY HEADERS
+// 2. SECURITY HEADERS
 // -----------------------------------------------------------------------------
 header("Content-Type: application/json; charset=UTF-8");
 
@@ -144,7 +186,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 // -----------------------------------------------------------------------------
-// 2. REQUEST METHOD CHECK
+// 3. REQUEST METHOD CHECK
 // -----------------------------------------------------------------------------
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
@@ -153,7 +195,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // -----------------------------------------------------------------------------
-// 3. PARSE INPUT DATA
+// 4. PARSE INPUT DATA
 // -----------------------------------------------------------------------------
 
 $input =$_POST;
@@ -166,45 +208,13 @@ $rawDescription =$input['description'] ?? null;
 $rawCourse =$input['course'] ?? null;
 $rawQuestions =$input['questions'] ?? null;
 
-//echo $rawTitle . "\n=================================\n";
-//echo $rawDescription . "\n=================================\n";
-//echo $rawCourse . "\n=================================\n";
-
 $quiz = new Quiz();
 $quiz->title = $rawTitle;
 $quiz->description = $rawDescription;
 $quiz->course = $rawCourse;
 $quiz->questions = getQuestions($rawQuestions);
 
-
-echo "Body: " . $quiz->questions[0]->body . "\n";
-echo "Number of questions: " . count($quiz->questions) . "\n";
-echo "Question 1 Answer 1 Body: " . $quiz->questions[0]->answers[0]->body;
-
-echo "TITLE: " . $quiz->title . "\n";
-echo "DESCRIPTION: " . $quiz->description . "\n";
-echo "Number of questions: " . count($quiz->questions) . "\n";
-echo "=== QUESTIONS ===\n";
-foreach (range(0, count($quiz->questions)) as $i) {
-    echo "Question " . $i . " Body: " . $quiz->questions[$i]->body . "\n";
-
-    $q = $quiz->questions[$i];
-    foreach(range(0, count($q->answers)) as $j) {
-        echo "\tAnswer " . $j . " Body: " . $q->answers[$j]->body . "\n";
-        echo "\tIs correct?: ";
-        if ($q->answers[$j]->is_correct == null) {
-            echo "Missing\n";
-        }
-        elseif ($q->answers[$j]->is_correct) {
-            echo "True\n";
-        }
-        else {
-            echo "False\n";
-        }
-
-        echo "\n";
-    }
-}
+printQuizInformation($quiz);
 
 // $xsrfToken = $_SERVER['HTTP_X_XSRF_TOKEN'] ?? $input['csrf_token'] ?? null;
 
@@ -219,9 +229,9 @@ foreach (range(0, count($quiz->questions)) as $i) {
 //}
 
 // -----------------------------------------------------------------------------
-// 5. JSON PARAMETER CHECKS
+// 5. PARAMETER CHECKS
 // -----------------------------------------------------------------------------
-/*
+
 if ($rawEmail == null) {
     http_response_code(400);
     echo json_encode(["error" => "Email not provided"]);
@@ -377,4 +387,3 @@ elseif ($course_enrollment != null) { // User already registered
 
 else { // Everything looks good. Add to database
 }
-*/
