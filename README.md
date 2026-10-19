@@ -29,6 +29,22 @@ update the page while the server is running.
 
 Press **Ctrl+C** in the terminal to stop the server.
 
+### Run without the PHP backend
+
+`npm run dev` serves the `api/*.php` files as plain text, so pages behind login
+show "Could not check your login session". To click through those pages locally,
+start the mock API instead:
+
+```sh
+npm run dev:mock
+```
+
+You start logged in as a confirmed student, so protected pages such as
+`/#/create-quiz` open directly. After **Logout**, any email and password log back
+in. The mock
+lives in `dev/mock-api.js`, returns empty data for other endpoints and saves
+nothing. It only runs in this mode; `npm run dev` and builds are unchanged.
+
 ## What the development app currently displays
 
 The app opens the **landing page** at `/`. The available routes are:
@@ -41,6 +57,7 @@ The app opens the **landing page** at `/`. The available routes are:
 - `/discussion/create`: Professor-only course and discussion board creation.
 - `/discussion_pages/:courseId`: Discussion post list (also accepts `/discussion_posts/:courseId`).
 - `/discussion_pages/:courseId/settings.html`: Course settings (also accepts `/discussion_posts/:courseId/settings.html`).
+- `/create-quiz`: Quiz creation form (frontend only; Create Quiz collects the data but does not save it yet).
 - `/test`: Existing test screen.
 - `/test2`: Second test screen with links to Home and the first test.
 
