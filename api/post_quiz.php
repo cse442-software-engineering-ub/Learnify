@@ -65,10 +65,10 @@ class Quiz {
     public $questions;
 
     public function init() {
-        $this->title = "";
-        $this->description = "";
-        $this->course = "";
-        $this->questions = [];
+        $this->title = null;
+        $this->description = null;
+        $this->course = null;
+        $this->questions = null;
     }
 }
 
@@ -77,7 +77,7 @@ class Answer {
     public $is_correct;
 
     public function init() {
-        $this->body = "";
+        $this->body = null;
         $this->is_correct = null;
     }
 }
@@ -87,8 +87,8 @@ class Question {
     public $answers;
     
     public function init() {
-        $this->body = "";
-        $this->answers = [];
+        $this->body = null;
+        $this->answers = null;
     }
 }
 
@@ -103,18 +103,7 @@ function getAnswers($rawAnswers) {
         $answer = new Answer();
         $answer->init();
         $answer->body = $rawAnswer['body'];
-
         $answer->is_correct = $rawAnswer['is_correct'];
-        /*if (is_null($rawAnswer['is_correct'])
-        if ($rawAnswer['is_correct'] === false) {
-            $answer->is_correct = false;
-        }
-        elseif ($rawAnswer['is_correct'] === true) {
-           $answer->is_correct = true;
-        }
-        else {
-            echo "?????";
-        }*/
         array_push($answers, $answer);
     }
     return $answers;
@@ -126,6 +115,12 @@ function getQuestions($rawQuestions) {
         $question = new Question();
         $question->init();
         $question->body = $rawQuestion['question_body'];
+
+        if (is_null($rawQuestion['answers'])) {
+            http_response_code(400);
+            echo json_encode(['error' => 'Request is missing fields']);
+            exit();
+        }
 
         $answers = getAnswers($rawQuestion['answers']);
 
@@ -150,7 +145,7 @@ function printQuizInformation($quiz) {
             echo "\tAnswer " . $j . " Body: " . $q->answers[$j]->body . "\n";
             echo "\tIs correct?: ";
 
-            if (is_null($q->answers[$j]->is_correct)) {
+            if (is_null($q->answers[$j]->is_correct)) { // PHP treats false as null so this comes first.
                 echo "Null\n";
             }
             elseif ($q->answers[$j]->is_correct === true) {
@@ -214,13 +209,13 @@ $quiz->description = $rawDescription;
 $quiz->course = $rawCourse;
 $quiz->questions = getQuestions($rawQuestions);
 
-printQuizInformation($quiz);
+//printQuizInformation($quiz);
 
+// -----------------------------------------------------------------------------
+// 5. XSRF / CSRF PROTECTION CHECK
+// -----------------------------------------------------------------------------
 // $xsrfToken = $_SERVER['HTTP_X_XSRF_TOKEN'] ?? $input['csrf_token'] ?? null;
 
-// -----------------------------------------------------------------------------
-// 4. XSRF / CSRF PROTECTION CHECK
-// -----------------------------------------------------------------------------
 // Verify XSRF token against session token (if session exists/initialized)
 //if (!isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], (string)$xsrfToken)) {
 //    http_response_code(403);
@@ -229,26 +224,48 @@ printQuizInformation($quiz);
 //}
 
 // -----------------------------------------------------------------------------
-// 5. PARAMETER CHECKS
+// 6. PARAMETER CHECKS
 // -----------------------------------------------------------------------------
 
-if ($rawEmail == null) {
+// Test 5 - Reject quiz with missing fields
+if ($rawTitle === null || $rawDescription == null || $rawCourse == null || $rawQuestions == null) {
     http_response_code(400);
-    echo json_encode(["error" => "Email not provided"]);
+    echo json_encode(['error' => 'Request is missing fields']);
     exit();
 }
 
-elseif ($rawEmail == "null") {
+// Test 3 - Reject quiz without questions
+if ($quiz->questions == []) {
     http_response_code(400);
-    echo json_encode(["error" => "Email is null"]);
+    echo json_encode(['error' => 'Quiz does not have questions']);
     exit();
 }
 
-elseif (trim($rawEmail) === '') {
-    http_response_code(400);
-    echo json_encode(['error' => "Email is empty"]);
-    exit();
+foreach(range(0, (count($quiz->questions)-1)) as $i) {
+    $question = $quiz->questions[$i];
+
+    // Test 17 - Reject quiz with missing answers
+    if ($question->answers == []) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Questions must have answers']);
+        exit();
+    }
+
+    // Test 5 - Reject quiz with missing fields
+    if ($question->answers === null) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Request is missing fields']);
+        exit();
+    }
 }
+
+/*foreach ($quiz->questions as $question) {
+    var_dump($question);
+
+    if (is_null($question->answers) || $question->answers == []) {
+        echo "It's empty";
+    }
+}*/
 
 
 // -----------------------------------------------------------------------------
