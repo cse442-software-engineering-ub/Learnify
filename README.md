@@ -10,26 +10,16 @@ root:
 
 ```sh
 npm ci
-npm run dev:mock
+npm run dev
 ```
 
 Open the URL printed by Vite, usually **http://localhost:5173/**. Press
 **Ctrl+C** to stop the server.
 
-Mock mode starts with a demo student session so you can open protected pages and
-preview forms without PHP. After logging out, use any email address and a
-nonempty password to log back in. It saves nothing and uses placeholder responses
-for other APIs; some pages may show empty states or load errors.
-
-To start the frontend without mock responses:
-
-```sh
-npm run dev
-```
-
 Vite serves the frontend only. It does not execute PHP, start a database, or
-proxy API requests by default. Real login and connected features require PHP
-hosting alongside the frontend, or a configured local proxy, plus the database.
+proxy API requests by default. Login, protected pages, and connected features
+require PHP hosting alongside the frontend, or a configured local proxy, plus
+the database.
 Account confirmation and password reset emails also require SMTP.
 
 ## Pages and current features
@@ -82,8 +72,7 @@ current contracts and integration gaps.
 
 | Command | Purpose |
 | --- | --- |
-| `npm run dev:mock` | Start the frontend with a demo student session and placeholder APIs. |
-| `npm run dev` | Start the frontend without mock APIs. |
+| `npm run dev` | Start the frontend development server. |
 | `npm run lint` | Check JavaScript and JSX with Oxlint. |
 | `npm run build` | Build the frontend into `dist/`. |
 | `npm run preview` | Serve the production build locally. |

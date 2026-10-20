@@ -19,10 +19,9 @@ even for POST requests; do not replace these with JSON without aligning the
 handler. Feature adapters validate responses and display failures instead of
 claiming a mutation succeeded.
 
-`npm run dev` does not execute PHP or start a database. The optional
-[mock API](../dev/mock-api.js) supports basic session navigation and login/logout,
-then returns generic placeholder data for other endpoints. It is not a complete
-API emulator: feature loaders can still reject those placeholder responses.
+`npm run dev` serves the frontend only; it does not execute PHP, start a database,
+or proxy API requests by default. Login and protected pages require PHP hosting
+alongside the frontend, or a configured local proxy, plus the database.
 
 ## Authentication and sessions
 
