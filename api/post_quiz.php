@@ -375,21 +375,7 @@ if ($user == null) { // User not authenticated
 // 7. INSERT QUIZ INFO INTO DATABASE
 // -----------------------------------------------------------------------------
 
-
-/* quiz_id integer AUTO_INCREMENT primary key,
-  author_id integer,
-  created_at datetime not null,
-  title varchar(100) not null,
-  no_questions integer not null,
-  `description` varchar(150),
-  is_draft boolean not null,
-  attempt_score float(5,2),
-  constraint user_creates_quiz foreign key (author_id) references `user` (user_id) */
-
-// User id is $user['user_id']
-
-
-// Get information needed to insert into quiz
+// Get information needed to quiz insert
 $author_id = $user['user_id'];
 date_default_timezone_set("America/New_York");
 $created_at = (string) date("Y-m-d H:i:s");
@@ -401,4 +387,20 @@ $descr = $quiz->description;
 // Insert the quiz information into the database
 $create_quiz_stmt = $pdo->prepare("INSERT INTO quiz (author_id, created_at, title, no_questions, `description`, is_draft) VALUES (:author_id, :created_at, :title, :no_questions, :descr, FALSE);");
 $create = $create_quiz_stmt->execute([":author_id" => $author_id, ":created_at" => $created_at, ":title" => $quiz->title, ":no_questions" => $no_questions, ":descr" => $quiz->description]);
-$created = $create_quiz_stmt->fetch();
+
+$get_quiz_info_stmt = $pdo->prepare("SELECT quiz_id FROM quiz WHERE author_id = :author_id AND created_at = :created_at AND title = :title AND no_questions = :no_questions AND `description` = :descr");
+$finding = $get_quiz_info_stmt->execute([":author_id" => $author_id, ":created_at" => $created_at, ":title" => $quiz->title, ":no_questions" => $no_questions, ":descr" => $quiz->description]);
+$found_created_quiz = $get_quiz_info_stmt->fetch();
+
+// Get information for question insertions
+$quiz_questions = $quiz->questions;
+$quiz_id = $found_created_quiz['quiz_id'];
+$i = 0;
+
+// Insert questions into the database
+foreach ($quiz_questions as $question) {
+    $create_question_stmt = $pdo->prepare("INSERT INTO quiz_question (quiz_id, question_order, body) VALUES (:quiz_id, :question_order, :body);");
+    $create = $create_question_stmt->execute([":quiz_id" => $quiz_id, ":question_order" => $i, ":body" => $question->body]);
+    $created_question = $create_question_stmt->fetch();
+    $i++;
+}
