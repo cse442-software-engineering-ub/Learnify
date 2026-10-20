@@ -384,8 +384,19 @@ if ($user == null) { // User not authenticated
 
 // User id is $user['user_id']
 
+// Get information needed to insert into quiz
+$author_id = $user['user_id'];
+date_default_timezone_set("America/New_York");
+$created_at = date ('Y-m-d H:i:s');
+$title = $quiz->title;
+$no_questions = count($quiz->questions);
+$descr = $quiz->description;
+
 // Insert the quiz information into the database
-$create_quiz_stmt = $pdo->prepare("INSERT INTO quiz (author_id, created_at, title, no_questions, `description`, is_draft) VALUES (:author_id, :created_at, :no_questions, :descr, FALSE);");
+$create_quiz_stmt = $pdo->prepare("INSERT INTO quiz (author_id, created_at, title, no_questions, `description`, is_draft) VALUES (:author_id, :created_at, :title, :no_questions, :descr, FALSE);");
+$create = $get_user_info_stmt->execute([":author_id" => $author_id, ":created_at" => $created_at, ":title" => $quiz->title, "no_questions" => $no_questions, ":descr" => $quiz->description]);
+$created = $create_quiz_stmt->fetch();
+echo $created['quiz_id'];
 
 /*
 // Get the user info of the user with the provided email
