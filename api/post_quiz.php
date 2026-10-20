@@ -53,50 +53,16 @@ API Input Example:
 }
 */
 
+require_once("Quiz.php");
+
 // -----------------------------------------------------------------------------
 // 1. HELPER FUNCTIONS
 // -----------------------------------------------------------------------------
-
-
-class Quiz {
-    public $title;
-    public $description;
-    public $course;
-    public $questions;
-
-    public function init() {
-        $this->title = null;
-        $this->description = null;
-        $this->course = null;
-        $this->questions = null;
-    }
-}
-
-class Answer {
-    public $body;
-    public $is_correct;
-
-    public function init() {
-        $this->body = null;
-        $this->is_correct = null;
-    }
-}
-
-class Question {
-    public $body;
-    public $answers;
-    
-    public function init() {
-        $this->body = null;
-        $this->answers = null;
-    }
-}
-
 $quiz = new Quiz();
 $quiz->init();
 $questions = [];
 
-function getAnswers($rawAnswers) {
+/*function getAnswers($rawAnswers) {
     $hasCorrect = False;
 
     $answers = [];
@@ -203,7 +169,7 @@ function printQuizInformation($quiz) {
             echo "\n";
         }
     }
-}
+}*/
 
 // -----------------------------------------------------------------------------
 // 2. SECURITY HEADERS
@@ -249,10 +215,12 @@ $rawCourse =$input['course'] ?? null;
 $rawQuestions =$input['questions'] ?? null;
 
 $quiz = new Quiz();
-$quiz->title = $rawTitle;
+/*$quiz->title = $rawTitle;
 $quiz->description = $rawDescription;
 $quiz->course = $rawCourse;
-$quiz->questions = getQuestions($rawQuestions);
+$quiz->questions = getQuestions($rawQuestions, true);*/
+
+$quiz->set($rawTitle, $rawDescription, $rawCourse, $rawQuestions, true);
 
 // -----------------------------------------------------------------------------
 // 5. XSRF / CSRF PROTECTION CHECK
@@ -278,27 +246,6 @@ if ($input == null) {
     exit();
 }
 
-// Test 11 - Quiz title too long (100 chars)
-if (strlen($quiz->title) > 100) {
-    http_response_code(400);
-    echo json_encode(['error' => 'Quiz title must not exceed 100 characters']);
-    exit();
-}
-
-// Test 12 - Description too long (150 chars)
-if (strlen($quiz->description) > 150) {
-    http_response_code(400);
-    echo json_encode(['error' => 'Quiz description must not exceed 150 characters']);
-    exit();
-}
-
-
-// Test 13 - Course too long (45 chars)
-if (strlen($quiz->course) > 45) {
-    http_response_code(400);
-    echo json_encode(['error' => 'Course name must not exceed 45 characters']);
-    exit();
-}
 
 // Test 3 - Reject quiz without questions
 if ($quiz->questions == []) {
@@ -324,7 +271,6 @@ foreach(range(0, (count($quiz->questions)-1)) as $i) {
         exit();
     }
 }
-
 
 // -----------------------------------------------------------------------------
 // 6. DATABASE CONNECTION
