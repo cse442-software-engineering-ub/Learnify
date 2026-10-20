@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import PageLayout from '../../../components/layout/PageLayout'
-import { parseQuizCreationResponse } from './quiz-creation-api'
+import { createQuiz, parseQuizCreationResponse } from './quiz-creation-api'
 import {
   MAX_OPTIONS,
   MIN_OPTIONS,
@@ -31,6 +31,39 @@ function FieldError({ id, children }) {
 
 function TrashIcon({ size = 16 }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg>
+}
+
+function QuizCreatedDialog({ onClose }) {
+  const id = useId()
+  const dialogRef = useRef(null)
+  const doneButtonRef = useRef(null)
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current
+    dialog.showModal()
+    doneButtonRef.current.focus()
+    return () => { if (dialog.open) dialog.close() }
+  }, [])
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={`${id}-title`}
+      className="m-auto max-h-[calc(100svh_-_32px)] w-[380px] max-w-[calc(100%_-_32px)] overflow-y-auto rounded-xl border border-[#d3cbea] bg-white p-6 text-center text-[#111] shadow-xl backdrop:bg-black/40"
+      onCancel={(event) => { event.preventDefault(); onClose() }}
+      onClick={(event) => {
+        if (event.target !== event.currentTarget) return
+        const bounds = event.currentTarget.getBoundingClientRect()
+        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) onClose()
+      }}
+    >
+      <div className="mx-auto mb-4 grid size-12 place-items-center rounded-full bg-[#f3efff] text-[#6246c5]">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
+      </div>
+      <h2 id={`${id}-title`} className="m-0 text-[20px] leading-snug font-semibold tracking-normal text-inherit">Quiz successfully created</h2>
+      <button ref={doneButtonRef} type="button" onClick={onClose} className={`mt-6 min-h-[40px] cursor-pointer rounded-[7px] px-6 text-[13px] font-semibold ${primaryButtonClass}`}>Done</button>
+    </dialog>
+  )
 }
 
 function QuestionCard({ question, number, errors, canDelete, onUpdate, onDelete }) {
@@ -135,7 +168,7 @@ function QuestionCard({ question, number, errors, canDelete, onUpdate, onDelete 
   )
 }
 
-export default function CreateQuiz({ onCreate }) {
+export default function CreateQuiz({ onCreate = createQuiz }) {
   const auth = useAuth()
   const formRef = useRef(null)
   const addQuestionRef = useRef(null)
@@ -201,17 +234,16 @@ export default function CreateQuiz({ onCreate }) {
       return
     }
     const payload = buildQuizPayload(quiz, questions)
-    // Until a save handler is supplied, only prepare the agreed API payload.
-    if (!onCreate) {
-      setSubmittedQuiz({ payload, result: null })
-      return
-    }
-
     pendingRef.current = true
     setSubmitting(true)
     try {
       const result = parseQuizCreationResponse(await onCreate(payload))
-      if (mountedRef.current) setSubmittedQuiz({ payload, result })
+      if (mountedRef.current) {
+        setQuiz({ title: '', description: '', course: '' })
+        setQuestions([createQuestion()])
+        setAttempts(0)
+        setSubmittedQuiz(result)
+      }
     } catch (error) {
       if (!mountedRef.current) return
       setRequestError(error?.message || 'Could not create the quiz. Please try again.')
@@ -259,9 +291,6 @@ export default function CreateQuiz({ onCreate }) {
               {showSummary && <p role="alert" className="text-right text-[11px] leading-relaxed text-red-700">Fix the highlighted fields before creating the quiz.</p>}
               {submitting && <p role="status" className="text-right text-[11px] leading-relaxed">Saving your quiz…</p>}
               {requestError && <div role="alert" className="text-right text-[11px] leading-relaxed text-red-700"><p>{requestError}</p>{requestStatus === 401 && <Link to="/login" className="font-semibold underline">Log in again</Link>}</div>}
-              {submittedQuiz && <p role="status" className="text-right text-[11px] leading-relaxed text-[#2e7d32]">{submittedQuiz.result
-                ? `${submittedQuiz.result.message} (Quiz ID: ${submittedQuiz.result.quiz_id})`
-                : `"${submittedQuiz.payload.title}" is ready with ${submittedQuiz.payload.questions.length} question${submittedQuiz.payload.questions.length === 1 ? '' : 's'}. It is not saved. Saving is not available yet.`}</p>}
             </div>
           </section>
 
@@ -287,6 +316,7 @@ export default function CreateQuiz({ onCreate }) {
           </button>
         </fieldset>
       </form>
+      {submittedQuiz && <QuizCreatedDialog onClose={() => setSubmittedQuiz(null)} />}
     </PageLayout>
   )
 }

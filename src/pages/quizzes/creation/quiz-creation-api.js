@@ -7,18 +7,20 @@ function responseError(message, status) {
   return error;
 }
 
-// Shared by the future HTTP integration and injected creation handlers.
+// Shared by the HTTP integration and injected creation handlers.
 export function parseQuizCreationResponse(data) {
   if (isObject(data) && Object.hasOwn(data, 'error')) {
     throw responseError(hasText(data.error) ? data.error : 'The quiz service returned an invalid error response.');
   }
-  if (!isObject(data) || !hasText(data.message) || !Number.isSafeInteger(data.quiz_id) || data.quiz_id <= 0) {
+  // The PHP endpoint returns database IDs as decimal strings.
+  const quizId = data?.quiz_id;
+  if (!isObject(data) || !hasText(data.message) || typeof quizId !== 'string' || !/^[1-9]\d*$/.test(quizId) || !Number.isSafeInteger(Number(quizId))) {
     throw responseError('The quiz service returned an invalid creation response.');
   }
-  return { message: data.message, quiz_id: data.quiz_id };
+  return { message: data.message, quiz_id: quizId };
 }
 
-// Kept separate from the page until the quiz endpoint is ready to be connected.
+// Used by CreateQuiz unless a custom creation handler is supplied.
 // Authentication uses the browser session cookie, just like the other APIs.
 export async function createQuiz(payload, { baseUrl = import.meta.env?.BASE_URL ?? '/', signal } = {}) {
   const prefix = baseUrl === '' || baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
@@ -44,7 +46,7 @@ export async function createQuiz(payload, { baseUrl = import.meta.env?.BASE_URL 
     throw responseError(`The quiz service returned an invalid JSON response (HTTP ${response.status}).`, response.status);
   }
 
-  if (response.status !== 201) {
+  if (response.status !== 200) {
     throw responseError(
       isObject(data) && hasText(data.error)
         ? data.error
