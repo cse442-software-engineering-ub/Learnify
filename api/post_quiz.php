@@ -97,15 +97,43 @@ $quiz->init();
 $questions = [];
 
 function getAnswers($rawAnswers) {
-    //var_dump($rawAnswers);
+    $hasCorrect = False;
+
     $answers = [];
     foreach ($rawAnswers as $rawAnswer) {
         $answer = new Answer();
         $answer->init();
         $answer->body = $rawAnswer['body'];
         $answer->is_correct = $rawAnswer['is_correct'];
+
+        // Test 16 - Is_Correct is not boolean
+        if ($answer->is_correct != "true" && $answer->is_correct != "false") { // JSON is case-sensitive
+            http_response_code(400);
+            echo json_encode(['error' => 'is_correct values for questions must be true or false']);
+            exit();
+        }
+
         array_push($answers, $answer);
+
+        // Test 15 - Answer body too long
+        if (strlen($answer->body) > 50) {
+            http_response_code(400);
+            echo json_encode(['error' => 'Answer body must not exceed 50 characters']);
+            exit();
+        }
+
+        // Test 4 - Reject quiz containing question without correct answer(s)
+        if ($answer->is_correct) {
+            $hasCorrect = true;
+        }
     }
+    // Test 4 - Reject quiz containing question without correct answer(s)
+    if (!$hasCorrect) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Quiz has question(s) without at least one correct answer']);
+        exit();
+    }
+
     return $answers;
 }
 
@@ -116,6 +144,14 @@ function getQuestions($rawQuestions) {
         $question->init();
         $question->body = $rawQuestion['question_body'];
 
+        // Test 14 - Question body too long
+        if (strlen($question->body) > 150) {
+            http_response_code(400);
+            echo json_encode(['error' => 'Question body must not exceed 150 characters']);
+            exit();
+        }
+
+        // Test 5 - Reject quiz with missing fields
         if (is_null($rawQuestion['answers'])) {
             http_response_code(400);
             echo json_encode(['error' => 'Request is missing fields']);
@@ -209,8 +245,6 @@ $quiz->description = $rawDescription;
 $quiz->course = $rawCourse;
 $quiz->questions = getQuestions($rawQuestions);
 
-//printQuizInformation($quiz);
-
 // -----------------------------------------------------------------------------
 // 5. XSRF / CSRF PROTECTION CHECK
 // -----------------------------------------------------------------------------
@@ -226,6 +260,34 @@ $quiz->questions = getQuestions($rawQuestions);
 // -----------------------------------------------------------------------------
 // 6. PARAMETER CHECKS
 // -----------------------------------------------------------------------------
+
+// Test 10 - Reject completely malformed request
+if (!json_validate($rawInput)) {
+    http_response_code(400);
+    echo json_encode(['error' => 'Input is not valid JSON']);
+    exit();
+}
+
+// Test 11 - Quiz title too long (100 chars)
+if (strlen($quiz->title) > 100) {
+    http_response_code(400);
+    echo json_encode(['error' => 'Quiz title must not exceed 100 characters']);
+    exit();
+}
+
+// Test 12 - Description too long (150 chars)
+if (strlen($quiz->description) > 150) {
+    http_response_code(400);
+    echo json_encode(['error' => 'Quiz description must not exceed 150 characters']);
+    exit();
+}
+
+// Test 13 - Course too long (45 chars)
+if (strlen($quiz->course) > 45) {
+    http_response_code(400);
+    echo json_encode(['error' => 'Course name must not exceed 45 characters']);
+    exit();
+}
 
 // Test 5 - Reject quiz with missing fields
 if ($rawTitle === null || $rawDescription == null || $rawCourse == null || $rawQuestions == null) {
@@ -257,46 +319,6 @@ foreach(range(0, (count($quiz->questions)-1)) as $i) {
         echo json_encode(['error' => 'Request is missing fields']);
         exit();
     }
-}
-
-/*foreach ($quiz->questions as $question) {
-    var_dump($question);
-
-    if (is_null($question->answers) || $question->answers == []) {
-        echo "It's empty";
-    }
-}*/
-
-
-// -----------------------------------------------------------------------------
-// 5. LENGTH CHECKS
-// -----------------------------------------------------------------------------
-// Test 8: Course ID Too Long
-if ((strlen($rawCourseID) > 10 && $rawCourseID[0] != "-") || strlen($rawCourseID) > 11) {
-    http_response_code(400);
-    echo json_encode(['error' => 'Course ID too long']);
-    exit();
-}
-
-// Test 9: First name too long
-if (strlen($rawFirstName) > 50) {
-    http_response_code(400);
-    echo json_encode(['error' => 'First name too long']);
-    exit();
-}
-
-// Test 10: Last name too long
-if (strlen($rawLastName) > 50) {
-    http_response_code(400);
-    echo json_encode(['error' => 'Last name too long']);
-    exit();
-}
-
-// Test 11: Email too long
-if (strlen($rawEmail) > 254) {
-    http_response_code(400);
-    echo json_encode(['error' => 'Email too long']);
-    exit();
 }
 
 
@@ -346,31 +368,26 @@ if ($user == null) { // User not authenticated
     exit();
 }
 
-// Test 6: Unauthorized Course Registration from Student
-if ($user['role'] == "Student") {
-    http_response_code(403);
-    echo json_encode(["error" => "User not authorized"]);
-    exit();
-}
-
-// Test 13: Unauthorized Course Registration (Professor)
-if ($user['role'] == "Professor") {
-    http_response_code(403);
-    $get_professor_id_stmt = $pdo->prepare("SELECT professor_id FROM course WHERE course_id = :course_id;");
-    $found = $get_professor_id_stmt->execute([":course_id" => $rawCourseID]);
-    $professor_id_result = $get_professor_id_stmt->fetch();
-    $professor_id = $professor_id_result["professor_id"];
-
-    if ($professor_id != $user["user_id"]) {
-        echo json_encode(["error" => "User not authorized"]);
-        exit();
-    }
-}
-
 // -----------------------------------------------------------------------------
-// 7. ADD STUDENT REGISTRATION TO DATABASE
+// 7. INSERT QUIZ INFO INTO DATABASE
 // -----------------------------------------------------------------------------
 
+/* quiz_id integer AUTO_INCREMENT primary key,
+  author_id integer,
+  created_at datetime not null,
+  title varchar(100) not null,
+  no_questions integer not null,
+  `description` varchar(150),
+  is_draft boolean not null,
+  attempt_score float(5,2),
+  constraint user_creates_quiz foreign key (author_id) references `user` (user_id) */
+
+// User id is $user['user_id']
+
+// Insert the quiz information into the database
+$create_quiz_stmt = $pdo->prepare("INSERT INTO quiz (author_id, created_at, title, no_questions, `description`, is_draft) VALUES (:author_id, :created_at, :no_questions, :descr, FALSE);");
+
+/*
 // Get the user info of the user with the provided email
 $get_user_info_stmt = $pdo->prepare("SELECT user_info.user_id, user_info.first_name, user_info.last_name, `user`.email FROM user_info JOIN `user` ON user_info.user_id WHERE `user`.user_id = user_info.user_id AND `user`.email = :email;");
 $found = $get_user_info_stmt->execute([":email" => $rawEmail]);
@@ -404,3 +421,4 @@ elseif ($course_enrollment != null) { // User already registered
 
 else { // Everything looks good. Add to database
 }
+*/
