@@ -292,17 +292,17 @@ if (strlen($quiz->course) > 45) {
     exit();
 }
 
-// Test 5 - Reject quiz with missing fields
-if ($rawTitle === null || $rawDescription == null || $rawCourse == null || $rawQuestions == null) {
-    http_response_code(400);
-    echo json_encode(['error' => 'Request is missing fields']);
-    exit();
-}
-
 // Test 3 - Reject quiz without questions
 if ($quiz->questions == []) {
     http_response_code(400);
     echo json_encode(['error' => 'Quiz does not have questions']);
+    exit();
+}
+
+// Test 5 - Reject quiz with missing fields
+if ($rawTitle === null || $rawDescription == null || $rawCourse == null || $rawQuestions == null) {
+    http_response_code(400);
+    echo json_encode(['error' => 'Request is missing fields']);
     exit();
 }
 
