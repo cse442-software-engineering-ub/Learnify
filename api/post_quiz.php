@@ -128,6 +128,14 @@ function getAnswers($rawAnswers) {
             $hasCorrect = true;
         }
     }
+
+    // Test 17 - Reject quiz with missing answers
+    if ($rawAnswers == []) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Questions must have answers']);
+        exit();
+    }
+
     // Test 4 - Reject quiz containing question without correct answer(s)
     if (!$hasCorrect) {
         http_response_code(400);
@@ -308,13 +316,6 @@ if ($rawTitle === null || $rawDescription == null || $rawCourse == null || $rawQ
 
 foreach(range(0, (count($quiz->questions)-1)) as $i) {
     $question = $quiz->questions[$i];
-
-    // Test 17 - Reject quiz with missing answers
-    if ($question->answers == []) {
-        http_response_code(400);
-        echo json_encode(['error' => 'Questions must have answers']);
-        exit();
-    }
 
     // Test 5 - Reject quiz with missing fields
     if ($question->answers === null) {
