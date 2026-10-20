@@ -7,13 +7,13 @@ class Quiz {
     public $title;
     public $description;
     public $course;
-    public $questions;
+    public $questions; // Associative array
 
     public function init() {
         $this->title = null;
         $this->description = null;
         $this->course = null;
-        $this->questions = null;
+        $this->questions = null; 
     }
 
     public function set($title, $description, $course, $questions, $has_checks) {
@@ -48,7 +48,7 @@ class Quiz {
 
 class Answer {
     public $body;
-    public $is_correct;
+    public $is_correct; // boolean: 0 or 1
 
     public function init() {
         $this->body = null;
@@ -58,7 +58,7 @@ class Answer {
 
 class Question {
     public $body;
-    public $answers;
+    public $answers; // Associative array
     
     public function init() {
         $this->body = null;
