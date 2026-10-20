@@ -140,9 +140,9 @@ list. Join a Course opens a demo registration popup whose submit action reports
 that joining is coming soon.
 
 Board links use `/discussion_pages/:course_id`; `/discussion_posts/:course_id`
-is an alias. The current board loads only
-`get_discussion_info.php?course_id=...`, displays course details and a posts
-coming-soon message, and hides New Post. Course-info fields are:
+is an alias. The board loads course details and posts. **New Post** links to
+`/#/discussion_pages/:course_id/create_post.html` under the configured app base.
+Course-info fields from `get_discussion_info.php?course_id=...` are:
 
 ```json
 {
@@ -155,12 +155,9 @@ coming-soon message, and hides New Post. Course-info fields are:
 }
 ```
 
-### Posts integration retained for later use
+### Discussion posts
 
-`loadDiscussionList` supports posts, but the page explicitly calls it with
-`loadPosts: false`. Both `get_discussion_post_list.php` and
-`get_discussion_post.php` exist locally; their presence does not enable the UI.
-The retained list loader expects `GET get_discussion_post_list.php?course_id=...`
+The list loader expects `GET get_discussion_post_list.php?course_id=...`
 to return a `posts` object keyed by post ID. Each record needs matching
 `course_id`, positive `user_id`, nonblank `title`, valid `created_at`, and a
 nonnegative integer `no_replies`; `body` may be a string or null. Duplicate
@@ -168,11 +165,44 @@ post keys, invalid records, and failed author-profile lookups are excluded with
 an error count. Authors are loaded with `get_user_info.php?user_id=...`.
 Course details remain visible if the posts request fails.
 
-The retained deletion adapter sends DELETE JSON `{ "post_id": 12 }` to
-`delete_post.php`, which is absent locally. Post creation also needs a page and
-integration. Before enabling posts, align empty-list serialization: the local
-PHP list handler emits `"posts": []` for no rows, while the parser expects an
-object such as `"posts": {}`.
+An empty `posts` object or empty array displays the empty-board message. Populated
+arrays and malformed records remain invalid. The deletion adapter sends DELETE
+JSON `{ "post_id": 12 }` to `delete_post.php`, which is absent locally.
+
+### Discussion post creation
+
+Source: [discussion/post-creation/](../src/pages/discussion/post-creation/).
+
+The protected creation page uses the hash route
+`/#/discussion_pages/:courseId/create_post.html`; `/discussion_posts/:courseId/create_post.html`
+is an alias. It loads course details before enabling submission.
+
+`POST api/post_discussion_post.php` uses
+`Content-Type: application/x-www-form-urlencoded;charset=UTF-8`, with fields
+`course_id`, `title`, and `body`. The local PHP handler reads form fields rather
+than JSON. The authenticated user's cookie determines the author; the frontend
+does not send a user ID. The course ID must be a positive signed 32-bit integer.
+
+Title is required and limited to 100 Unicode code points; the optional body is
+limited to 500 in the frontend, within the backend's 3000-character maximum.
+Inputs truncate at those frontend limits, and the request adapter rejects longer
+values before sending a request. A blank body is sent as a present empty string (`body=`), never
+omitted or sent as null, because the local handler rejects a missing/null body.
+Nonblank text is preserved and encoded safely as form values.
+
+Acceptance tests that require a JSON request body need backend JSON parsing
+support; changing the frontend to send JSON alone would break post creation.
+
+The local handler's success response is HTTP 200 with `message: "Post created"`,
+`course_id`, `post_id`, and `created_at`. After success, the page returns to the
+course board and shows **Post created successfully.** Controls lock while
+submitting; failures keep the entered values and show an error. HTTP 401 expires
+the shared session and redirects to Login. The backend enforces board membership
+or professor ownership.
+
+Frontend checks with mocked responses verify request encoding, validation,
+navigation, and error handling. They do not establish live persistence or the
+deployed server's cookie, authorization, and database behavior.
 
 ## Discussion settings
 
