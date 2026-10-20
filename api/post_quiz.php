@@ -402,5 +402,27 @@ foreach ($quiz_questions as $question) {
     $create_question_stmt = $pdo->prepare("INSERT INTO quiz_question (quiz_id, question_order, body) VALUES (:quiz_id, :question_order, :body);");
     $create = $create_question_stmt->execute([":quiz_id" => $quiz_id, ":question_order" => $i, ":body" => $question->body]);
     $created_question = $create_question_stmt->fetch();
+
+    $j = 0;
+    foreach ($question->answers as $answer) {
+        
+        // Get information for answer insertions
+        $get_question_info_stmt = $pdo->prepare("SELECT question_id FROM quiz_question WHERE quiz_id = :quiz_id AND question_order = :question_order");
+        $finding = $get_question_info_stmt->execute([":quiz_id" => $quiz_id, ":question_order" => $i]);
+        $found_created_question = $get_question_info_stmt->fetch();
+        $question_id = $found_created_question['question_id'];
+
+        // Insert answers into database
+        $create_answer_stmt = $pdo->prepare("INSERT INTO quiz_answer (question_id, answer_order, body, is_correct) VALUES (:question_id, :answer_order, :body, :is_correct);");
+        
+        if ($answer->is_correct) {
+            $create = $create_answer_stmt->execute([":question_id" => $question_id, ":answer_order" => $j, ":body" => $answer->body, ":is_correct" => 1]);
+        }
+        else {
+            $create = $create_answer_stmt->execute([":question_id" => $question_id, ":answer_order" => $j, ":body" => $answer->body, ":is_correct" => 0]);
+        }
+        $created_answer = $create_answer_stmt->fetch();
+        $j++;
+    }
     $i++;
 }
