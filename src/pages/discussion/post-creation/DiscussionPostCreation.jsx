@@ -123,12 +123,12 @@ export default function DiscussionPostCreation() {
           <fieldset disabled={submitting} className="m-0 min-w-0 border-0 p-0">
             <legend className="sr-only">Post details</legend>
             <label htmlFor="discussion-post-title" className={labelClass}>TITLE</label>
-            <input ref={titleRef} id="discussion-post-title" name="title" type="text" required maxLength={POST_CREATION_LIMITS.title} value={title} onChange={(event) => { setTitle(event.target.value.slice(0, POST_CREATION_LIMITS.title)); setTitleError('') }} placeholder="Enter a title for the post" aria-invalid={titleError ? true : undefined} aria-describedby={titleError ? 'discussion-post-title-error' : undefined} className={`${fieldClass} aria-invalid:border-red-500`} />
+            <input ref={titleRef} id="discussion-post-title" name="title" type="text" required value={title} onChange={(event) => { setTitle([...event.target.value].slice(0, POST_CREATION_LIMITS.title).join('')); setTitleError('') }} placeholder="Enter a title for the post" aria-invalid={titleError ? true : undefined} aria-describedby={titleError ? 'discussion-post-title-error' : undefined} className={`${fieldClass} aria-invalid:border-red-500`} />
             {titleError && <p id="discussion-post-title-error" role="alert" className="mt-1 text-[12px] leading-relaxed text-red-700">{titleError}</p>}
 
             <div className="mt-5">
               <label htmlFor="discussion-post-body" className={labelClass}>BODY <span className="font-normal">(Optional)</span></label>
-              <textarea id="discussion-post-body" name="body" rows={5} maxLength={POST_CREATION_LIMITS.body} value={body} onChange={(event) => setBody(event.target.value.slice(0, POST_CREATION_LIMITS.body))} placeholder="What would you like to say?" className={`${fieldClass} min-h-[145px] resize-y min-[701px]:min-h-[clamp(200px,30vh,360px)]`} />
+              <textarea id="discussion-post-body" name="body" rows={5} value={body} onChange={(event) => setBody([...event.target.value].slice(0, POST_CREATION_LIMITS.body).join(''))} placeholder="What would you like to say?" className={`${fieldClass} min-h-[145px] resize-y min-[701px]:min-h-[clamp(200px,30vh,360px)]`} />
             </div>
           </fieldset>
 

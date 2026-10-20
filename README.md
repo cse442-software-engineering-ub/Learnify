@@ -39,13 +39,15 @@ links use paths such as `/home`.
 | `/discussion` | Enrolled discussion boards and courses owned by professors. |
 | `/discussion/create` | Professor-only course and discussion board creation. |
 | `/discussion_pages/:courseId` | Course discussion screen. |
+| `/discussion_pages/:courseId/create_post.html` | Create a discussion post, then return to the course board. |
 | `/discussion_pages/:courseId/settings.html` | Course settings, subject to role and ownership checks. |
 | `/create-quiz` | Quiz creation preview. |
 
 
 Dashboard, study group, settings, discussion, and quiz pages require login.
 Discussion routes also accept `/discussion_posts/:courseId` and the corresponding
-`/settings.html` alias. Developer screens remain at `/test` and `/test2`.
+`/settings.html` and `/create_post.html` aliases. Developer screens remain at
+`/test` and `/test2`.
 
 The sidebar's **Quizzes** tab temporarily opens **Create Quiz**. Students can
 enter quiz details, add or remove questions and choices, and select multiple
@@ -59,7 +61,7 @@ saving and a general Quizzes page remain pending.
   use the sidebar to open Create Quiz.
 - Notes browsing, viewing, and editing, plus Schedule and Flashcards, do not
   have page routes yet.
-- Discussion joining and post creation/listing remain placeholders in the UI.
+- Discussion joining remains a placeholder in the UI.
   Some course-setting operations still need backend integration; see the
   [API reference](docs/api-contracts.md#discussion-settings).
 - Upcoming tasks and events need a data source. Home currently accepts them

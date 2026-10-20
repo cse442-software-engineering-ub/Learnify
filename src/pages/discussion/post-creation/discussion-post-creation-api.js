@@ -23,13 +23,13 @@ function fieldValue(value, field) {
   if (field === 'title' && (value === null || (typeof value === 'string' && !value.trim()))) {
     throw requestError('Your post needs a title.', 400);
   }
-  if (value === null) return null;
+  if (value === null) return '';
   const label = field === 'title' ? 'Title' : 'Body';
   if (typeof value !== 'string') throw requestError(`${label} must be text.`, 400);
-  if (value.length > POST_CREATION_LIMITS[field]) {
+  if ([...value].length > POST_CREATION_LIMITS[field]) {
     throw requestError(`${label} must be ${POST_CREATION_LIMITS[field]} characters or fewer.`, 400);
   }
-  return value.trim() ? value : null;
+  return value.trim() ? value : '';
 }
 
 export async function createDiscussionPost({ courseId, title = '', body = '', baseUrl = '/', signal } = {}) {
@@ -46,8 +46,9 @@ export async function createDiscussionPost({ courseId, title = '', body = '', ba
     response = await fetch(`${prefix}api/post_discussion_post.php`, {
       method: 'POST',
       credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      // PHP reads $_POST; an optional body must still be present as body=.
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body: new URLSearchParams(payload).toString(),
       signal,
     });
     raw = await response.text();
