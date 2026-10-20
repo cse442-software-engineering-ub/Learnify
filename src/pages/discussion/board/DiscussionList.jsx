@@ -39,7 +39,7 @@ export default function DiscussionList() {
 
     async function fetchDiscussion() {
       try {
-        const result = await loadDiscussionList({ courseId, baseUrl, signal: controller.signal, loadPosts: false })
+        const result = await loadDiscussionList({ courseId, baseUrl, signal: controller.signal })
         if (!controller.signal.aborted) setState({ ...result, isLoading: false })
       } catch (error) {
         if (controller.signal.aborted) return
@@ -148,20 +148,20 @@ export default function DiscussionList() {
           ) : (
             <div className="grid gap-3">
               {state.posts.map((post) => (
-                <article key={post.post_id} className="flex min-w-0 flex-wrap items-start justify-between gap-3 rounded-lg border border-[#ddd] bg-white p-4">
-                  <div className="min-w-0 flex-[1_1_200px]">
-                    <Link to={`/discussion_pages/${courseId}/post/${post.post_id}`} className="text-[15px] leading-relaxed font-medium wrap-anywhere text-[#6246c5] no-underline hover:underline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6246c5]">{post.title}</Link>
+                <article key={post.post_id} className="relative flex min-w-0 flex-wrap items-start justify-between gap-3 rounded-lg border border-[#ddd] bg-white p-4 transition-colors hover:border-[#c4b5fd] hover:bg-[#faf9ff] focus-within:border-[#6246c5]">
+                  <Link to={`/discussion_posts/${courseId}/${post.post_id}`} className="min-w-0 flex-[1_1_200px] text-inherit no-underline after:absolute after:inset-0 after:rounded-lg focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6246c5]">
+                    <h2 className="m-0 text-[15px] leading-relaxed font-medium tracking-normal wrap-anywhere text-[#6246c5]">{post.title}</h2>
                     <p className="mt-2 text-[12px] leading-relaxed wrap-anywhere text-[#666]">
                       By {post.authorName} | Date posted: {formatDiscussionDate(post.created_at)} | Replies: {post.no_replies}
                     </p>
-                  </div>
+                  </Link>
                   {(isStaff || Number(user?.user_id) === Number(post.user_id)) && (
                     <button
                       type="button"
                       aria-label={`Delete post: ${post.title}`}
                       disabled={deletingPostId !== null}
                       onClick={() => void handleDelete(post.post_id)}
-                      className="min-h-[34px] shrink-0 cursor-pointer rounded-md border border-red-200 px-3 py-1 text-[12px] text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-red-700 disabled:cursor-wait disabled:opacity-60"
+                      className="relative z-10 min-h-[34px] shrink-0 cursor-pointer rounded-md border border-red-200 px-3 py-1 text-[12px] text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-red-700 disabled:cursor-wait disabled:opacity-60"
                     >
                       {deletingPostId === post.post_id ? 'Deleting…' : 'Delete'}
                     </button>

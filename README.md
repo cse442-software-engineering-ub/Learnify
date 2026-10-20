@@ -27,6 +27,7 @@ Account confirmation and password reset emails also require SMTP.
 The app uses hash routes. Open pages with URLs such as `/#/home`; internal
 links use paths such as `/home`.
 
+
 | Route | Purpose |
 | --- | --- |
 | `/` | Landing page. |
@@ -40,6 +41,7 @@ links use paths such as `/home`.
 | `/discussion_pages/:courseId` | Course discussion screen. |
 | `/discussion_pages/:courseId/settings.html` | Course settings, subject to role and ownership checks. |
 | `/create-quiz` | Quiz creation preview. |
+
 
 Dashboard, study group, settings, discussion, and quiz pages require login.
 Discussion routes also accept `/discussion_posts/:courseId` and the corresponding

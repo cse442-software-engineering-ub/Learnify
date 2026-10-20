@@ -237,8 +237,8 @@ export default function DiscussionSettings() {
               <button type="button" aria-label={`Modify ${label.toLowerCase()}`} disabled={busy} onClick={() => openAction({ type: 'edit', field, value: course[field] })} className={`${buttonClass} shrink-0`}>Modify</button>
             </div>)}
             <div className="grid min-w-0 grid-cols-2 gap-4">
-              <div className="min-w-0"><dt className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#777]">Professor first name</dt><dd className="m-0 text-[14px] leading-relaxed wrap-anywhere">{course.professorFirst}</dd></div>
-              <div className="min-w-0"><dt className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#777]">Professor last name</dt><dd className="m-0 text-[14px] leading-relaxed wrap-anywhere">{course.professorLast || '—'}</dd></div>
+              <div className="min-w-0"><dt className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#777]">Professor first name</dt><dd className="m-0 text-[14px] leading-relaxed wrap-anywhere">{course.professorFirst || 'Unavailable'}</dd></div>
+              <div className="min-w-0"><dt className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#777]">Professor last name</dt><dd className="m-0 text-[14px] leading-relaxed wrap-anywhere">{course.professorLast || 'Unavailable'}</dd></div>
             </div>
           </dl>
           <p className="mt-3 text-[12px] leading-relaxed text-[#666]">To modify your name, go to your user settings page</p>
