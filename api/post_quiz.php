@@ -107,7 +107,8 @@ function getAnswers($rawAnswers) {
         $answer->is_correct = $rawAnswer['is_correct'];
 
         // Test 16 - Is_Correct is not boolean
-        if ($answer->is_correct != "true" && $answer->is_correct != "false") { // JSON is case-sensitive
+
+        if ($answer->is_correct != 1 && $answer->is_correct != 0) {
             http_response_code(400);
             echo json_encode(['error' => 'is_correct values for questions must be true or false']);
             exit();
@@ -231,7 +232,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $input =$_POST;
 if (empty($input)) {$rawInput = file_get_contents("php://input");
-    $input = json_decode($rawInput, true) ?? [];
+    $input = json_decode($rawInput, true) ?? null; // Modified this so completely malformed requests aren't interpreted as {}
 }
 
 $rawTitle =$input['title'] ?? null;
@@ -261,8 +262,9 @@ $quiz->questions = getQuestions($rawQuestions);
 // 6. PARAMETER CHECKS
 // -----------------------------------------------------------------------------
 
+
 // Test 10 - Reject completely malformed request
-if (!json_validate($rawInput)) {
+if ($input == null) {
     http_response_code(400);
     echo json_encode(['error' => 'Input is not valid JSON']);
     exit();
@@ -281,6 +283,7 @@ if (strlen($quiz->description) > 150) {
     echo json_encode(['error' => 'Quiz description must not exceed 150 characters']);
     exit();
 }
+
 
 // Test 13 - Course too long (45 chars)
 if (strlen($quiz->course) > 45) {
@@ -372,6 +375,7 @@ if ($user == null) { // User not authenticated
 // 7. INSERT QUIZ INFO INTO DATABASE
 // -----------------------------------------------------------------------------
 
+
 /* quiz_id integer AUTO_INCREMENT primary key,
   author_id integer,
   created_at datetime not null,
@@ -384,52 +388,17 @@ if ($user == null) { // User not authenticated
 
 // User id is $user['user_id']
 
+
 // Get information needed to insert into quiz
 $author_id = $user['user_id'];
 date_default_timezone_set("America/New_York");
-$created_at = date ('Y-m-d H:i:s');
+$created_at = (string) date("Y-m-d H:i:s");
+
 $title = $quiz->title;
 $no_questions = count($quiz->questions);
 $descr = $quiz->description;
 
 // Insert the quiz information into the database
 $create_quiz_stmt = $pdo->prepare("INSERT INTO quiz (author_id, created_at, title, no_questions, `description`, is_draft) VALUES (:author_id, :created_at, :title, :no_questions, :descr, FALSE);");
-$create = $get_user_info_stmt->execute([":author_id" => $author_id, ":created_at" => $created_at, ":title" => $quiz->title, "no_questions" => $no_questions, ":descr" => $quiz->description]);
+$create = $create_quiz_stmt->execute([":author_id" => $author_id, ":created_at" => $created_at, ":title" => $quiz->title, ":no_questions" => $no_questions, ":descr" => $quiz->description]);
 $created = $create_quiz_stmt->fetch();
-echo $created['quiz_id'];
-
-/*
-// Get the user info of the user with the provided email
-$get_user_info_stmt = $pdo->prepare("SELECT user_info.user_id, user_info.first_name, user_info.last_name, `user`.email FROM user_info JOIN `user` ON user_info.user_id WHERE `user`.user_id = user_info.user_id AND `user`.email = :email;");
-$found = $get_user_info_stmt->execute([":email" => $rawEmail]);
-$user_info = $get_user_info_stmt->fetch();
-
-// See if the user is already registered for this course
-$get_course_enrollment_stmt = $pdo->prepare("SELECT * FROM course_enrollment WHERE user_id = :user_id AND course_id = :course_id");
-$found = $get_course_enrollment_stmt->execute([":user_id" => $user_info['user_id'], ":course_id" => $rawCourseID]);
-$course_enrollment = $get_course_enrollment_stmt->fetch();
-
-$success = False;
-if ($user_info == null) {
-    http_response_code(400);
-    echo json_encode(["error" => "User not registered on Learnify"]);
-}
-
-elseif ($user_info['first_name'] != $rawFirstName || $user_info['last_name'] != $rawLastName) {
-    http_response_code(400);
-    echo json_encode([["error" => "Name and email do not match records"], 
-    ["request_first" => $rawFirstName],
-    ["request_last" => $rawLastName],
-    ["record_first" => $user_info['first_name']],
-    ["record_last" => $user_info['last_name']]
-    ]);
-}
-
-elseif ($course_enrollment != null) { // User already registered
-    http_response_code(400);
-    echo json_encode(["error" => "User already registered for course"]);
-}
-
-else { // Everything looks good. Add to database
-}
-*/
