@@ -11,9 +11,12 @@ const directPath = window.location.pathname.startsWith(baseUrl)
 if (!window.location.hash && /^(forgot-password|reset-password)\/?$/.test(directPath)) {
   window.history.replaceState(null, '', `${baseUrl}#/${directPath.replace(/\/$/, '')}${window.location.search}`)
 } else if (!window.location.hash && /^discussion_(pages|posts)\/\d+(?:\/(?:settings|create_post)\.html)?\/?$/.test(directPath)) {
+} else if (!window.location.hash && /^discussion_(pages|posts)\/\d+(?:\/(?:settings\.html|\d+|post\/\d+))?\/?$/.test(directPath)) {
   window.history.replaceState(null, '', `${baseUrl}${window.location.search}#/${directPath}`)
 } else if (!window.location.hash && /^discussion\/create\/?$/.test(directPath)) {
   window.history.replaceState(null, '', `${baseUrl}${window.location.search}#/discussion/create`)
+} else if (!window.location.hash && /^create-quiz\/?$/.test(directPath)) {
+  window.history.replaceState(null, '', `${baseUrl}${window.location.search}#/create-quiz`)
 }
 
 createRoot(document.getElementById('root')).render(
