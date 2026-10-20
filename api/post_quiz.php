@@ -426,3 +426,6 @@ foreach ($quiz_questions as $question) {
     }
     $i++;
 }
+
+http_response_code(200);
+echo json_encode(["message" => "Quiz created successfully", "quiz_id" => $quiz_id]);
