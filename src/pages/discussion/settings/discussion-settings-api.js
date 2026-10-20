@@ -108,7 +108,7 @@ function parseCourseInfo(data) {
     || typeof data['course code'] !== 'string' || !data['course code'].trim()
     || typeof data['course name'] !== 'string' || !data['course name'].trim()
     || (data.description != null && typeof data.description !== 'string')
-    || typeof data.professor_first !== 'string' || !data.professor_first.trim()
+    || (data.professor_first != null && typeof data.professor_first !== 'string')
     || (data.professor_last != null && typeof data.professor_last !== 'string')
     || positiveInteger(data.professor_user_id) === null) throw requestError(SETTINGS_ERROR);
   return {
@@ -116,8 +116,8 @@ function parseCourseInfo(data) {
     name: data['course name'],
     description: data.description ?? '',
     professorId: positiveInteger(data.professor_user_id),
-    professorFirst: data.professor_first,
-    professorLast: data.professor_last ?? '',
+    professorFirst: (data.professor_first ?? '').trim(),
+    professorLast: (data.professor_last ?? '').trim(),
   };
 }
 
@@ -137,7 +137,9 @@ function parseRoster(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw requestError(INVALID_ROSTER_ERROR);
   if (!Object.hasOwn(data, 'enrolled_students') && Object.keys(data).length === 0) return [];
   const students = data.enrolled_students;
-  if (!students || typeof students !== 'object' || Array.isArray(students)) throw requestError(INVALID_ROSTER_ERROR);
+  // The PHP endpoint returns [] when empty; populated rosters must be keyed objects.
+  if (!students || typeof students !== 'object'
+    || (Array.isArray(students) && students.length !== 0)) throw requestError(INVALID_ROSTER_ERROR);
   const roster = [];
   const seenIds = new Set();
   // Some roster responses place additional student-ID records beside the wrapper.

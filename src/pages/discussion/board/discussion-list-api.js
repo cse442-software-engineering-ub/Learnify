@@ -151,8 +151,10 @@ function parseCourseInfo(data) {
 }
 
 function parsePosts(data, raw, courseId) {
+  // The PHP endpoint returns [] when empty; populated lists must be keyed objects.
   if (!data || typeof data !== 'object' || Array.isArray(data)
-    || !data.posts || typeof data.posts !== 'object' || Array.isArray(data.posts)) {
+    || !data.posts || typeof data.posts !== 'object'
+    || (Array.isArray(data.posts) && data.posts.length !== 0)) {
     throw requestError(DISCUSSION_POSTS_LOAD_ERROR);
   }
 
