@@ -16,7 +16,10 @@ import {
   validateQuizDetails,
 } from './create-quiz'
 
-const focusClass = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6948c9]'
+const focusClass = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6246c5]'
+const primaryButtonClass = `border border-transparent bg-[#6246c5] text-white transition-colors hover:bg-[#5037ad] disabled:hover:bg-[#6246c5] ${focusClass}`
+const secondaryButtonClass = `border border-[#d3cbea] bg-white text-[#6246c5] transition-colors hover:bg-[#eeeaff] disabled:hover:bg-white ${focusClass}`
+const deleteButtonClass = `border-0 bg-transparent text-red-700 transition-colors hover:bg-red-50 disabled:text-[#999] disabled:hover:bg-transparent ${focusClass}`
 const cardClass = 'min-w-0 rounded-[8px] border border-[#999] bg-white p-3 shadow-[0_3px_6px_rgba(0,0,0,0.22)] min-[701px]:p-4'
 const bareInputClass = 'block w-full min-w-0 border-0 bg-transparent px-0 text-[#111] placeholder:text-[#595959] outline-none'
 const underlineClass = 'border-b border-[#333] focus-within:border-[#6948c9] focus-within:shadow-[0_1px_0_#6948c9] has-[[aria-invalid=true]]:border-red-600'
@@ -67,8 +70,7 @@ function QuestionCard({ question, number, errors, canDelete, onUpdate, onDelete 
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#333] pb-2">
         <h2 id={`${baseId}-heading`} className="m-0 text-[14px] leading-snug font-semibold tracking-normal text-[#111]">Question {number}</h2>
         <div className="flex items-center gap-1.5">
-          <span className="text-[10px] font-semibold text-[#6948c9]">Multiple Choice</span>
-          <button type="button" onClick={onDelete} disabled={!canDelete} aria-label={`Delete question ${number}`} title={canDelete ? undefined : 'A quiz needs at least one question'} className={`flex size-[32px] shrink-0 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-[#111] hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-[#111] ${focusClass}`}><TrashIcon size={18} /></button>
+          <button type="button" onClick={onDelete} disabled={!canDelete} aria-label={`Delete question ${number}`} title={canDelete ? undefined : 'A quiz needs at least one question'} className={`flex size-[32px] shrink-0 cursor-pointer items-center justify-center rounded-md disabled:cursor-not-allowed disabled:opacity-35 ${deleteButtonClass}`}><TrashIcon size={18} /></button>
         </div>
       </div>
 
@@ -95,14 +97,15 @@ function QuestionCard({ question, number, errors, canDelete, onUpdate, onDelete 
             const isInvalid = Boolean(optionError) || (Boolean(errors.options) && !option.text.trim())
             return (
               <li key={option.id} className="flex min-w-0 items-center gap-1">
-                <label className="flex size-[24px] shrink-0 cursor-pointer items-center justify-center">
+                <label className="grid size-[24px] shrink-0 cursor-pointer place-items-center">
                   <input
                     type="checkbox"
                     checked={question.correctOptionIds.includes(option.id)}
                     onChange={(event) => toggleCorrect(option.id, event.target.checked)}
                     aria-invalid={errors.correct ? true : undefined}
-                    className="m-0 size-[14px] cursor-pointer accent-[#2e7d32] aria-invalid:outline aria-invalid:outline-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6948c9]"
+                    className="peer col-start-1 row-start-1 m-0 size-[14px] cursor-pointer appearance-none rounded-[3px] border border-[#9c84ce] bg-[#f3efff] accent-[#6246c5] transition-colors checked:border-[#6246c5] checked:bg-[#6246c5] hover:border-[#6246c5] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:outline aria-invalid:outline-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6246c5] forced-colors:appearance-auto"
                   />
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="pointer-events-none col-start-1 row-start-1 hidden size-[12px] text-white peer-checked:block forced-colors:peer-checked:hidden"><path d="m3 8 3 3 7-7" /></svg>
                   <span className="sr-only">Mark option {letter} as correct</span>
                 </label>
                 <div className="min-w-0 flex-1">
@@ -120,12 +123,12 @@ function QuestionCard({ question, number, errors, canDelete, onUpdate, onDelete 
                   />
                   <FieldError id={`${option.id}-error`}>{optionError}</FieldError>
                 </div>
-                <button type="button" onClick={() => removeOption(option.id)} disabled={question.options.length <= MIN_OPTIONS} aria-label={`Remove option ${letter}`} className={`flex size-[24px] shrink-0 cursor-pointer items-center justify-center rounded border-0 bg-transparent text-[#111] hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-[#111] ${focusClass}`}><TrashIcon size={12} /></button>
+                <button type="button" onClick={() => removeOption(option.id)} disabled={question.options.length <= MIN_OPTIONS} aria-label={`Remove option ${letter}`} className={`flex size-[24px] shrink-0 cursor-pointer items-center justify-center rounded disabled:cursor-not-allowed disabled:opacity-35 ${deleteButtonClass}`}><TrashIcon size={12} /></button>
               </li>
             )
           })}
         </ul>
-        <button type="button" onClick={addOption} disabled={question.options.length >= MAX_OPTIONS} className={`mt-1.5 inline-flex min-h-[24px] cursor-pointer items-center rounded-full border border-[#333] bg-[#d9d9d9] px-2.5 text-[9px] leading-none text-[#111] hover:bg-[#ede9fe] disabled:cursor-not-allowed disabled:opacity-50 ${focusClass}`}>+Add Option</button>
+        <button type="button" onClick={addOption} disabled={question.options.length >= MAX_OPTIONS} className={`mt-1.5 inline-flex min-h-[24px] cursor-pointer items-center rounded-full px-2.5 text-[9px] leading-none font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${secondaryButtonClass}`}>+Add Option</button>
         <FieldError id={groupErrorId}>{groupError}</FieldError>
       </div>
     </section>
@@ -252,7 +255,7 @@ export default function CreateQuiz({ onCreate }) {
             </div>
 
             <div className="mt-3 flex flex-col items-end gap-2">
-              <button type="submit" className={`min-h-[32px] cursor-pointer rounded-[7px] border border-[#6948c9] bg-[#d9d9d9] px-4 text-[11px] leading-none font-semibold text-[#6948c9] hover:bg-[#ede9fe] disabled:cursor-wait disabled:opacity-65 ${focusClass}`}>{submitting ? 'Creating Quiz…' : 'Create Quiz'}</button>
+              <button type="submit" className={`min-h-[32px] cursor-pointer rounded-[7px] px-4 text-[11px] leading-none font-semibold disabled:cursor-wait disabled:opacity-65 ${primaryButtonClass}`}>{submitting ? 'Creating Quiz…' : 'Create Quiz'}</button>
               {showSummary && <p role="alert" className="text-right text-[11px] leading-relaxed text-red-700">Fix the highlighted fields before creating the quiz.</p>}
               {submitting && <p role="status" className="text-right text-[11px] leading-relaxed">Saving your quiz…</p>}
               {requestError && <div role="alert" className="text-right text-[11px] leading-relaxed text-red-700"><p>{requestError}</p>{requestStatus === 401 && <Link to="/login" className="font-semibold underline">Log in again</Link>}</div>}
@@ -278,7 +281,7 @@ export default function CreateQuiz({ onCreate }) {
             ))}
           </div>
 
-          <button ref={addQuestionRef} type="button" onClick={addQuestion} className={`mt-3 flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-[7px] border border-[#333] bg-[#d9d9d9] px-4 text-left text-[13px] leading-snug font-semibold text-[#111] hover:bg-[#ede9fe] ${focusClass}`}>
+          <button ref={addQuestionRef} type="button" onClick={addQuestion} className={`mt-3 flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-[7px] px-4 text-left text-[13px] leading-snug font-semibold ${secondaryButtonClass}`}>
             <span aria-hidden="true" className="text-[20px] leading-none font-normal">+</span>
             Add Question
           </button>
