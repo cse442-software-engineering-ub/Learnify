@@ -16,6 +16,7 @@ import DiscussionSettings from './pages/discussion/settings/DiscussionSettings'
 import AccountSettings from './pages/AccountSettings'
 import DiscussionPageCreation from './pages/discussion/creation/DiscussionPageCreation'
 import DiscussionPost from './pages/discussion/post/DiscussionPost'
+import CreateQuiz from './pages/quizzes/creation/CreateQuiz'
 
 
 function App() {
@@ -42,6 +43,7 @@ function App() {
           <Route path="/discussion_pages/:courseId/:postId" element={<RequireAuth><DiscussionPost /></RequireAuth>} />
           <Route path="/discussion_pages/:courseId/post/:postId" element={<RequireAuth><DiscussionPost /></RequireAuth>} />
           <Route path="/discussion_posts/:courseId/post/:postId" element={<RequireAuth><DiscussionPost /></RequireAuth>} />
+          <Route path="/create-quiz" element={<RequireAuth><CreateQuiz /></RequireAuth>} />
           <Route path="/test" element={<TestPage />} />
           <Route path="/test2" element={<TestPage2 />} />
         </Routes>

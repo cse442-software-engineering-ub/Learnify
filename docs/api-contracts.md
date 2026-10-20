@@ -1,0 +1,364 @@
+# Frontend API contracts and integration notes
+
+[Back to the README](../README.md)
+
+This reference describes the requests the current frontend sends, the responses
+it accepts, and the integration work that remains. Endpoint availability below
+means a PHP file exists in this checkout; it does not confirm that the file is
+deployed or that its database, email, or session behavior works on the live server.
+
+## Shared request conventions
+
+API URLs use `import.meta.env.BASE_URL` followed by `api/<endpoint>.php`.
+Requests use `credentials: 'include'` so the browser sends the authentication
+cookie when its host, path, and security rules permit it. The frontend does not
+read the HttpOnly cookie, store the login token, or send an `auth_token` header.
+
+Request formats vary by endpoint. Several PHP handlers read query parameters
+even for POST requests; do not replace these with JSON without aligning the
+handler. Feature adapters validate responses and display failures instead of
+claiming a mutation succeeded.
+
+`npm run dev` serves the frontend only; it does not execute PHP, start a database,
+or proxy API requests by default. Login and protected pages require PHP hosting
+alongside the frontend, or a configured local proxy, plus the database.
+
+## Authentication and sessions
+
+Source: [AuthContext.jsx](../src/AuthContext.jsx),
+[login-api.js](../src/login-api.js), and
+[Navbar.jsx](../src/components/layout/navbar/Navbar.jsx).
+
+| Endpoint | Frontend request | Expected behavior |
+| --- | --- | --- |
+| `get_user_info.php` | GET, no body or `user_id` for the current session | JSON `{ "user_info": { "user_id": 1, ... } }`; `user_id` must be a positive safe integer. HTTP 401 means signed out. |
+| `login.php` | POST JSON `{ "email": "student@example.com", "password": "...", "remember_me": false }` | Successful HTTP status and a JSON object without an error. Then refresh the shared profile. |
+| `logout.php` | POST with no body | Successful HTTP status or 401, followed by a profile request returning 401 before clearing local session state. |
+
+All three handlers exist in [api/](../api/). The local
+[logout handler](../api/logout.php) invalidates the database token and expires
+the `auth_token` cookie. Failed logout or a still-active profile retains the
+authenticated state and displays an error.
+
+The Remember me checkbox defaults to unchecked. The local
+[login handler](../api/login.php) sets a session cookie by default and a cookie
+lasting 30 days when `remember_me` is true. Passwords and tokens are not saved
+in browser storage; the response's token is not used by the frontend.
+
+`AuthProvider` owns the profile used by Navbar, Login, and Home. It checks on
+startup, focus, page show, visibility changes, and every 30 seconds while the
+page is visible. An initial check failure shows a retry screen. A background
+request failure keeps the previous authenticated user; a profile HTTP 401 clears
+the session. Protected routes wait for session resolution and redirect signed-out
+users to `/login`. Home data loaders and supported mutation flows also expire the
+shared session on HTTP 401.
+
+Home uses the shared profile for its welcome message. A blank or missing first
+name shows **Welcome back!**; an optional surname is appended when present.
+
+### Password recovery
+
+Source: [password-reset-api.js](../src/password-reset-api.js) and
+[password-recovery/](../src/pages/password-recovery/).
+
+| Endpoint | Request | Valid response |
+| --- | --- | --- |
+| `forgot_password.php` | POST with query parameter `email` | `{ "message": "Password reset email sent successfully" }` |
+| `check_reset_token.php` | POST with query parameter `reset_token` | `{ "is_valid": "True" }` |
+| `reset_password.php` | POST JSON `{ "reset_token": "...", "password": "..." }` | `{ "message": "Password reset" }` |
+
+These handlers exist locally. The adapter enforces a maximum of 254 UTF-8 bytes
+for email, 64 bytes for reset tokens, and 6–60 bytes for passwords. Empty values
+and the literal `null` sentinel are invalid. Invalid-token responses produce the
+request-a-new-link message. The form requires matching password confirmation and
+redirects to Login with a success notice after reset.
+
+Current reset emails use `/#/reset-password?reset-token=...`.
+[main.jsx](../src/main.jsx) also normalizes older plain recovery URLs; those
+URLs require server fallback support such as [public/.htaccess](../public/.htaccess).
+Real reset emails and password changes require the configured PHP, database,
+and SMTP services.
+
+## Recent notes
+
+Source: [recent-notes.js](../src/pages/home/recent-notes/recent-notes.js) and
+[recent-notes/](../src/pages/home/recent-notes/).
+
+`GET api/get_recent_notes.php` expects the singular top-level `note` array:
+
+```json
+{
+  "note": [
+    { "note_id": 12, "title": "Lecture notes", "body": "Study material" }
+  ]
+}
+```
+
+IDs must be positive integers; titles and bodies must be strings. Blank bodies
+are valid, but bodies containing carriage returns or newlines are rejected per
+record. Only the first six response entries are considered; invalid entries are
+skipped without backfilling from later entries. The loader reports the number
+of rejected entries. A malformed response shows the empty state and
+**Error: Failed to load notes**.
+
+Previews count Unicode code points. Bodies with at least 100 characters show
+the first 100 followed by the literal suffix ` ...`, including at exactly 100.
+
+Default View and Edit actions link to `/view-notes/:note_id` and
+`/edit-notes/:note_id`; these pages have no routes yet. The share dialog copies
+an absolute URL ending in `#/view-notes/:note_id`, with visible success/failure
+feedback. Close, Escape, and the backdrop dismiss it. Callers can override
+default card actions through callbacks.
+
+## Discussion course list and board
+
+Source: [discussion-pages.js](../src/pages/discussion/overview/discussion-pages.js),
+[DiscussionPages.jsx](../src/pages/discussion/overview/DiscussionPages.jsx), and
+[discussion/board/](../src/pages/discussion/board/).
+
+`GET api/get_enrolled_courses.php` expects:
+
+```json
+{
+  "course_enrollment": [
+    { "course_id": 1131, "code": "CSE 300", "name": "Software Engineering", "professor_id": 3001 }
+  ]
+}
+```
+
+The local handler includes accepted enrollments and courses owned by the
+authenticated professor, without duplicates and ordered by `course_id`.
+Pending enrollments are excluded. The frontend preserves response order and
+displays course codes. IDs must be unique positive safe integers; codes must be
+nonblank single-line strings of at most 10 Unicode code points. Invalid entries
+are skipped with an error count. Empty/failed lists show invite-code guidance.
+
+The parser also accepts the legacy `courses` array and flat keys such as
+`"courses[0].course_id"`, `"courses[0].code"`, and `"courses[0].name"`.
+Home initially shows four links with View More; `/discussion` shows the full
+list. Join a Course opens a demo registration popup whose submit action reports
+that joining is coming soon.
+
+Board links use `/discussion_pages/:course_id`; `/discussion_posts/:course_id`
+is an alias. The current board loads only
+`get_discussion_info.php?course_id=...`, displays course details and a posts
+coming-soon message, and hides New Post. Course-info fields are:
+
+```json
+{
+  "course code": "CSE 442",
+  "course name": "Software Engineering",
+  "description": "Course discussion",
+  "professor_user_id": 3001,
+  "professor_first": "Alex",
+  "professor_last": "Rivera"
+}
+```
+
+### Posts integration retained for later use
+
+`loadDiscussionList` supports posts, but the page explicitly calls it with
+`loadPosts: false`. Both `get_discussion_post_list.php` and
+`get_discussion_post.php` exist locally; their presence does not enable the UI.
+The retained list loader expects `GET get_discussion_post_list.php?course_id=...`
+to return a `posts` object keyed by post ID. Each record needs matching
+`course_id`, positive `user_id`, nonblank `title`, valid `created_at`, and a
+nonnegative integer `no_replies`; `body` may be a string or null. Duplicate
+post keys, invalid records, and failed author-profile lookups are excluded with
+an error count. Authors are loaded with `get_user_info.php?user_id=...`.
+Course details remain visible if the posts request fails.
+
+The retained deletion adapter sends DELETE JSON `{ "post_id": 12 }` to
+`delete_post.php`, which is absent locally. Post creation also needs a page and
+integration. Before enabling posts, align empty-list serialization: the local
+PHP list handler emits `"posts": []` for no rows, while the parser expects an
+object such as `"posts": {}`.
+
+## Discussion settings
+
+Source: [DiscussionSettings.jsx](../src/pages/discussion/settings/DiscussionSettings.jsx)
+and [discussion-settings-api.js](../src/pages/discussion/settings/discussion-settings-api.js).
+
+Only the course's professor or an Admin can access settings. Students are
+redirected before either settings request. For other professors, course ownership
+is checked using `professor_user_id` before requesting the roster. HTTP 401
+expires the shared session; access-denied responses return to the board.
+Backend endpoints must also enforce authorization.
+
+Course information uses the response above. The roster request is
+`GET get_course_roster.php?course_id=...` and expects:
+
+```json
+{
+  "enrolled_students": {
+    "800": {
+      "first_name": "Sam",
+      "last_name": null,
+      "email": "sam@example.com",
+      "is_enrolled": "False",
+      "invite_code": 12345
+    }
+  }
+}
+```
+
+Both accepted and pending students are displayed; `"False"` displays Pending.
+The parser also accepts boolean and 0/1 enrollment values and numeric-ID records
+beside the wrapper. IDs must fit positive signed 32-bit integers; invite codes
+must be nonnegative signed 32-bit integers. Null surnames display as empty text.
+Malformed JSON or invalid records clear the roster and show a load error while
+retaining valid course info. Names and descriptions render as literal text.
+
+An empty object roster keeps the add-student controls. The local
+[get_course_roster.php](../api/get_course_roster.php) currently serializes an empty
+roster as `"enrolled_students": []`, which the frontend rejects. This needs
+alignment before empty-roster behavior works with that handler.
+
+### Mutation requests and current gaps
+
+These are the frontend's current request shapes:
+
+| Operation | Frontend request | Local handler status |
+| --- | --- | --- |
+| Edit course field | PATCH JSON `{ "course_id": 442, "code": "CSE 442" }`, or `name`/`description` | `patch_discussion_page.php` is absent; proposed contract needs backend agreement. |
+| Add student | POST query parameters `course_id`, `first_name`, `last_name`, `email` | `post_roster.php` exists and reads query parameters. Blank surname sends the literal string `null`. |
+| Remove student | DELETE JSON `{ "course_id": 442, "user_id": 800 }` | `delete_course_roster.php` exists but currently reads query parameters, not JSON. |
+| Regenerate invite | PATCH JSON `{ "course_id": 442, "user_id": 800 }` | `patch_course_roster.php` exists but currently reads query/form parameters, not JSON. |
+| Delete course | DELETE JSON `{ "course_id": 442 }` | `delete_discussion_page.php` is absent. |
+
+Existing roster-removal and invite-regeneration handlers therefore still need
+request-format alignment with the frontend. Their presence alone does not mean
+the current actions will succeed. Failed requests display errors; successful
+mutations refetch settings, and successful course deletion returns to Home.
+Removal, invite regeneration, and course deletion require confirmation.
+
+Settings validation limits course code/name/description to 10/45/100 Unicode
+code points, names to 50, and email to 254 characters. Existing PHP length
+checks use UTF-8 bytes, so non-ASCII input may encounter stricter server limits.
+The add-roster handler does not convert the `null` surname sentinel to SQL NULL
+for matching accounts. An SMTP failure can append text to its JSON response;
+the frontend reports such malformed responses as failures.
+
+## Discussion board creation
+
+Source: [discussion/creation/](../src/pages/discussion/creation/).
+
+`/discussion/create` uses the shared profile and allows only a `Professor` to
+submit. Course Name and Course Number are required; description and roster are
+optional. The creation adapter enforces 45/10/100 UTF-8 bytes respectively,
+matching PHP's `strlen` checks. Student names use 50-byte first/surname limits,
+emails use 254 bytes, and duplicate roster emails are rejected case-insensitively.
+
+`post_discussion_page.php` receives POST query parameters `name`, `code`,
+`professor_id`, and `description`. The professor ID comes from the authenticated
+profile; blank description sends the literal string `null`. Success requires
+`{ "message": "Course created", "course_id": 442 }` with a positive valid ID.
+
+The adapter then registers each student through `post_roster.php` using the new
+course ID. Full names split at the first whitespace into a first name and the
+remaining surname; a single name sends `last_name=null`. This assumes a
+single-word first name. Registration success requires
+`{ "message": "User added to course roster", "course_id": 442, ... }`.
+
+Creation redirects to the board with success and per-student registration
+results. Registration failures never repeat course creation. Controls lock while
+processing. A lost or invalid creation response can follow a successful database
+insert; the UI directs the user to check their courses before trying again and
+provides a board link when the course ID is available. The roster surname/SMTP
+limitations described above also apply here.
+
+## Quiz creation
+
+Source: [CreateQuiz.jsx](../src/pages/quizzes/creation/CreateQuiz.jsx),
+[create-quiz.js](../src/pages/quizzes/creation/create-quiz.js), and
+[quiz-creation-api.js](../src/pages/quizzes/creation/quiz-creation-api.js).
+
+`/#/create-quiz` collects a multiple choice quiz locally. The
+[app route](../src/App.jsx) supplies no save callback, so Create Quiz validates
+and prepares data, then explicitly reports that it is not saved. There is no
+general `/quizzes` page. The sidebar temporarily opens `/create-quiz`; Home's
+Create quiz quick action still points to the unimplemented `/quizzes` route.
+
+Title and course are required; description is optional. Each question requires
+text, at least two completed answer choices, and at least one correct answer.
+Checkboxes permit multiple correct answers. New questions start with four
+choices; the UI permits two to eight choices and keeps at least one question.
+Private quizzes and short answer questions have no controls because the supplied
+creation contract does not define them.
+
+| Field | Maximum length |
+| --- | --- |
+| Title | 100 |
+| Description | 150 |
+| Course | 45 |
+| Question | 150 |
+| Answer | 50 |
+
+The current form uses browser `maxLength` and JavaScript string length, which
+count UTF-16 code units. Submitted text is trimmed. Question and answer order is
+preserved; UI IDs, counts, visibility, types, and ordering metadata are omitted:
+
+```json
+{
+  "title": "Review quiz",
+  "description": "",
+  "course": "CSE 442",
+  "questions": [{
+    "question_body": "Select all correct answers",
+    "answers": [
+      { "body": "First answer", "is_correct": true },
+      { "body": "Second answer", "is_correct": true }
+    ]
+  }]
+}
+```
+
+An empty optional description is `""`; `is_correct` is a JSON boolean.
+The adapter is prepared for POST JSON to `api/post_quiz.php`. It requires HTTP
+201 with a nonblank `message` and positive safe-integer `quiz_id`, and surfaces
+`{ "error": "..." }` failures. The PHP endpoint is absent locally and the
+adapter is not enabled by the current route.
+
+Once the endpoint is available, connect the route to the adapter:
+
+```jsx
+import CreateQuiz from './pages/quizzes/creation/CreateQuiz'
+import { createQuiz } from './pages/quizzes/creation/quiz-creation-api'
+
+<CreateQuiz onCreate={(payload) =>
+  createQuiz(payload, { baseUrl: import.meta.env.BASE_URL })
+} />
+```
+
+With a save callback, the form locks while saving, prevents duplicate pending
+submissions, and displays the returned message and quiz ID after a valid save.
+Service errors keep entered values in the form. HTTP 401 follows the shared
+authentication flow back to Login when the auth provider is present.
+Endpoint deployment, actual persistence, and live
+cookie/database behavior still require verification when integration is enabled.
+
+## Upcoming data
+
+Source: [Home.jsx](../src/pages/home/Home.jsx) and
+[upcoming/](../src/pages/home/upcoming/).
+
+Upcoming has no API loader. Fetch and normalize data in the parent and pass it
+through Home's props:
+
+```jsx
+<Home upcomingProps={{ items: upcomingItems, isLoading, error }} />
+```
+
+Each task/event should use `{ id, type, title, date, course, timeLabel }`.
+Use a stable ID unique within its `type` (`task` or `event`). `date` can be a
+`YYYY-MM-DD` string or an ISO timestamp with an explicit timezone. Date-only
+values render as a local calendar day; timestamps display in the browser's
+timezone. Map an event's `start_at` or a task's `deadline` after normalizing its
+API format. Missing or invalid dates display **No date**. `course` and
+`timeLabel` are optional text.
+
+The components preserve supplied order without filtering or sorting. Empty
+items show the placeholder; `isLoading` shows loading text; `error` is a
+user-facing string. Optional `emptyMessage`, `scheduleHref`, and `onNavigate`
+also pass through `upcomingProps`. A normal schedule-link click invokes
+`onNavigate('schedule', scheduleHref)` when that callback is supplied.

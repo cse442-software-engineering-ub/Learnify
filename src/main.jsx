@@ -14,6 +14,8 @@ if (!window.location.hash && /^(forgot-password|reset-password)\/?$/.test(direct
   window.history.replaceState(null, '', `${baseUrl}${window.location.search}#/${directPath}`)
 } else if (!window.location.hash && /^discussion\/create\/?$/.test(directPath)) {
   window.history.replaceState(null, '', `${baseUrl}${window.location.search}#/discussion/create`)
+} else if (!window.location.hash && /^create-quiz\/?$/.test(directPath)) {
+  window.history.replaceState(null, '', `${baseUrl}${window.location.search}#/create-quiz`)
 }
 
 createRoot(document.getElementById('root')).render(
