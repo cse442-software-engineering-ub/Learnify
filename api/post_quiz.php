@@ -357,9 +357,14 @@ try {
 // 7. VERIFY AUTHENTICATION & AUTHORIZATION
 // -----------------------------------------------------------------------------
 
-// Test 7: No auth token
+// Test 8 - Auth token not associated with user
 $auth_token = $_COOKIE["auth_token"];
-//echo "Auth token: " . $_COOKIE["auth_token"];
+if (is_null($auth_token)) {
+    http_response_code(401);
+    echo json_encode(["error" => "Authentication token not associated with registered user"]);
+}
+
+// Test 7: No auth token
 $stmt =$pdo->prepare("SELECT * FROM `user` WHERE auth_token = :auth_token");
 
 $found = $stmt->execute([':auth_token' =>$auth_token]);
