@@ -1,5 +1,5 @@
-// Limits mirror the quiz, quiz_question and quiz_answer columns in research/Create_DB.sql.
-export const QUIZ_LIMITS = Object.freeze({ title: 100, description: 150, course: 100, question: 150, answer: 50 });
+// Limits from the documented post_quiz.php request contract.
+export const QUIZ_LIMITS = Object.freeze({ title: 100, description: 150, course: 45, question: 150, answer: 50 });
 export const MIN_OPTIONS = 2;
 export const MAX_OPTIONS = 8;
 
@@ -12,23 +12,25 @@ export function createOption() {
   return { id: createId('option'), text: '' };
 }
 
-export function createQuestion(type = 'multiple') {
+export function createQuestion() {
   return {
     id: createId('question'),
-    type,
     text: '',
     options: Array.from({ length: 4 }, createOption),
-    correctOptionId: null,
-    answer: '',
+    correctOptionIds: [],
   };
 }
 
-const isBlank = (value) => typeof value !== 'string' || !value.trim();
+const trimmed = (value) => typeof value === 'string' ? value.trim() : '';
+const isBlank = (value) => !trimmed(value);
 
 export function validateQuizDetails(quiz) {
   const errors = {};
   if (isBlank(quiz.title)) errors.title = 'Title is required.';
+  else if (trimmed(quiz.title).length > QUIZ_LIMITS.title) errors.title = `Title must not exceed ${QUIZ_LIMITS.title} characters.`;
+  if (trimmed(quiz.description).length > QUIZ_LIMITS.description) errors.description = `Description must not exceed ${QUIZ_LIMITS.description} characters.`;
   if (isBlank(quiz.course)) errors.course = 'Course is required.';
+  else if (trimmed(quiz.course).length > QUIZ_LIMITS.course) errors.course = `Course must not exceed ${QUIZ_LIMITS.course} characters.`;
   return errors;
 }
 
@@ -37,41 +39,35 @@ export function validateQuestions(questions) {
   return questions.map((question) => {
     const errors = {};
     if (isBlank(question.text)) errors.text = 'Enter a question.';
+    else if (trimmed(question.text).length > QUIZ_LIMITS.question) errors.text = `Question must not exceed ${QUIZ_LIMITS.question} characters.`;
 
-    if (question.type === 'multiple') {
-      const filled = question.options.filter((option) => !isBlank(option.text));
-      const correct = question.options.find((option) => option.id === question.correctOptionId);
-      if (filled.length < MIN_OPTIONS) errors.options = `Add at least ${MIN_OPTIONS} answer choices.`;
-      else if (question.options.some((option) => isBlank(option.text))) errors.options = 'Fill in or remove empty answer choices.';
-      else if (!correct) errors.correct = 'Select the correct answer.';
-    } else if (isBlank(question.answer)) {
-      errors.answer = 'Enter the answer.';
+    const optionTexts = {};
+    for (const option of question.options) {
+      if (isBlank(option.text)) optionTexts[option.id] = 'Enter an answer choice.';
+      else if (trimmed(option.text).length > QUIZ_LIMITS.answer) optionTexts[option.id] = `Answer must not exceed ${QUIZ_LIMITS.answer} characters.`;
     }
+    if (hasErrors(optionTexts)) errors.optionTexts = optionTexts;
+    if (question.options.length < MIN_OPTIONS) errors.options = `Add at least ${MIN_OPTIONS} answer choices.`;
+    else if (question.options.some((option) => isBlank(option.text))) errors.options = 'Fill in or remove empty answer choices.';
+    if (!question.options.some((option) => question.correctOptionIds.includes(option.id))) errors.correct = 'Select at least one correct answer.';
     return errors;
   });
 }
 
 export const hasErrors = (errors) => Object.keys(errors).length > 0;
 
-// Collects frontend form state; course and visibility need a future API contract.
+// UI-only IDs and array positions stay local; this matches the documented JSON body.
 export function buildQuizPayload(quiz, questions) {
   return {
-    title: quiz.title.trim(),
-    description: quiz.description.trim() || null,
-    course: quiz.course.trim(),
-    visibility: quiz.visibility,
-    no_questions: questions.length,
-    questions: questions.map((question, questionIndex) => ({
-      question_order: questionIndex + 1,
-      body: question.text.trim(),
-      type: question.type,
-      answers: question.type === 'multiple'
-        ? question.options.map((option, optionIndex) => ({
-          answer_order: optionIndex + 1,
-          body: option.text.trim(),
-          is_correct: option.id === question.correctOptionId,
-        }))
-        : [{ answer_order: 1, body: question.answer.trim(), is_correct: true }],
+    title: trimmed(quiz.title),
+    description: trimmed(quiz.description),
+    course: trimmed(quiz.course),
+    questions: questions.map((question) => ({
+      question_body: trimmed(question.text),
+      answers: question.options.map((option) => ({
+        body: trimmed(option.text),
+        is_correct: question.correctOptionIds.includes(option.id),
+      })),
     })),
   };
 }
