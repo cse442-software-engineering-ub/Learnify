@@ -362,6 +362,7 @@ $auth_token = $_COOKIE["auth_token"];
 if (is_null($auth_token)) {
     http_response_code(401);
     echo json_encode(["error" => "User not authenticated"]);
+    exit();
 }
 
 // Test 8 - Auth token not associated with user
