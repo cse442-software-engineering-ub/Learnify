@@ -52,7 +52,8 @@ Discussion routes also accept `/discussion_posts/:courseId` and the correspondin
 The sidebar's **Quizzes** tab temporarily opens **Create Quiz**. Students can
 enter quiz details, add or remove questions and choices, and select multiple
 correct answers. **Create Quiz** validates and submits the data to
-`api/post_quiz.php`, showing success only after the API confirms creation.
+`api/post_quiz.php`. After the API confirms creation, it redirects to
+`/#/take-quiz/<quiz_id>`; the Take Quiz page is not implemented yet.
 The endpoint is absent locally, so persistence and a general Quizzes page
 remain pending.
 
