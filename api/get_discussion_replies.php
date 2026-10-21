@@ -108,9 +108,6 @@ try {
 
     // Role-based membership validation
     if ($role === 'student') {
-
-        echo "Course ID: " . $courseId . "\n";
-        echo "User ID: " . $userId . "\n";
         $memberCheck = $pdo->prepare("SELECT * FROM `course_enrollment` WHERE course_id = :course_id AND user_id = :user_id");
         $memberCheck->execute([':course_id' => $courseId, ':user_id' => $userId]);
         if (!$memberCheck->fetch()) {
@@ -133,11 +130,26 @@ try {
     // 6. FETCH DISCUSSION REPLIES
     // -----------------------------------------------------------------------------
 
-    echo "\nPost ID: " . $rawPostID . "\n";
     $get_discussion_replies = $pdo->prepare("SELECT * FROM discussion_replies WHERE post_id = :post_id");
     $get_discussion_replies->execute([":post_id" => $rawPostID]);
     $discussion_replies = $get_discussion_replies->fetchAll(PDO::FETCH_ASSOC);
-    var_dump($discussion_replies);
+
+
+    $response_array = [];
+    $replies = [];
+    foreach ($discussion_replies as $reply) {
+        $replies[(string) $reply['reply_id']] = [
+            "post_id" => $reply['post_id'], 
+            "user_id" => $reply['user_id'],
+            "created_at" => $reply['created_at'],
+            "body" => $reply['body']
+        ];
+    }
+    $response_array = ["replies" => (object) $replies];
+    $response = json_encode($response_array);
+    
+    http_response_code(200);
+    echo $response;
 
 } catch (PDOException $e) {
     http_response_code(500);
