@@ -85,6 +85,7 @@ CREATE TABLE quiz (
   author_id integer,
   created_at datetime not null,
   title varchar(100) not null,
+  course varchar(45) not null,
   no_questions integer not null,
   `description` varchar(150),
   is_draft boolean not null,
