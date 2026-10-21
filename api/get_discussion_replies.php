@@ -112,7 +112,7 @@ try {
         $memberCheck->execute([':course_id' => $courseId, ':user_id' => $userId]);
         if (!$memberCheck->fetch()) {
             http_response_code(403);
-            echo json_encode(["error" => "Student is not member of discussion board"]);
+            echo json_encode(["error" => "User not enrolled in course"]);
             exit();
         }
     } elseif ($role === 'professor') {
@@ -120,7 +120,7 @@ try {
         $profCheck->execute([':course_id' => $courseId, ':user_id' => $userId]);
         if (!$profCheck->fetch()) {
             http_response_code(403);
-            echo json_encode(["error" => "Professor is not member of discussion board"]);
+            echo json_encode(["error" => "User not professor of course"]);
             exit();
         }
     }
