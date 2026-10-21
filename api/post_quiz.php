@@ -55,124 +55,13 @@ API Input Example:
 
 require_once("Quiz.php");
 
-// -----------------------------------------------------------------------------
-// 1. HELPER FUNCTIONS
-// -----------------------------------------------------------------------------
 $quiz = new Quiz();
 $quiz->init();
 $questions = [];
 
-/*function getAnswers($rawAnswers) {
-    $hasCorrect = False;
-
-    $answers = [];
-    foreach ($rawAnswers as $rawAnswer) {
-        $answer = new Answer();
-        $answer->init();
-        $answer->body = $rawAnswer['body'];
-        $answer->is_correct = $rawAnswer['is_correct'];
-
-        // Test 16 - Is_Correct is not boolean
-
-        if ($answer->is_correct != 1 && $answer->is_correct != 0) {
-            http_response_code(400);
-            echo json_encode(['error' => 'is_correct values for questions must be true or false']);
-            exit();
-        }
-
-        array_push($answers, $answer);
-
-        // Test 15 - Answer body too long
-        if (strlen($answer->body) > 50) {
-            http_response_code(400);
-            echo json_encode(['error' => 'Answer body must not exceed 50 characters']);
-            exit();
-        }
-
-        // Test 4 - Reject quiz containing question without correct answer(s)
-        if ($answer->is_correct) {
-            $hasCorrect = true;
-        }
-    }
-
-    // Test 17 - Reject quiz with missing answers
-    if ($rawAnswers == []) {
-        http_response_code(400);
-        echo json_encode(['error' => 'Questions must have answers']);
-        exit();
-    }
-
-    // Test 4 - Reject quiz containing question without correct answer(s)
-    if (!$hasCorrect) {
-        http_response_code(400);
-        echo json_encode(['error' => 'Quiz has question(s) without at least one correct answer']);
-        exit();
-    }
-
-    return $answers;
-}
-
-function getQuestions($rawQuestions) {
-    $questions = [];
-    foreach ($rawQuestions as $rawQuestion) {
-        $question = new Question();
-        $question->init();
-        $question->body = $rawQuestion['question_body'];
-
-        // Test 14 - Question body too long
-        if (strlen($question->body) > 150) {
-            http_response_code(400);
-            echo json_encode(['error' => 'Question body must not exceed 150 characters']);
-            exit();
-        }
-
-        // Test 5 - Reject quiz with missing fields
-        if (is_null($rawQuestion['answers'])) {
-            http_response_code(400);
-            echo json_encode(['error' => 'Request is missing fields']);
-            exit();
-        }
-
-        $answers = getAnswers($rawQuestion['answers']);
-
-        $question->answers = $answers;
-        $rawQuestion['question_body'];
-        array_push($questions, $question);
-    }
-
-    return $questions;
-}
-
-function printQuizInformation($quiz) {
-    echo "TITLE: " . $quiz->title . "\n";
-    echo "DESCRIPTION: " . $quiz->description . "\n";
-    echo "NUMBER OF QUESTIONS: " . count($quiz->questions) . "\n";
-    echo "=== QUESTIONS ===\n";
-    foreach (range(0, (count($quiz->questions)) -1) as $i) {
-        echo "Question " . $i . " Body: " . $quiz->questions[$i]->body . "\n";
-
-        $q = $quiz->questions[$i];
-        foreach(range(0, (count($q->answers)) -1) as $j) {
-            echo "\tAnswer " . $j . " Body: " . $q->answers[$j]->body . "\n";
-            echo "\tIs correct?: ";
-
-            if (is_null($q->answers[$j]->is_correct)) { // PHP treats false as null so this comes first.
-                echo "Null\n";
-            }
-            elseif ($q->answers[$j]->is_correct === true) {
-                echo "True\n";
-            }
-            else { 
-                echo "False\n";
-            }
-
-            echo "\n";
-        }
-    }
-}*/
 
 // -----------------------------------------------------------------------------
-// 2. SECURITY HEADERS
+// 1. SECURITY HEADERS
 // -----------------------------------------------------------------------------
 header("Content-Type: application/json; charset=UTF-8");
 
@@ -192,7 +81,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 // -----------------------------------------------------------------------------
-// 3. REQUEST METHOD CHECK
+// 2. REQUEST METHOD CHECK
 // -----------------------------------------------------------------------------
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
@@ -201,7 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // -----------------------------------------------------------------------------
-// 4. PARSE INPUT DATA
+// 3. PARSE INPUT DATA
 // -----------------------------------------------------------------------------
 
 $input =$_POST;
@@ -214,16 +103,15 @@ $rawDescription =$input['description'] ?? null;
 $rawCourse =$input['course'] ?? null;
 $rawQuestions =$input['questions'] ?? null;
 
-$quiz = new Quiz();
-/*$quiz->title = $rawTitle;
-$quiz->description = $rawDescription;
-$quiz->course = $rawCourse;
-$quiz->questions = getQuestions($rawQuestions, true);*/
+if ($rawDescription == "") {
+    $rawDescription = null;
+}
 
+$quiz = new Quiz();
 $quiz->set($rawTitle, $rawDescription, $rawCourse, $rawQuestions, true);
 
 // -----------------------------------------------------------------------------
-// 5. XSRF / CSRF PROTECTION CHECK
+// 4. XSRF / CSRF PROTECTION CHECK
 // -----------------------------------------------------------------------------
 // $xsrfToken = $_SERVER['HTTP_X_XSRF_TOKEN'] ?? $input['csrf_token'] ?? null;
 
@@ -235,7 +123,7 @@ $quiz->set($rawTitle, $rawDescription, $rawCourse, $rawQuestions, true);
 //}
 
 // -----------------------------------------------------------------------------
-// 6. PARAMETER CHECKS
+// 5. PARAMETER CHECKS
 // -----------------------------------------------------------------------------
 
 
@@ -255,7 +143,7 @@ if ($quiz->questions == []) {
 }
 
 // Test 5 - Reject quiz with missing fields
-if ($rawTitle === null || $rawDescription == null || $rawCourse == null || $rawQuestions == null) {
+if ($rawTitle === null || $rawCourse == null || $rawQuestions == null) {
     http_response_code(400);
     echo json_encode(['error' => 'Request is missing fields']);
     exit();
@@ -338,11 +226,11 @@ $no_questions = count($quiz->questions);
 $descr = $quiz->description;
 
 // Insert the quiz information into the database
-$create_quiz_stmt = $pdo->prepare("INSERT INTO quiz (author_id, created_at, title, no_questions, `description`, is_draft) VALUES (:author_id, :created_at, :title, :no_questions, :descr, FALSE);");
-$create = $create_quiz_stmt->execute([":author_id" => $author_id, ":created_at" => $created_at, ":title" => $quiz->title, ":no_questions" => $no_questions, ":descr" => $quiz->description]);
+$create_quiz_stmt = $pdo->prepare("INSERT INTO quiz (author_id, created_at, title, course, no_questions, `description`, is_draft) VALUES (:author_id, :created_at, :title, :course, :no_questions, :descr, FALSE);");
+$create = $create_quiz_stmt->execute([":author_id" => $author_id, ":created_at" => $created_at, ":title" => $quiz->title, ":course" => $quiz->course, ":no_questions" => $no_questions, ":descr" => $quiz->description]);
 
-$get_quiz_info_stmt = $pdo->prepare("SELECT quiz_id FROM quiz WHERE author_id = :author_id AND created_at = :created_at AND title = :title AND no_questions = :no_questions AND `description` = :descr");
-$finding = $get_quiz_info_stmt->execute([":author_id" => $author_id, ":created_at" => $created_at, ":title" => $quiz->title, ":no_questions" => $no_questions, ":descr" => $quiz->description]);
+$get_quiz_info_stmt = $pdo->prepare("SELECT quiz_id FROM quiz WHERE author_id = :author_id AND created_at = :created_at AND title = :title");
+$finding = $get_quiz_info_stmt->execute([":author_id" => $author_id, ":created_at" => $created_at, ":title" => $quiz->title]);
 $found_created_quiz = $get_quiz_info_stmt->fetch();
 
 // Get information for question insertions
