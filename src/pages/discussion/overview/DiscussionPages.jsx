@@ -41,7 +41,7 @@ function JoinCourseDialog({ id, onClose }) {
 
     const code = registrationCode.trim()
 
-    if (!/^\\d{1,10}$/.test(code) || Number(code) > 2147483647) {
+    if (!/^\d{1,10}$/.test(code) || Number(code) > 2147483647) {
       setMessage('Please enter a valid numeric registration code.')
       return
     }
