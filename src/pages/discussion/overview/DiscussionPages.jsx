@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
+import { registerCourse } from '../../join-course/registerCourse'
 import {
   DISCUSSION_PAGES_EMPTY_MESSAGE,
   DISCUSSION_PAGES_LOAD_ERROR,
@@ -14,22 +15,55 @@ const courseLinkClass = 'flex min-h-[28px] min-w-0 items-center justify-center r
 function JoinCourseDialog({ id, onClose }) {
   const dialogRef = useRef(null)
   const inputRef = useRef(null)
-  const [registrationCode, setRegistrationCode] = useState('JOINCS191')
+  const navigate = useNavigate()
+  const [registrationCode, setRegistrationCode] = useState('')
   const [message, setMessage] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [registeredCourseId, setRegisteredCourseId] = useState(null)
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current
     dialog.showModal()
-    inputRef.current.focus()
-    inputRef.current.select()
+    inputRef.current?.focus()
     return () => {
       if (dialog.open) dialog.close()
     }
   }, [])
 
   function closeDialog() {
-    dialogRef.current.close()
+    dialogRef.current?.close()
     onClose()
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    if (submitting || registeredCourseId !== null) return
+
+    const code = registrationCode.trim()
+
+    if (!/^\\d{1,10}$/.test(code) || Number(code) > 2147483647) {
+      setMessage('Please enter a valid numeric registration code.')
+      return
+    }
+
+    setSubmitting(true)
+    setMessage('')
+
+    try {
+      const data = await registerCourse(code)
+      setRegisteredCourseId(data.course_id)
+    } catch (error) {
+      setMessage(error.message || 'Unable to register for this course.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  function finishRegistration() {
+    if (registeredCourseId === null) return
+    const courseId = registeredCourseId
+    closeDialog()
+    navigate(`/discussion_pages/${courseId}`)
   }
 
   return (
@@ -37,48 +71,83 @@ function JoinCourseDialog({ id, onClose }) {
       id={id}
       ref={dialogRef}
       aria-labelledby={`${id}-title`}
-      aria-describedby={`${id}-description`}
       className="m-auto max-h-[calc(100svh_-_32px)] w-[640px] max-w-[calc(100%_-_32px)] overflow-y-auto rounded-[18px] border-2 border-[#222] bg-[#d9d9d9] p-0 text-[#111] shadow-xl backdrop:bg-black/40"
       onCancel={(event) => {
         event.preventDefault()
-        closeDialog()
-      }}
-      onClick={(event) => {
-        if (event.target !== event.currentTarget) return
-        const bounds = event.currentTarget.getBoundingClientRect()
-        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) closeDialog()
+        if (!submitting) closeDialog()
       }}
     >
       <div className="relative p-5 pt-12 min-[701px]:p-8 min-[701px]:pt-12">
-        <button type="button" onClick={closeDialog} aria-label="Close join course popup" className="absolute top-2 right-3 flex size-[32px] cursor-pointer items-center justify-center rounded-md text-[24px] leading-none text-[#444] hover:bg-[#cecbd9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6047c3]">×</button>
+        <button
+          type="button"
+          onClick={closeDialog}
+          disabled={submitting}
+          aria-label="Close join course popup"
+          className="absolute top-2 right-3 cursor-pointer text-[24px] text-[#444]"
+        >
+          ×
+        </button>
 
-        <div className="mb-7 rounded-xl border-2 border-[#b3a5d2] bg-[#cecbd9] p-5 text-[#5a3fa9] min-[701px]:p-6">
-          <h2 id={`${id}-title`} className="m-0 text-[15px] leading-snug font-bold tracking-normal text-inherit min-[701px]:text-[17px]">DEMO — YOUR REGISTRATION CODE</h2>
-          <p className="mt-3 font-mono text-[24px] leading-snug font-semibold tracking-[2px]">JOINCS191</p>
-          <p id={`${id}-description`} className="mt-3 text-[13px] leading-relaxed wrap-anywhere min-[701px]:text-[14px]">This simulates the code emailed to student1@example.com</p>
-        </div>
-
-        <form onSubmit={(event) => {
-          event.preventDefault()
-          setMessage('Course registration is coming soon.')
-        }}>
-          <label htmlFor={`${id}-code`} className="mb-2 block text-[14px] leading-snug font-bold">REGISTRATION CODE</label>
-          <input
-            id={`${id}-code`}
-            ref={inputRef}
-            type="text"
-            required
-            autoComplete="off"
-            value={registrationCode}
-            onChange={(event) => {
-              setRegistrationCode(event.target.value)
-              setMessage('')
-            }}
-            className="block min-h-[58px] w-full min-w-0 rounded-xl border-2 border-[#292341] bg-white px-4 py-3 font-mono text-[22px] leading-snug text-black focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6047c3]"
-          />
-          <button type="submit" className="mt-6 min-h-[56px] w-full cursor-pointer rounded-xl bg-[#6047b7] px-4 py-3 text-[17px] leading-snug font-semibold text-white hover:bg-[#5037ad] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6047c3]">Register for Course</button>
-          {message && <p role="status" className="mt-3 text-[13px] leading-relaxed text-[#444]">{message}</p>}
-        </form>
+        {registeredCourseId !== null ? (
+          <div role="status">
+            <h2 id={`${id}-title`} className="text-[22px] font-bold">
+              Registration Successful
+            </h2>
+            <p className="mt-4">
+              You have successfully joined the course.
+            </p>
+            <button
+              type="button"
+              onClick={finishRegistration}
+              className="mt-6 min-h-[56px] w-full cursor-pointer rounded-xl bg-[#6047b7] px-4 py-3 font-semibold text-white"
+            >
+              OK — Open Discussion Page
+            </button>
+          </div>
+        ) : (
+          <>
+            <h2 id={`${id}-title`} className="text-[22px] font-bold">
+              Join a Course
+            </h2>
+            <p className="mt-3 text-[14px]">
+              Enter the numeric registration code from your course invitation.
+            </p>
+            <form onSubmit={handleSubmit} className="mt-6">
+              <label htmlFor={`${id}-code`} className="mb-2 block font-bold">
+                Registration Code
+              </label>
+              <input
+                id={`${id}-code`}
+                ref={inputRef}
+                type="text"
+                inputMode="numeric"
+                maxLength={10}
+                required
+                autoComplete="off"
+                value={registrationCode}
+                onChange={(event) => {
+                  setRegistrationCode(event.target.value)
+                  setMessage('')
+                }}
+                disabled={submitting}
+                placeholder="e.g. 123456789"
+                className="block min-h-[58px] w-full rounded-xl border-2 border-[#292341] bg-white px-4 py-3 text-[22px] text-black"
+              />
+              <button
+                type="submit"
+                disabled={submitting}
+                className="mt-6 min-h-[56px] w-full cursor-pointer rounded-xl bg-[#6047b7] px-4 py-3 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {submitting ? 'Registering...' : 'Register for Course'}
+              </button>
+              {message && (
+                <p role="alert" className="mt-3 text-[14px] text-red-700">
+                  {message}
+                </p>
+              )}
+            </form>
+          </>
+        )}
       </div>
     </dialog>
   )
