@@ -48,7 +48,7 @@ export function validateQuestions(questions) {
     }
     if (hasErrors(optionTexts)) errors.optionTexts = optionTexts;
     if (question.options.length < MIN_OPTIONS) errors.options = `Add at least ${MIN_OPTIONS} answer choices.`;
-    else if (question.options.some((option) => isBlank(option.text))) errors.options = 'Fill in or remove empty answer choices.';
+    else if (question.options.some((option) => isBlank(option.text))) errors.options = 'Fill in or delete answers.';
     if (!question.options.some((option) => question.correctOptionIds.includes(option.id))) errors.correct = 'Select at least one correct answer.';
     return errors;
   });
