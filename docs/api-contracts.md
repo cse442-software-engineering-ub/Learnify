@@ -303,11 +303,11 @@ Source: [CreateQuiz.jsx](../src/pages/quizzes/creation/CreateQuiz.jsx),
 [create-quiz.js](../src/pages/quizzes/creation/create-quiz.js), and
 [quiz-creation-api.js](../src/pages/quizzes/creation/quiz-creation-api.js).
 
-`/#/create-quiz` collects a multiple choice quiz locally. The
-[app route](../src/App.jsx) supplies no save callback, so Create Quiz validates
-and prepares data, then explicitly reports that it is not saved. There is no
-general `/quizzes` page. The sidebar temporarily opens `/create-quiz`; Home's
-Create quiz quick action still points to the unimplemented `/quizzes` route.
+`/#/create-quiz` validates and submits a multiple choice quiz through the
+`createQuiz` adapter by default. The [app route](../src/App.jsx) does not need
+to supply a save callback. There is no general `/quizzes` page. The sidebar
+temporarily opens `/create-quiz`; Home's Create quiz quick action still points
+to the unimplemented `/quizzes` route.
 
 Title and course are required; description is optional. Each question requires
 text, at least two completed answer choices, and at least one correct answer.
@@ -344,12 +344,18 @@ preserved; UI IDs, counts, visibility, types, and ordering metadata are omitted:
 ```
 
 An empty optional description is `""`; `is_correct` is a JSON boolean.
-The adapter is prepared for POST JSON to `api/post_quiz.php`. It requires HTTP
-201 with a nonblank `message` and positive safe-integer `quiz_id`, and surfaces
-`{ "error": "..." }` failures. The PHP endpoint is absent locally and the
-adapter is not enabled by the current route.
+The adapter sends POST JSON to `api/post_quiz.php`. It accepts only the current
+PHP success format: HTTP 200 with a nonblank `message` and a positive
+decimal-string `quiz_id` within JavaScript's safe-integer range. IDs remain
+strings, including when the page validates the adapter result again. HTTP 201
+and numeric IDs are rejected. JSON `{ "error": "..." }` failures are surfaced.
+The supplied backend test specification expects HTTP 201 and a numeric ID;
+those expectations differ from the current backend and frontend contract.
+The PHP endpoint is absent from this checkout, so saving requires a separately
+deployed endpoint.
 
-Once the endpoint is available, connect the route to the adapter:
+The route uses `<CreateQuiz />` to submit through the default adapter, which
+uses `import.meta.env.BASE_URL`. A custom save handler can still be injected:
 
 ```jsx
 import CreateQuiz from './pages/quizzes/creation/CreateQuiz'
@@ -360,12 +366,15 @@ import { createQuiz } from './pages/quizzes/creation/quiz-creation-api'
 } />
 ```
 
-With a save callback, the form locks while saving, prevents duplicate pending
-submissions, and displays the returned message and quiz ID after a valid save.
-Service errors keep entered values in the form. HTTP 401 follows the shared
+The form locks while saving and prevents duplicate pending submissions. After
+a valid save, it clears the quiz details and validation state, resets to one
+blank question with four unselected answer choices, and shows a
+"Quiz successfully created" popup. Done, Escape, or a backdrop click dismisses
+the popup. Service errors keep entered values in the form.
+HTTP 401 follows the shared
 authentication flow back to Login when the auth provider is present.
 Endpoint deployment, actual persistence, and live
-cookie/database behavior still require verification when integration is enabled.
+cookie/database behavior still require verification against the deployed API.
 
 ## Upcoming data
 

@@ -41,7 +41,7 @@ links use paths such as `/home`.
 | `/discussion_pages/:courseId` | Course discussion screen. |
 | `/discussion_pages/:courseId/create_post.html` | Create a discussion post, then return to the course board. |
 | `/discussion_pages/:courseId/settings.html` | Course settings, subject to role and ownership checks. |
-| `/create-quiz` | Quiz creation preview. |
+| `/create-quiz` | Quiz creation form. |
 
 
 Dashboard, study group, settings, discussion, and quiz pages require login.
@@ -51,12 +51,15 @@ Discussion routes also accept `/discussion_posts/:courseId` and the correspondin
 
 The sidebar's **Quizzes** tab temporarily opens **Create Quiz**. Students can
 enter quiz details, add or remove questions and choices, and select multiple
-correct answers. **Create Quiz** validates and collects the data locally;
-saving and a general Quizzes page remain pending.
+correct answers. **Create Quiz** validates and submits the data to
+`api/post_quiz.php`, showing success only after the API confirms creation.
+The endpoint is absent locally, so persistence and a general Quizzes page
+remain pending.
 
 ## Known gaps
 
-- Quiz saving is not connected, and `api/post_quiz.php` is absent locally.
+- Quiz requests are connected, but `api/post_quiz.php` is absent locally;
+  saving requires a deployed endpoint matching the documented contract.
 - Home's **Create quiz** shortcut still targets the unfinished `/quizzes` route;
   use the sidebar to open Create Quiz.
 - Notes browsing, viewing, and editing, plus Schedule and Flashcards, do not
