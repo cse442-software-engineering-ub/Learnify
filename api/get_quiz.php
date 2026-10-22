@@ -35,14 +35,13 @@ if ($authToken === null || trim($authToken) === '') {
 }
 
 // -----------------------------------------------------------------------------
-// 4. EXTRACT QUIZ ID (Support both clean path URLs and query parameters)
+// 4. EXTRACT QUIZ ID
 // -----------------------------------------------------------------------------
 $quizId = null;
 
 if (isset($_GET['quiz_id'])) {
     $quizId = (int)$_GET['quiz_id'];
 } else {
-    // Parse from URI if matching /api/quizzes/{quizId}
     $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
     if (preg_match('/\/quizzes\/(\d+)/', $uri, $matches)) {
         $quizId = (int)$matches[1];
@@ -76,7 +75,7 @@ try {
         PDO::ATTR_EMULATE_PREPARES   => false
     ]);
 
-    // Verify user authentication via auth_token
+    // Verify user authentication
     $userStmt = $pdo->prepare("SELECT user_id FROM `user` WHERE auth_token = :token");
     $userStmt->execute([':token' => $authToken]);
     if (!$userStmt->fetch()) {
@@ -85,45 +84,46 @@ try {
         exit();
     }
 
-    // Check if the quiz exists
-    $quizStmt = $pdo->prepare("SELECT quiz_id, title FROM `quiz` WHERE quiz_id = :quiz_id");
+    // Fetch Quiz record
+    $quizStmt = $pdo->prepare("SELECT quiz_id, title, course, description, no_questions FROM `quiz` WHERE quiz_id = :quiz_id");
     $quizStmt->execute([':quiz_id' => $quizId]);
     $quiz = $quizStmt->fetch();
 
     if (!$quiz) {
-        http_response_code(400); // Or 404 depending on test suite expectation
+        http_response_code(400);
         echo json_encode(["error" => "Quiz not found"]);
         exit();
     }
 
-    // Fetch all questions for this quiz
-    $qStmt = $pdo->prepare("SELECT question_id, question_text FROM `quiz_question` WHERE quiz_id = :quiz_id ORDER BY question_id ASC");
+    // Fetch Questions ordered by question_order (using schema column 'body')
+    $qStmt = $pdo->prepare("SELECT question_id, question_order, body FROM `quiz_question` WHERE quiz_id = :quiz_id ORDER BY question_order ASC");
     $qStmt->execute([':quiz_id' => $quizId]);
     $questions = $qStmt->fetchAll();
 
     $formattedQuestions = [];
 
-    foreach ($qStmt as $question) {
+    foreach ($questions as $question) {
         $qId = (int)$question['question_id'];
 
-        // Fetch answer choices for the question, explicitly excluding 'is_correct'
-        $cStmt = $pdo->prepare("SELECT choice_id, choice_text FROM `quiz_choice` WHERE question_id = :question_id ORDER BY choice_id ASC");
-        $cStmt->execute([':question_id' => $qId]);
-        $choices = $cStmt->fetchAll();
+        // Fetch Answer Choices ordered by answer_order (explicitly omitting 'is_correct')
+        $aStmt = $pdo->prepare("SELECT answer_id, answer_order, body FROM `quiz_answer` WHERE question_id = :question_id ORDER BY answer_order ASC");
+        $aStmt->execute([':question_id' => $qId]);
+        $answers = $aStmt->fetchAll();
 
-        // Format choices to ensure clean output without revealing correct answers
-        $formattedChoices = [];
-        foreach ($choices as $choice) {
-            $formattedChoices[] = [
-                "choice_id"   => (int)$choice['choice_id'],
-                "choice_text" => $choice['choice_text']
+        $formattedAnswers = [];
+        foreach ($answers as $answer) {
+            $formattedAnswers[] = [
+                "answer_id"    => (int)$answer['answer_id'],
+                "answer_order" => (int)$answer['answer_order'],
+                "body"         => $answer['body']
             ];
         }
 
         $formattedQuestions[] = [
-            "question_id"   => $qId,
-            "question_text" => $question['question_text'],
-            "choices"       => $formattedChoices
+            "question_id"    => $qId,
+            "question_order" => (int)$question['question_order'],
+            "body"           => $question['body'],
+            "answers"        => $formattedAnswers
         ];
     }
 
@@ -132,9 +132,12 @@ try {
     // -----------------------------------------------------------------------------
     http_response_code(200);
     echo json_encode([
-        "quiz_id"   => (int)$quiz['quiz_id'],
-        "title"     => $quiz['title'],
-        "questions" => $formattedQuestions
+        "quiz_id"      => (int)$quiz['quiz_id'],
+        "title"        => $quiz['title'],
+        "course"       => $quiz['course'],
+        "description"  => $quiz['description'],
+        "no_questions" => (int)$quiz['no_questions'],
+        "questions"    => $formattedQuestions
     ]);
     exit();
 
