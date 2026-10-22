@@ -366,11 +366,12 @@ import { createQuiz } from './pages/quizzes/creation/quiz-creation-api'
 } />
 ```
 
-The form locks while saving and prevents duplicate pending submissions. After
-a valid save, it clears the quiz details and validation state, resets to one
-blank question with four unselected answer choices, and shows a
-"Quiz successfully created" popup. Done, Escape, or a backdrop click dismisses
-the popup. Service errors keep entered values in the form.
+The form labels answer choices as "Answers", locks while saving, and prevents
+duplicate pending submissions. After a valid save, it immediately redirects to
+`/#/take-quiz/<quiz_id>` using the returned quiz ID and replaces the creation
+entry in browser history. The Take Quiz page is not implemented yet; only the
+redirect URL is provided. Service errors keep entered values in the form and
+do not redirect.
 HTTP 401 follows the shared
 authentication flow back to Login when the auth provider is present.
 Endpoint deployment, actual persistence, and live

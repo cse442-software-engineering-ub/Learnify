@@ -1,5 +1,5 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import PageLayout from '../../../components/layout/PageLayout'
 import { createQuiz, parseQuizCreationResponse } from './quiz-creation-api'
@@ -31,39 +31,6 @@ function FieldError({ id, children }) {
 
 function TrashIcon({ size = 16 }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg>
-}
-
-function QuizCreatedDialog({ onClose }) {
-  const id = useId()
-  const dialogRef = useRef(null)
-  const doneButtonRef = useRef(null)
-
-  useLayoutEffect(() => {
-    const dialog = dialogRef.current
-    dialog.showModal()
-    doneButtonRef.current.focus()
-    return () => { if (dialog.open) dialog.close() }
-  }, [])
-
-  return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby={`${id}-title`}
-      className="m-auto max-h-[calc(100svh_-_32px)] w-[380px] max-w-[calc(100%_-_32px)] overflow-y-auto rounded-xl border border-[#d3cbea] bg-white p-6 text-center text-[#111] shadow-xl backdrop:bg-black/40"
-      onCancel={(event) => { event.preventDefault(); onClose() }}
-      onClick={(event) => {
-        if (event.target !== event.currentTarget) return
-        const bounds = event.currentTarget.getBoundingClientRect()
-        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) onClose()
-      }}
-    >
-      <div className="mx-auto mb-4 grid size-12 place-items-center rounded-full bg-[#f3efff] text-[#6246c5]">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
-      </div>
-      <h2 id={`${id}-title`} className="m-0 text-[20px] leading-snug font-semibold tracking-normal text-inherit">Quiz successfully created</h2>
-      <button ref={doneButtonRef} type="button" onClick={onClose} className={`mt-6 min-h-[40px] cursor-pointer rounded-[7px] px-6 text-[13px] font-semibold ${primaryButtonClass}`}>Done</button>
-    </dialog>
-  )
 }
 
 function QuestionCard({ question, number, errors, canDelete, onUpdate, onDelete }) {
@@ -117,7 +84,7 @@ function QuestionCard({ question, number, errors, canDelete, onUpdate, onDelete 
 
       <div role="group" aria-labelledby={`${baseId}-choices-label`} aria-describedby={`${baseId}-choices-hint${groupError ? ` ${groupErrorId}` : ''}`} className="mt-3">
         <div className="flex items-center justify-between gap-2">
-          <span id={`${baseId}-choices-label`} className="text-[11px] leading-snug font-semibold text-[#111]">Answer Choices</span>
+          <span id={`${baseId}-choices-label`} className="text-[11px] leading-snug font-semibold text-[#111]">Answers</span>
           <span id={`${baseId}-choices-hint`} className="text-[9px] leading-snug text-[#333]">Select all correct answers</span>
         </div>
         <ul
@@ -170,6 +137,7 @@ function QuestionCard({ question, number, errors, canDelete, onUpdate, onDelete 
 
 export default function CreateQuiz({ onCreate = createQuiz }) {
   const auth = useAuth()
+  const navigate = useNavigate()
   const formRef = useRef(null)
   const addQuestionRef = useRef(null)
   const pendingRef = useRef(false)
@@ -177,7 +145,6 @@ export default function CreateQuiz({ onCreate = createQuiz }) {
   const [quiz, setQuiz] = useState({ title: '', description: '', course: '' })
   const [questions, setQuestions] = useState(() => [createQuestion()])
   const [attempts, setAttempts] = useState(0)
-  const [submittedQuiz, setSubmittedQuiz] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const [requestError, setRequestError] = useState('')
   const [requestStatus, setRequestStatus] = useState(0)
@@ -196,7 +163,6 @@ export default function CreateQuiz({ onCreate = createQuiz }) {
   }, [attempts])
 
   function clearSubmission() {
-    setSubmittedQuiz(null)
     setRequestError('')
     setRequestStatus(0)
   }
@@ -239,10 +205,7 @@ export default function CreateQuiz({ onCreate = createQuiz }) {
     try {
       const result = parseQuizCreationResponse(await onCreate(payload))
       if (mountedRef.current) {
-        setQuiz({ title: '', description: '', course: '' })
-        setQuestions([createQuestion()])
-        setAttempts(0)
-        setSubmittedQuiz(result)
+        navigate(`/take-quiz/${result.quiz_id}`, { replace: true })
       }
     } catch (error) {
       if (!mountedRef.current) return
@@ -316,7 +279,6 @@ export default function CreateQuiz({ onCreate = createQuiz }) {
           </button>
         </fieldset>
       </form>
-      {submittedQuiz && <QuizCreatedDialog onClose={() => setSubmittedQuiz(null)} />}
     </PageLayout>
   )
 }
