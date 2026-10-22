@@ -167,9 +167,9 @@ export function DiscussionPagesSection({
   const joinDialogId = `${sectionId}-join-course`
   const auth = useAuth()
   const user = auth?.user
-  const isCheckingAuth = Boolean(auth?.isCheckingAuth)
-  const canCreate = !isCheckingAuth && user?.role === 'Professor'
-  const canJoin = !isCheckingAuth && user?.role === 'Student'
+  // Background session checks retain the user; keep their actions and open dialog mounted.
+  const canCreate = user?.role === 'Professor'
+  const canJoin = user?.role === 'Student'
   const [isJoinOpen, setIsJoinOpen] = useState(false)
   const visibleCourses = fullPage || isExpanded ? courses : courses.slice(0, INITIAL_DISCUSSION_PAGE_COUNT)
   const Heading = fullPage ? 'h1' : 'h2'
