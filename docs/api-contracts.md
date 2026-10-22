@@ -184,7 +184,7 @@ than JSON. The authenticated user's cookie determines the author; the frontend
 does not send a user ID. The course ID must be a positive signed 32-bit integer.
 
 Title is required and limited to 100 Unicode code points; the optional body is
-limited to 500 in the frontend, within the backend's 3000-character maximum.
+limited to 3000, matching the backend's maximum and the database column capacity.
 Inputs truncate at those frontend limits, and the request adapter rejects longer
 values before sending a request. A blank body is sent as a present empty string (`body=`), never
 omitted or sent as null, because the local handler rejects a missing/null body.

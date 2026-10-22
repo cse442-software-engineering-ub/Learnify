@@ -1,4 +1,4 @@
-export const POST_CREATION_LIMITS = Object.freeze({ title: 100, body: 500 });
+export const POST_CREATION_LIMITS = Object.freeze({ title: 100, body: 3000 });
 
 const CREATE_ERROR = 'Could not create the post. Please try again.';
 const MAX_DATABASE_INTEGER = 2147483647;
