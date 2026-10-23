@@ -135,7 +135,7 @@ $stmt =$pdo->prepare("SELECT * FROM study_group WHERE group_id = :group_id");
 
 $found = $stmt->execute(['group_id' => $rawGroupID]);
 $study_group = $stmt->fetch();
-if (!$found) {
+if (!$study_group) {
     http_response_code(400);
     echo json_encode(["error" => "Study group does not exist"]);
     exit();
@@ -145,7 +145,7 @@ $stmt = $pdo->prepare("SELECT * FROM study_group_membership WHERE user_id = :use
 $found = $stmt->execute(['user_id' => $rawUserID, 'group_id' => $rawGroupID]);
 $membership = $stmt->fetch();
 
-if (!$found) {
+if (!$membership) {
     http_response_code(400);
     echo json_encode(["error" => "User not invited to study group"]);
     exit();
