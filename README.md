@@ -34,6 +34,7 @@ links use paths such as `/home`.
 | `/signup`, `/login` | Account signup and login. |
 | `/forgot-password`, `/reset-password?reset-token=...` | Password recovery. |
 | `/home` | Dashboard with profile information, recent notes, and discussion boards. |
+| `/study-group-list` | Browse and join study groups. |
 | `/study-groups`, `/study-groups/create` | Study group creation form. |
 | `/settings` | Account settings. |
 | `/discussion` | Enrolled discussion boards and courses owned by professors. |
@@ -41,31 +42,41 @@ links use paths such as `/home`.
 | `/discussion_pages/:courseId` | Course discussion screen. |
 | `/discussion_pages/:courseId/create_post.html` | Create a discussion post, then return to the course board. |
 | `/discussion_pages/:courseId/settings.html` | Course settings, subject to role and ownership checks. |
+| `/join-course` | Join a course with its registration code. |
+| `/quizzes` | Quiz list with filters, sharing, deletion, and links to take a quiz. |
 | `/create-quiz` | Quiz creation form. |
+| `/take-quiz/:quizId` | Take a quiz and view the submitted score. |
+| `/quiz-history` | Completed quiz attempts and retake links. |
+| `/notes`, `/schedule`, `/flashcards` | Coming Soon until these pages are implemented. |
+| `/view-notes/:id`, `/edit-notes/:id` | Coming Soon for note viewing, sharing links, and editing. |
+| `/study-groups/:groupId/discussion` | Coming Soon for study group discussions. |
 
 
-Dashboard, study group, settings, discussion, and quiz pages require login.
+Dashboard, study group, settings, discussion, course joining, quiz, and Coming
+Soon pages require login through the same shared authentication guard.
 Discussion routes also accept `/discussion_posts/:courseId` and the corresponding
 `/settings.html` and `/create_post.html` aliases. Developer screens remain at
 `/test` and `/test2`.
 
-The sidebar's **Quizzes** tab temporarily opens **Create Quiz**. Students can
+The sidebar's **Quizzes** tab opens the quiz list. Home's **Create quiz** shortcut
+and the quiz list's **Create Quiz** button open `/create-quiz`. Students can
 enter quiz details, add or remove questions and choices, and select multiple
 correct answers. **Create Quiz** validates and submits the data to
 `api/post_quiz.php`. After the API confirms creation, it redirects to
-`/#/take-quiz/<quiz_id>`; the Take Quiz page is not implemented yet.
-The endpoint is absent locally, so persistence and a general Quizzes page
-remain pending.
+`/#/take-quiz/<quiz_id>`. Quiz taking, submission, history, and list endpoints
+are present in `api/` and require a configured PHP/database environment.
+
+Each Coming Soon page displays **Coming Soon**, **This feature is not available
+yet.**, and **Back to Home**. The button returns to `/home` without signing out.
+These explicit placeholder routes preserve access to implemented pages. See the
+[updated manual test plan](docs/coming-soon-test-plan.md) for navigation, direct
+link, refresh, and sign-in checks.
 
 ## Known gaps
 
-- Quiz requests are connected, but `api/post_quiz.php` is absent locally;
-  saving requires a deployed endpoint matching the documented contract.
-- Home's **Create quiz** shortcut still targets the unfinished `/quizzes` route;
-  use the sidebar to open Create Quiz.
-- Notes browsing, viewing, and editing, plus Schedule and Flashcards, do not
-  have page routes yet.
-- Discussion joining remains a placeholder in the UI.
+- Notes browsing, viewing, and editing, Schedule, Flashcards, and study group
+  discussions currently display Coming Soon.
+- Posting comments on discussion posts remains unavailable.
   Some course-setting operations still need backend integration; see the
   [API reference](docs/api-contracts.md#discussion-settings).
 - Upcoming tasks and events need a data source. Home currently accepts them

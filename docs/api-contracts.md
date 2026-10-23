@@ -105,7 +105,8 @@ Previews count Unicode code points. Bodies with at least 100 characters show
 the first 100 followed by the literal suffix ` ...`, including at exactly 100.
 
 Default View and Edit actions link to `/view-notes/:note_id` and
-`/edit-notes/:note_id`; these pages have no routes yet. The share dialog copies
+`/edit-notes/:note_id`; both routes display the shared Coming Soon page and
+require the same sign-in check as other student pages. The share dialog copies
 an absolute URL ending in `#/view-notes/:note_id`, with visible success/failure
 feedback. Close, Escape, and the backdrop dismiss it. Callers can override
 default card actions through callbacks.
@@ -351,8 +352,8 @@ strings, including when the page validates the adapter result again. HTTP 201
 and numeric IDs are rejected. JSON `{ "error": "..." }` failures are surfaced.
 The supplied backend test specification expects HTTP 201 and a numeric ID;
 those expectations differ from the current backend and frontend contract.
-The PHP endpoint is absent from this checkout, so saving requires a separately
-deployed endpoint.
+The PHP endpoint is included in this checkout; saving requires a configured
+PHP/database environment.
 
 The route uses `<CreateQuiz />` to submit through the default adapter, which
 uses `import.meta.env.BASE_URL`. A custom save handler can still be injected:
