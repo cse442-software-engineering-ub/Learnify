@@ -69,7 +69,7 @@ if (!is_array($inputData) || !isset($inputData['answers']) || !is_array($inputDa
 $submittedAnswers = $inputData['answers'];
 
 // -----------------------------------------------------------------------------
-// 6. DATABASE CONNECTION & VERIFICATION
+// 6. DATABASE CONNECTION & AUTHENTICATION VERIFICATION
 // -----------------------------------------------------------------------------
 $configFile = __DIR__ . '/db_config.php';
 if (file_exists($configFile)) {
@@ -113,7 +113,7 @@ try {
         exit();
     }
 
-    // Fetch all valid questions for this quiz
+    // Fetch all valid question IDs for this quiz
     $qStmt = $pdo->prepare("SELECT question_id FROM `quiz_question` WHERE quiz_id = :quiz_id");
     $qStmt->execute([':quiz_id' => $quizId]);
     $quizQuestions = $qStmt->fetchAll();
@@ -122,7 +122,7 @@ try {
     $totalQuestions = count($validQuestionIds);
 
     // -----------------------------------------------------------------------------
-    // 7. VALIDATE SUBMISSION & GRADE ANSWERS
+    // 7. RIGOROUS VALIDATION (Incomplete, Duplicates, or Mismatched Questions)
     // -----------------------------------------------------------------------------
     if (count($submittedAnswers) !== $totalQuestions) {
         http_response_code(400);
@@ -130,24 +130,39 @@ try {
         exit();
     }
 
-    $score = 0;
-
+    $submittedQIds = [];
     foreach ($submittedAnswers as $sub) {
         if (!isset($sub['question_id']) || !isset($sub['answer_id'])) {
             http_response_code(400);
             echo json_encode(["error" => "Invalid answer structure"]);
             exit();
         }
+        $submittedQIds[] = (int)$sub['question_id'];
+    }
 
+    // Block duplicate question IDs in submission
+    if (count($submittedQIds) !== count(array_unique($submittedQIds))) {
+        http_response_code(400);
+        echo json_encode(["error" => "Duplicate or invalid question submission"]);
+        exit();
+    }
+
+    // Ensure submitted question IDs exactly match the quiz's valid question set
+    sort($submittedQIds);
+    sort($validQuestionIds);
+    if ($submittedQIds !== $validQuestionIds) {
+        http_response_code(400);
+        echo json_encode(["error" => "Invalid question or answer mapping"]);
+        exit();
+    }
+
+    $score = 0;
+
+    foreach ($submittedAnswers as $sub) {
         $qId = (int)$sub['question_id'];
         $aId = (int)$sub['answer_id'];
 
-        if (!in_array($qId, $validQuestionIds)) {
-            http_response_code(400);
-            echo json_encode(["error" => "Invalid question or answer mapping"]);
-            exit();
-        }
-
+        // Verify that the answer_id belongs to this question_id in the database
         $ansCheck = $pdo->prepare("SELECT answer_id, is_correct FROM `quiz_answer` WHERE answer_id = :answer_id AND question_id = :question_id");
         $ansCheck->execute([':answer_id' => $aId, ':question_id' => $qId]);
         $answerRecord = $ansCheck->fetch();
@@ -158,17 +173,28 @@ try {
             exit();
         }
 
+        // Check if correct
         if ((int)$answerRecord['is_correct'] === 1) {
             $score++;
         }
     }
 
-    // Update both attempt_score and created_at (submitted_at) so quiz history displays it immediately
-    $updateScore = $pdo->prepare("UPDATE `quiz` SET attempt_score = :score, created_at = NOW() WHERE quiz_id = :quiz_id");
-    $updateScore->execute([':score' => $score, ':quiz_id' => $quizId]);
+    // -----------------------------------------------------------------------------
+    // 8. UPDATE QUIZ SCORE & ASSOCIATE AUTHOR OWNERSHIP (Supports Retakes)
+    // -----------------------------------------------------------------------------
+    $updateScore = $pdo->prepare("
+        UPDATE `quiz` 
+        SET attempt_score = :score, author_id = :user_id 
+        WHERE quiz_id = :quiz_id
+    ");
+    $updateScore->execute([
+        ':score'   => $score,
+        ':user_id' => $userId,
+        ':quiz_id' => $quizId
+    ]);
 
     // -----------------------------------------------------------------------------
-    // 8. SUCCESS RESPONSE
+    // 9. SUCCESS RESPONSE
     // -----------------------------------------------------------------------------
     http_response_code(200);
     echo json_encode([
