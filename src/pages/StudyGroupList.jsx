@@ -137,11 +137,11 @@ function StudyGroupList() {
           STUDY TOGETHER
         </p>
 
-        <h1 className="text-[26px] font-bold">
+        <h1 className="text-[26px] font-bold text-[#08060d]">
           Your Study Groups
         </h1>
 
-        <p className="mt-2 text-[12px] text-[#777]">
+        <p className="mt-2 text-[12px] text-[var(--text)]">
           View your study groups and invitations.
         </p>
       </section>
@@ -177,7 +177,7 @@ function StudyGroupList() {
             return (
               <article
                 key={group.group_id}
-                className="rounded-lg border border-[#ddd] bg-white p-5"
+                className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-5"
               >
                 {joined ? (
                   <Link
@@ -187,16 +187,16 @@ function StudyGroupList() {
                     {group.name}
                   </Link>
                 ) : (
-                  <h2 className="mb-2 text-[18px] font-semibold">
+                  <h2 className="mb-2 text-[18px] font-semibold text-[var(--text-h)]">
                     {group.name}
                   </h2>
                 )}
 
-                <p className="my-3 text-[13px] text-[#666]">
+                <p className="my-3 text-[13px] text-[var(--text)]">
                   {group.description}
                 </p>
 
-                <p className="text-[12px] text-[#777]">
+                <p className="text-[12px] text-[var(--text)]">
                   {group.member_count}/{group.max_members} members
                 </p>
 
