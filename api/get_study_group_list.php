@@ -26,7 +26,7 @@ if (session_status() === PHP_SESSION_NONE) {
 // -----------------------------------------------------------------------------
 // 2. REQUEST METHOD CHECK
 // -----------------------------------------------------------------------------
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
     echo json_encode(["error" => htmlspecialchars("Method not allowed. Only GET requests are accepted.", ENT_QUOTES, 'UTF-8')]);
     exit();
