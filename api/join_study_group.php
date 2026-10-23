@@ -156,10 +156,24 @@ $stmt = $pdo->prepare("UPDATE study_group_membership SET is_member = 1 WHERE use
 $found = $stmt->execute(['user_id' => $rawUserID, 'group_id' => $rawGroupID]);
 $membership = $stmt->fetch();
 
+/*  {
+     "message": "Study group joined successfully",
+     "group_id": 1181,
+     "is_member": true,
+     "member_count": 4,
+     "max_members": 5
+   }*/
+$stmt = $pdo->prepare("SELECT COUNT(*) FROM study_group_membership WHERE group_id = :group_id");
+$found = $stmt->execute(['group_id' => $rawGroupID]);
+$membership = $stmt->fetch();
+$member_count = $membership['COUNT(*)'];
+
 http_response_code(200);
 echo json_encode([
-    "message" => "Study group created",
-    "group_id" => intval($newGroupID),
+    "message" => "Study group joined successfully",
+    "group_id" => intval($rawGroupID),
+    "is_member" => true,
+    "member_count" => intval($member_count),
+    "max_members" => intval($study_group['max_members'])
 ]);
-
 ?>
