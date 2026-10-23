@@ -66,6 +66,7 @@ if ($rawGroupID == null) {
 if (strlen($rawGroupID) > 10) {
     http_response_code(400);
     echo json_encode(["error" => "Study group ID is too long"]);
+    exit();
 }
 
 // -----------------------------------------------------------------------------
