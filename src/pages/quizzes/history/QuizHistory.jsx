@@ -35,7 +35,7 @@ export default function QuizHistory() {
           <h1 className="m-0 text-page leading-tight font-bold tracking-normal text-[#111]">Quiz history</h1>
           <p className="m-0 mt-3 text-body leading-snug text-[#555]">Quizzes you have completed and the scores you earned.</p>
         </div>
-        <Link to="/create-quiz" className={secondaryButtonClass}>Create quiz</Link>
+        <Link to="/quizzes" className={secondaryButtonClass}>All quizzes</Link>
       </div>
 
       {state.isLoading ? (

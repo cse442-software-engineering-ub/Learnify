@@ -13,7 +13,7 @@ const studyGroupIcon = `${import.meta.env.BASE_URL}assets/Image (Study Group).sv
 export const sidebarItems = [
   { id: 'home', label: 'Home', href: '/home', icon: homeIcon, mobileOrder: 0 },
   { id: 'notes', label: 'Notes', href: '/notes', icon: notesIcon, mobileOrder: 1 },
-  { id: 'quizzes', label: 'Quizzes', href: '/create-quiz', icon: quizzesIcon, mobileOrder: 2 },
+  { id: 'quizzes', label: 'Quizzes', href: '/quizzes', icon: quizzesIcon, mobileOrder: 2 },
   { id: 'discussion', label: 'Discussion', href: '/discussion', icon: discussionIcon, mobileOrder: 6 },
   { id: 'schedule', label: 'Schedule', href: '/schedule', icon: calendarIcon, mobileOrder: 3 },
   { id: 'flashcards', label: 'Flashcards', href: '/flashcards', icon: folderIcon, mobileOrder: 4 },
@@ -45,8 +45,8 @@ function Sidebar({ items = sidebarItems, onNavigate }) {
   const currentPath = normalizePath(pathname)
   const navigationPath = /^\/discussion_(pages|posts)(\/|$)/.test(currentPath)
     ? '/discussion'
-    : /^\/(take-quiz|quiz-history)(\/|$)/.test(currentPath)
-      ? '/create-quiz'
+    : /^\/(create-quiz|take-quiz|quiz-history)(\/|$)/.test(currentPath)
+      ? '/quizzes'
       : currentPath
   const matchingItem = items
     .filter((item) => {
