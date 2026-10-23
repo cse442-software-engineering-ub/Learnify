@@ -122,9 +122,8 @@ try {
     $totalQuestions = count($validQuestionIds);
 
     // -----------------------------------------------------------------------------
-    // 7. VALIDATE SUBMISSION (Incomplete / Mismatched Answers)
+    // 7. VALIDATE SUBMISSION & GRADE ANSWERS
     // -----------------------------------------------------------------------------
-    // Check if all questions are answered
     if (count($submittedAnswers) !== $totalQuestions) {
         http_response_code(400);
         echo json_encode(["error" => "Incomplete submission: all questions must be answered"]);
@@ -143,14 +142,12 @@ try {
         $qId = (int)$sub['question_id'];
         $aId = (int)$sub['answer_id'];
 
-        // Verify question belongs to this quiz
         if (!in_array($qId, $validQuestionIds)) {
             http_response_code(400);
             echo json_encode(["error" => "Invalid question or answer mapping"]);
             exit();
         }
 
-        // Verify that the answer_id actually belongs to this question_id in the database
         $ansCheck = $pdo->prepare("SELECT answer_id, is_correct FROM `quiz_answer` WHERE answer_id = :answer_id AND question_id = :question_id");
         $ansCheck->execute([':answer_id' => $aId, ':question_id' => $qId]);
         $answerRecord = $ansCheck->fetch();
@@ -161,14 +158,13 @@ try {
             exit();
         }
 
-        // Check if correct
         if ((int)$answerRecord['is_correct'] === 1) {
             $score++;
         }
     }
 
-    // Optional: Save attempt score to quiz record or student history if needed
-    $updateScore = $pdo->prepare("UPDATE `quiz` SET attempt_score = :score WHERE quiz_id = :quiz_id");
+    // Update both attempt_score and created_at (submitted_at) so quiz history displays it immediately
+    $updateScore = $pdo->prepare("UPDATE `quiz` SET attempt_score = :score, created_at = NOW() WHERE quiz_id = :quiz_id");
     $updateScore->execute([':score' => $score, ':quiz_id' => $quizId]);
 
     // -----------------------------------------------------------------------------
