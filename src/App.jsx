@@ -20,6 +20,7 @@ import DiscussionPost from './pages/discussion/post/DiscussionPost'
 import CreateQuiz from './pages/quizzes/creation/CreateQuiz'
 import TakeQuiz from './pages/quizzes/taking/TakeQuiz'
 import QuizHistory from './pages/quizzes/history/QuizHistory'
+import QuizList from './pages/quizzes/list/QuizList'
 import JoinCourse from './pages/join-course/JoinCourse'
 
 
@@ -49,6 +50,7 @@ function App() {
           <Route path="/discussion_pages/:courseId/:postId" element={<RequireAuth><DiscussionPost /></RequireAuth>} />
           <Route path="/discussion_pages/:courseId/post/:postId" element={<RequireAuth><DiscussionPost /></RequireAuth>} />
           <Route path="/discussion_posts/:courseId/post/:postId" element={<RequireAuth><DiscussionPost /></RequireAuth>} />
+          <Route path="/quizzes" element={<RequireAuth><QuizList /></RequireAuth>} />
           <Route path="/create-quiz" element={<RequireAuth><CreateQuiz /></RequireAuth>} />
           <Route path="/take-quiz/:quizId" element={<RequireAuth><TakeQuiz /></RequireAuth>} />
           <Route path="/quiz-history" element={<RequireAuth><QuizHistory /></RequireAuth>} />

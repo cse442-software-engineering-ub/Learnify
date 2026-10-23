@@ -221,8 +221,8 @@ export default function CreateQuiz({ onCreate = createQuiz }) {
   return (
     <PageLayout>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="m-0 text-[28px] leading-tight font-bold tracking-normal text-[#111] min-[701px]:text-[34px]">Quizzes</h1>
-        <Link to="/quiz-history" className={`inline-flex min-h-[32px] items-center rounded-[7px] px-4 text-[11px] leading-none font-semibold no-underline ${secondaryButtonClass}`}>Quiz history</Link>
+        <h1 className="m-0 text-[28px] leading-tight font-bold tracking-normal text-[#111] min-[701px]:text-[34px]">Create quiz</h1>
+        <Link to="/quizzes" className={`inline-flex min-h-[32px] items-center rounded-[7px] px-4 text-[11px] leading-none font-semibold no-underline ${secondaryButtonClass}`}>All quizzes</Link>
       </div>
 
       <form ref={formRef} noValidate onSubmit={handleSubmit} aria-busy={submitting}>

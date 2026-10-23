@@ -305,9 +305,9 @@ Source: [CreateQuiz.jsx](../src/pages/quizzes/creation/CreateQuiz.jsx),
 
 `/#/create-quiz` validates and submits a multiple choice quiz through the
 `createQuiz` adapter by default. The [app route](../src/App.jsx) does not need
-to supply a save callback. There is no general `/quizzes` page. The sidebar
-temporarily opens `/create-quiz`; Home's Create quiz quick action still points
-to the unimplemented `/quizzes` route.
+to supply a save callback. The sidebar opens the [quiz list](#quiz-list) at
+`/quizzes`; its Create Quiz button and Home's Create quiz quick action open
+`/create-quiz`.
 
 Title and course are required; description is optional. Each question requires
 text, at least two completed answer choices, and at least one correct answer.
@@ -401,9 +401,31 @@ It accepts `{ "score": 2, "total": 3, ... }` and shows the score on a result
 view. `/#/quiz-history` loads `GET api/quiz_history.php` and lists
 `attempts[]` entries (`attempt_id`, `quiz_id`, `title`, `score`, `total`,
 `submitted_at`), with a Retake link for each. It is linked from the result view
-and the Quizzes page. HTTP 401 expires the shared session.
+and the Quizzes page. HTTP 401 expires the shared session. Exit quiz returns
+to `/#/quizzes`.
 
-There is no endpoint that lists available quizzes, so no quiz list page exists yet.
+## Quiz list
+
+Source: [list/](../src/pages/quizzes/list/).
+
+`/#/quizzes` is the Quizzes landing page. It links to Create Quiz and lists the
+signed-in user's quizzes from `GET api/get_quizzes.php`, newest first:
+
+```json
+{ "quizzes": [{ "quiz_id": 101, "title": "Midterm", "course": "BIO 101",
+  "description": "", "no_questions": 24, "is_draft": false,
+  "attempt_score": 20, "created_at": "2026-10-22 14:05:00" }] }
+```
+
+`attempt_score` is `null` until the quiz is taken; the card shows it as a
+percentage of `no_questions`. The All / Active / Drafts pills filter on
+`is_draft`. Active quizzes have a Start Quiz link to `/#/take-quiz/<quiz_id>`.
+The options menu offers Share (a copyable take-quiz link) and Delete, which
+confirms and then sends `DELETE api/delete_quiz.php?quiz_id=...`. Only the
+author can delete (HTTP 403 otherwise); answers, questions and the quiz are
+removed in one transaction. Invalid list entries are skipped and counted.
+HTTP 401 expires the shared session. There is no edit endpoint, so cards have
+no Edit action yet.
 
 Frontend task tests use DevTools network overrides of `get_quiz.php`; the
 response files and steps are in [test_data/take-quiz/](../test_data/take-quiz/README.md).

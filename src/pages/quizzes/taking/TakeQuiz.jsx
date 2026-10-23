@@ -247,7 +247,7 @@ function QuizSession({ quizId }) {
 
   function exitQuiz() {
     if (quiz) clearProgress(quiz.id)
-    navigate('/home')
+    navigate('/quizzes')
   }
 
   function requestExit() {
@@ -277,7 +277,7 @@ function QuizSession({ quizId }) {
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
           {load.status !== 400 && <button type="button" onClick={() => setReloadVersion((version) => version + 1)} className={primaryButtonClass}>Try again</button>}
-          <Link to="/home" className={neutralButtonClass}>Back to home</Link>
+          <Link to="/quizzes" className={neutralButtonClass}>Back to quizzes</Link>
         </div>
       </PageLayout>
     )
