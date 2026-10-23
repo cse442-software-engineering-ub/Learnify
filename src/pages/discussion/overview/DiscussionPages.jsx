@@ -211,7 +211,7 @@ export function DiscussionPagesSection({
         <p className="text-secondary leading-relaxed text-[#666]">{canCreate ? 'No discussion pages are available yet.' : DISCUSSION_PAGES_EMPTY_MESSAGE}</p>
       ) : (
         <>
-          <div id={coursesId} className={fullPage ? 'grid gap-field min-[701px]:grid-cols-2' : 'grid grid-cols-2 gap-2 min-[701px]:gap-field'}>
+          <div id={coursesId} className={fullPage ? 'grid gap-field min-[701px]:grid-cols-2' : 'grid grid-cols-2 gap-1.5 min-[701px]:gap-content'}>
             {visibleCourses.map((course) => (
               <Link key={course.course_id} to={`/discussion_pages/${course.course_id}`} className={fullPage ? 'flex min-h-[48px] min-w-0 items-center rounded-lg border border-[#ddd8fa] bg-[#f7f5ff] p-card text-label leading-relaxed font-medium wrap-anywhere text-[#6047c3] no-underline hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#684dc9]' : courseLinkClass}>
                 {course.code}
