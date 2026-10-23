@@ -1,0 +1,127 @@
+{
+  "quiz_id": 504,
+  "title": "Different Answer Counts Quiz",
+  "course": "CSE 442",
+  "description": "Task 77 test data",
+  "no_questions": 4,
+  "questions": [
+    {
+      "question_id": 501,
+      "question_order": 0,
+      "body": "Two choices: DNA is double stranded.",
+      "answers": [
+        {
+          "answer_id": 5001,
+          "answer_order": 0,
+          "body": "True"
+        },
+        {
+          "answer_id": 5002,
+          "answer_order": 1,
+          "body": "False"
+        }
+      ]
+    },
+    {
+      "question_id": 502,
+      "question_order": 1,
+      "body": "Three choices: Which molecule carries amino acids?",
+      "answers": [
+        {
+          "answer_id": 5003,
+          "answer_order": 0,
+          "body": "mRNA"
+        },
+        {
+          "answer_id": 5004,
+          "answer_order": 1,
+          "body": "tRNA"
+        },
+        {
+          "answer_id": 5005,
+          "answer_order": 2,
+          "body": "rRNA"
+        }
+      ]
+    },
+    {
+      "question_id": 503,
+      "question_order": 2,
+      "body": "Five choices: Which of these is a prokaryote?",
+      "answers": [
+        {
+          "answer_id": 5006,
+          "answer_order": 0,
+          "body": "Yeast"
+        },
+        {
+          "answer_id": 5007,
+          "answer_order": 1,
+          "body": "E. coli"
+        },
+        {
+          "answer_id": 5008,
+          "answer_order": 2,
+          "body": "Amoeba"
+        },
+        {
+          "answer_id": 5009,
+          "answer_order": 3,
+          "body": "Algae"
+        },
+        {
+          "answer_id": 5010,
+          "answer_order": 4,
+          "body": "Mushroom"
+        }
+      ]
+    },
+    {
+      "question_id": 504,
+      "question_order": 3,
+      "body": "Eight choices (maximum): Which number is prime?",
+      "answers": [
+        {
+          "answer_id": 5011,
+          "answer_order": 0,
+          "body": "1"
+        },
+        {
+          "answer_id": 5012,
+          "answer_order": 1,
+          "body": "4"
+        },
+        {
+          "answer_id": 5013,
+          "answer_order": 2,
+          "body": "6"
+        },
+        {
+          "answer_id": 5014,
+          "answer_order": 3,
+          "body": "8"
+        },
+        {
+          "answer_id": 5015,
+          "answer_order": 4,
+          "body": "9"
+        },
+        {
+          "answer_id": 5016,
+          "answer_order": 5,
+          "body": "10"
+        },
+        {
+          "answer_id": 5017,
+          "answer_order": 6,
+          "body": "12"
+        },
+        {
+          "answer_id": 5018,
+          "answer_order": 7,
+          "body": "13"
+        }
+      ]
+    }
+  ]
+}

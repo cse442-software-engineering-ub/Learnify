@@ -369,13 +369,44 @@ import { createQuiz } from './pages/quizzes/creation/quiz-creation-api'
 The form labels answer choices as "Answers", locks while saving, and prevents
 duplicate pending submissions. After a valid save, it immediately redirects to
 `/#/take-quiz/<quiz_id>` using the returned quiz ID and replaces the creation
-entry in browser history. The Take Quiz page is not implemented yet; only the
-redirect URL is provided. Service errors keep entered values in the form and
+entry in browser history; see [Quiz taking](#quiz-taking-and-history). Service errors keep entered values in the form and
 do not redirect.
 HTTP 401 follows the shared
 authentication flow back to Login when the auth provider is present.
 Endpoint deployment, actual persistence, and live
 cookie/database behavior still require verification against the deployed API.
+
+## Quiz taking and history
+
+Source: [taking/](../src/pages/quizzes/taking/) and
+[history/](../src/pages/quizzes/history/).
+
+`/#/take-quiz/:quizId` loads `GET api/get_quiz.php?quiz_id=...` and shows one
+question at a time with Previous/Next, a progress grid, and a Submit quiz button
+that is always visible. Quiz and answer IDs must be unique positive integers;
+backend question and answer order is preserved. Each question holds one selected
+answer, so a new choice replaces the previous one. Selected answers and the
+current question are kept in `sessionStorage` and survive a refresh in the same
+tab. Successful submission and Exit quiz clear them.
+
+Submitting with unanswered questions shows a warning that lists them, and sends
+no request, because the backend rejects incomplete submissions. Otherwise the
+page sends POST JSON to `api/submit_quiz.php?quiz_id=...`:
+
+```json
+{ "answers": [{ "question_id": 201, "answer_id": 301 }] }
+```
+
+It accepts `{ "score": 2, "total": 3, ... }` and shows the score on a result
+view. `/#/quiz-history` loads `GET api/quiz_history.php` and lists
+`attempts[]` entries (`attempt_id`, `quiz_id`, `title`, `score`, `total`,
+`submitted_at`), with a Retake link for each. It is linked from the result view
+and the Quizzes page. HTTP 401 expires the shared session.
+
+There is no endpoint that lists available quizzes, so no quiz list page exists yet.
+
+Frontend task tests use DevTools network overrides of `get_quiz.php`; the
+response files and steps are in [test_data/take-quiz/](../test_data/take-quiz/README.md).
 
 ## Upcoming data
 
