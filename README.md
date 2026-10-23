@@ -93,11 +93,11 @@ maximum outside that range. CSS handles resizing without a page refresh.
 
 | Tailwind utility | Use | At 390px or less | At 768px | At 1280px or more |
 | --- | --- | --- | --- | --- |
-| `text-page` | Main page title | 22.5px | 24.20px | 26.5px |
-| `text-section` | Section headings | 14.5px | 15.35px | 16.5px |
-| `text-body` | Primary content, card titles, and entered field text | 12.5px | 13.35px | 14.5px |
+| `text-page` | Main page title | 24.5px | 25.35px | 26.5px |
+| `text-section` | Section headings | 13.5px | 14.77px | 16.5px |
+| `text-body` | Primary content, card titles, and entered field text | 12px | 12.42px | 13px |
 | `text-label` | Labels, buttons, navigation, and action links | 11.5px | 11.92px | 12.5px |
-| `text-secondary` | Authors, dates, helper text, and status messages | 10.5px | 10.92px | 11.5px |
+| `text-secondary` | Authors, dates, helper text, and status messages | 10px | 10.21px | 10.5px |
 
 New pages inherit the body size. Semantic HTML headings, form controls, labels,
 buttons, `small`, and `time` also have shared defaults. Use the utilities for
@@ -110,6 +110,10 @@ wrapping layouts, and minimum heights so text can wrap freely. Card titles use
 
 The root font stays at 16px so Tailwind's rem-based spacing and layout
 breakpoints do not change when text scales.
+
+Home's welcome title uses the page size minus 2px with tighter line spacing.
+Its quick-action banner places the copy on the left and compact buttons on the
+right once the banner has enough room; narrower banners stack the two groups.
 
 Shared spacing tokens in the same theme keep the layout compact and consistent:
 
