@@ -104,11 +104,15 @@ maximum outside that range. CSS handles resizing without a page refresh.
 
 | Tailwind utility | Use | At 390px or less | At 768px | At 1280px or more |
 | --- | --- | --- | --- | --- |
-| `text-page` | Main page title | 24.5px | 25.35px | 26.5px |
-| `text-section` | Section headings | 13.5px | 14.77px | 16.5px |
-| `text-body` | Primary content, card titles, and entered field text | 12px | 12.42px | 13px |
-| `text-label` | Labels, buttons, navigation, and action links | 11.5px | 11.92px | 12.5px |
-| `text-secondary` | Authors, dates, helper text, and status messages | 10px | 10.21px | 10.5px |
+| `text-page` | Main page title | 26px | 26.85px | 28px |
+| `text-section` | Section headings | 15px | 16.27px | 18px |
+| `text-body` | Primary content, card titles, and entered field text | 13.5px | 13.92px | 14.5px |
+| `text-label` | Labels, buttons, navigation, and action links | 13px | 13.42px | 14px |
+| `text-secondary` | Authors, dates, helper text, and status messages | 11.5px | 11.71px | 12px |
+| `text-nav` | Mobile navigation captions | 10.5px | 10.92px | 11.5px |
+
+All shared text sizes are 1.5px above the original scale. The landing page
+retains its separate desktop and mobile font sizes.
 
 New pages inherit the body size. Semantic HTML headings, form controls, labels,
 buttons, `small`, and `time` also have shared defaults. Use the utilities for
@@ -142,9 +146,10 @@ field, and let cards and form columns respond to their own available width.
 The shared page layout supports up to 1100px of content; automatic card grids
 and container queries keep columns comfortable on smaller screens.
 
-Mobile navigation follows the original single-row, 64px bottom bar. Its compact
-captions use `text-nav` (9px at mobile widths), while desktop navigation uses
-the regular label size. Home uses 12px mobile card padding and 16px section gaps.
+Mobile navigation uses a single-row, 68px bottom bar. Its compact captions use
+`text-nav` (10.5px at the smallest mobile widths) and wrap within each item so
+all eight destinations fit at 320px. Desktop navigation uses the regular label
+size. Home uses 12px mobile card padding and 16px section gaps.
 Discussion Boards keeps its purple background on mobile; Upcoming stays unboxed.
 The desktop layout uses the shared card and section spacing above.
 

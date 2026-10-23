@@ -133,15 +133,15 @@ function StudyGroupList() {
   return (
     <PageLayout>
       <section className="mb-6">
-        <p className="mb-2 text-[10px] font-bold text-[#6246c5]">
+        <p className="mb-2 text-[11.5px] font-bold text-[#6246c5]">
           STUDY TOGETHER
         </p>
 
-        <h1 className="text-[26px] font-bold text-[#08060d]">
+        <h1 className="text-[27.5px] font-bold text-[#08060d]">
           Your Study Groups
         </h1>
 
-        <p className="mt-2 text-[12px] text-[var(--text)]">
+        <p className="mt-2 text-[13.5px] text-[var(--text)]">
           View your study groups and invitations.
         </p>
       </section>
@@ -149,7 +149,7 @@ function StudyGroupList() {
       <div className="mb-5">
         <Link
           to="/study-groups/create"
-          className="inline-block rounded-md bg-[#6246c5] px-4 py-2 text-[13px] font-semibold text-white no-underline"
+          className="inline-block rounded-md bg-[#6246c5] px-4 py-2 text-[14.5px] font-semibold text-white no-underline"
         >
           Create Study Group
         </Link>
@@ -182,21 +182,21 @@ function StudyGroupList() {
                 {joined ? (
                   <Link
                     to={`/study-groups/${group.group_id}/discussion`}
-                    className="text-[18px] font-semibold text-[#6246c5]"
+                    className="text-[19.5px] font-semibold text-[#6246c5]"
                   >
                     {group.name}
                   </Link>
                 ) : (
-                  <h2 className="mb-2 text-[18px] font-semibold text-[var(--text-h)]">
+                  <h2 className="mb-2 text-[19.5px] font-semibold text-[var(--text-h)]">
                     {group.name}
                   </h2>
                 )}
 
-                <p className="my-3 text-[13px] text-[var(--text)]">
+                <p className="my-3 text-[14.5px] text-[var(--text)]">
                   {group.description}
                 </p>
 
-                <p className="text-[12px] text-[var(--text)]">
+                <p className="text-[13.5px] text-[var(--text)]">
                   {group.member_count}/{group.max_members} members
                 </p>
 
@@ -205,7 +205,7 @@ function StudyGroupList() {
                     type="button"
                     disabled={joined || full || joiningId !== null}
                     onClick={() => handleJoin(group.group_id)}
-                    className="rounded-md bg-[#6246c5] px-4 py-2 text-[13px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-md bg-[#6246c5] px-4 py-2 text-[14.5px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {joined
                       ? 'Joined'
@@ -218,7 +218,7 @@ function StudyGroupList() {
                 </div>
 
                 {joinErrors[group.group_id] && (
-                  <p role="alert" className="mt-3 text-[12px] text-red-700">
+                  <p role="alert" className="mt-3 text-[13.5px] text-red-700">
                     {joinErrors[group.group_id]}
                   </p>
                 )}
