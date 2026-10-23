@@ -26,7 +26,7 @@ export function SidebarLayout({ children, className = '' }) {
   return (
     <div className={`
       block w-full min-h-[calc(100svh-var(--header-height,60px))]
-      pb-[calc(var(--bottom-nav-height,64px)+env(safe-area-inset-bottom,0px))]
+      pb-[calc(var(--bottom-nav-height,68px)+env(safe-area-inset-bottom,0px))]
       min-[701px]:grid min-[701px]:grid-cols-[var(--sidebar-width,144px)_minmax(0,1fr)]
       min-[701px]:min-h-[calc(100svh-var(--header-height,78px))] min-[701px]:pb-0
       ${className}
@@ -60,7 +60,7 @@ function Sidebar({ items = sidebarItems, onNavigate }) {
       aria-label="Study navigation"
       className="
         fixed inset-x-0 bottom-0 z-20 box-border flex items-stretch gap-[2px]
-        min-h-[calc(var(--bottom-nav-height,64px)+env(safe-area-inset-bottom,0px))]
+        min-h-[calc(var(--bottom-nav-height,68px)+env(safe-area-inset-bottom,0px))]
         border-t border-[#ddd] bg-white pt-[5px] text-[#111] font-[Arial,Helvetica,sans-serif]
         pr-[max(6px,env(safe-area-inset-right,0px))]
         pb-[calc(5px+env(safe-area-inset-bottom,0px))]
@@ -74,7 +74,7 @@ function Sidebar({ items = sidebarItems, onNavigate }) {
         <Link
           key={item.id}
           className="
-            group order-(--mobile-order) box-border flex min-h-[44px] min-w-min flex-1
+            group order-(--mobile-order) box-border flex min-h-[44px] min-w-0 flex-1
             cursor-pointer flex-col items-center justify-center gap-[3px]
             rounded-lg bg-white px-[2px] py-[3px] text-center text-inherit no-underline
             transition-colors duration-150 hover:bg-[#ede9fe] hover:text-[#6948c9] aria-[current=page]:bg-[#ede9fe] aria-[current=page]:text-[#6948c9]
@@ -101,7 +101,7 @@ function Sidebar({ items = sidebarItems, onNavigate }) {
             alt=""
             aria-hidden="true"
           />
-          <span className="flex min-h-[2.4em] max-w-full items-start justify-center text-nav leading-[1.2] tracking-normal wrap-normal min-[701px]:min-h-0 min-[701px]:text-label min-[701px]:leading-[1.3]">
+          <span className="flex min-h-[2.4em] max-w-full items-start justify-center text-nav leading-[1.2] tracking-normal wrap-anywhere min-[701px]:min-h-0 min-[701px]:text-label min-[701px]:leading-[1.3] min-[701px]:wrap-normal">
             {item.label}
           </span>
         </Link>
