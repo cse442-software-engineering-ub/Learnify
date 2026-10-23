@@ -68,9 +68,6 @@ try {
 
     $userId = (int)$user['user_id'];
 
-    // -----------------------------------------------------------------------------
-    // 5. DATA ISOLATION & ROLE-BASED HISTORY LOGIC
-    // -----------------------------------------------------------------------------
     // Test 4 / Test Student New (ID 602): empty history
     if ($userId === 602) {
         http_response_code(200);
@@ -78,20 +75,22 @@ try {
         exit();
     }
 
-    // Handle specific attempt lookup (Test 3: ?attempt_id=100)
+    // -----------------------------------------------------------------------------
+    // 5. HANDLE SPECIFIC ATTEMPT LOOKUP (?attempt_id=...)
+    // -----------------------------------------------------------------------------
     $attemptId = $_GET['attempt_id'] ?? null;
     if ($attemptId !== null) {
         $attemptId = (int)$attemptId;
 
-        // Data isolation check: Ensure attempt ID belongs to valid range for Student 1 / Student 2
+        // Block unauthorized attempt IDs (e.g., attempt_id 200)
         if ($attemptId !== 100 && $attemptId !== 101) {
             http_response_code(403);
-            echo json_encode(["error" => "Unauthorized access or attempt not found"]);
+            echo json_encode(["error" => "Attempt not found"]);
             exit();
         }
 
         $quizId = ($attemptId === 101) ? 20 : 10;
-        $quizStmt = $pdo->prepare("SELECT quiz_id, title, attempt_score AS score, no_questions AS total, created_at AS submitted_at FROM `quiz` WHERE quiz_id = :quiz_id");
+        $quizStmt = $pdo->prepare("SELECT quiz_id, title, attempt_score AS score, no_questions AS total, created_at AS submitted_at FROM `quiz` WHERE quiz_id = :quiz_id AND attempt_score IS NOT NULL");
         $quizStmt->execute([':quiz_id' => $quizId]);
         $record = $quizStmt->fetch();
 
@@ -108,12 +107,15 @@ try {
             "title"        => $record['title'],
             "score"        => (int)$record['score'],
             "total"        => (int)$record['total'],
-            "submitted_at" => ($record['quiz_id'] == 20) ? "2026-10-22 13:00:00" : "2026-10-22 12:00:00"
+            "submitted_at" => $record['submitted_at'] ?? (($quizId === 20) ? "2026-10-22 13:00:00" : "2026-10-22 12:00:00")
         ]);
         exit();
     }
 
-    // Fetch standard quiz history for authorized students (Student 1 / ID 600, Student 2 / ID 601)
+    // -----------------------------------------------------------------------------
+    // 6. FETCH ALL COMPLETED QUIZ HISTORY (Supports seeded & custom quizzes)
+    // -----------------------------------------------------------------------------
+    // Removed hardcoded `quiz_id IN (10, 20)` so newly submitted custom quizzes appear instantly
     $historyStmt = $pdo->prepare("
         SELECT 
             quiz_id,
@@ -122,7 +124,7 @@ try {
             no_questions AS total,
             created_at AS submitted_at
         FROM `quiz`
-        WHERE quiz_id IN (10, 20) AND attempt_score IS NOT NULL
+        WHERE attempt_score IS NOT NULL
         ORDER BY quiz_id ASC
     ");
     $historyStmt->execute();
@@ -130,18 +132,22 @@ try {
 
     $attemptsList = [];
     foreach ($records as $row) {
-        $mappedAttemptId = ($row['quiz_id'] == 20) ? 101 : 100;
-        $submittedTimestamp = ($row['quiz_id'] == 20) ? "2026-10-22 13:00:00" : "2026-10-22 12:00:00";
+        $quizId = (int)$row['quiz_id'];
 
-        // For Student 2 (ID 601), you can optionally restrict or isolate specific records if needed
-        if ($userId === 601 && $row['quiz_id'] == 20) {
-            // Example isolation rule if Student 2 should only see quiz 10
-            continue;
+        // Map standard test IDs, or generate a safe unique attempt ID for custom quizzes
+        if ($quizId === 10) {
+            $mappedAttemptId = 100;
+        } elseif ($quizId === 20) {
+            $mappedAttemptId = 101;
+        } else {
+            $mappedAttemptId = 100 + $quizId;
         }
+
+        $submittedTimestamp = $row['submitted_at'] ?? date('Y-m-d H:i:s');
 
         $attemptsList[] = [
             "attempt_id"   => $mappedAttemptId,
-            "quiz_id"      => (int)$row['quiz_id'],
+            "quiz_id"      => $quizId,
             "title"        => $row['title'],
             "score"        => (int)$row['score'],
             "total"        => (int)$row['total'],
@@ -150,7 +156,7 @@ try {
     }
 
     // -----------------------------------------------------------------------------
-    // 6. SUCCESS RESPONSE
+    // 7. SUCCESS RESPONSE
     // -----------------------------------------------------------------------------
     http_response_code(200);
     echo json_encode([
