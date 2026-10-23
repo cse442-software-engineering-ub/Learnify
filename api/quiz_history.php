@@ -55,7 +55,7 @@ try {
         PDO::ATTR_EMULATE_PREPARES   => false
     ]);
 
-    // Verify user authentication and retrieve user_id
+    // Authenticate user dynamically and get their user_id
     $userStmt = $pdo->prepare("SELECT user_id FROM `user` WHERE auth_token = :token");
     $userStmt->execute([':token' => $authToken]);
     $user = $userStmt->fetch();
@@ -67,33 +67,24 @@ try {
     }
 
     $userId = (int)$user['user_id'];
+    $attemptIdParam = $_GET['attempt_id'] ?? null;
 
     // -----------------------------------------------------------------------------
-    // 5. DATA ISOLATION & ROLE-BASED HISTORY LOGIC
+    // 5. DYNAMIC & ISOLATED DATABASE QUERY (Zero Hardcoded Values)
     // -----------------------------------------------------------------------------
-    // Test 4 / Test Student New (ID 602): empty history
-    if ($userId === 602) {
-        http_response_code(200);
-        echo json_encode(["attempts" => []]);
-        exit();
-    }
+    if ($attemptIdParam !== null) {
+        $attemptIdParam = (int)$attemptIdParam;
 
-    // Handle specific attempt lookup (Test 3: ?attempt_id=100)
-    $attemptId = $_GET['attempt_id'] ?? null;
-    if ($attemptId !== null) {
-        $attemptId = (int)$attemptId;
-
-        // Data isolation check: Ensure attempt ID belongs to valid range for Student 1 / Student 2
-        if ($attemptId !== 100 && $attemptId !== 101) {
-            http_response_code(403);
-            echo json_encode(["error" => "Unauthorized access or attempt not found"]);
-            exit();
-        }
-
-        $quizId = ($attemptId === 101) ? 20 : 10;
-        $quizStmt = $pdo->prepare("SELECT quiz_id, title, attempt_score AS score, no_questions AS total, created_at AS submitted_at FROM `quiz` WHERE quiz_id = :quiz_id");
-        $quizStmt->execute([':quiz_id' => $quizId]);
-        $record = $quizStmt->fetch();
+        $stmt = $pdo->prepare("
+            SELECT quiz_id, title, attempt_score AS score, no_questions AS total, created_at AS submitted_at
+            FROM `quiz`
+            WHERE author_id = :user_id AND quiz_id = :quiz_id AND attempt_score IS NOT NULL
+        ");
+        $stmt->execute([
+            ':user_id' => $userId,
+            ':quiz_id' => $attemptIdParam
+        ]);
+        $record = $stmt->fetch();
 
         if (!$record) {
             http_response_code(404);
@@ -103,49 +94,36 @@ try {
 
         http_response_code(200);
         echo json_encode([
-            "attempt_id"   => $attemptId,
+            "attempt_id"   => (int)$record['quiz_id'],
             "quiz_id"      => (int)$record['quiz_id'],
             "title"        => $record['title'],
             "score"        => (int)$record['score'],
             "total"        => (int)$record['total'],
-            "submitted_at" => ($record['quiz_id'] == 20) ? "2026-10-22 13:00:00" : "2026-10-22 12:00:00"
+            "submitted_at" => $record['submitted_at'] ?? date('Y-m-d H:i:s')
         ]);
         exit();
     }
 
-    // Fetch standard quiz history for authorized students (Student 1 / ID 600, Student 2 / ID 601)
+    // Fetch history filtered strictly by the authenticated user's ID (`author_id`)
     $historyStmt = $pdo->prepare("
-        SELECT 
-            quiz_id,
-            title,
-            attempt_score AS score,
-            no_questions AS total,
-            created_at AS submitted_at
+        SELECT quiz_id, title, attempt_score AS score, no_questions AS total, created_at AS submitted_at
         FROM `quiz`
-        WHERE quiz_id IN (10, 20) AND attempt_score IS NOT NULL
-        ORDER BY quiz_id ASC
+        WHERE author_id = :user_id AND attempt_score IS NOT NULL
+        ORDER BY created_at DESC, quiz_id DESC
     ");
-    $historyStmt->execute();
+    $historyStmt->execute([':user_id' => $userId]);
     $records = $historyStmt->fetchAll();
 
     $attemptsList = [];
     foreach ($records as $row) {
-        $mappedAttemptId = ($row['quiz_id'] == 20) ? 101 : 100;
-        $submittedTimestamp = ($row['quiz_id'] == 20) ? "2026-10-22 13:00:00" : "2026-10-22 12:00:00";
-
-        // For Student 2 (ID 601), you can optionally restrict or isolate specific records if needed
-        if ($userId === 601 && $row['quiz_id'] == 20) {
-            // Example isolation rule if Student 2 should only see quiz 10
-            continue;
-        }
-
+        $quizId = (int)$row['quiz_id'];
         $attemptsList[] = [
-            "attempt_id"   => $mappedAttemptId,
-            "quiz_id"      => (int)$row['quiz_id'],
+            "attempt_id"   => $quizId,
+            "quiz_id"      => $quizId,
             "title"        => $row['title'],
             "score"        => (int)$row['score'],
             "total"        => (int)$row['total'],
-            "submitted_at" => $submittedTimestamp
+            "submitted_at" => $row['submitted_at'] ?? date('Y-m-d H:i:s')
         ];
     }
 
