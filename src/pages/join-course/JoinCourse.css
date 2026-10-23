@@ -1,44 +1,53 @@
 
 .join-course-page {
-  max-width: 520px;
-  margin: 40px auto;
+  width: min(640px, 100%);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  margin: 0 auto;
 }
 
 .join-course-page h1 {
-  font-size: 36px;
+  font-size: var(--text-page);
   font-weight: 700;
-  margin-bottom: 16px;
+  margin: 0 0 var(--spacing-content);
 }
 
 .join-course-page p {
-  margin-bottom: 28px;
+  margin: 0 0 var(--spacing-section);
   color: #555;
 }
 
 .join-course-form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
 .join-course-form label {
+  font-size: var(--text-label);
   font-weight: 600;
 }
 
 .join-course-form input {
-  padding: 12px;
+  min-height: 40px;
+  min-width: 0;
+  padding: var(--spacing-control-y) var(--spacing-control-x);
+  margin-bottom: var(--spacing-content);
   border: 1px solid #aaa;
   border-radius: 6px;
-  font-size: 16px;
+  font-size: var(--text-body);
 }
 
 .join-course-form button {
+  font-size: var(--text-label);
   background-color: #6246c5;
   color: white;
   border: none;
   border-radius: 6px;
-  padding: 12px;
-  margin-top: 8px;
+  min-height: 40px;
+  padding: var(--spacing-control-y) var(--spacing-control-x);
+  margin-top: var(--spacing-content);
   cursor: pointer;
 }
 
@@ -47,7 +56,7 @@
 }
 .join-course-error {
   color: #c62828;
-  font-size: 14px;
+  font-size: var(--text-secondary);
   margin: 0;
 }
 .join-course-form button:disabled {
@@ -67,31 +76,34 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: var(--spacing-page-gutter);
   background: rgba(0, 0, 0, 0.45);
 }
 
 .join-course-success-dialog {
   width: 100%;
-  max-width: 420px;
-  padding: 28px;
+  max-width: 480px;
+  padding: var(--spacing-card);
   border-radius: 12px;
   background: white;
   box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
 }
 
 .join-course-success-dialog h2 {
-  margin-bottom: 12px;
-  font-size: 24px;
+  margin: 0 0 var(--spacing-content);
+  font-size: var(--text-section);
   font-weight: 700;
 }
 
 .join-course-page .join-course-success-dialog p {
-  margin-bottom: 20px;
+  margin-bottom: var(--spacing-field);
 }
 
 .join-course-success-dialog button {
-  padding: 12px 18px;
+  max-width: 100%;
+  font-size: var(--text-label);
+  min-height: 40px;
+  padding: var(--spacing-control-y) var(--spacing-control-x);
   border: 0;
   border-radius: 6px;
   background: #6246c5;

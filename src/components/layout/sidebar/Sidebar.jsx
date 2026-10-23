@@ -27,7 +27,7 @@ export function SidebarLayout({ children, className = '' }) {
     <div className={`
       block w-full min-h-[calc(100svh-var(--header-height,60px))]
       pb-[calc(var(--bottom-nav-height,64px)+env(safe-area-inset-bottom,0px))]
-      min-[701px]:grid min-[701px]:grid-cols-[var(--sidebar-width,120px)_minmax(0,1fr)]
+      min-[701px]:grid min-[701px]:grid-cols-[var(--sidebar-width,144px)_minmax(0,1fr)]
       min-[701px]:min-h-[calc(100svh-var(--header-height,78px))] min-[701px]:pb-0
       ${className}
     `}>
@@ -65,21 +65,21 @@ function Sidebar({ items = sidebarItems, onNavigate }) {
         pr-[max(6px,env(safe-area-inset-right,0px))]
         pb-[calc(5px+env(safe-area-inset-bottom,0px))]
         pl-[max(6px,env(safe-area-inset-left,0px))]
-        min-[701px]:static min-[701px]:min-h-0 min-[701px]:flex-col
-        min-[701px]:gap-[7px] min-[701px]:border-t-0 min-[701px]:border-r
-        min-[701px]:px-[10px] min-[701px]:py-[14px]
+        min-[701px]:static min-[701px]:min-h-0 min-[701px]:flex min-[701px]:flex-col
+        min-[701px]:gap-2 min-[701px]:border-t-0 min-[701px]:border-r
+        min-[701px]:p-[10px]
       "
     >
       {items.map((item, index) => (
         <Link
           key={item.id}
           className="
-            group order-(--mobile-order) box-border flex min-h-[44px] min-w-0 flex-1
+            group order-(--mobile-order) box-border flex min-h-[44px] min-w-min flex-1
             cursor-pointer flex-col items-center justify-center gap-[3px]
-            rounded-lg bg-white px-[2px] py-[5px] text-center text-inherit no-underline
+            rounded-lg bg-white px-[2px] py-[3px] text-center text-inherit no-underline
             transition-colors duration-150 hover:bg-[#ede9fe] hover:text-[#6948c9] aria-[current=page]:bg-[#ede9fe] aria-[current=page]:text-[#6948c9]
             focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6948c9]
-            min-[701px]:order-none min-[701px]:min-h-[52px] min-[701px]:w-full min-[701px]:flex-none
+            min-[701px]:order-none min-[701px]:min-h-[56px] min-[701px]:min-w-0 min-[701px]:w-full min-[701px]:flex-none min-[701px]:gap-1 min-[701px]:px-2 min-[701px]:py-[6px]
             min-[701px]:rounded-[5px] min-[701px]:border min-[701px]:border-[#999]
             min-[701px]:hover:border-[#c4b5fd] min-[701px]:aria-[current=page]:border-[#c4b5fd]
           "
@@ -101,7 +101,7 @@ function Sidebar({ items = sidebarItems, onNavigate }) {
             alt=""
             aria-hidden="true"
           />
-          <span className="max-w-full text-[8px] leading-[1.2] tracking-normal min-[701px]:text-[9px]">
+          <span className="flex min-h-[2.4em] max-w-full items-start justify-center text-nav leading-[1.2] tracking-normal wrap-normal min-[701px]:min-h-0 min-[701px]:text-label min-[701px]:leading-[1.3]">
             {item.label}
           </span>
         </Link>

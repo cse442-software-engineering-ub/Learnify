@@ -85,6 +85,54 @@ current contracts and integration gaps.
 | `npm run build` | Build the frontend into `dist/`. |
 | `npm run preview` | Serve the production build locally. |
 
+## Shared responsive typography
+
+Typography is defined once in `src/index.css`. Sizes scale continuously with
+the available viewport width from 390px to 1280px and stay at their minimum or
+maximum outside that range. CSS handles resizing without a page refresh.
+
+| Tailwind utility | Use | At 390px or less | At 768px | At 1280px or more |
+| --- | --- | --- | --- | --- |
+| `text-page` | Main page title | 24px | 25.70px | 28px |
+| `text-section` | Section headings | 16px | 16.85px | 18px |
+| `text-body` | Primary content, card titles, and entered field text | 14px | 14.85px | 16px |
+| `text-label` | Labels, buttons, navigation, and action links | 13px | 13.42px | 14px |
+| `text-secondary` | Authors, dates, helper text, and status messages | 12px | 12.42px | 13px |
+
+New pages inherit the body size. Semantic HTML headings, form controls, labels,
+buttons, `small`, and `time` also have shared defaults. Use the utilities for
+roles that differ from an element's default, such as a helper paragraph or an
+action link. Plain CSS can use the matching `var(--text-page)` through
+`var(--text-secondary)` tokens. Avoid fixed or breakpoint-specific font sizes
+for text; reserve fixed sizes for decorative icons. Use unitless line heights,
+wrapping layouts, and minimum heights so text can wrap freely. Card titles use
+`text-body font-semibold`; reserve `text-section` for actual section headings.
+
+The root font stays at 16px so Tailwind's rem-based spacing and layout
+breakpoints do not change when text scales.
+
+Shared spacing tokens in the same theme keep the layout compact and consistent:
+
+| Example utilities | Purpose | Responsive range |
+| --- | --- | --- |
+| `px-page-gutter`, `py-page-block` | Page edges | 16–28px horizontal, 20–32px vertical |
+| `mt-section`, `gap-section` | Separate major sections | 20–28px |
+| `p-card` | Space inside cards and forms | 16–20px |
+| `gap-content`, `mt-content` | Separate related content | 8–12px |
+| `gap-field`, `mt-field` | Separate form fields | 16–20px |
+| `px-control-x`, `py-control-y` | Space inside controls | 12px horizontal, 8px vertical |
+
+Use these tokens on future pages. Leave at least 8px between a label and its
+field, and let cards and form columns respond to their own available width.
+The shared page layout supports up to 1100px of content; automatic card grids
+and container queries keep columns comfortable on smaller screens.
+
+Mobile navigation follows the original single-row, 64px bottom bar. Its compact
+captions use `text-nav` (9px at mobile widths), while desktop navigation uses
+the regular label size. Home uses 12px mobile card padding and 16px section gaps.
+Discussion Boards keeps its purple background on mobile; Upcoming stays unboxed.
+The desktop layout uses the shared card and section spacing above.
+
 ## Build and deployment
 
 Before deploying frontend changes, run:

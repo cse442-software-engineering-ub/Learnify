@@ -161,13 +161,13 @@ export function RequireAuth({ children }) {
   if (auth?.isAuthenticated) return children
 
   if (auth?.isCheckingAuth) {
-    return <main className="flex min-h-screen items-center justify-center p-6"><p role="status">Checking session…</p></main>
+    return <main className="flex min-h-screen items-center justify-center p-6"><p role="status" className="text-secondary">Checking session…</p></main>
   }
 
   if (auth?.sessionError) {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
-        <p role="alert">{auth.sessionError}</p>
+        <p role="alert" className="text-secondary">{auth.sessionError}</p>
         <button type="button" onClick={() => void auth.refreshSession()} className="rounded-md bg-[#6246c5] px-5 py-2 font-semibold text-white hover:bg-[#5037ad] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6246c5]">Try again</button>
       </main>
     )

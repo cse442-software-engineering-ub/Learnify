@@ -15,13 +15,13 @@ import {
 } from './take-quiz'
 
 const focusClass = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6246c5]'
-const buttonClass = `inline-flex min-h-[34px] cursor-pointer items-center justify-center gap-1.5 rounded-[7px] px-4 text-[12px] leading-none font-semibold no-underline transition-colors disabled:cursor-not-allowed ${focusClass}`
+const buttonClass = `inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-[7px] px-control-x py-control-y text-label leading-snug font-semibold no-underline transition-colors disabled:cursor-not-allowed ${focusClass}`
 const primaryButtonClass = `${buttonClass} border border-transparent bg-[#6246c5] text-white hover:bg-[#5037ad] disabled:opacity-60 disabled:hover:bg-[#6246c5]`
 const neutralButtonClass = `${buttonClass} border border-[#ccc] bg-white text-[#111] hover:bg-[#f5f3fa] disabled:border-[#e5e5e5] disabled:text-[#aaa] disabled:hover:bg-white`
-const cardClass = 'min-w-0 rounded-[8px] border border-[#999] bg-white p-3 shadow-[0_3px_6px_rgba(0,0,0,0.22)] min-[701px]:p-4'
-const eyebrowClass = 'm-0 text-[10px] leading-snug font-bold tracking-wide text-[#6246c5] uppercase'
-const titleClass = 'm-0 mt-3 text-[22px] leading-tight font-bold tracking-normal text-[#111] wrap-anywhere outline-none min-[701px]:text-[28px]'
-const gridButtonClass = `flex h-[32px] w-full cursor-pointer items-center justify-center rounded-[6px] border text-[11px] leading-none font-semibold transition-colors aria-[current=step]:ring-2 aria-[current=step]:ring-[#6246c5] aria-[current=step]:ring-offset-1 ${focusClass}`
+const cardClass = '@container/quiz-card min-w-0 rounded-[8px] border border-[#999] bg-white p-card shadow-[0_3px_6px_rgba(0,0,0,0.22)]'
+const eyebrowClass = 'm-0 text-secondary leading-snug font-bold tracking-wide text-[#6246c5] uppercase'
+const titleClass = 'm-0 mt-3 text-page leading-tight font-bold tracking-normal text-[#111] wrap-anywhere outline-none'
+const gridButtonClass = `flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-[6px] border text-label leading-snug font-semibold transition-colors aria-[current=step]:ring-2 aria-[current=step]:ring-[#6246c5] aria-[current=step]:ring-offset-1 ${focusClass}`
 
 function ExitDialog({ onStay, onExit }) {
   const id = useId()
@@ -36,16 +36,16 @@ function ExitDialog({ onStay, onExit }) {
 
   return (
     <dialog ref={dialogRef} aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`}
-      className="m-auto w-[420px] max-w-[calc(100%_-_32px)] rounded-xl border border-[#aaa] bg-white p-6 text-[#111] shadow-xl backdrop:bg-black/40"
+      className="m-auto w-[480px] max-w-[calc(100%_-_32px)] rounded-xl border border-[#aaa] bg-white p-card text-[#111] shadow-xl backdrop:bg-black/40"
       onCancel={(event) => { event.preventDefault(); onStay() }}
       onClick={(event) => {
         if (event.target !== event.currentTarget) return
         const bounds = event.currentTarget.getBoundingClientRect()
         if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) onStay()
       }}>
-      <h2 id={`${id}-title`} className="m-0 text-[19px] leading-snug font-bold tracking-normal text-inherit">Exit this quiz?</h2>
-      <p id={`${id}-description`} className="mt-3 text-[13px] leading-relaxed text-[#555]">Your selected answers will be discarded and nothing will be submitted.</p>
-      <div className="mt-6 flex justify-end gap-3">
+      <h2 id={`${id}-title`} className="m-0 text-section leading-snug font-bold tracking-normal text-inherit">Exit this quiz?</h2>
+      <p id={`${id}-description`} className="mt-3 text-body leading-relaxed text-[#555]">Your selected answers will be discarded and nothing will be submitted.</p>
+      <div className="mt-field flex flex-wrap justify-end gap-4">
         <button type="button" data-cancel onClick={onStay} className={neutralButtonClass}>Keep going</button>
         <button type="button" onClick={onExit} className={primaryButtonClass}>Exit quiz</button>
       </div>
@@ -57,21 +57,21 @@ function QuestionCard({ question, number, selectedId, onSelect, headingRef }) {
   const id = `question-${question.id}`
   return (
     <section aria-labelledby={`${id}-heading`} className={cardClass}>
-      <h2 ref={headingRef} id={`${id}-heading`} tabIndex={-1} className="m-0 border-b border-[#333] pb-2 text-[14px] leading-snug font-semibold tracking-normal text-[#111] outline-none">Question {number}</h2>
-      <p className="m-0 mt-3 text-[12px] leading-snug font-semibold text-[#111]">Question</p>
-      <p id={`${id}-body`} className="m-0 mt-1 text-[13px] leading-relaxed wrap-anywhere text-[#111]">{question.body}</p>
+      <h2 ref={headingRef} id={`${id}-heading`} tabIndex={-1} className="m-0 border-b border-[#333] pb-content text-section leading-snug font-semibold tracking-normal text-[#111] outline-none">Question {number}</h2>
+      <p className="m-0 mt-field text-label leading-snug font-semibold text-[#111]">Question</p>
+      <p id={`${id}-body`} className="m-0 mt-3 text-body leading-relaxed wrap-anywhere text-[#111]">{question.body}</p>
 
-      <fieldset aria-describedby={`${id}-body`} className="m-0 mt-4 min-w-0 border-0 p-0">
-        <legend className="mb-1.5 p-0 text-[11px] leading-snug font-semibold text-[#111]">Answer Choices</legend>
+      <fieldset aria-describedby={`${id}-body`} className="m-0 mt-field min-w-0 border-0 p-0">
+        <legend className="mb-3 p-0 text-label leading-snug font-semibold text-[#111]">Answer Choices</legend>
         {question.answers.length === 0 ? (
-          <p className="m-0 text-[12px] text-[#555]">This question has no answer choices.</p>
+          <p className="m-0 text-secondary text-[#555]">This question has no answer choices.</p>
         ) : (
           <div
-            className="grid grid-cols-1 gap-x-4 gap-y-1 min-[360px]:grid-flow-col min-[360px]:grid-cols-2 min-[360px]:[grid-template-rows:var(--option-rows)]"
+            className="grid grid-cols-1 gap-x-content gap-y-3 @min-[640px]/quiz-card:grid-flow-col @min-[640px]/quiz-card:grid-cols-2 @min-[640px]/quiz-card:[grid-template-rows:var(--option-rows)]"
             style={{ '--option-rows': `repeat(${Math.ceil(question.answers.length / 2)}, auto)` }}
           >
             {question.answers.map((answer) => (
-              <label key={answer.id} className="flex min-h-[36px] min-w-0 cursor-pointer items-center gap-2 rounded-[6px] px-2 py-1.5 text-[12px] leading-snug text-[#111] transition-colors hover:bg-[#f3efff] has-checked:bg-[#f3efff] has-checked:font-semibold">
+              <label key={answer.id} className="flex min-h-[40px] min-w-0 cursor-pointer items-center gap-3 rounded-[6px] px-control-x py-control-y text-body leading-snug text-[#111] transition-colors hover:bg-[#f3efff] has-checked:bg-[#f3efff] has-checked:font-semibold">
                 <input
                   type="radio"
                   name={`${id}-answer`}
@@ -93,10 +93,10 @@ function QuestionCard({ question, number, selectedId, onSelect, headingRef }) {
 function ProgressPanel({ questions, answers, current, flagUnanswered, submitting, onSelect, onSubmit }) {
   const answered = countAnswered(questions, answers)
   return (
-    <aside aria-labelledby="quiz-progress-heading" className="min-w-0 rounded-[8px] border border-[#ddd] bg-white p-3 min-[701px]:p-4">
-      <h2 id="quiz-progress-heading" className="m-0 text-[14px] leading-snug font-semibold tracking-normal text-[#111]">Your progress</h2>
-      <p className="m-0 mt-1 text-[11px] leading-snug text-[#555]">{answered} answered · {questions.length - answered} remaining</p>
-      <ol aria-label="Questions" className="m-0 mt-3 grid list-none grid-cols-[repeat(auto-fill,minmax(32px,1fr))] gap-1.5 p-0">
+    <aside aria-labelledby="quiz-progress-heading" className="min-w-0 rounded-[8px] border border-[#ddd] bg-white p-card">
+      <h2 id="quiz-progress-heading" className="m-0 text-section leading-snug font-semibold tracking-normal text-[#111]">Your progress</h2>
+      <p className="m-0 mt-2 text-secondary leading-snug text-[#555]">{answered} answered · {questions.length - answered} remaining</p>
+      <ol aria-label="Questions" className="m-0 mt-content grid list-none grid-cols-[repeat(auto-fill,minmax(44px,1fr))] gap-3 p-0">
         {questions.map((question, index) => {
           const done = isAnswered(answers, question)
           const stateClass = done
@@ -119,8 +119,8 @@ function ProgressPanel({ questions, answers, current, flagUnanswered, submitting
           )
         })}
       </ol>
-      <p className="m-0 mt-3 text-[11px] leading-relaxed text-[#555]">You can review your answers before submitting.</p>
-      <button type="button" onClick={onSubmit} className={`${primaryButtonClass} mt-3 w-full`}>{submitting ? 'Submitting…' : 'Submit quiz'}</button>
+      <p className="m-0 mt-content text-secondary leading-relaxed text-[#555]">You can review your answers before submitting.</p>
+      <button type="button" onClick={onSubmit} className={`${primaryButtonClass} mt-content w-full`}>{submitting ? 'Submitting…' : 'Submit quiz'}</button>
     </aside>
   )
 }
@@ -135,14 +135,14 @@ function QuizResult({ quiz, result, onRetake }) {
     <>
       <p className={eyebrowClass}>Quiz submitted</p>
       <h1 ref={headingRef} tabIndex={-1} className={titleClass}>{quiz.title}</h1>
-      <section aria-labelledby="quiz-score-heading" className={`${cardClass} mt-5 py-6 text-center min-[701px]:py-8`}>
-        <h2 id="quiz-score-heading" className="m-0 text-[12px] leading-snug font-semibold tracking-wide text-[#555] uppercase">Your score</h2>
-        <p className="m-0 mt-2 text-[40px] leading-none font-bold text-[#6246c5]">{result.score} / {result.total}</p>
-        <p className="m-0 mt-3 text-[13px] leading-relaxed text-[#333]">
+      <section aria-labelledby="quiz-score-heading" className={`${cardClass} mt-section text-center`}>
+        <h2 id="quiz-score-heading" className="m-0 text-section leading-snug font-semibold tracking-wide text-[#555] uppercase">Your score</h2>
+        <p className="m-0 mt-2 text-page leading-none font-bold text-[#6246c5]">{result.score} / {result.total}</p>
+        <p className="m-0 mt-3 text-body leading-relaxed text-[#333]">
           You answered {result.score} of {result.total} {result.total === 1 ? 'question' : 'questions'} correctly ({percent}%).
         </p>
       </section>
-      <div className="mt-4 flex flex-wrap justify-end gap-2">
+      <div className="mt-content flex flex-wrap justify-end gap-4">
         <button type="button" onClick={onRetake} className={neutralButtonClass}>Retake quiz</button>
         <Link to="/quiz-history" className={primaryButtonClass}>View quiz history</Link>
       </div>
@@ -264,14 +264,14 @@ function QuizSession({ quizId }) {
   }
 
   if (load.isLoading) {
-    return <PageLayout><p role="status" className="m-0 text-[13px] text-[#333]">Loading quiz…</p></PageLayout>
+    return <PageLayout><p role="status" className="m-0 text-secondary text-[#333]">Loading quiz…</p></PageLayout>
   }
 
   if (!quiz) {
     return (
       <PageLayout>
         <p className={eyebrowClass}>Quiz</p>
-        <div role="alert" className="mt-3 rounded-[8px] border border-red-200 bg-red-50 p-4 text-[13px] leading-relaxed text-red-800">
+        <div role="alert" className="mt-3 rounded-[8px] border border-red-200 bg-red-50 p-card text-secondary leading-relaxed text-red-800">
           <p className="m-0 font-semibold">{load.error}</p>
           {load.status === 400 && <p className="m-0 mt-1">Check the quiz link and try again.</p>}
         </div>
@@ -295,17 +295,17 @@ function QuizSession({ quizId }) {
 
   return (
     <PageLayout>
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <p className={`${eyebrowClass} pt-1`}>Quiz in progress</p>
         <button type="button" onClick={requestExit} disabled={submitting} className={neutralButtonClass}>Exit quiz</button>
       </div>
       <h1 className={titleClass}>{quiz.title}</h1>
 
       {total === 0 ? (
-        <p className="m-0 mt-4 text-[13px] text-[#333]">This quiz has no questions yet.</p>
+        <p className="m-0 mt-4 text-body text-[#333]">This quiz has no questions yet.</p>
       ) : (
         <>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[12px] leading-snug">
+          <div className="mt-content flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-secondary leading-snug">
             <span className="text-[#333]">Question {current + 1} of {total}</span>
             <span className="font-semibold text-[#6246c5]">{answered} of {total} answered</span>
           </div>
@@ -322,26 +322,26 @@ function QuizSession({ quizId }) {
           </div>
 
           {warningVisible && (
-            <div ref={warningRef} tabIndex={-1} role="alert" className={`mt-4 rounded-[8px] border border-[#d97706] bg-[#fffbeb] p-3 text-[12px] leading-relaxed text-[#78350f] ${focusClass}`}>
+            <div ref={warningRef} tabIndex={-1} role="alert" className={`mt-4 rounded-[8px] border border-[#d97706] bg-[#fffbeb] p-content text-secondary leading-relaxed text-[#78350f] ${focusClass}`}>
               <p className="m-0 font-semibold">
                 You have {missing.length} unanswered {missing.length === 1 ? 'question' : 'questions'}.
               </p>
               <p className="m-0">
                 Answer every question before submitting. Unanswered: {missing.length === 1 ? 'Question' : 'Questions'} {missing.join(', ')}.
               </p>
-              <button type="button" onClick={() => goTo(missing[0] - 1)} className={`mt-1 cursor-pointer rounded-sm border-0 bg-transparent p-0 text-[12px] font-semibold text-[#78350f] underline ${focusClass}`}>
+              <button type="button" onClick={() => goTo(missing[0] - 1)} className={`mt-1 cursor-pointer rounded-sm border-0 bg-transparent p-0 text-label font-semibold text-[#78350f] underline ${focusClass}`}>
                 Go to question {missing[0]}
               </button>
             </div>
           )}
           {submitError && (
-            <div role="alert" className="mt-4 rounded-[8px] border border-red-200 bg-red-50 p-3 text-[12px] leading-relaxed text-red-800">
+            <div role="alert" className="mt-4 rounded-[8px] border border-red-200 bg-red-50 p-content text-secondary leading-relaxed text-red-800">
               <p className="m-0">{submitError}</p>
             </div>
           )}
 
-          <fieldset disabled={submitting} aria-busy={submitting} className="m-0 mt-4 min-w-0 border-0 p-0">
-            <div className="grid gap-4 min-[901px]:grid-cols-[minmax(0,1fr)_260px] min-[901px]:items-start">
+          <fieldset disabled={submitting} aria-busy={submitting} className="@container/quiz-session m-0 mt-section min-w-0 border-0 p-0">
+            <div className="grid gap-content @min-[960px]/quiz-session:grid-cols-[minmax(0,1fr)_300px] @min-[960px]/quiz-session:items-start">
               <div className="min-w-0">
                 <QuestionCard
                   key={question.id}
@@ -351,7 +351,7 @@ function QuizSession({ quizId }) {
                   onSelect={(answerId) => choose(question.id, answerId)}
                   headingRef={questionHeadingRef}
                 />
-                <div className="mt-3 flex items-center justify-between gap-3">
+                <div className="mt-content flex flex-wrap items-center justify-between gap-4">
                   <button type="button" onClick={() => goTo(current - 1)} disabled={current === 0} className={neutralButtonClass}>Previous</button>
                   {current === total - 1 ? (
                     <button type="button" onClick={handleSubmit} className={primaryButtonClass}>{submitting ? 'Submitting…' : 'Submit quiz'}</button>

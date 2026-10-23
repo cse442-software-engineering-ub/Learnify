@@ -9,17 +9,17 @@ export const quickActionItems = [
 // Supply each action's href when its page is ready, or onNavigate for custom behavior.
 function QuickActions({ items = quickActionItems, onNavigate }) {
   return (
-    <section className="mt-[12px] min-h-[74px] rounded-[10px] bg-[#d8cff5] p-[12px] text-[#111] min-[701px]:mt-[20px] min-[701px]:flex min-[701px]:items-center min-[701px]:justify-between min-[701px]:gap-[20px] min-[701px]:px-[18px] min-[701px]:py-[15px]">
-      <div>
-        <h2 className="m-0 mb-[3px] text-[10px] text-inherit min-[701px]:text-[13px]">Ready to learn something new?</h2>
-        <p className="m-0 hidden text-[10px] text-[#666] min-[701px]:block">Capture an idea or plan your next session.</p>
+    <section className="mt-3 rounded-[10px] bg-[#d8cff5] p-3 text-[#111] min-[701px]:mt-section min-[701px]:p-card">
+      <div className="min-w-0">
+        <h2 className="m-0 mb-1 text-section leading-[1.25] text-inherit">Ready to learn something new?</h2>
+        <p className="m-0 hidden text-body leading-[1.35] text-[#666] min-[701px]:block">Capture an idea or plan your next session.</p>
       </div>
 
-      <nav className="mt-[10px] grid grid-cols-2 gap-[8px] min-[701px]:mt-0 min-[701px]:flex min-[701px]:items-center min-[701px]:gap-[10px]" aria-label="Quick actions">
+      <nav className="mt-2 grid grid-cols-2 gap-2 min-[701px]:mt-content min-[701px]:grid-cols-3 min-[701px]:gap-content" aria-label="Quick actions">
         {items.map((item) => (
           <Link
             key={item.id}
-            className="box-border flex h-[30px] w-full items-center justify-center rounded-[9px] border-0 bg-white px-[7px] font-[Arial,Helvetica,sans-serif] text-[8px] tracking-normal text-[#6047c3] no-underline transition-colors duration-150 last:col-span-2 hover:bg-[#ede9fe] hover:text-[#6948c9] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#684dc9] min-[701px]:w-auto min-[701px]:px-[15px] min-[701px]:text-[10px]"
+            className="box-border flex min-h-[36px] min-w-0 w-full items-center justify-center rounded-[9px] border-0 bg-white px-control-x py-1.5 font-[Arial,Helvetica,sans-serif] text-label text-center tracking-normal text-[#6047c3] no-underline transition-colors duration-150 last:col-span-2 hover:bg-[#ede9fe] hover:text-[#6948c9] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#684dc9] min-[701px]:min-h-[40px] min-[701px]:py-control-y min-[701px]:last:col-span-1"
             to={item.href}
             onClick={(event) => {
               if (onNavigate && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {

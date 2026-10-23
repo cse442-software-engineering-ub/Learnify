@@ -7,8 +7,8 @@ import { createDiscussionPost, POST_CREATION_LIMITS } from './discussion-post-cr
 
 const baseUrl = import.meta.env.BASE_URL
 const focusClass = 'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6246c5]'
-const fieldClass = `block w-full min-w-0 rounded-[7px] border border-[#e7e5ee] bg-[#f8f7fc] px-3 py-2.5 text-[14px] leading-relaxed text-[#111] placeholder:text-[#666] disabled:opacity-65 ${focusClass}`
-const labelClass = 'mb-1.5 block text-[11px] leading-snug font-semibold text-[#555]'
+const fieldClass = `block w-full min-w-0 rounded-[7px] border border-[#e7e5ee] bg-[#f8f7fc] px-control-x py-control-y text-body leading-relaxed text-[#111] placeholder:text-[#666] disabled:opacity-65 ${focusClass}`
+const labelClass = 'mb-3 block text-label leading-snug font-semibold text-[#555]'
 
 export default function DiscussionPostCreation() {
   const { courseId } = useParams()
@@ -95,49 +95,49 @@ export default function DiscussionPostCreation() {
   }
 
   return (
-    <PageLayout className="discussion-post-creation bg-[#f8f7fc]!" mainClassName="min-[701px]:max-w-none!">
+    <PageLayout className="discussion-post-creation bg-[#f8f7fc]!">
       <div className="w-full min-w-0">
-        <header className="mb-5">
-          <button type="button" onClick={returnToBoard} disabled={submitting} aria-label="Back to discussion" className={`mb-4 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-sm text-[13px] leading-none text-[#6246c5] disabled:cursor-wait disabled:opacity-65 ${focusClass}`}>
+        <header className="mb-section">
+          <button type="button" onClick={returnToBoard} disabled={submitting} aria-label="Back to discussion" className={`mb-field inline-flex min-h-[40px] max-w-full cursor-pointer items-center gap-3 rounded-sm px-control-x py-control-y text-label leading-snug text-[#6246c5] disabled:cursor-wait disabled:opacity-65 ${focusClass}`}>
             <svg aria-hidden="true" className="size-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
             <span>Discuss</span>
           </button>
           <div>
-            <h1 className="m-0 text-[24px] leading-[44px] font-bold tracking-normal text-[#111] min-[701px]:text-[30px]">New Post</h1>
+            <h1 className="m-0 text-page leading-snug font-bold tracking-normal text-[#111]">New Post</h1>
             {courseInfo ? (
-              <p className="mt-1 text-[12px] leading-relaxed wrap-anywhere text-[#666]">{courseInfo.code} — {courseInfo.name}</p>
+              <p className="mt-content text-secondary leading-relaxed wrap-anywhere text-[#666]">{courseInfo.code} — {courseInfo.name}</p>
             ) : !courseError ? (
-              <p role="status" className="mt-1 text-[12px] text-[#666]">Loading course details…</p>
+              <p role="status" className="mt-content text-secondary text-[#666]">Loading course details…</p>
             ) : null}
           </div>
         </header>
 
         {courseError && (
-          <div role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-[13px] leading-relaxed text-red-800">
+          <div role="alert" className="mb-field rounded-lg bg-red-50 p-content text-secondary leading-relaxed text-red-800">
             <p>{courseError}</p>
-            <button type="button" onClick={() => setReloadVersion((version) => version + 1)} className={`mt-2 min-h-[44px] cursor-pointer rounded-sm font-semibold underline ${focusClass}`}>Try again</button>
+            <button type="button" onClick={() => setReloadVersion((version) => version + 1)} className={`mt-content min-h-[40px] max-w-full cursor-pointer rounded-sm px-control-x py-control-y text-label font-semibold underline ${focusClass}`}>Try again</button>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} noValidate aria-label="Create discussion post" aria-busy={submitting} className="rounded-[16px] border border-[#e7e5ee] bg-white p-4 min-[701px]:p-6">
+        <form onSubmit={handleSubmit} noValidate aria-label="Create discussion post" aria-busy={submitting} className="rounded-[16px] border border-[#e7e5ee] bg-white p-card">
           <fieldset disabled={submitting} className="m-0 min-w-0 border-0 p-0">
             <legend className="sr-only">Post details</legend>
             <label htmlFor="discussion-post-title" className={labelClass}>TITLE</label>
             <input ref={titleRef} id="discussion-post-title" name="title" type="text" required value={title} onChange={(event) => { setTitle([...event.target.value].slice(0, POST_CREATION_LIMITS.title).join('')); setTitleError('') }} placeholder="Enter a title for the post" aria-invalid={titleError ? true : undefined} aria-describedby={titleError ? 'discussion-post-title-error' : undefined} className={`${fieldClass} aria-invalid:border-red-500`} />
-            {titleError && <p id="discussion-post-title-error" role="alert" className="mt-1 text-[12px] leading-relaxed text-red-700">{titleError}</p>}
+            {titleError && <p id="discussion-post-title-error" role="alert" className="mt-content text-secondary leading-relaxed text-red-700">{titleError}</p>}
 
-            <div className="mt-5">
+            <div className="mt-field">
               <label htmlFor="discussion-post-body" className={labelClass}>BODY <span className="font-normal">(Optional)</span></label>
-              <textarea id="discussion-post-body" name="body" rows={5} value={body} onChange={(event) => setBody([...event.target.value].slice(0, POST_CREATION_LIMITS.body).join(''))} placeholder="What would you like to say?" className={`${fieldClass} min-h-[145px] resize-y min-[701px]:min-h-[clamp(200px,30vh,360px)]`} />
+              <textarea id="discussion-post-body" name="body" rows={5} value={body} onChange={(event) => setBody([...event.target.value].slice(0, POST_CREATION_LIMITS.body).join(''))} placeholder="What would you like to say?" className={`${fieldClass} min-h-[160px] resize-y min-[701px]:min-h-[clamp(160px,25vh,280px)]`} />
             </div>
           </fieldset>
 
-          {requestError && <p role="alert" className="mt-4 rounded-md bg-red-50 p-3 text-[13px] leading-relaxed wrap-anywhere text-red-800">{requestError}</p>}
-          <div className="mt-5 flex items-center justify-between gap-3">
-            <button type="button" onClick={returnToBoard} disabled={submitting} className={`min-h-[44px] cursor-pointer rounded-[7px] px-3 py-2 text-[14px] text-[#555] hover:bg-[#eeeaff] disabled:cursor-wait disabled:opacity-65 ${focusClass}`}>Cancel</button>
-            <button type="submit" disabled={submitting || !courseInfo} className={`min-h-[44px] min-w-[84px] cursor-pointer rounded-[8px] bg-[#6047b7] px-5 py-2 text-[14px] font-normal text-white hover:bg-[#5037ad] disabled:cursor-wait disabled:opacity-65 ${focusClass}`}>{submitting ? 'Posting…' : 'Post'}</button>
+          {requestError && <p role="alert" className="mt-field rounded-md bg-red-50 p-content text-secondary leading-relaxed wrap-anywhere text-red-800">{requestError}</p>}
+          <div className="mt-section flex flex-wrap items-center justify-between gap-content">
+            <button type="button" onClick={returnToBoard} disabled={submitting} className={`min-h-[40px] cursor-pointer rounded-[7px] px-control-x py-control-y text-label text-[#555] hover:bg-[#eeeaff] disabled:cursor-wait disabled:opacity-65 ${focusClass}`}>Cancel</button>
+            <button type="submit" disabled={submitting || !courseInfo} className={`min-h-[40px] min-w-[84px] cursor-pointer rounded-[8px] bg-[#6047b7] px-control-x py-control-y text-label font-normal text-white hover:bg-[#5037ad] disabled:cursor-wait disabled:opacity-65 ${focusClass}`}>{submitting ? 'Posting…' : 'Post'}</button>
           </div>
-          {submitting && <p role="status" className="mt-3 text-[12px] leading-relaxed text-[#555]">Creating your post…</p>}
+          {submitting && <p role="status" className="mt-content text-secondary leading-relaxed text-[#555]">Creating your post…</p>}
         </form>
       </div>
     </PageLayout>
