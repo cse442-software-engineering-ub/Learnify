@@ -79,18 +79,18 @@ function ResetPasswordForm({ token }) {
 
   return (
     <PasswordRecoveryLayout title="Reset Password" description="Choose a new password for your Learnify account.">
-      {status === 'checking' ? <p role="status" className="m-0 text-[14px] leading-[1.4] text-[#444]">Checking your reset link…</p> : status === 'connection-error' ? (
-        <><p role="alert" className={recoveryErrorClassName}>{error}</p><button type="button" className={`${recoveryButtonClassName} mt-[20px]`} onClick={() => setAttempt((current) => current + 1)}>Try Again</button></>
+      {status === 'checking' ? <p role="status" className="m-0 text-secondary leading-[1.4] text-[#444]">Checking your reset link…</p> : status === 'connection-error' ? (
+        <><p role="alert" className={recoveryErrorClassName}>{error}</p><button type="button" className={`${recoveryButtonClassName} mt-field`} onClick={() => setAttempt((current) => current + 1)}>Try Again</button></>
       ) : (
         <form onSubmit={handleSubmit} noValidate aria-busy={isSubmitting} className="m-0 w-full">
-          <label htmlFor="new-password" className="mb-[6px] block text-[16px] leading-[1.2] font-bold">New Password:</label>
+          <label htmlFor="new-password" className="mb-2 block text-label leading-[1.2] font-bold">New Password:</label>
           <input ref={passwordRef} id="new-password" name="password" type="password" autoComplete="new-password" placeholder="Enter your new password" required value={password} onChange={(event) => { setPassword(event.target.value); setErrors((current) => ({ ...current, password: '' })); setError('') }} disabled={isSubmitting} aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? 'new-password-error' : undefined} className={recoveryInputClassName} />
           {errors.password && <p id="new-password-error" role="alert" className={recoveryErrorClassName}>{errors.password}</p>}
-          <label htmlFor="confirm-password" className="mt-[18px] mb-[6px] block text-[16px] leading-[1.2] font-bold">Confirm New Password:</label>
+          <label htmlFor="confirm-password" className="mt-field mb-2 block text-label leading-[1.2] font-bold">Confirm New Password:</label>
           <input ref={confirmationRef} id="confirm-password" name="confirmation" type="password" autoComplete="new-password" placeholder="Confirm your new password" required value={confirmation} onChange={(event) => { setConfirmation(event.target.value); setErrors((current) => ({ ...current, confirmation: '' })); setError('') }} disabled={isSubmitting} aria-invalid={Boolean(errors.confirmation)} aria-describedby={errors.confirmation ? 'confirm-password-error' : undefined} className={recoveryInputClassName} />
           {errors.confirmation && <p id="confirm-password-error" role="alert" className={recoveryErrorClassName}>{errors.confirmation}</p>}
           {error && <p role="alert" className={recoveryErrorClassName}>{error}</p>}
-          <button type="submit" disabled={isSubmitting} className={`${recoveryButtonClassName} mt-[20px]`}>{isSubmitting ? 'Updating…' : 'Reset Password'}</button>
+          <button type="submit" disabled={isSubmitting} className={`${recoveryButtonClassName} mt-field`}>{isSubmitting ? 'Updating…' : 'Reset Password'}</button>
         </form>
       )}
     </PasswordRecoveryLayout>

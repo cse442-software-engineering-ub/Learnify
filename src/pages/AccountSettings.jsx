@@ -159,31 +159,31 @@ function AccountSettings() {
 
   return (
     <PageLayout className="account-settings-page">
-      <section className="mb-6">
-        <p className="m-0 mb-2 text-[10px] font-bold uppercase text-[#6246c5]">
+      <section className="mb-section">
+        <p className="m-0 mb-2 text-secondary font-bold uppercase text-[#6246c5]">
           Your Account / Settings
         </p>
 
-        <h1 className="m-0 text-[26px] font-bold">
+        <h1 className="m-0 text-page font-bold">
           Account Settings
         </h1>
 
-        <p className="mt-2 text-[12px] text-[#777]">
+        <p className="mt-3 mb-0 text-body text-[#777]">
           Update your personal information and manage your account details.
         </p>
       </section>
 
-      <div className="mb-5 flex gap-2">
+      <div className="mb-content flex flex-wrap gap-3">
         <button
           type="button"
-          className="rounded-[6px] bg-[#eeeaff] px-4 py-2 text-[12px] font-semibold text-[#6246c5]"
+          className="rounded-[6px] bg-[#eeeaff] min-h-[40px] px-control-x py-control-y text-label font-semibold text-[#6246c5]"
         >
           Personal Information
         </button>
 
         <button
           type="button"
-          className="rounded-[6px] border border-[#ddd] bg-white px-4 py-2 text-[12px] text-[#666]"
+          className="rounded-[6px] border border-[#ddd] bg-white min-h-[40px] px-control-x py-control-y text-label text-[#666]"
         >
           Security
         </button>
@@ -192,23 +192,23 @@ function AccountSettings() {
       <form
         noValidate
         onSubmit={handleSubmit}
-        className="max-w-[820px] rounded-[10px] border border-[#ddd] bg-white p-6"
+        className="@container/account-form max-w-[960px] rounded-[10px] border border-[#ddd] bg-white p-card"
       >
-        <div className="mb-5">
-          <h2 className="m-0 text-[17px] font-semibold">
+        <div className="mb-field">
+          <h2 className="m-0 text-section font-semibold">
             Personal Information
           </h2>
 
-          <p className="mt-1 text-[11px] text-[#777]">
+          <p className="mt-2 text-secondary text-[#777]">
             Change your name and account information associated with Learnify.
           </p>
         </div>
 
-        <div className="grid gap-4 min-[701px]:grid-cols-2">
+        <div className="grid gap-field @min-[640px]/account-form:grid-cols-2">
           <div>
             <label
               htmlFor="first_name"
-              className="mb-1 block text-[12px] font-semibold"
+              className="mb-2 block text-label font-semibold"
             >
               First Name
             </label>
@@ -219,13 +219,13 @@ function AccountSettings() {
               value={form.first_name}
               onChange={updateField}
               placeholder="First Name"
-              className={`w-full rounded-[6px] border px-3 py-2 text-[13px] ${
+              className={`min-h-[40px] w-full min-w-0 rounded-[6px] border px-control-x py-control-y text-body ${
                 errors.first_name ? 'border-red-600' : 'border-[#bbb]'
               }`}
             />
 
             {errors.first_name && (
-              <p className="mt-1 text-[11px] text-red-700">
+              <p className="mt-2 text-secondary text-red-700">
                 {errors.first_name}
               </p>
             )}
@@ -234,7 +234,7 @@ function AccountSettings() {
           <div>
             <label
               htmlFor="last_name"
-              className="mb-1 block text-[12px] font-semibold"
+              className="mb-2 block text-label font-semibold"
             >
               Last Name
             </label>
@@ -245,22 +245,22 @@ function AccountSettings() {
               value={form.last_name}
               onChange={updateField}
               placeholder="Last Name"
-              className={`w-full rounded-[6px] border px-3 py-2 text-[13px] ${
+              className={`min-h-[40px] w-full min-w-0 rounded-[6px] border px-control-x py-control-y text-body ${
                 errors.last_name ? 'border-red-600' : 'border-[#bbb]'
               }`}
             />
 
             {errors.last_name && (
-              <p className="mt-1 text-[11px] text-red-700">
+              <p className="mt-2 text-secondary text-red-700">
                 {errors.last_name}
               </p>
             )}
           </div>
 
-          <div>
+          <div className="col-span-full">
             <label
               htmlFor="email"
-              className="mb-1 block text-[12px] font-semibold"
+              className="mb-2 block text-label font-semibold"
             >
               Email Address
             </label>
@@ -271,13 +271,13 @@ function AccountSettings() {
               value={form.email}
               onChange={updateField}
               placeholder="Email"
-              className={`w-full rounded-[6px] border px-3 py-2 text-[13px] ${
+              className={`min-h-[40px] w-full min-w-0 rounded-[6px] border px-control-x py-control-y text-body ${
                 errors.email ? 'border-red-600' : 'border-[#bbb]'
               }`}
             />
 
             {errors.email && (
-              <p className="mt-1 text-[11px] text-red-700">
+              <p className="mt-2 text-secondary text-red-700">
                 {errors.email}
               </p>
             )}
@@ -285,14 +285,14 @@ function AccountSettings() {
 
         </div>
 
-        <div className="mt-5 rounded-[6px] bg-[#f7f5ff] px-4 py-3 text-[11px] text-[#6246c5]">
+        <div className="mt-field rounded-[6px] bg-[#f7f5ff] p-content text-secondary text-[#6246c5]">
           Your updated details will appear across your Learnify account after saving.
         </div>
 
         {requestError && (
           <p
             role="alert"
-            className="mt-4 rounded-[6px] bg-red-50 p-3 text-[12px] text-red-700"
+            className="mt-content rounded-[6px] bg-red-50 p-content text-secondary text-red-700"
           >
             {requestError}
           </p>
@@ -301,18 +301,18 @@ function AccountSettings() {
         {message && (
           <p
             role="status"
-            className="mt-4 rounded-[6px] bg-green-50 p-3 text-[12px] text-green-800"
+            className="mt-content rounded-[6px] bg-green-50 p-content text-secondary text-green-800"
           >
             {message}
           </p>
         )}
 
-        <div className="mt-5 flex justify-end gap-3">
+        <div className="mt-field flex flex-wrap justify-end gap-4">
           <button
             type="button"
             onClick={handleCancel}
             disabled={submitting}
-            className="rounded-[6px] border border-[#ccc] bg-white px-5 py-2 text-[12px] font-semibold text-[#555] disabled:opacity-60"
+            className="rounded-[6px] border border-[#ccc] bg-white min-h-[40px] px-control-x py-control-y text-label font-semibold text-[#555] disabled:opacity-60"
           >
             Cancel
           </button>
@@ -320,21 +320,21 @@ function AccountSettings() {
           <button
             type="submit"
             disabled={submitting}
-            className="rounded-[6px] border-0 bg-[#6246c5] px-5 py-2 text-[12px] font-semibold text-white disabled:opacity-60"
+            className="rounded-[6px] border-0 bg-[#6246c5] min-h-[40px] px-control-x py-control-y text-label font-semibold text-white disabled:opacity-60"
           >
             {submitting ? 'Saving…' : 'Save Changes'}
           </button>
         </div>
       </form>
 
-      <section className="mt-5 max-w-[820px] rounded-[10px] border border-[#ddd] bg-white p-6">
-        <div className="flex flex-col justify-between gap-4 min-[601px]:flex-row min-[601px]:items-center">
+      <section className="@container/security mt-section max-w-[960px] rounded-[10px] border border-[#ddd] bg-white p-card">
+        <div className="flex flex-col justify-between gap-content @min-[640px]/security:flex-row @min-[640px]/security:items-center">
           <div>
-            <h2 className="m-0 text-[16px] font-semibold">
+            <h2 className="m-0 text-section font-semibold">
               Password & Security
             </h2>
 
-            <p className="mt-1 mb-0 text-[11px] text-[#777]">
+            <p className="mt-3 mb-0 text-secondary text-[#777]">
               Need to reset your password? Use the password recovery flow.
             </p>
           </div>
@@ -344,7 +344,7 @@ function AccountSettings() {
             onClick={() => {
               window.location.hash = '/forgot-password'
             }}
-            className="rounded-[6px] bg-[#eeeaff] px-5 py-2 text-[12px] font-semibold text-[#6246c5]"
+            className="rounded-[6px] bg-[#eeeaff] min-h-[40px] px-control-x py-control-y text-label font-semibold text-[#6246c5]"
           >
             Reset Password
           </button>

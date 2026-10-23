@@ -61,12 +61,12 @@ export default function ForgotPassword() {
     <PasswordRecoveryLayout title={isSent ? 'Check Your Email' : 'Forgot Password'} description={isSent ? 'Follow the link in your email to choose a new password.' : "Enter your account email and we'll send you a reset link."}>
       {isSent ? (
         <>
-          <p role="status" className="m-0 mb-[20px] text-[14px] leading-[1.5] break-words text-[#166534]">A password reset link was sent to <strong>{email}</strong>. Check your inbox and spam folder.</p>
+          <p role="status" className="m-0 mb-field text-secondary leading-[1.5] break-words text-[#166534]">A password reset link was sent to <strong>{email}</strong>. Check your inbox and spam folder.</p>
           <button type="button" className={recoveryButtonClassName} onClick={() => setIsSent(false)}>Send Another Link</button>
         </>
       ) : (
         <form onSubmit={handleSubmit} noValidate aria-busy={isSubmitting} className="m-0 w-full">
-          <label htmlFor="reset-email" className="mb-[6px] block text-[16px] leading-[1.2] font-bold">Email:</label>
+          <label htmlFor="reset-email" className="mb-2 block text-label leading-[1.2] font-bold">Email:</label>
           <input
             ref={inputRef}
             id="reset-email"
@@ -85,7 +85,7 @@ export default function ForgotPassword() {
           />
           {fieldError && <p id="reset-email-error" role="alert" className={recoveryErrorClassName}>{fieldError}</p>}
           {error && <p role="alert" className={recoveryErrorClassName}>{error}</p>}
-          <button type="submit" disabled={isSubmitting} className={`${recoveryButtonClassName} mt-[20px]`}>{isSubmitting ? 'Sending…' : 'Send Reset Link'}</button>
+          <button type="submit" disabled={isSubmitting} className={`${recoveryButtonClassName} mt-field`}>{isSubmitting ? 'Sending…' : 'Send Reset Link'}</button>
         </form>
       )}
     </PasswordRecoveryLayout>

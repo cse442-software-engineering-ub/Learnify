@@ -20,13 +20,13 @@ const focusClass = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus
 const primaryButtonClass = `border border-transparent bg-[#6246c5] text-white transition-colors hover:bg-[#5037ad] disabled:hover:bg-[#6246c5] ${focusClass}`
 const secondaryButtonClass = `border border-[#d3cbea] bg-white text-[#6246c5] transition-colors hover:bg-[#eeeaff] disabled:hover:bg-white ${focusClass}`
 const deleteButtonClass = `border-0 bg-transparent text-red-700 transition-colors hover:bg-red-50 disabled:text-[#999] disabled:hover:bg-transparent ${focusClass}`
-const cardClass = 'min-w-0 rounded-[8px] border border-[#999] bg-white p-3 shadow-[0_3px_6px_rgba(0,0,0,0.22)] min-[701px]:p-4'
-const bareInputClass = 'block w-full min-w-0 border-0 bg-transparent px-0 text-[#111] placeholder:text-[#595959] outline-none'
+const cardClass = '@container/quiz-card min-w-0 rounded-[8px] border border-[#999] bg-white p-card shadow-[0_3px_6px_rgba(0,0,0,0.22)]'
+const bareInputClass = 'block min-h-[40px] w-full min-w-0 border-0 bg-transparent px-0 text-[#111] placeholder:text-[#595959] outline-none'
 const underlineClass = 'border-b border-[#333] focus-within:border-[#6948c9] focus-within:shadow-[0_1px_0_#6948c9] has-[[aria-invalid=true]]:border-red-600'
-const fieldLabelClass = 'block text-[12px] leading-snug font-semibold text-[#111]'
+const fieldLabelClass = 'mb-2 block text-label leading-snug font-semibold text-[#111]'
 
 function FieldError({ id, children }) {
-  return children ? <p id={id} className="mt-1 text-[11px] leading-relaxed wrap-anywhere text-red-700">{children}</p> : null
+  return children ? <p id={id} className="mt-2 text-secondary leading-relaxed wrap-anywhere text-red-700">{children}</p> : null
 }
 
 function TrashIcon({ size = 16 }) {
@@ -67,28 +67,28 @@ function QuestionCard({ question, number, errors, canDelete, onUpdate, onDelete 
 
   return (
     <section aria-labelledby={`${baseId}-heading`} className={cardClass}>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#333] pb-2">
-        <h2 id={`${baseId}-heading`} className="m-0 text-[14px] leading-snug font-semibold tracking-normal text-[#111]">Question {number}</h2>
-        <div className="flex items-center gap-1.5">
-          <button type="button" onClick={onDelete} disabled={!canDelete} aria-label={`Delete question ${number}`} title={canDelete ? undefined : 'A quiz needs at least one question'} className={`flex size-[32px] shrink-0 cursor-pointer items-center justify-center rounded-md disabled:cursor-not-allowed disabled:opacity-35 ${deleteButtonClass}`}><TrashIcon size={18} /></button>
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#333] pb-content">
+        <h2 id={`${baseId}-heading`} className="m-0 text-section leading-snug font-semibold tracking-normal text-[#111]">Question {number}</h2>
+        <div className="flex items-center gap-3">
+          <button type="button" onClick={onDelete} disabled={!canDelete} aria-label={`Delete question ${number}`} title={canDelete ? undefined : 'A quiz needs at least one question'} className={`flex size-[44px] shrink-0 cursor-pointer items-center justify-center rounded-md disabled:cursor-not-allowed disabled:opacity-35 ${deleteButtonClass}`}><TrashIcon size={18} /></button>
         </div>
       </div>
 
-      <div className="mt-3">
+      <div className="mt-field">
         <label htmlFor={`${baseId}-text`} className={fieldLabelClass}>Question</label>
         <div className={underlineClass}>
-          <input id={`${baseId}-text`} value={question.text} maxLength={QUIZ_LIMITS.question} placeholder="Enter Question" autoComplete="off" className={`${bareInputClass} py-1.5 text-[12px]`} onChange={(event) => onUpdate((current) => ({ ...current, text: event.target.value }))} aria-invalid={errors.text ? true : undefined} aria-describedby={errors.text ? `${baseId}-text-error` : undefined} />
+          <input id={`${baseId}-text`} value={question.text} maxLength={QUIZ_LIMITS.question} placeholder="Enter Question" autoComplete="off" className={`${bareInputClass} py-control-y text-body`} onChange={(event) => onUpdate((current) => ({ ...current, text: event.target.value }))} aria-invalid={errors.text ? true : undefined} aria-describedby={errors.text ? `${baseId}-text-error` : undefined} />
         </div>
         <FieldError id={`${baseId}-text-error`}>{errors.text}</FieldError>
       </div>
 
-      <div role="group" aria-labelledby={`${baseId}-choices-label`} aria-describedby={`${baseId}-choices-hint${groupError ? ` ${groupErrorId}` : ''}`} className="mt-3">
-        <div className="flex items-center justify-between gap-2">
-          <span id={`${baseId}-choices-label`} className="text-[11px] leading-snug font-semibold text-[#111]">Answers</span>
-          <span id={`${baseId}-choices-hint`} className="text-[9px] leading-snug text-[#333]">Select all correct answers</span>
+      <div role="group" aria-labelledby={`${baseId}-choices-label`} aria-describedby={`${baseId}-choices-hint${groupError ? ` ${groupErrorId}` : ''}`} className="mt-field">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span id={`${baseId}-choices-label`} className="text-label leading-snug font-semibold text-[#111]">Answers</span>
+          <span id={`${baseId}-choices-hint`} className="text-secondary leading-snug text-[#333]">Select all correct answers</span>
         </div>
         <ul
-          className="m-0 mt-1.5 grid list-none grid-cols-1 gap-x-4 gap-y-0.5 p-0 min-[360px]:grid-flow-col min-[360px]:grid-cols-2 min-[360px]:[grid-template-rows:var(--option-rows)]"
+          className="m-0 mt-3 grid list-none grid-cols-1 gap-x-content gap-y-3 p-0 @min-[640px]/quiz-card:grid-flow-col @min-[640px]/quiz-card:grid-cols-2 @min-[640px]/quiz-card:[grid-template-rows:var(--option-rows)]"
           style={{ '--option-rows': `repeat(${Math.ceil(question.options.length / 2)}, auto)` }}
         >
           {question.options.map((option, optionIndex) => {
@@ -96,8 +96,8 @@ function QuestionCard({ question, number, errors, canDelete, onUpdate, onDelete 
             const optionError = errors.optionTexts?.[option.id]
             const isInvalid = Boolean(optionError) || (Boolean(errors.options) && !option.text.trim())
             return (
-              <li key={option.id} className="flex min-w-0 items-center gap-1">
-                <label className="grid size-[24px] shrink-0 cursor-pointer place-items-center">
+              <li key={option.id} className="flex min-w-0 items-center gap-2">
+                <label className="grid size-[44px] shrink-0 cursor-pointer place-items-center">
                   <input
                     type="checkbox"
                     checked={question.correctOptionIds.includes(option.id)}
@@ -119,16 +119,16 @@ function QuestionCard({ question, number, errors, canDelete, onUpdate, onDelete 
                     onChange={(event) => updateOption(option.id, event.target.value)}
                     aria-invalid={isInvalid ? true : undefined}
                     aria-describedby={optionError ? `${option.id}-error` : undefined}
-                    className="block w-full min-w-0 border-0 border-b border-transparent bg-transparent px-0 py-1 text-[11px] text-[#111] placeholder:text-[#333] outline-none hover:border-[#bbb] focus-visible:border-[#6948c9] aria-invalid:border-red-600"
+                    className="block min-h-[40px] w-full min-w-0 border-0 border-b border-transparent bg-transparent px-0 py-control-y text-body text-[#111] placeholder:text-[#333] outline-none hover:border-[#bbb] focus-visible:border-[#6948c9] aria-invalid:border-red-600"
                   />
                   <FieldError id={`${option.id}-error`}>{optionError}</FieldError>
                 </div>
-                <button type="button" onClick={() => removeOption(option.id)} disabled={question.options.length <= MIN_OPTIONS} aria-label={`Remove option ${letter}`} className={`flex size-[24px] shrink-0 cursor-pointer items-center justify-center rounded disabled:cursor-not-allowed disabled:opacity-35 ${deleteButtonClass}`}><TrashIcon size={12} /></button>
+                <button type="button" onClick={() => removeOption(option.id)} disabled={question.options.length <= MIN_OPTIONS} aria-label={`Remove option ${letter}`} className={`flex size-[44px] shrink-0 cursor-pointer items-center justify-center rounded disabled:cursor-not-allowed disabled:opacity-35 ${deleteButtonClass}`}><TrashIcon size={12} /></button>
               </li>
             )
           })}
         </ul>
-        <button type="button" onClick={addOption} disabled={question.options.length >= MAX_OPTIONS} className={`mt-1.5 inline-flex min-h-[24px] cursor-pointer items-center rounded-full px-2.5 text-[9px] leading-none font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${secondaryButtonClass}`}>+Add Option</button>
+        <button type="button" onClick={addOption} disabled={question.options.length >= MAX_OPTIONS} className={`mt-content inline-flex min-h-[40px] cursor-pointer items-center rounded-full px-control-x py-control-y text-label leading-snug font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${secondaryButtonClass}`}>+Add Option</button>
         <FieldError id={groupErrorId}>{groupError}</FieldError>
       </div>
     </section>
@@ -220,49 +220,49 @@ export default function CreateQuiz({ onCreate = createQuiz }) {
 
   return (
     <PageLayout>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="m-0 text-[28px] leading-tight font-bold tracking-normal text-[#111] min-[701px]:text-[34px]">Create quiz</h1>
-        <Link to="/quizzes" className={`inline-flex min-h-[32px] items-center rounded-[7px] px-4 text-[11px] leading-none font-semibold no-underline ${secondaryButtonClass}`}>All quizzes</Link>
+      <div className="mb-section flex flex-wrap items-center justify-between gap-3">
+        <h1 className="m-0 text-page leading-tight font-bold tracking-normal text-[#111]">Create quiz</h1>
+        <Link to="/quizzes" className={`inline-flex min-h-[40px] items-center rounded-[7px] px-control-x py-control-y text-label leading-snug font-semibold no-underline ${secondaryButtonClass}`}>All quizzes</Link>
       </div>
 
       <form ref={formRef} noValidate onSubmit={handleSubmit} aria-busy={submitting}>
         <fieldset disabled={submitting} className="m-0 min-w-0 border-0 p-0">
           <section aria-label="Quiz details" className={cardClass}>
-            <div className={`flex items-center gap-3 pb-1.5 ${underlineClass}`}>
+            <div className={`flex items-center gap-content ${underlineClass}`}>
               <div className="min-w-0 flex-1">
-                <label htmlFor="quiz-title" className="block text-[11px] leading-snug font-semibold text-[#111]">TITLE <span aria-hidden="true" className="text-red-600">*</span></label>
-                <input id="quiz-title" required value={quiz.title} maxLength={QUIZ_LIMITS.title} placeholder="Quiz title" autoComplete="off" className={`${bareInputClass} py-1 text-[16px] min-[701px]:text-[18px]`} onChange={(event) => updateQuiz('title', event.target.value)} aria-invalid={detailErrors.title ? true : undefined} aria-describedby={detailErrors.title ? 'quiz-title-error' : undefined} />
+                <label htmlFor="quiz-title" className="mb-2 block text-label leading-snug font-semibold text-[#111]">TITLE <span aria-hidden="true" className="text-red-600">*</span></label>
+                <input id="quiz-title" required value={quiz.title} maxLength={QUIZ_LIMITS.title} placeholder="Quiz title" autoComplete="off" className={`${bareInputClass} py-control-y text-body`} onChange={(event) => updateQuiz('title', event.target.value)} aria-invalid={detailErrors.title ? true : undefined} aria-describedby={detailErrors.title ? 'quiz-title-error' : undefined} />
               </div>
             </div>
             <FieldError id="quiz-title-error">{detailErrors.title}</FieldError>
 
-            <div className="mt-4">
-              <label htmlFor="quiz-course" className="block text-[13px] leading-snug text-[#333] uppercase">Course <span aria-hidden="true" className="text-red-600">*</span></label>
+            <div className="mt-field">
+              <label htmlFor="quiz-course" className="mb-2 block text-label leading-snug text-[#333] uppercase">Course <span aria-hidden="true" className="text-red-600">*</span></label>
               <div className={underlineClass}>
-                <input id="quiz-course" required value={quiz.course} maxLength={QUIZ_LIMITS.course} placeholder="Enter course" autoComplete="off" className={`${bareInputClass} py-1.5 text-[11px]`} onChange={(event) => updateQuiz('course', event.target.value)} aria-invalid={detailErrors.course ? true : undefined} aria-describedby={detailErrors.course ? 'quiz-course-error' : undefined} />
+                <input id="quiz-course" required value={quiz.course} maxLength={QUIZ_LIMITS.course} placeholder="Enter course" autoComplete="off" className={`${bareInputClass} py-control-y text-body`} onChange={(event) => updateQuiz('course', event.target.value)} aria-invalid={detailErrors.course ? true : undefined} aria-describedby={detailErrors.course ? 'quiz-course-error' : undefined} />
               </div>
               <FieldError id="quiz-course-error">{detailErrors.course}</FieldError>
             </div>
 
-            <div className="mt-4">
-              <label htmlFor="quiz-description" className="block text-[13px] leading-snug text-[#333] uppercase">Description</label>
+            <div className="mt-field">
+              <label htmlFor="quiz-description" className="mb-2 block text-label leading-snug text-[#333] uppercase">Description</label>
               <div className={underlineClass}>
-                <input id="quiz-description" value={quiz.description} maxLength={QUIZ_LIMITS.description} placeholder="DESCRIPTION (Optional)" autoComplete="off" className={`${bareInputClass} py-1.5 text-[11px]`} onChange={(event) => updateQuiz('description', event.target.value)} aria-invalid={detailErrors.description ? true : undefined} aria-describedby={detailErrors.description ? 'quiz-description-error' : undefined} />
+                <input id="quiz-description" value={quiz.description} maxLength={QUIZ_LIMITS.description} placeholder="DESCRIPTION (Optional)" autoComplete="off" className={`${bareInputClass} py-control-y text-body`} onChange={(event) => updateQuiz('description', event.target.value)} aria-invalid={detailErrors.description ? true : undefined} aria-describedby={detailErrors.description ? 'quiz-description-error' : undefined} />
               </div>
               <FieldError id="quiz-description-error">{detailErrors.description}</FieldError>
             </div>
 
-            <div className="mt-3 flex flex-col items-end gap-2">
-              <button type="submit" className={`min-h-[32px] cursor-pointer rounded-[7px] px-4 text-[11px] leading-none font-semibold disabled:cursor-wait disabled:opacity-65 ${primaryButtonClass}`}>{submitting ? 'Creating Quiz…' : 'Create Quiz'}</button>
-              {showSummary && <p role="alert" className="text-right text-[11px] leading-relaxed text-red-700">Fix the highlighted fields before creating the quiz.</p>}
-              {submitting && <p role="status" className="text-right text-[11px] leading-relaxed">Saving your quiz…</p>}
-              {requestError && <div role="alert" className="text-right text-[11px] leading-relaxed text-red-700"><p>{requestError}</p>{requestStatus === 401 && <Link to="/login" className="font-semibold underline">Log in again</Link>}</div>}
+            <div className="mt-field flex flex-col items-end gap-3">
+              <button type="submit" className={`min-h-[40px] cursor-pointer rounded-[7px] px-control-x py-control-y text-label leading-snug font-semibold disabled:cursor-wait disabled:opacity-65 ${primaryButtonClass}`}>{submitting ? 'Creating Quiz…' : 'Create Quiz'}</button>
+              {showSummary && <p role="alert" className="text-right text-secondary leading-relaxed text-red-700">Fix the highlighted fields before creating the quiz.</p>}
+              {submitting && <p role="status" className="text-right text-secondary leading-relaxed">Saving your quiz…</p>}
+              {requestError && <div role="alert" className="text-right text-secondary leading-relaxed text-red-700"><p>{requestError}</p>{requestStatus === 401 && <Link to="/login" className="text-label font-semibold underline">Log in again</Link>}</div>}
             </div>
           </section>
 
-          <hr className="my-4 border-0 border-t border-[#333]" />
+          <hr className="my-section border-0 border-t border-[#333]" />
 
-          <div className="grid gap-3 min-[1000px]:grid-cols-2">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] gap-content">
             {questions.map((question, index) => (
               <QuestionCard
                 key={question.id}
@@ -276,8 +276,8 @@ export default function CreateQuiz({ onCreate = createQuiz }) {
             ))}
           </div>
 
-          <button ref={addQuestionRef} type="button" onClick={addQuestion} className={`mt-3 flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-[7px] px-4 text-left text-[13px] leading-snug font-semibold ${secondaryButtonClass}`}>
-            <span aria-hidden="true" className="text-[20px] leading-none font-normal">+</span>
+          <button ref={addQuestionRef} type="button" onClick={addQuestion} className={`mt-content flex min-h-[40px] w-full cursor-pointer items-center gap-4 rounded-[7px] px-control-x py-control-y text-left text-label leading-snug font-semibold ${secondaryButtonClass}`}>
+            <span aria-hidden="true" className="text-section leading-none font-normal">+</span>
             Add Question
           </button>
         </fieldset>

@@ -8,15 +8,15 @@ import { clearProgress } from '../taking/take-quiz'
 import { QUIZ_FILTERS, deleteQuiz, getQuizShareUrl, lastScorePercent, loadQuizList } from './quiz-list-api'
 
 const focusClass = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6246c5]'
-const buttonClass = `inline-flex min-h-[34px] cursor-pointer items-center justify-center gap-1.5 rounded-[7px] px-4 text-[12px] leading-none font-semibold no-underline transition-colors disabled:cursor-not-allowed ${focusClass}`
+const buttonClass = `inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-[7px] px-control-x py-control-y text-label leading-snug font-semibold no-underline transition-colors disabled:cursor-not-allowed ${focusClass}`
 const primaryButtonClass = `${buttonClass} border border-transparent bg-[#6246c5] text-white hover:bg-[#5037ad] disabled:opacity-60 disabled:hover:bg-[#6246c5]`
 const neutralButtonClass = `${buttonClass} border border-[#ccc] bg-white text-[#111] hover:bg-[#f5f3fa] disabled:text-[#aaa] disabled:hover:bg-white`
 const dangerButtonClass = `${buttonClass} border border-transparent bg-red-700 text-white hover:bg-red-800 disabled:opacity-60 disabled:hover:bg-red-700`
-const filterButtonClass = `min-h-[28px] cursor-pointer rounded-full border px-3 text-[11px] leading-none font-medium transition-colors ${focusClass} border-[#333] bg-white text-[#111] not-aria-pressed:hover:bg-[#f0f2fb] aria-pressed:border-[#6b7fc4] aria-pressed:bg-[#b4c1ee] aria-pressed:text-[#1e2a5a]`
-const cardClass = 'min-w-0 rounded-[8px] border border-[#999] bg-white p-3 shadow-[0_3px_6px_rgba(0,0,0,0.22)] min-[701px]:p-4'
-const dialogClass = 'm-auto w-[420px] max-w-[calc(100%_-_32px)] rounded-xl border border-[#aaa] bg-white p-6 text-[#111] shadow-xl backdrop:bg-black/40'
-const statLabelClass = 'm-0 text-[9px] leading-snug text-[#777]'
-const statValueClass = 'm-0 mt-0.5 min-w-0 truncate text-[12px] leading-snug font-bold text-[#111]'
+const filterButtonClass = `min-h-[36px] cursor-pointer rounded-full border px-control-x py-1.5 text-label leading-snug font-medium transition-colors ${focusClass} border-[#333] bg-white text-[#111] not-aria-pressed:hover:bg-[#f0f2fb] aria-pressed:border-[#6b7fc4] aria-pressed:bg-[#b4c1ee] aria-pressed:text-[#1e2a5a]`
+const cardClass = 'min-w-0 rounded-[8px] border border-[#999] bg-white p-card shadow-[0_3px_6px_rgba(0,0,0,0.22)]'
+const dialogClass = 'm-auto w-[420px] max-w-[calc(100%_-_32px)] rounded-xl border border-[#aaa] bg-white p-card text-[#111] shadow-xl backdrop:bg-black/40'
+const statLabelClass = 'm-0 text-secondary leading-snug text-[#777]'
+const statValueClass = 'm-0 mt-1 min-w-0 text-body leading-snug font-bold wrap-anywhere text-[#111]'
 
 function QuestionIcon() {
   return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01" /></svg>
@@ -97,9 +97,9 @@ function OptionsMenu({ quiz, onShare, onDelete }) {
           onKeyDown={handleKeyDown}
           className="absolute top-full right-0 z-10 mt-1 w-[150px] overflow-hidden rounded-[8px] border border-[#ddd] bg-white py-1 shadow-[0_6px_16px_rgba(0,0,0,0.16)]"
         >
-          <button type="button" role="menuitem" tabIndex={-1} onClick={() => choose(onShare)} className="block w-full cursor-pointer border-0 bg-white px-3 py-2.5 text-left text-[12px] text-[#111] hover:bg-[#f5f3fa] focus-visible:bg-[#f5f3fa] focus-visible:outline-none">Share</button>
+          <button type="button" role="menuitem" tabIndex={-1} onClick={() => choose(onShare)} className="block w-full cursor-pointer border-0 bg-white px-3 py-2.5 text-left text-label text-[#111] hover:bg-[#f5f3fa] focus-visible:bg-[#f5f3fa] focus-visible:outline-none">Share</button>
           <div aria-hidden="true" className="mx-0 h-px bg-[#eee]" />
-          <button type="button" role="menuitem" tabIndex={-1} onClick={() => choose(onDelete)} className="block w-full cursor-pointer border-0 bg-white px-3 py-2.5 text-left text-[12px] text-red-600 hover:bg-red-50 focus-visible:bg-red-50 focus-visible:outline-none">Delete</button>
+          <button type="button" role="menuitem" tabIndex={-1} onClick={() => choose(onDelete)} className="block w-full cursor-pointer border-0 bg-white px-3 py-2.5 text-left text-label text-red-600 hover:bg-red-50 focus-visible:bg-red-50 focus-visible:outline-none">Delete</button>
         </div>
       )}
     </div>
@@ -142,9 +142,9 @@ function ShareDialog({ quiz, onClose }) {
     <dialog ref={dialogRef} aria-labelledby={`${id}-title`} className={dialogClass}
       onCancel={(event) => { event.preventDefault(); onClose() }}
       onClick={(event) => { if (isBackdropClick(event)) onClose() }}>
-      <h2 id={`${id}-title`} className="m-0 text-[17px] leading-snug font-bold tracking-normal wrap-anywhere text-inherit">Share {quiz.title}</h2>
-      <p className="mt-2 text-[12px] leading-relaxed text-[#555]">Anyone signed in to Learnify can take this quiz with the link.</p>
-      <label htmlFor={`${id}-link`} className="mt-4 mb-1.5 block text-[12px] font-semibold">Quiz link</label>
+      <h2 id={`${id}-title`} className="m-0 text-section leading-snug font-bold tracking-normal wrap-anywhere text-inherit">Share {quiz.title}</h2>
+      <p className="mt-content text-body leading-relaxed text-[#555]">Anyone signed in to Learnify can take this quiz with the link.</p>
+      <label htmlFor={`${id}-link`} className="mt-field mb-1.5 block text-label font-semibold">Quiz link</label>
       <input
         id={`${id}-link`}
         ref={inputRef}
@@ -152,11 +152,11 @@ function ShareDialog({ quiz, onClose }) {
         readOnly
         value={link}
         onFocus={(event) => event.currentTarget.select()}
-        className={`w-full rounded-md border border-[#bbb] bg-[#fafafa] px-3 py-2 text-[12px] text-[#111] ${focusClass}`}
+        className={`w-full rounded-md border border-[#bbb] bg-[#fafafa] px-control-x py-control-y text-body text-[#111] ${focusClass}`}
       />
-      {message && <p role="status" className="mb-0 text-[12px] text-[#4b338f]">{message}</p>}
-      {error && <p role="alert" className="mb-0 text-[12px] text-red-700">{error}</p>}
-      <div className="mt-5 flex justify-end gap-3">
+      {message && <p role="status" className="mt-content mb-0 text-secondary text-[#4b338f]">{message}</p>}
+      {error && <p role="alert" className="mt-content mb-0 text-secondary text-red-700">{error}</p>}
+      <div className="mt-field flex flex-wrap justify-end gap-3">
         <button type="button" onClick={onClose} className={neutralButtonClass}>Close</button>
         <button type="button" onClick={handleCopy} className={primaryButtonClass}>Copy link</button>
       </div>
@@ -207,10 +207,10 @@ function DeleteDialog({ quiz, onCancel, onDeleted }) {
     <dialog ref={dialogRef} aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`} aria-busy={pending} className={dialogClass}
       onCancel={(event) => { event.preventDefault(); cancel() }}
       onClick={(event) => { if (isBackdropClick(event)) cancel() }}>
-      <h2 id={`${id}-title`} className="m-0 text-[17px] leading-snug font-bold tracking-normal wrap-anywhere text-inherit">Delete {quiz.title}?</h2>
-      <p id={`${id}-description`} className="mt-3 text-[13px] leading-relaxed text-[#555]">The quiz and all of its questions will be permanently deleted. This can't be undone.</p>
-      {error && <p role="alert" className="mt-3 mb-0 rounded-[8px] border border-red-200 bg-red-50 p-3 text-[12px] leading-relaxed text-red-800">{error}</p>}
-      <div className="mt-6 flex justify-end gap-3">
+      <h2 id={`${id}-title`} className="m-0 text-section leading-snug font-bold tracking-normal wrap-anywhere text-inherit">Delete {quiz.title}?</h2>
+      <p id={`${id}-description`} className="mt-content text-body leading-relaxed text-[#555]">The quiz and all of its questions will be permanently deleted. This can't be undone.</p>
+      {error && <p role="alert" className="mt-content mb-0 rounded-[8px] border border-red-200 bg-red-50 p-content text-secondary leading-relaxed text-red-800">{error}</p>}
+      <div className="mt-field flex flex-wrap justify-end gap-3">
         <button type="button" data-cancel onClick={cancel} disabled={pending} className={neutralButtonClass}>Cancel</button>
         <button type="button" onClick={confirm} disabled={pending} className={dangerButtonClass}>{pending ? 'Deleting…' : 'Delete quiz'}</button>
       </div>
@@ -228,22 +228,22 @@ function QuizCard({ quiz, onShare, onDelete }) {
     <article aria-labelledby={titleId} className={cardClass}>
       <div className="flex items-start justify-between gap-3">
         {quiz.isDraft
-          ? <span className="rounded-[4px] bg-[#fef3c7] px-1.5 py-0.5 text-[9px] leading-snug font-semibold text-[#92400e]">Draft</span>
-          : <span className="rounded-[4px] bg-[#dcfce7] px-1.5 py-0.5 text-[9px] leading-snug font-semibold text-[#15803d]">Active</span>}
+          ? <span className="rounded-[4px] bg-[#fef3c7] px-1.5 py-0.5 text-secondary leading-snug font-semibold text-[#92400e]">Draft</span>
+          : <span className="rounded-[4px] bg-[#dcfce7] px-1.5 py-0.5 text-secondary leading-snug font-semibold text-[#15803d]">Active</span>}
         <OptionsMenu quiz={quiz} onShare={onShare} onDelete={onDelete} />
       </div>
 
-      <h2 id={titleId} className="m-0 mt-1.5 text-[14px] leading-snug font-bold tracking-normal wrap-anywhere text-[#111]">{quiz.title}</h2>
+      <h2 id={titleId} className="m-0 mt-content text-body leading-snug font-bold tracking-normal wrap-anywhere text-[#111]">{quiz.title}</h2>
       {quiz.description && (
-        <p className="m-0 mt-1 truncate text-[11px] leading-snug text-[#555] min-[701px]:whitespace-normal min-[701px]:wrap-anywhere">{quiz.description}</p>
+        <p className="m-0 mt-1 text-body leading-relaxed wrap-anywhere text-[#555]">{quiz.description}</p>
       )}
 
-      <p className="m-0 mt-3 flex items-center gap-1 text-[11px] leading-snug text-[#333] min-[701px]:rounded-[6px] min-[701px]:border min-[701px]:border-[#e5e5e5] min-[701px]:px-2 min-[701px]:py-1.5">
+      <p className="m-0 mt-content flex items-center gap-1.5 text-secondary leading-snug text-[#333] min-[701px]:rounded-[6px] min-[701px]:border min-[701px]:border-[#e5e5e5] min-[701px]:px-2 min-[701px]:py-1.5">
         <QuestionIcon />
         {quiz.questionCount} <span className="min-[701px]:hidden">{quiz.questionCount === 1 ? 'Q' : 'Qs'}</span><span className="hidden min-[701px]:inline">{questionLabel}</span>
       </p>
 
-      <dl className="m-0 mt-2.5 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-x-4 rounded-[6px] bg-[#f6f7f9] px-3 py-2">
+      <dl className="m-0 mt-content grid grid-cols-2 items-start gap-content rounded-[6px] bg-[#f6f7f9] px-3 py-2 min-[701px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
         <div className="min-w-0">
           <dt className={statLabelClass}>Course</dt>
           <dd className={statValueClass} title={quiz.course || undefined}>{quiz.course || '—'}</dd>
@@ -253,18 +253,18 @@ function QuizCard({ quiz, onShare, onDelete }) {
           <dd className={`${statValueClass} ${percent === null ? 'font-normal text-[#777]' : 'text-[#15803d]'}`}>{percent === null ? 'Not taken' : `${percent}%`}</dd>
         </div>
         {created && (
-          <div className="text-right">
+          <div className="col-span-2 min-w-0 self-end min-[701px]:col-span-1 min-[701px]:text-right">
             <dt className="sr-only">Created</dt>
-            <dd className="m-0 text-[9px] leading-snug text-[#777]">Created {created}</dd>
+            <dd className="m-0 text-secondary leading-snug text-[#777]">Created {created}</dd>
           </div>
         )}
       </dl>
 
-      <div className="mt-3">
+      <div className="mt-content">
         {quiz.isDraft ? (
-          <p className="m-0 text-[11px] leading-snug text-[#555]">Drafts can't be taken until they're published.</p>
+          <p className="m-0 text-secondary leading-relaxed text-[#555]">Drafts can't be taken until they're published.</p>
         ) : (
-          <Link to={`/take-quiz/${quiz.id}`} aria-label={`Start ${quiz.title}`} className={`${buttonClass} min-h-[32px] border border-transparent bg-[#111827] text-[11px] text-white hover:bg-[#2b3445]`}>Start Quiz</Link>
+          <Link to={`/take-quiz/${quiz.id}`} aria-label={`Start ${quiz.title}`} className={`${buttonClass} border border-transparent bg-[#111827] text-white hover:bg-[#2b3445]`}>Start Quiz</Link>
         )}
       </div>
     </article>
@@ -316,43 +316,43 @@ export default function QuizList() {
     <PageLayout>
       <h1 className="sr-only">Quizzes</h1>
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div role="group" aria-label="Filter quizzes" className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-content">
+        <div role="group" aria-label="Filter quizzes" className="flex flex-wrap gap-2">
           {QUIZ_FILTERS.map((item) => (
             <button key={item.id} type="button" aria-pressed={filter === item.id} onClick={() => setFilter(item.id)} className={filterButtonClass}>
               {item.label}{state.isLoading || state.error ? '' : ` (${state.quizzes.filter(item.matches).length})`}
             </button>
           ))}
         </div>
-        <Link to="/quiz-history" className={`text-[11px] font-semibold text-[#6246c5] underline-offset-2 hover:underline ${focusClass}`}>Quiz history</Link>
+        <Link to="/quiz-history" className={`text-label font-semibold text-[#6246c5] underline-offset-2 hover:underline ${focusClass}`}>Quiz history</Link>
       </div>
 
-      <section aria-labelledby="create-quiz-heading" className="mt-4 flex items-center justify-between gap-3 rounded-[10px] border border-[#b9a6ec] bg-[#f5f2ff] p-3 min-[701px]:mt-6 min-[701px]:rounded-none min-[701px]:border-0 min-[701px]:bg-transparent min-[701px]:p-0">
+      <section aria-labelledby="create-quiz-heading" className="mt-section flex flex-wrap items-center justify-between gap-content rounded-[10px] border border-[#b9a6ec] bg-[#f5f2ff] p-card min-[701px]:rounded-none min-[701px]:border-0 min-[701px]:bg-transparent min-[701px]:p-0">
         <div className="min-w-0">
-          <h2 id="create-quiz-heading" className="m-0 text-[13px] leading-snug font-bold tracking-normal text-[#4b338f] min-[701px]:text-[14px] min-[701px]:text-[#111]">Create Quiz</h2>
-          <p className="m-0 mt-0.5 text-[10px] leading-snug text-[#555] min-[701px]:text-[11px]">Build a new assessment from scratch.</p>
+          <h2 id="create-quiz-heading" className="m-0 text-section leading-snug font-bold tracking-normal text-[#4b338f] min-[701px]:text-[#111]">Create Quiz</h2>
+          <p className="m-0 mt-1 text-secondary leading-relaxed text-[#555]">Build a new assessment from scratch.</p>
         </div>
         <Link to="/create-quiz" className={`${primaryButtonClass} shrink-0 shadow-[0_3px_6px_rgba(98,70,197,0.35)]`}><PlusIcon />Create Quiz</Link>
       </section>
 
       {notice && (
-        <p ref={noticeRef} tabIndex={-1} role="status" className={`m-0 mt-4 rounded-[8px] border border-[#ddd8fa] bg-[#f5f2ff] p-3 text-[12px] leading-relaxed wrap-anywhere text-[#4b338f] ${focusClass}`}>{notice}</p>
+        <p ref={noticeRef} tabIndex={-1} role="status" className={`m-0 mt-content rounded-[8px] border border-[#ddd8fa] bg-[#f5f2ff] p-content text-secondary leading-relaxed wrap-anywhere text-[#4b338f] ${focusClass}`}>{notice}</p>
       )}
 
-      <div className="mt-4">
+      <div className="mt-section">
         {state.isLoading ? (
-          <p role="status" className="m-0 text-[13px] text-[#333]">Loading quizzes…</p>
+          <p role="status" className="m-0 text-secondary text-[#333]">Loading quizzes…</p>
         ) : state.error ? (
-          <div role="alert" className="rounded-[8px] border border-red-200 bg-red-50 p-4 text-[13px] leading-relaxed text-red-800">
+          <div role="alert" className="rounded-[8px] border border-red-200 bg-red-50 p-card text-secondary leading-relaxed text-red-800">
             <p className="m-0 font-semibold">{state.error}</p>
             <button type="button" onClick={() => setReloadVersion((version) => version + 1)} className={`${primaryButtonClass} mt-3`}>Try again</button>
           </div>
         ) : (
           <>
             {visible.length === 0 ? (
-              <p className="m-0 rounded-[8px] border border-[#ddd] p-4 text-[13px] leading-relaxed text-[#333]">{emptyMessage}</p>
+              <p className="m-0 rounded-[8px] border border-[#ddd] p-card text-body leading-relaxed text-[#333]">{emptyMessage}</p>
             ) : (
-              <ul aria-label={`${activeFilter.label} quizzes`} className="m-0 grid list-none gap-3 p-0">
+              <ul aria-label={`${activeFilter.label} quizzes`} className="m-0 grid list-none gap-content p-0">
                 {visible.map((quiz) => (
                   <li key={quiz.id}>
                     <QuizCard quiz={quiz} onShare={setSharing} onDelete={(item) => { setNotice(''); setDeleting(item) }} />
@@ -361,7 +361,7 @@ export default function QuizList() {
               </ul>
             )}
             {state.rejected > 0 && (
-              <p role="alert" className="m-0 mt-3 text-[12px] leading-relaxed text-red-700">
+              <p role="alert" className="m-0 mt-content text-secondary leading-relaxed text-red-700">
                 {state.rejected} {state.rejected === 1 ? 'quiz' : 'quizzes'} could not be displayed.
               </p>
             )}

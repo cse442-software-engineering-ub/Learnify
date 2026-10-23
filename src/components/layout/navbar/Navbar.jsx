@@ -49,19 +49,19 @@ function Navbar({
   }
 
   return (
-    <header className="flex min-h-[var(--header-height,60px)] w-full flex-wrap items-center justify-between gap-3 bg-black px-[14px] py-2 font-[Arial,Helvetica,sans-serif] min-[701px]:min-h-[var(--header-height,78px)] min-[701px]:px-[34px]">
+    <header className="flex min-h-[var(--header-height,60px)] w-full flex-wrap items-center justify-between gap-3 bg-black p-3 font-[Arial,Helvetica,sans-serif] min-[701px]:min-h-[var(--header-height,78px)] min-[701px]:px-6">
       <Link to={logoHref} aria-label="Learnify home" className={linkClassName}>
         <img
           src={learnifyLogo}
           alt="Learnify"
-          className="block h-auto w-[112px] min-[701px]:w-[140px]"
+          className="block h-auto w-[88px] min-[390px]:w-[112px] min-[701px]:w-[140px]"
         />
       </Link>
 
-      <div className="flex max-w-full flex-col items-end gap-1 text-white">
-        <nav aria-label="Account navigation" className="flex items-center gap-2 text-[11px] font-semibold leading-normal min-[701px]:gap-3 min-[701px]:text-[12px]">
+      <div className="flex max-w-full flex-col items-end gap-content text-white">
+        <nav aria-label="Account navigation" className="flex flex-wrap items-center justify-end gap-2 text-label font-semibold leading-normal min-[701px]:gap-content">
           {!authenticated && isAuthenticated === undefined && auth?.isCheckingAuth ? (
-            <span role="status">Checking session…</span>
+            <span role="status" className="text-secondary">Checking session…</span>
           ) : authenticated ? (
             <>
               <Link to={settingsHref} className={linkClassName}>Account Settings</Link>
@@ -76,7 +76,7 @@ function Navbar({
             </>
           )}
         </nav>
-        {logoutError && <p role="alert" className="m-0 max-w-[280px] text-right text-[11px] leading-relaxed text-[#fca5a5]">{logoutError}</p>}
+        {logoutError && <p role="alert" className="m-0 max-w-[280px] text-right text-secondary leading-relaxed text-[#fca5a5]">{logoutError}</p>}
       </div>
     </header>
   )

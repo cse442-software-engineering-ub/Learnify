@@ -21,19 +21,19 @@ export function RecentNotesSection({
 }) {
   return (
     <section aria-labelledby="recent-notes-heading" className="min-w-0">
-      <div className="mb-[10px] flex items-center justify-between gap-3">
-        <h2 id="recent-notes-heading" className="m-0 text-[13px] text-inherit min-[701px]:text-[16px]">Recent Notes</h2>
-        <Link to={notesHref} className="shrink-0 text-[9px] text-[#6047c3] no-underline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#684dc9]">View all notes →</Link>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 min-[701px]:mb-content min-[701px]:gap-content">
+        <h2 id="recent-notes-heading" className="m-0 text-section text-inherit">Recent Notes</h2>
+        <Link to={notesHref} className="text-label text-[#6047c3] no-underline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#684dc9]">View all notes →</Link>
       </div>
 
-      {error && <p role="alert" className="mb-3 text-[11px] text-red-700">{error}</p>}
+      {error && <p role="alert" className="mb-content text-secondary text-red-700">{error}</p>}
 
       {isLoading ? (
-        <p role="status" className="text-[11px] text-[#666]">Loading recent notes…</p>
+        <p role="status" className="text-secondary text-[#666]">Loading recent notes…</p>
       ) : notes.length === 0 ? (
-        <p className="text-[11px] leading-relaxed text-[#666]">{RECENT_NOTES_EMPTY_MESSAGE}</p>
+        <p className="text-secondary leading-relaxed text-[#666]">{RECENT_NOTES_EMPTY_MESSAGE}</p>
       ) : (
-        <div className="grid gap-[12px] min-[701px]:grid-cols-2">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-2 min-[701px]:gap-content">
           {notes.map((note) => (
             <NoteCard
               key={note.note_id}
