@@ -143,16 +143,16 @@ function StudyGroupList() {
 
   return (
     <PageLayout>
-      <section className="mb-6">
-        <p className="mb-2 text-[11.5px] font-bold text-[#6246c5]">
+      <section className="mb-section">
+        <p className="mb-2 text-secondary font-bold text-[#6246c5]">
           STUDY TOGETHER
         </p>
 
-        <h1 className="text-[27.5px] font-bold text-[#08060d]">
+        <h1 className="text-page font-bold text-[#08060d]">
           Your Study Groups
         </h1>
 
-        <p className="mt-2 text-[13.5px] text-[var(--text)]">
+        <p className="mt-2 text-body text-[var(--text)]">
           View your study groups and invitations.
         </p>
       </section>
@@ -160,26 +160,26 @@ function StudyGroupList() {
       <div className="mb-5">
         <Link
           to="/study-groups/create"
-          className="inline-block rounded-md bg-[#6246c5] px-4 py-2 text-[14.5px] font-semibold text-white no-underline"
+          className="inline-block min-h-[40px] max-w-full rounded-md bg-[#6246c5] px-control-x py-control-y text-label font-semibold text-white no-underline"
         >
           Create Study Group
         </Link>
       </div>
 
-      {loading && <p>Loading your study groups...</p>}
+      {loading && <p role="status" className="text-secondary">Loading your study groups...</p>}
 
       {listError && (
-        <p role="alert" className="text-red-700">
+        <p role="alert" className="text-secondary text-red-700">
           {listError}
         </p>
       )}
 
       {!loading && !listError && groups.length === 0 && (
-        <p>No study groups available.</p>
+        <p className="text-secondary">No study groups available.</p>
       )}
 
       {!loading && !listError && (
-        <div className="grid gap-4 min-[701px]:grid-cols-2">
+        <div className="grid grid-cols-1 gap-content min-[701px]:grid-cols-2">
           {groups.map((group) => {
             const joined = group.is_member === true
             const full = group.member_count >= group.max_members
@@ -188,26 +188,26 @@ function StudyGroupList() {
             return (
               <article
                 key={group.group_id}
-                className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-5"
+                className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--bg)] p-card"
               >
                 {joined ? (
                   <Link
                     to={`/study-groups/${group.group_id}`}
-                    className="text-[19.5px] font-semibold text-[#6246c5]"
+                    className="text-[19.5px] font-semibold text-[#6246c5] wrap-anywhere" 
                   >
                     {group.name}
                   </Link>
                 ) : (
-                  <h2 className="mb-2 text-[19.5px] font-semibold text-[var(--text-h)]">
+                  <h2 className="mb-2 text-body font-semibold text-[var(--text-h)] wrap-anywhere">
                     {group.name}
                   </h2>
                 )}
 
-                <p className="my-3 text-[14.5px] text-[var(--text)]">
+                <p className="my-3 text-body text-[var(--text)] wrap-anywhere">
                   {group.description}
                 </p>
 
-                <p className="text-[13.5px] text-[var(--text)]">
+                <p className="text-secondary text-[var(--text)]">
                   {group.member_count}/{group.max_members} members
                 </p>
 
@@ -229,7 +229,7 @@ function StudyGroupList() {
                 </div>
 
                 {joinErrors[group.group_id] && (
-                  <p role="alert" className="mt-3 text-[13.5px] text-red-700">
+                  <p role="alert" className="mt-3 text-secondary text-red-700">
                     {joinErrors[group.group_id]}
                   </p>
                 )}

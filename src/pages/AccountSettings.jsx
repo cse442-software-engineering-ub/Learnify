@@ -197,8 +197,8 @@ function AccountSettings() {
           </p>
         </div>
 
-        <div className="grid gap-field @min-[640px]/account-form:grid-cols-2">
-          <div>
+        <div className="grid grid-cols-1 gap-field @min-[640px]/account-form:grid-cols-2">
+          <div className="min-w-0">
             <label
               htmlFor="first_name"
               className="mb-2 block text-label font-semibold"
@@ -224,7 +224,7 @@ function AccountSettings() {
             )}
           </div>
 
-          <div>
+          <div className="min-w-0">
             <label
               htmlFor="last_name"
               className="mb-2 block text-label font-semibold"
@@ -250,7 +250,7 @@ function AccountSettings() {
             )}
           </div>
 
-          <div className="col-span-full">
+          <div className="col-span-full min-w-0">
             <label
               htmlFor="email"
               className="mb-2 block text-label font-semibold"

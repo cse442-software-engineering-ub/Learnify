@@ -98,21 +98,25 @@ current contracts and integration gaps.
 
 ## Shared responsive typography
 
-Typography is defined once in `src/index.css`. Sizes scale continuously with
-the available viewport width from 390px to 1280px and stay at their minimum or
-maximum outside that range. CSS handles resizing without a page refresh.
+Typography is defined once in `src/index.css` using rem-relative sizes. Headings
+scale continuously through the 390px, 768px, and 1280px targets and stay at their
+minimum or maximum outside that range. CSS handles resizing without a refresh.
+The values below use the application's fixed 16px root and 100% browser zoom.
 
 | Tailwind utility | Use | At 390px or less | At 768px | At 1280px or more |
 | --- | --- | --- | --- | --- |
-| `text-page` | Main page title | 26px | 26.85px | 28px |
-| `text-section` | Section headings | 15px | 16.27px | 18px |
-| `text-body` | Primary content, card titles, and entered field text | 13.5px | 13.92px | 14.5px |
-| `text-label` | Labels, buttons, navigation, and action links | 13px | 13.42px | 14px |
-| `text-secondary` | Authors, dates, helper text, and status messages | 11.5px | 11.71px | 12px |
-| `text-nav` | Mobile navigation captions | 10.5px | 10.92px | 11.5px |
+| `text-page` | Main page title | 26px | 28px | 32px |
+| `text-welcome` | Home welcome heading | 24px | 27px | 30px |
+| `text-section` | Section headings | 18px | 19px | 20px |
+| `text-body` | Primary content, card titles, and entered field text | 16px | 16px | 16px |
+| `text-label` | Labels, buttons, navigation, and action links | 15px | 15px | 16px |
+| `text-secondary` | Authors, dates, helper text, and status messages | 14px | 14px | 14px |
+| `text-nav` | Compact bottom navigation captions | 10px | 10px | 10px |
 
-All shared text sizes are 1.5px above the original scale. The landing page
-retains its separate desktop and mobile font sizes.
+Labels and buttons stay at 15px through 768px, then grow smoothly to 16px at
+1280px. Body and secondary text stay constant during viewport resizing. The
+landing page retains its separate desktop and mobile text sizes. Its account
+navigation uses the shared label sizes.
 
 New pages inherit the body size. Semantic HTML headings, form controls, labels,
 buttons, `small`, and `time` also have shared defaults. Use the utilities for
@@ -123,10 +127,10 @@ for text; reserve fixed sizes for decorative icons. Use unitless line heights,
 wrapping layouts, and minimum heights so text can wrap freely. Card titles use
 `text-body font-semibold`; reserve `text-section` for actual section headings.
 
-The root font stays at 16px so Tailwind's rem-based spacing and layout
-breakpoints do not change when text scales.
+The root stays fixed at 16px. Browser zoom enlarges the interface; changing the
+browser's default font size alone does not change these computed text sizes.
 
-Home's welcome title uses the page size minus 2px with tighter line spacing.
+Home's welcome title uses its own `text-welcome` size.
 Its quick-action banner places the copy on the left and compact buttons on the
 right once the banner has enough room; narrower banners stack the two groups.
 
@@ -146,10 +150,20 @@ field, and let cards and form columns respond to their own available width.
 The shared page layout supports up to 1100px of content; automatic card grids
 and container queries keep columns comfortable on smaller screens.
 
-Mobile navigation uses a single-row, 68px bottom bar. Its compact captions use
-`text-nav` (10.5px at the smallest mobile widths) and wrap within each item so
-all eight destinations fit at 320px. Desktop navigation uses the regular label
-size. Home uses 12px mobile card padding and 16px section gaps.
+Mobile navigation shows all eight tabs in one row without horizontal scrolling.
+It uses 0.625rem captions, 1.25rem icons, a 3.5rem minimum tab height, and 4px
+gaps. All tabs have equal widths and heights, with centered icon frames and
+artwork sized to account for each SVG's internal padding. Captions share the
+same starting line and reserve room for two lines. Study Group uses two lines;
+other captions stay on one
+line and use shorter names only when the full name cannot fit that tab. Full
+names remain available to assistive technology and through hover titles, and
+return as soon as enough width is available.
+The content reserves the bar's measured height, including safe-area padding, so
+larger fonts do not obscure the last content. A height limit keeps navigation
+usable on exceptionally short screens. Desktop navigation continues to use
+`text-label` and 20px icons.
+Home uses 12px mobile card padding and 16px section gaps.
 Discussion Boards keeps its purple background on mobile; Upcoming stays unboxed.
 The desktop layout uses the shared card and section spacing above.
 

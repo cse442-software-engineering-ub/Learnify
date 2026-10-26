@@ -22,7 +22,7 @@ function Navbar({
   const authenticated = isAuthenticated ?? auth?.isAuthenticated ?? false
   const logoHref = homeHref ?? (authenticated ? '/home' : '/')
   const logoutPending = isLoggingOut || Boolean(auth?.isLoggingOut)
-  const linkClassName = 'rounded-sm text-inherit no-underline hover:text-[#c4b5fd] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c4b5fd]'
+  const linkClassName = 'min-w-0 rounded-sm text-inherit no-underline wrap-anywhere hover:text-[#c4b5fd] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c4b5fd]'
 
   useEffect(() => {
     mountedRef.current = true
@@ -49,7 +49,7 @@ function Navbar({
   }
 
   return (
-    <header className="flex min-h-[var(--header-height,60px)] w-full flex-wrap items-center justify-between gap-3 bg-black p-3 font-[Arial,Helvetica,sans-serif] min-[701px]:min-h-[var(--header-height,78px)] min-[701px]:px-6">
+    <header className="flex min-h-[var(--header-height,3.75rem)] w-full min-w-0 flex-wrap items-center justify-between gap-3 bg-black p-3 font-[Arial,Helvetica,sans-serif] min-[701px]:min-h-[var(--header-height,4.875rem)] min-[701px]:px-6">
       <Link to={logoHref} aria-label="Learnify home" className={linkClassName}>
         <img
           src={learnifyLogo}
@@ -58,8 +58,8 @@ function Navbar({
         />
       </Link>
 
-      <div className="flex max-w-full flex-col items-end gap-content text-white">
-        <nav aria-label="Account navigation" className="flex flex-wrap items-center justify-end gap-2 text-label font-semibold leading-normal min-[701px]:gap-content">
+      <div className="flex min-w-0 max-w-full flex-col items-end gap-content text-white">
+        <nav aria-label="Account navigation" className="flex max-w-full flex-wrap items-center justify-end gap-2 text-label font-semibold leading-normal min-[701px]:gap-content">
           {!authenticated && isAuthenticated === undefined && auth?.isCheckingAuth ? (
             <span role="status" className="text-secondary">Checking session…</span>
           ) : authenticated ? (
@@ -76,7 +76,7 @@ function Navbar({
             </>
           )}
         </nav>
-        {logoutError && <p role="alert" className="m-0 max-w-[280px] text-right text-secondary leading-relaxed text-[#fca5a5]">{logoutError}</p>}
+        {logoutError && <p role="alert" className="m-0 max-w-[min(100%,17.5rem)] text-right text-secondary leading-relaxed text-[#fca5a5] wrap-anywhere">{logoutError}</p>}
       </div>
     </header>
   )

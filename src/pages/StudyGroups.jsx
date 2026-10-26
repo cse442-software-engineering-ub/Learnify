@@ -98,8 +98,8 @@ function StudyGroups({ isAuthenticated, onLogout }) {
           Create a Study Group
         </h2>
 
-        <div className="grid gap-field @min-[640px]/study-form:grid-cols-2">
-          <div>
+        <div className="grid grid-cols-1 gap-field @min-[640px]/study-form:grid-cols-2">
+          <div className="min-w-0">
             <label
               htmlFor="group_name"
               className="mb-2 block text-label font-semibold"
@@ -124,7 +124,7 @@ function StudyGroups({ isAuthenticated, onLogout }) {
             )}
           </div>
 
-          <div>
+          <div className="min-w-0">
             <label
               htmlFor="group_size"
               className="mb-2 block text-label font-semibold"
@@ -150,7 +150,7 @@ function StudyGroups({ isAuthenticated, onLogout }) {
             )}
           </div>
 
-          <div className="col-span-full">
+          <div className="col-span-full min-w-0">
             <label
               htmlFor="description"
               className="mb-2 block text-label font-semibold"
@@ -213,9 +213,9 @@ function StudyGroups({ isAuthenticated, onLogout }) {
             {createdGroups.map((group) => (
               <article
                 key={group.group_id}
-                className="rounded-[8px] border border-[#ddd] bg-white p-card"
+                className="min-w-0 rounded-[8px] border border-[#ddd] bg-white p-card"
               >
-                <h3 className="mt-0 mb-3 text-body font-semibold">
+                <h3 className="mt-0 mb-3 text-body font-semibold wrap-anywhere">
                   {group.group_name}
                 </h3>
 

@@ -8,7 +8,7 @@ import { clearProgress } from '../taking/take-quiz'
 import { QUIZ_FILTERS, deleteQuiz, getQuizShareUrl, lastScorePercent, loadQuizList } from './quiz-list-api'
 
 const focusClass = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6246c5]'
-const buttonClass = `inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-[7px] px-control-x py-control-y text-label leading-snug font-semibold no-underline transition-colors disabled:cursor-not-allowed ${focusClass}`
+const buttonClass = `inline-flex min-h-[40px] min-w-0 max-w-full cursor-pointer items-center justify-center gap-1.5 rounded-[7px] px-control-x py-control-y text-label leading-snug font-semibold no-underline transition-colors disabled:cursor-not-allowed ${focusClass}`
 const primaryButtonClass = `${buttonClass} border border-transparent bg-[#6246c5] text-white hover:bg-[#5037ad] disabled:opacity-60 disabled:hover:bg-[#6246c5]`
 const neutralButtonClass = `${buttonClass} border border-[#ccc] bg-white text-[#111] hover:bg-[#f5f3fa] disabled:text-[#aaa] disabled:hover:bg-white`
 const dangerButtonClass = `${buttonClass} border border-transparent bg-red-700 text-white hover:bg-red-800 disabled:opacity-60 disabled:hover:bg-red-700`
@@ -152,7 +152,7 @@ function ShareDialog({ quiz, onClose }) {
         readOnly
         value={link}
         onFocus={(event) => event.currentTarget.select()}
-        className={`w-full rounded-md border border-[#bbb] bg-[#fafafa] px-control-x py-control-y text-body text-[#111] ${focusClass}`}
+        className={`w-full min-w-0 rounded-md border border-[#bbb] bg-[#fafafa] px-control-x py-control-y text-body text-[#111] ${focusClass}`}
       />
       {message && <p role="status" className="mt-content mb-0 text-secondary text-[#4b338f]">{message}</p>}
       {error && <p role="alert" className="mt-content mb-0 text-secondary text-red-700">{error}</p>}
@@ -314,7 +314,7 @@ export default function QuizList() {
 
   return (
     <PageLayout>
-      <h1 className="sr-only">Quizzes</h1>
+      <h1 className="m-0 mb-section text-page leading-snug font-bold tracking-normal text-[#111]">Quizzes</h1>
 
       <div className="flex flex-wrap items-center justify-between gap-content">
         <div role="group" aria-label="Filter quizzes" className="flex flex-wrap gap-2">

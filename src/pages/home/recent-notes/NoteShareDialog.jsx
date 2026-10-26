@@ -46,7 +46,7 @@ function NoteShareDialog({ id, note, onClose }) {
       id={id}
       ref={dialogRef}
       aria-labelledby={`${id}-title`}
-      className="m-auto w-[520px] max-w-[calc(100%_-_32px)] rounded-[10px] border border-[#ddd8fa] bg-white p-0 text-[#111] shadow-xl backdrop:bg-black/40"
+      className="m-auto max-h-[calc(100svh_-_32px)] w-[520px] max-w-[calc(100%_-_32px)] overflow-y-auto rounded-[10px] border border-[#ddd8fa] bg-white p-0 text-[#111] shadow-xl backdrop:bg-black/40"
       onCancel={(event) => {
         event.preventDefault()
         onClose()

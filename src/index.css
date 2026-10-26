@@ -1,9 +1,8 @@
 @import "tailwindcss";
 
-/* Keep the root at 16px so rem-based spacing is independent of text scaling.
-   Each semantic size interpolates from 390px to 1280px, then stops growing.
-   Use text-page, text-section, text-body, text-label, or text-secondary on
-   components; ordinary headings and form controls receive these defaults. */
+/* Shared typography uses the application's fixed 16px root. Headings interpolate
+   through the 390px, 768px, and 1280px targets; body and secondary text stay constant.
+   Use semantic text utilities so every page shares the same readable scale. */
 @theme {
   /* Compact shared spacing scales over the same 390–1280px viewport range. */
   --spacing-page-gutter: clamp(16px, calc(10.741573px + 1.3483146vw), 28px);
@@ -15,19 +14,55 @@
   --spacing-control-x: 12px;
   --spacing-control-y: 8px;
 
-  --text-page: clamp(26px, calc(25.123596px + 0.2247191vw), 28px);
+  --text-page: clamp(1.625rem, calc(1.496031746rem + 0.529100529vw), 1.75rem);
   --text-page--line-height: 1.2;
-  --text-section: clamp(15px, calc(13.685393px + 0.33707865vw), 18px);
+  --text-welcome: clamp(1.5rem, calc(1.306547619rem + 0.793650794vw), 1.6875rem);
+  --text-welcome--line-height: 1.2;
+  --text-section: clamp(1.125rem, calc(1.060515873rem + 0.264550265vw), 1.1875rem);
   --text-section--line-height: 1.3;
-  --text-body: clamp(13.5px, calc(13.061798px + 0.11235955vw), 14.5px);
+  --text-body: 1rem;
   --text-body--line-height: 1.5;
-  --text-label: clamp(13px, calc(12.561798px + 0.11235955vw), 14px);
+  --text-label: 0.9375rem;
   --text-label--line-height: 1.4;
-  --text-secondary: clamp(11.5px, calc(11.280899px + 0.056179775vw), 12px);
+  --text-secondary: 0.875rem;
   --text-secondary--line-height: 1.5;
-  /* Compact captions keep all eight mobile destinations in one bottom row. */
-  --text-nav: clamp(10.5px, calc(10.061798px + 0.11235955vw), 11.5px);
+  /* Bottom navigation has a separate compact scale to leave room between tabs. */
+  --text-nav: 0.625rem;
   --text-nav--line-height: 1.2;
+}
+
+/* The two heading intervals have different slopes to meet the tablet targets.
+   Labels stay at their mobile size until 768px. */
+@media (min-width: 768px) {
+  :root {
+    --text-page: clamp(1.75rem, calc(1.375rem + 0.78125vw), 2rem);
+    --text-welcome: clamp(1.6875rem, calc(1.40625rem + 0.5859375vw), 1.875rem);
+    --text-section: clamp(1.1875rem, calc(1.09375rem + 0.1953125vw), 1.25rem);
+    --text-label: clamp(0.9375rem, calc(0.84375rem + 0.1953125vw), 1rem);
+  }
+}
+
+/* Explicit rem endpoints keep the complete desktop scale stable above 1280px. */
+@media (min-width: 1280px) {
+  :root {
+    --text-page: 2rem;
+    --text-welcome: 1.875rem;
+    --text-section: 1.25rem;
+    --text-label: 1rem;
+  }
+}
+
+/* Typed arithmetic keeps the whole fluid scale proportional to rem between
+   targets. The rules above provide the same targets in older browsers. */
+@supports (font-size: calc(1rem * (1px / 1px))) {
+  :root {
+    --type-mobile-progress: clamp(0, calc((100vw - 390px) / 378px), 1);
+    --type-desktop-progress: clamp(0, calc((100vw - 768px) / 512px), 1);
+    --text-page: calc(1.625rem + 0.125rem * var(--type-mobile-progress) + 0.25rem * var(--type-desktop-progress));
+    --text-welcome: calc(1.5rem + 0.1875rem * var(--type-mobile-progress) + 0.1875rem * var(--type-desktop-progress));
+    --text-section: calc(1.125rem + 0.0625rem * var(--type-mobile-progress) + 0.0625rem * var(--type-desktop-progress));
+    --text-label: calc(0.9375rem + 0.0625rem * var(--type-desktop-progress));
+  }
 }
 
 :root {

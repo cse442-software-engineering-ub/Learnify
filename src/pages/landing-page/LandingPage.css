@@ -10,18 +10,6 @@
   color-scheme: light;
 }
 
-.landing-page > header nav[aria-label="Account navigation"] {
-  font-size: 12px;
-}
-
-.landing-page > header [role="status"] {
-  font-size: inherit;
-}
-
-.landing-page > header [role="alert"] {
-  font-size: 11px;
-}
-
 .landing-main {
   width: min(calc(100% - 2 * var(--spacing-page-gutter)), 1100px);
   margin-inline: auto;
@@ -162,10 +150,6 @@
 }
 
 @media (max-width: 700px) {
-  .landing-page > header nav[aria-label="Account navigation"] {
-    font-size: 11px;
-  }
-
   .landing-main {
     width: calc(100% - 2 * var(--spacing-page-gutter));
     max-width: 420px;
