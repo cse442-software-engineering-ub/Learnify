@@ -156,10 +156,7 @@ export function useAuth() {
   return useContext(AuthContext)
 }
 
-export function RequireAuth({ children }) {
-  const auth = useAuth()
-  if (auth?.isAuthenticated) return children
-
+function SessionCheck({ auth, children }) {
   if (auth?.isCheckingAuth) {
     return <main className="flex min-h-screen items-center justify-center p-6"><p role="status" className="text-secondary">Checking session…</p></main>
   }
@@ -173,5 +170,19 @@ export function RequireAuth({ children }) {
     )
   }
 
-  return <Navigate to="/login" replace />
+  return children
+}
+
+export function RequireAuth({ children }) {
+  const auth = useAuth()
+  if (auth?.isAuthenticated) return children
+
+  return <SessionCheck auth={auth}><Navigate to="/login" replace /></SessionCheck>
+}
+
+export function RequireGuest({ children }) {
+  const auth = useAuth()
+  if (auth?.isAuthenticated) return <Navigate to="/home" replace />
+
+  return <SessionCheck auth={auth}>{children}</SessionCheck>
 }
