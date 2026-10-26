@@ -115,8 +115,8 @@ The values below use the application's fixed 16px root and 100% browser zoom.
 
 Labels and buttons stay at 15px through 768px, then grow smoothly to 16px at
 1280px. Body and secondary text stay constant during viewport resizing. The
-landing page uses the same page-title, section-heading, body, and button sizes;
-its feature subtitles use bold body text.
+landing page retains its separate desktop and mobile text sizes. Its account
+navigation uses the shared label sizes.
 
 New pages inherit the body size. Semantic HTML headings, form controls, labels,
 buttons, `small`, and `time` also have shared defaults. Use the utilities for
