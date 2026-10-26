@@ -3,23 +3,11 @@
   background: #fafafa;
   color: #080808;
   font-family: Arial, Helvetica, sans-serif;
-  font-size: 18px;
-  line-height: 1.5;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
   letter-spacing: 0;
   overflow-wrap: anywhere;
   color-scheme: light;
-}
-
-.landing-page > header nav[aria-label="Account navigation"] {
-  font-size: 12px;
-}
-
-.landing-page > header [role="status"] {
-  font-size: inherit;
-}
-
-.landing-page > header [role="alert"] {
-  font-size: 11px;
 }
 
 .landing-main {
@@ -38,17 +26,17 @@
   margin: 0 auto var(--spacing-field);
   color: inherit;
   font-family: inherit;
-  font-size: 48px;
+  font-size: var(--text-page);
   font-weight: 700;
-  line-height: 1.16;
+  line-height: var(--text-page--line-height);
   letter-spacing: 0;
 }
 
 .landing-hero p {
   max-width: 600px;
   margin: 0 auto var(--spacing-content);
-  font-size: 18px;
-  line-height: 1.5;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
 }
 
 .landing-signup {
@@ -61,9 +49,9 @@
   background: #6049b8;
   padding: var(--spacing-control-y) 24px;
   color: #fff;
-  font-size: 16px;
+  font-size: var(--text-label);
   font-weight: 700;
-  line-height: 1.5;
+  line-height: var(--text-label--line-height);
   text-decoration: none;
   transition: background-color 150ms ease;
 }
@@ -95,24 +83,24 @@
   margin: 0 0 var(--spacing-content);
   color: inherit;
   font-family: inherit;
-  font-size: 36px;
+  font-size: var(--text-section);
   font-weight: 700;
-  line-height: 1.25;
+  line-height: var(--text-section--line-height);
   letter-spacing: 0;
 }
 
 .landing-feature-copy h3 {
   margin: 0 0 var(--spacing-content);
-  font-size: 22px;
+  font-size: var(--text-body);
   font-weight: 700;
-  line-height: 1.3;
+  line-height: var(--text-body--line-height);
 }
 
 .landing-feature-copy p {
   max-width: 450px;
   margin: 0;
-  font-size: 18px;
-  line-height: 1.5;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
 }
 
 .landing-feature-copy .landing-signup {
@@ -147,25 +135,9 @@
   .landing-feature {
     gap: 40px;
   }
-
-  .landing-feature-copy h2 {
-    font-size: 28px;
-  }
-
-  .landing-feature-copy h3 {
-    font-size: 18px;
-  }
-
-  .landing-feature-copy p {
-    font-size: 16px;
-  }
 }
 
 @media (max-width: 700px) {
-  .landing-page > header nav[aria-label="Account navigation"] {
-    font-size: 11px;
-  }
-
   .landing-main {
     width: calc(100% - 2 * var(--spacing-page-gutter));
     max-width: 420px;
@@ -179,22 +151,17 @@
   .landing-hero h1 {
     max-width: 340px;
     margin-bottom: 20px;
-    font-size: 32px;
-    line-height: 1.18;
   }
 
   .landing-hero p {
     max-width: 294px;
     margin-bottom: 16px;
-    font-size: 13px;
-    line-height: 1.5;
   }
 
   .landing-signup {
     min-width: 82px;
     min-height: 40px;
     padding: var(--spacing-control-y) var(--spacing-control-x);
-    font-size: 12px;
   }
 
   .landing-features {
@@ -210,23 +177,17 @@
 
   .landing-feature-copy h2 {
     margin-bottom: var(--spacing-content);
-    font-size: 21px;
-    line-height: 1.3;
   }
 
   .landing-feature-copy h3 {
     max-width: 304px;
     margin: 0 auto var(--spacing-content);
-    font-size: 14px;
     font-weight: 600;
-    line-height: 1.5;
   }
 
   .landing-feature-copy p {
     max-width: 330px;
     margin-inline: auto;
-    font-size: 13px;
-    line-height: 1.5;
   }
 
   .landing-feature-copy .landing-signup {

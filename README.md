@@ -115,7 +115,8 @@ The values below use the application's fixed 16px root and 100% browser zoom.
 
 Labels and buttons stay at 15px through 768px, then grow smoothly to 16px at
 1280px. Body and secondary text stay constant during viewport resizing. The
-landing page retains its separate desktop and mobile font sizes.
+landing page uses the same page-title, section-heading, body, and button sizes;
+its feature subtitles use bold body text.
 
 New pages inherit the body size. Semantic HTML headings, form controls, labels,
 buttons, `small`, and `time` also have shared defaults. Use the utilities for
@@ -151,8 +152,10 @@ and container queries keep columns comfortable on smaller screens.
 
 Mobile navigation shows all eight tabs in one row without horizontal scrolling.
 It uses 0.625rem captions, 1.25rem icons, a 3.5rem minimum tab height, and 4px
-gaps. All tabs have equal widths and heights, with space for two caption lines
-to align their icons. Study Group uses two lines; other captions stay on one
+gaps. All tabs have equal widths and heights, with centered icon frames and
+artwork sized to account for each SVG's internal padding. Captions share the
+same starting line and reserve room for two lines. Study Group uses two lines;
+other captions stay on one
 line and use shorter names only when the full name cannot fit that tab. Full
 names remain available to assistive technology and through hover titles, and
 return as soon as enough width is available.

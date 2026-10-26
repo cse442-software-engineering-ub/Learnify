@@ -11,15 +11,16 @@ const folderIcon = `${import.meta.env.BASE_URL}assets/Folder.svg`
 const settingsIcon = `${import.meta.env.BASE_URL}assets/Settings.svg`
 const studyGroupIcon = `${import.meta.env.BASE_URL}assets/Image (Study Group).svg`
 
+// Account for the SVGs' different internal padding inside a shared 20px frame.
 export const sidebarItems = [
-  { id: 'home', label: 'Home', href: '/home', icon: homeIcon, mobileOrder: 0 },
+  { id: 'home', label: 'Home', href: '/home', icon: homeIcon, iconSize: 22, mobileOrder: 0 },
   { id: 'notes', label: 'Notes', href: '/notes', icon: notesIcon, mobileOrder: 1 },
-  { id: 'quizzes', label: 'Quizzes', href: '/quizzes', icon: quizzesIcon, mobileOrder: 2 },
-  { id: 'discussion', label: 'Discussion', href: '/discussion', icon: discussionIcon, mobileOrder: 6 },
+  { id: 'quizzes', label: 'Quizzes', href: '/quizzes', icon: quizzesIcon, iconSize: 22, mobileOrder: 2 },
+  { id: 'discussion', label: 'Discussion', href: '/discussion', icon: discussionIcon, iconSize: 22, mobileOrder: 6 },
   { id: 'schedule', label: 'Schedule', href: '/schedule', icon: calendarIcon, mobileOrder: 3 },
   { id: 'flashcards', label: 'Flashcards', href: '/flashcards', icon: folderIcon, mobileOrder: 4 },
-  { id: 'study-group', label: 'Study Group', href: '/study-group-list', icon: studyGroupIcon, mobileOrder: 5 },
-  { id: 'settings', label: 'Settings', href: '/settings', icon: settingsIcon, mobileOrder: 7 },
+  { id: 'study-group', label: 'Study Group', href: '/study-group-list', icon: studyGroupIcon, iconSize: 24, mobileOrder: 5 },
+  { id: 'settings', label: 'Settings', href: '/settings', icon: settingsIcon, iconSize: 18, mobileOrder: 7 },
 ]
 
 // Wrap each page's Sidebar and content to reserve space for both responsive layouts.
@@ -120,13 +121,13 @@ function Sidebar({ items = sidebarItems, onNavigate }) {
       ref={navigationRef}
       aria-label="Study navigation"
       className="
-        fixed inset-x-0 bottom-0 z-20 box-border flex flex-nowrap items-stretch gap-[4px]
+        fixed inset-x-0 bottom-0 z-20 box-border flex flex-nowrap items-stretch justify-center gap-[4px]
         max-h-[50svh] overflow-y-auto overscroll-contain
         border-t border-[#ddd] bg-white pt-[5px] text-nav text-[#111] font-[Arial,Helvetica,sans-serif]
         pr-[max(2px,env(safe-area-inset-right,0px))]
         pb-[calc(5px+env(safe-area-inset-bottom,0px))]
         pl-[max(2px,env(safe-area-inset-left,0px))]
-        min-[701px]:static min-[701px]:max-h-none min-[701px]:min-h-0 min-[701px]:overflow-visible min-[701px]:flex min-[701px]:flex-col min-[701px]:text-label
+        min-[701px]:static min-[701px]:max-h-none min-[701px]:min-h-0 min-[701px]:overflow-visible min-[701px]:flex min-[701px]:flex-col min-[701px]:justify-start min-[701px]:text-label
         min-[701px]:gap-2 min-[701px]:border-t-0 min-[701px]:border-r
         min-[701px]:p-[10px]
       "
@@ -156,15 +157,15 @@ function Sidebar({ items = sidebarItems, onNavigate }) {
             }
           }}
         >
-          <img
-            className="
-              sidebar-icon block size-5 shrink-0 object-contain mix-blend-multiply min-[701px]:size-[20px]
-            "
-            src={item.icon}
-            alt=""
-            aria-hidden="true"
-          />
-          <span data-nav-label className={`block min-h-[2.4em] min-w-0 w-full shrink-0 text-nav leading-[1.2] tracking-normal ${item.label === 'Study Group' ? 'whitespace-pre-line' : 'whitespace-nowrap'} min-[701px]:min-h-0 min-[701px]:text-label min-[701px]:leading-[1.3] min-[701px]:whitespace-nowrap`}>
+          <span data-nav-icon aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center">
+            <img
+              className="sidebar-icon block max-w-none shrink-0 object-contain mix-blend-multiply"
+              style={{ width: item.iconSize ?? 20, height: item.iconSize ?? 20 }}
+              src={item.icon}
+              alt=""
+            />
+          </span>
+          <span data-nav-label className={`flex min-h-[2.4em] min-w-0 w-full shrink-0 items-start justify-center text-center text-nav leading-[1.2] tracking-normal ${item.label === 'Study Group' ? 'whitespace-pre-line' : 'whitespace-nowrap'} min-[701px]:min-h-0 min-[701px]:text-label min-[701px]:leading-[1.3] min-[701px]:whitespace-nowrap`}>
             {captions.get(item.label) ?? mobileCaption(item.label)}
           </span>
         </Link>
