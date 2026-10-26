@@ -15,6 +15,7 @@ function StudyGroupList() {
   const [listError, setListError] = useState('')
   const [joiningId, setJoiningId] = useState(null)
   const [joinErrors, setJoinErrors] = useState({})
+  const [confirmGroupId, setConfirmGroupId] = useState(null)
 
   useEffect(() => {
     let active = true
@@ -60,15 +61,25 @@ function StudyGroupList() {
     }
   }, [expireSession])
 
+  function openJoinConfirmation(groupId) {
+    if (joiningId !== null) return
+
+    const group = groups.find((item) => Number(item.group_id) === Number(groupId))
+    if (!group || group.is_member || Number(group.member_count) >= Number(group.max_members)) return
+
+    setConfirmGroupId(groupId)
+  }
+
   async function handleJoin(groupId) {
     if (joiningId !== null) return
 
-    const group = groups.find((item) => item.group_id === groupId)
+    const group = groups.find((item) => Number(item.group_id) === Number(groupId))
 
     if (!group || group.is_member || group.member_count >= group.max_members) {
       return
     }
 
+    setConfirmGroupId(null)
     setJoiningId(groupId)
     setJoinErrors((current) => ({ ...current, [groupId]: '' }))
 
@@ -119,7 +130,7 @@ function StudyGroupList() {
         throw new Error('The server did not confirm study group membership.')
       }
 
-      navigate(`/study-groups/${groupId}/discussion`)
+      navigate(`/study-groups/${groupId}`)
     } catch (error) {
       setJoinErrors((current) => ({
         ...current,
@@ -181,7 +192,7 @@ function StudyGroupList() {
               >
                 {joined ? (
                   <Link
-                    to={`/study-groups/${group.group_id}/discussion`}
+                    to={`/study-groups/${group.group_id}`}
                     className="text-[19.5px] font-semibold text-[#6246c5]"
                   >
                     {group.name}
@@ -204,7 +215,7 @@ function StudyGroupList() {
                   <button
                     type="button"
                     disabled={joined || full || joiningId !== null}
-                    onClick={() => handleJoin(group.group_id)}
+                    onClick={() => openJoinConfirmation(group.group_id)}
                     className="rounded-md bg-[#6246c5] px-4 py-2 text-[14.5px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {joined
@@ -225,6 +236,51 @@ function StudyGroupList() {
               </article>
             )
           })}
+        </div>
+      )}
+
+      {confirmGroupId !== null && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          role="presentation"
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="join-group-confirm-title"
+            className="w-full max-w-md rounded-xl border border-[var(--border)] bg-[var(--bg)] p-6 shadow-xl"
+          >
+            <h2 id="join-group-confirm-title" className="text-xl font-bold text-[var(--text-h)]">
+              Join Study Group
+            </h2>
+
+            <p className="mt-4 text-[var(--text)]">
+              Are you sure you'd like to join{' '}
+              <strong>
+                {groups.find((group) => Number(group.group_id) === Number(confirmGroupId))?.name}
+              </strong>
+              ?
+            </p>
+
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setConfirmGroupId(null)}
+                disabled={joiningId !== null}
+                className="rounded-md border border-[var(--border)] px-4 py-2 font-semibold text-[var(--text)] disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => handleJoin(confirmGroupId)}
+                disabled={joiningId !== null}
+                className="rounded-md bg-[#6246c5] px-4 py-2 font-semibold text-white disabled:opacity-50"
+              >
+                {joiningId !== null ? 'Joining...' : 'Join'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </PageLayout>
