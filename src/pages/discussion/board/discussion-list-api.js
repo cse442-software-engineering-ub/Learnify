@@ -236,7 +236,10 @@ export async function loadDiscussionList({ courseId, baseUrl = '/', signal, load
     }
   }));
 
-  const posts = withAuthors.filter(Boolean);
+  const posts = withAuthors.filter(Boolean).sort((a, b) => (
+    Date.parse(b.created_at.replace(' ', 'T')) - Date.parse(a.created_at.replace(' ', 'T'))
+    || b.post_id - a.post_id
+  ));
   return { courseInfo, posts, failedCount: parsed.failedCount + withAuthors.length - posts.length, error: null, postsError: null, postsAvailable: true };
 }
 
