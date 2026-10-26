@@ -5,7 +5,7 @@ import PageLayout from '../../../components/layout/PageLayout'
 import { formatHistoryDate, loadQuizHistory } from './quiz-history-api'
 
 const focusClass = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6246c5]'
-const buttonClass = `inline-flex min-h-[40px] cursor-pointer items-center justify-center rounded-[7px] px-control-x py-control-y text-label leading-snug font-semibold no-underline transition-colors ${focusClass}`
+const buttonClass = `inline-flex min-h-[40px] min-w-0 max-w-full cursor-pointer items-center justify-center rounded-[7px] px-control-x py-control-y text-label leading-snug font-semibold no-underline transition-colors ${focusClass}`
 const primaryButtonClass = `${buttonClass} border border-transparent bg-[#6246c5] text-white hover:bg-[#5037ad]`
 const secondaryButtonClass = `${buttonClass} border border-[#d3cbea] bg-white text-[#6246c5] hover:bg-[#eeeaff]`
 

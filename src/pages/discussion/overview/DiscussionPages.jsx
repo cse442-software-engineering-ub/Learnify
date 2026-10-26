@@ -83,7 +83,7 @@ function JoinCourseDialog({ id, onClose }) {
           onClick={closeDialog}
           disabled={submitting}
           aria-label="Close join course popup"
-          className="absolute top-2 right-2 flex size-[44px] cursor-pointer items-center justify-center rounded-md text-[24px] text-[#444]"
+          className="absolute top-2 right-2 flex size-[44px] cursor-pointer items-center justify-center rounded-md text-[1.5rem] text-[#444]"
         >
           ×
         </button>
@@ -183,7 +183,7 @@ export function DiscussionPagesSection({
             to="/discussion/create"
             className="inline-flex min-h-[40px] max-w-full cursor-pointer items-center justify-center gap-3 rounded-[7px] bg-[#6047b7] px-control-x py-control-y text-label leading-tight font-semibold text-white no-underline hover:bg-[#5037ad] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#684dc9]"
           >
-            <span aria-hidden="true" className="text-[16px] leading-none">+</span>
+            <span aria-hidden="true" className="text-body leading-none">+</span>
             Create Course
           </Link>
         )}
@@ -196,7 +196,7 @@ export function DiscussionPagesSection({
             onClick={() => setIsJoinOpen(true)}
             className="inline-flex min-h-[40px] max-w-full cursor-pointer items-center justify-center gap-3 rounded-[7px] border border-[#684dc9] bg-white px-control-x py-control-y text-label leading-tight font-semibold text-[#6047c3] hover:bg-[#f7f5ff] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#684dc9]"
           >
-            <span aria-hidden="true" className="text-[16px] leading-none">+</span>
+            <span aria-hidden="true" className="text-body leading-none">+</span>
             Join a Course
           </button>
         )}

@@ -15,7 +15,7 @@ function Home({ isAuthenticated, onLogout, quickActionProps = {}, recentNotesPro
       <section aria-labelledby="home-welcome-heading">
         <p className="m-0 mb-1 text-secondary leading-[1.3] font-bold text-[#6246c5]">YOUR STUDY SPACE</p>
 
-        <h1 id="home-welcome-heading" className="m-0 mb-1 text-[length:calc(var(--text-page)_-_2px)] leading-[1.15] font-bold text-inherit wrap-break-word">{welcomeText}</h1>
+        <h1 id="home-welcome-heading" className="m-0 mb-1 text-welcome leading-[1.2] font-bold text-inherit wrap-anywhere">{welcomeText}</h1>
 
         <p className="m-0 hidden text-body leading-[1.35] text-[#777] min-[701px]:block">
           Pick up where you left off and make room for what's next.
