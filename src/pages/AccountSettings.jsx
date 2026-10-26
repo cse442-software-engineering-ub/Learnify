@@ -176,16 +176,9 @@ function AccountSettings() {
       <div className="mb-content flex flex-wrap gap-3">
         <button
           type="button"
-          className="rounded-[6px] bg-[#eeeaff] min-h-[40px] px-control-x py-control-y text-label font-semibold text-[#6246c5]"
+          className="cursor-pointer rounded-[6px] bg-[#eeeaff] min-h-[40px] px-control-x py-control-y text-label font-semibold text-[#6246c5]"
         >
           Personal Information
-        </button>
-
-        <button
-          type="button"
-          className="rounded-[6px] border border-[#ddd] bg-white min-h-[40px] px-control-x py-control-y text-label text-[#666]"
-        >
-          Security
         </button>
       </div>
 
@@ -312,7 +305,7 @@ function AccountSettings() {
             type="button"
             onClick={handleCancel}
             disabled={submitting}
-            className="rounded-[6px] border border-[#ccc] bg-white min-h-[40px] px-control-x py-control-y text-label font-semibold text-[#555] disabled:opacity-60"
+            className="cursor-pointer rounded-[6px] border border-[#ccc] bg-white min-h-[40px] px-control-x py-control-y text-label font-semibold text-[#555] disabled:cursor-wait disabled:opacity-60"
           >
             Cancel
           </button>
@@ -320,7 +313,7 @@ function AccountSettings() {
           <button
             type="submit"
             disabled={submitting}
-            className="rounded-[6px] border-0 bg-[#6246c5] min-h-[40px] px-control-x py-control-y text-label font-semibold text-white disabled:opacity-60"
+            className="cursor-pointer rounded-[6px] border-0 bg-[#6246c5] min-h-[40px] px-control-x py-control-y text-label font-semibold text-white disabled:cursor-wait disabled:opacity-60"
           >
             {submitting ? 'Saving…' : 'Save Changes'}
           </button>
@@ -344,7 +337,7 @@ function AccountSettings() {
             onClick={() => {
               window.location.hash = '/forgot-password'
             }}
-            className="rounded-[6px] bg-[#eeeaff] min-h-[40px] px-control-x py-control-y text-label font-semibold text-[#6246c5]"
+            className="cursor-pointer rounded-[6px] bg-[#eeeaff] min-h-[40px] px-control-x py-control-y text-label font-semibold text-[#6246c5]"
           >
             Reset Password
           </button>
