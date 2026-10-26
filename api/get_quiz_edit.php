@@ -117,7 +117,7 @@ try {
 
     $questions = [];
 
-    foreach ($qStmt as $q) {
+    foreach ($questionsData as $q) {
         // Fetch answers for each question ordered correctly
         $aStmt = $pdo->prepare("
             SELECT answer_id, body, is_correct, answer_order 
