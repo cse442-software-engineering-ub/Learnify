@@ -30,8 +30,9 @@ links use paths such as `/home`.
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Landing page. |
-| `/signup`, `/login` | Account signup and login. |
+| `/` | Landing page for signed-out visitors; signed-in users redirect to Home. |
+| `/signup` | Account signup. |
+| `/login` | Login for signed-out visitors; signed-in users redirect to Home. |
 | `/forgot-password`, `/reset-password?reset-token=...` | Password recovery. |
 | `/home` | Dashboard with profile information, recent notes, and discussion boards. |
 | `/study-group-list` | Browse and join study groups. |

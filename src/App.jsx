@@ -9,7 +9,7 @@ import ForgotPassword from './pages/password-recovery/ForgotPassword'
 import ResetPassword from './pages/password-recovery/ResetPassword'
 import TestPage from './test/TestPage'
 import TestPage2 from './test/TestPage2'
-import { AuthProvider, RequireAuth } from './AuthContext'
+import { AuthProvider, RequireAuth, RequireGuest } from './AuthContext'
 import DiscussionList from './pages/discussion/board/DiscussionList'
 import DiscussionPages from './pages/discussion/overview/DiscussionPages'
 import PageLayout from './components/layout/PageLayout'
@@ -32,10 +32,10 @@ function App() {
     <HashRouter>
       <AuthProvider>
         <Routes>
-          <Route path="/" element={<LandingPage />} />
+          <Route path="/" element={<RequireGuest><LandingPage /></RequireGuest>} />
           <Route path="/home" element={<RequireAuth><Home /></RequireAuth>} />
           <Route path="/signup" element={<Signup />} />
-          <Route path="/login" element={<Login />} />
+          <Route path="/login" element={<RequireGuest><Login /></RequireGuest>} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/study-groups" element={<RequireAuth><StudyGroups /></RequireAuth>} />
