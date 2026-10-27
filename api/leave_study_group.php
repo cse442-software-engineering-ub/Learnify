@@ -43,6 +43,15 @@ if (!empty($rawInput)) {
     if (is_array($jsonInput)) {$input = array_merge($input,$jsonInput);
     }
 }
+
+// Test 11: Check if Group ID is null
+if ($input['group_id'] == null) {
+    http_response_code(400);
+    echo json_encode(['error' => 'Group ID cannot be null']);
+    exit();
+
+}
+
 $rawGroupID   =$input['group_id'] ?? null;
 
 // $xsrfToken = $_SERVER['HTTP_X_XSRF_TOKEN'] ?? $input['csrf_token'] ?? null;
@@ -65,13 +74,6 @@ $rawGroupID   =$input['group_id'] ?? null;
 if ($input === []) {
     http_response_code(400);
     echo json_encode(['error' => 'Group ID not provided']);
-    exit();
-}
-
-// Test 11: Check if Group ID is null
-if ($input == null) {
-    http_response_code(400);
-    echo json_encode(['error' => 'Group ID cannot be null']);
     exit();
 }
 
@@ -183,8 +185,26 @@ else { // Everything looks good. Delete from database
     $found = $get_study_group_members_stmt->execute(['group_id' => $rawGroupID]);
     $member_count = $get_study_group_members_stmt->fetch()['COUNT(*)'];
 
-    if ((int) $member_count == 0) { // Delete from study group
-        $delete_study_group_stmt = $pdo->prepare("SELECT COUNT(*) FROM study_group WHERE group_id = :group_id");
+    if ($member_count == 0) { // Delete from study group
+        $get_study_group_posts_stmt = $pdo->prepare("SELECT post_id FROM study_group_post WHERE group_id = :group_id");
+        $found = $get_study_group_posts_stmt->execute(["group_id" => $rawGroupID]);
+        $posts = $get_study_group_posts_stmt->fetchAll();
+        $post_ids = [];
+        foreach ($posts as $post) {
+            echo 'a';
+            array_push($post_ids, $post['post_id']);
+        }
+
+        foreach($post_ids as $post_id) {
+            $delete_study_group_replies_stmt = $pdo->prepare("DELETE FROM study_group_reply WHERE post_id = :post_id");
+            $deleted = $delete_study_group_replies_stmt->execute([':post_id' => $post_id]);
+        }
+        
+        $delete_study_group_posts_stmt = $pdo->prepare("DELETE FROM study_group_post WHERE group_id = :group_id");
+        $deleted = $delete_study_group_posts_stmt->execute([':group_id' => $rawGroupID]);
+        echo "z";
+        
+        $delete_study_group_stmt = $pdo->prepare("DELETE FROM study_group WHERE group_id = :group_id");
         $deleted = $delete_study_group_stmt->execute(['group_id' => $rawGroupID]);
     }
 
