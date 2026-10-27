@@ -1,0 +1,16 @@
+{
+  "replies": {
+    "301": {
+      "post_id": 14901,
+      "user_id": 1501,
+      "created_at": "2026-10-25 15:30:45",
+      "body": "This is my oldest reply"
+    },
+    "302": {
+      "post_id": 14901,
+      "user_id": 1501,
+      "created_at": "2026-10-26 15:31:45",
+      "body": "This is my newest reply"
+    }
+  }
+}

@@ -5,6 +5,7 @@ import Home from './pages/home/Home'
 import LandingPage from './pages/landing-page/LandingPage'
 import StudyGroups from './pages/StudyGroups'
 import StudyGroupList from './pages/StudyGroupList'
+import StudyGroupPost from './pages/study-group-posts/StudyGroupPost'
 import ForgotPassword from './pages/password-recovery/ForgotPassword'
 import ResetPassword from './pages/password-recovery/ResetPassword'
 import TestPage from './test/TestPage'
@@ -41,6 +42,7 @@ function App() {
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/study-groups" element={<RequireAuth><StudyGroups /></RequireAuth>} />
           <Route path="/study-group-list" element={<RequireAuth><StudyGroupList /></RequireAuth>} />
+          <Route path="/study_group_posts/:groupId/:postId" element={<RequireAuth><StudyGroupPost /></RequireAuth>} />
           <Route path="/settings" element={<RequireAuth><AccountSettings /></RequireAuth>} />
           <Route path="/study-groups/create" element={<RequireAuth><StudyGroups /></RequireAuth>} />
           <Route path="/discussion" element={<RequireAuth><PageLayout><DiscussionPages fullPage /></PageLayout></RequireAuth>} />
