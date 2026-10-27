@@ -158,18 +158,18 @@ $group = $get_group_stmt->fetch();
 
 if ($group == null) {
     http_response_code(400);
-    echo json_encode(["error" => "Group does not exist"]);
+    echo json_encode(["error" => "Study group not found"]);
     exit();
 }
 
-// Test 3 - See if the user is enrolled in this group
+// Test 3 - See if the user is member of this group
 $get_study_group_membership_stmt = $pdo->prepare("SELECT * FROM study_group_membership WHERE user_id = :user_id AND group_id = :group_id");
 $found = $get_study_group_membership_stmt->execute([":user_id" => $userID, ":group_id" => $rawGroupID]);
 $study_group_membership = $get_study_group_membership_stmt->fetch();
 
 if ($study_group_membership == null) {
     http_response_code(400);
-    echo json_encode(['error' => 'User not enrolled in group']);
+    echo json_encode(['error' => 'User is not a member of this study group']);
     exit();
 }
 
