@@ -2,7 +2,8 @@
 
 These tests check the Edit Quiz page against the deployed backend
 (`get_quiz_edit.php`, `update_quiz.php` and `get_quizzes.php`). Test 5 also uses
-Chrome or Edge DevTools to make the save request fail. No backend changes are needed.
+Chrome or Edge DevTools to take the page offline so the save request fails. No
+backend changes are needed.
 
 Site: https://aptitude.cse.buffalo.edu/CSE442/2026-Fall/cse-442t/#/login
 
@@ -61,15 +62,14 @@ read the number at the end of the address (`#/edit-quiz/<id>`).
 1. Open the editor and note the number of questions (N).
 2. Click **Add Question**. Enter `Retry question?` with options `Yes`, `No`, `Maybe`,
    `Never` and select `Yes`.
-3. Press F12, open the **Network** panel, press Ctrl+Shift+P, type `Show Network
-   request blocking`, press Enter, click **+** in the panel that opens, enter
-   `update_quiz.php` and click **Add**.
+3. Press F12 and open the **Network** panel. In its toolbar, change the throttling
+   dropdown (it shows **No throttling**) to **Offline**.
 4. Click **Save Changes**. Verify the red message
    **Unable to reach the quiz service. Check your connection and try again.** appears
    and no green confirmation appears.
 5. Verify `Retry question?`, its four options and the `Yes` **CORRECT** badge are still
    shown with the **Unsaved** label.
-6. In **Network request blocking**, untick `update_quiz.php`.
+6. Change the throttling dropdown back to **No throttling**.
 7. Click **Save Changes** again without changing anything. Verify
    **Quiz saved. 1 new question was added.** appears.
 8. Reload the page. Verify the quiz has N+1 questions and `Retry question?` appears once.
