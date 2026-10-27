@@ -187,7 +187,6 @@ else { // Everything looks good. Delete from database
         $posts = $get_study_group_posts_stmt->fetchAll();
         $post_ids = [];
         foreach ($posts as $post) {
-            echo 'a';
             array_push($post_ids, $post['post_id']);
         }
 
@@ -198,7 +197,6 @@ else { // Everything looks good. Delete from database
         
         $delete_study_group_posts_stmt = $pdo->prepare("DELETE FROM study_group_post WHERE group_id = :group_id");
         $deleted = $delete_study_group_posts_stmt->execute([':group_id' => $rawGroupID]);
-        echo "z";
         
         $delete_study_group_stmt = $pdo->prepare("DELETE FROM study_group WHERE group_id = :group_id");
         $deleted = $delete_study_group_stmt->execute(['group_id' => $rawGroupID]);
