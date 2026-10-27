@@ -44,6 +44,13 @@ if (!empty($rawInput)) {
     }
 }
 
+// Test 10: Check if JSON is empty
+if ($input === []) {
+    http_response_code(400);
+    echo json_encode(['error' => 'Group ID not provided']);
+    exit();
+}
+
 // Test 11: Check if Group ID is null
 if ($input['group_id'] == null) {
     http_response_code(400);
@@ -65,17 +72,6 @@ $rawGroupID   =$input['group_id'] ?? null;
 //    echo json_encode(["message" => htmlspecialchars("Invalid or missing XSRF token.", ENT_QUOTES, 'UTF-8')]);
 //    exit();
 //}
-
-// -----------------------------------------------------------------------------
-// 5. JSON PARAMETER CHECKS
-// -----------------------------------------------------------------------------
-
-// Test 10: Check if JSON is empty
-if ($input === []) {
-    http_response_code(400);
-    echo json_encode(['error' => 'Group ID not provided']);
-    exit();
-}
 
 // -----------------------------------------------------------------------------
 // 5. LENGTH CHECKS
