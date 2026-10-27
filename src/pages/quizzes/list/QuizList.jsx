@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import PageLayout from '../../../components/layout/PageLayout'
 import { copyNoteLink } from '../../home/recent-notes/note-actions'
@@ -37,7 +37,8 @@ function isBackdropClick(event) {
   return event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom
 }
 
-function OptionsMenu({ quiz, onShare, onDelete }) {
+// get_quizzes.php only returns quizzes the user authored, so every card can be edited.
+function OptionsMenu({ quiz, onEdit, onShare, onDelete }) {
   const id = useId()
   const [open, setOpen] = useState(false)
   const rootRef = useRef(null)
@@ -97,7 +98,8 @@ function OptionsMenu({ quiz, onShare, onDelete }) {
           onKeyDown={handleKeyDown}
           className="absolute top-full right-0 z-10 mt-1 w-[150px] overflow-hidden rounded-[8px] border border-[#ddd] bg-white py-1 shadow-[0_6px_16px_rgba(0,0,0,0.16)]"
         >
-          <button type="button" role="menuitem" tabIndex={-1} onClick={() => choose(onShare)} className="block w-full cursor-pointer border-0 bg-white px-3 py-2.5 text-left text-label text-[#111] hover:bg-[#f5f3fa] focus-visible:bg-[#f5f3fa] focus-visible:outline-none">Share</button>
+          <button type="button" role="menuitem" tabIndex={-1} onClick={() => choose(onEdit)} className="block w-full cursor-pointer border-0 bg-white px-3 py-2.5 text-left text-label text-[#111] hover:bg-[#f5f3fa] focus-visible:bg-[#f5f3fa] focus-visible:outline-none">Edit</button>
+          <button type="button" role="menuitem" tabIndex={-1} onClick={() => choose(onShare)}className="block w-full cursor-pointer border-0 bg-white px-3 py-2.5 text-left text-label text-[#111] hover:bg-[#f5f3fa] focus-visible:bg-[#f5f3fa] focus-visible:outline-none">Share</button>
           <div aria-hidden="true" className="mx-0 h-px bg-[#eee]" />
           <button type="button" role="menuitem" tabIndex={-1} onClick={() => choose(onDelete)} className="block w-full cursor-pointer border-0 bg-white px-3 py-2.5 text-left text-label text-red-600 hover:bg-red-50 focus-visible:bg-red-50 focus-visible:outline-none">Delete</button>
         </div>
@@ -218,7 +220,7 @@ function DeleteDialog({ quiz, onCancel, onDeleted }) {
   )
 }
 
-function QuizCard({ quiz, onShare, onDelete }) {
+function QuizCard({ quiz, onEdit, onShare, onDelete }) {
   const titleId = `quiz-${quiz.id}-title`
   const percent = lastScorePercent(quiz)
   const created = formatHistoryDate(quiz.createdAt)
@@ -230,7 +232,7 @@ function QuizCard({ quiz, onShare, onDelete }) {
         {quiz.isDraft
           ? <span className="rounded-[4px] bg-[#fef3c7] px-1.5 py-0.5 text-secondary leading-snug font-semibold text-[#92400e]">Draft</span>
           : <span className="rounded-[4px] bg-[#dcfce7] px-1.5 py-0.5 text-secondary leading-snug font-semibold text-[#15803d]">Active</span>}
-        <OptionsMenu quiz={quiz} onShare={onShare} onDelete={onDelete} />
+        <OptionsMenu quiz={quiz} onEdit={onEdit} onShare={onShare} onDelete={onDelete} />
       </div>
 
       <h2 id={titleId} className="m-0 mt-content text-body leading-snug font-bold tracking-normal wrap-anywhere text-[#111]">{quiz.title}</h2>
@@ -274,6 +276,7 @@ function QuizCard({ quiz, onShare, onDelete }) {
 export default function QuizList() {
   const auth = useAuth()
   const expireSession = auth?.expireSession
+  const navigate = useNavigate()
   const [state, setState] = useState({ quizzes: [], rejected: 0, error: '', isLoading: true })
   const [reloadVersion, setReloadVersion] = useState(0)
   const [filter, setFilter] = useState('all')
@@ -355,7 +358,7 @@ export default function QuizList() {
               <ul aria-label={`${activeFilter.label} quizzes`} className="m-0 grid list-none gap-content p-0">
                 {visible.map((quiz) => (
                   <li key={quiz.id}>
-                    <QuizCard quiz={quiz} onShare={setSharing} onDelete={(item) => { setNotice(''); setDeleting(item) }} />
+                    <QuizCard quiz={quiz} onEdit={(item) => navigate(`/edit-quiz/${item.id}`)} onShare={setSharing} onDelete={(item) => { setNotice(''); setDeleting(item) }} />
                   </li>
                 ))}
               </ul>
