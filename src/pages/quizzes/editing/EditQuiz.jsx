@@ -186,7 +186,7 @@ export default function EditQuiz({ onLoad = loadQuizForEdit, onSave = updateQuiz
       .catch((error) => {
         if (controller.signal.aborted || error?.name === 'AbortError') return
         if (error?.status === 401) expireSession?.()
-        setLoad({ status: 'error', error: error?.message || 'Unable to load the quiz.' })
+        setLoad({ status: 'error', error: error?.message || 'Unable to load the quiz.', forbidden: error?.status === 403 })
       })
     return () => controller.abort()
   }, [quizId, onLoad, applyQuiz, expireSession, reloadVersion])
@@ -236,20 +236,29 @@ export default function EditQuiz({ onLoad = loadQuizForEdit, onSave = updateQuiz
     const isValid = questions.length > 0 && !hasErrors(validateQuizDetails(details)) && !validateEditQuestions(questions).some(hasErrors)
     if (!isValid) return
 
+    const addedCount = questions.filter((question) => !isSavedQuestion(question)).length
+    let saved = false
     pendingRef.current = true
     setSaving(true)
     try {
       await onSave(quizId, buildUpdatePayload(details, questions))
+      saved = true
       // Reload so new questions get their database IDs; saving them again would insert duplicates.
-      const saved = await onLoad(quizId)
+      const quiz = await onLoad(quizId)
       if (!mountedRef.current) return
-      applyQuiz(saved)
-      setNotice('Your changes were saved.')
+      applyQuiz(quiz)
+      setNotice(addedCount ? `Quiz saved. ${addedCount} new ${addedCount === 1 ? 'question was' : 'questions were'} added.` : 'Your changes were saved.')
     } catch (error) {
       if (!mountedRef.current) return
       if (error?.status === 401) expireSession?.()
-      setSaveError(error?.message || 'Could not save the quiz. Please try again.')
-      setSaveStatus(error?.status || 0)
+      if (saved) {
+        // The form still holds the new questions without IDs, so it must not be saved again.
+        setLoad({ status: 'error', error: 'Your changes were saved, but the quiz could not be reloaded.', forbidden: false })
+      } else {
+        // The form keeps everything entered, so the student can retry without retyping.
+        setSaveError(error?.message || 'Could not save the quiz. Please try again.')
+        setSaveStatus(error?.status || 0)
+      }
     } finally {
       pendingRef.current = false
       if (mountedRef.current) setSaving(false)
@@ -274,7 +283,7 @@ export default function EditQuiz({ onLoad = loadQuizForEdit, onSave = updateQuiz
       {load.status === 'error' && (
         <div role="alert" className="rounded-[8px] border border-red-200 bg-red-50 p-card text-secondary leading-relaxed text-red-800">
           <p className="m-0 font-semibold">{load.error}</p>
-          {quizId !== null && (
+          {quizId !== null && !load.forbidden && (
             <button type="button" onClick={() => setReloadVersion((version) => version + 1)} className={`mt-3 min-h-[40px] cursor-pointer rounded-[7px] px-control-x py-control-y text-label font-semibold ${primaryButtonClass}`}>Try again</button>
           )}
         </div>

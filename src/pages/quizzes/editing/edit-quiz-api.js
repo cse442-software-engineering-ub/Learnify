@@ -1,3 +1,4 @@
+import { loadQuizList } from '../list/quiz-list-api';
 import { requestQuizJson, toPositiveId } from '../taking/take-quiz-api';
 
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -37,14 +38,25 @@ export function parseEditableQuiz(data) {
   };
 }
 
+// get_quiz_edit.php returns any quiz, so ownership is checked against get_quizzes.php,
+// which lists only the signed-in user's quizzes. update_quiz.php still rejects non-authors.
 export async function loadQuizForEdit(quizId, { baseUrl, signal } = {}) {
-  const data = await requestQuizJson('get_quiz_edit.php', {
-    baseUrl,
-    params: { quiz_id: quizId },
-    signal,
-    fallback: 'Unable to load the quiz',
-  });
-  return parseEditableQuiz(data);
+  const [data, { quizzes }] = await Promise.all([
+    requestQuizJson('get_quiz_edit.php', {
+      baseUrl,
+      params: { quiz_id: quizId },
+      signal,
+      fallback: 'Unable to load the quiz',
+    }),
+    loadQuizList({ baseUrl, signal }),
+  ]);
+  const quiz = parseEditableQuiz(data);
+  if (!quizzes.some((owned) => owned.id === quiz.id)) {
+    const error = new Error('You can only edit quizzes you created.');
+    error.status = 403;
+    throw error;
+  }
+  return quiz;
 }
 
 // Sends PATCH api/update_quiz.php?quiz_id=...; only the quiz author may update (HTTP 403 otherwise).
