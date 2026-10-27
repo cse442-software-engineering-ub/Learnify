@@ -2,6 +2,9 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import PageLayout from '../../../components/layout/PageLayout'
+import DeleteQuizDialog from '../list/DeleteQuizDialog'
+import { deletedNotice, subscribeToQuizDeletions } from '../list/quiz-deletion'
+import { loadQuizList } from '../list/quiz-list-api'
 import { loadQuiz, submitQuiz, toPositiveId } from './take-quiz-api'
 import {
   buildSubmission,
@@ -18,6 +21,7 @@ const focusClass = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus
 const buttonClass = `inline-flex min-h-[40px] min-w-0 max-w-full cursor-pointer items-center justify-center gap-1.5 rounded-[7px] px-control-x py-control-y text-label leading-snug font-semibold no-underline transition-colors disabled:cursor-not-allowed ${focusClass}`
 const primaryButtonClass = `${buttonClass} border border-transparent bg-[#6246c5] text-white hover:bg-[#5037ad] disabled:opacity-60 disabled:hover:bg-[#6246c5]`
 const neutralButtonClass = `${buttonClass} border border-[#ccc] bg-white text-[#111] hover:bg-[#f5f3fa] disabled:border-[#e5e5e5] disabled:text-[#aaa] disabled:hover:bg-white`
+const deleteButtonClass = `${buttonClass} border border-red-300 bg-white text-red-700 hover:bg-red-50 disabled:opacity-60 disabled:hover:bg-white`
 const cardClass = '@container/quiz-card min-w-0 rounded-[8px] border border-[#999] bg-white p-card shadow-[0_3px_6px_rgba(0,0,0,0.22)]'
 const eyebrowClass = 'm-0 text-secondary leading-snug font-bold tracking-wide text-[#6246c5] uppercase'
 const titleClass = 'm-0 mt-3 text-page leading-tight font-bold tracking-normal text-[#111] wrap-anywhere outline-none'
@@ -163,12 +167,17 @@ function QuizSession({ quizId }) {
   const [submitError, setSubmitError] = useState('')
   const [result, setResult] = useState(null)
   const [confirmingExit, setConfirmingExit] = useState(false)
+  const [isOwner, setIsOwner] = useState(false)
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
   const questionHeadingRef = useRef(null)
   const warningRef = useRef(null)
   const focusQuestionRef = useRef(false)
   const pendingRef = useRef(false)
   const mountedRef = useRef(true)
   const quiz = load.quiz
+  const titleRef = useRef('')
+
+  useEffect(() => { titleRef.current = quiz?.title ?? '' }, [quiz])
 
   useEffect(() => {
     mountedRef.current = true
@@ -191,8 +200,34 @@ function QuizSession({ quizId }) {
         if (error?.status === 401) expireSession?.()
         setLoad({ quiz: null, error: error?.message || 'Unable to load the quiz.', status: error?.status ?? 0, isLoading: false })
       })
+    // Only the author sees Delete; get_quizzes.php lists just the signed-in user's quizzes.
+    setIsOwner(false)
+    loadQuizList({ signal: controller.signal })
+      .then(({ quizzes }) => setIsOwner(quizzes.some((owned) => owned.id === quizId)))
+      .catch(() => {})
     return () => controller.abort()
   }, [quizId, reloadVersion, expireSession])
+
+  // Leave for the quiz list if this quiz is deleted in another tab. Background tabs can miss the
+  // message, so the quiz is also checked when the tab becomes visible again.
+  useEffect(() => {
+    if (quizId === null) return undefined
+    function leave() {
+      clearProgress(quizId)
+      navigate('/quizzes', { replace: true, state: { notice: deletedNotice(titleRef.current || 'This quiz', { elsewhere: true }) } })
+    }
+    const unsubscribe = subscribeToQuizDeletions((deletedId) => { if (deletedId === quizId) leave() })
+    function handleVisibility() {
+      if (document.visibilityState !== 'visible' || !titleRef.current) return
+      // get_quiz.php answers a missing quiz with HTTP 400 "Quiz not found"; the ID itself already loaded fine.
+      loadQuiz(quizId).catch((error) => { if ((error?.status === 400 || error?.status === 404) && mountedRef.current) leave() })
+    }
+    document.addEventListener('visibilitychange', handleVisibility)
+    return () => {
+      unsubscribe()
+      document.removeEventListener('visibilitychange', handleVisibility)
+    }
+  }, [quizId, navigate])
 
   useEffect(() => {
     if (quiz && !result) saveProgress(quiz.id, { answers, current })
@@ -255,6 +290,10 @@ function QuizSession({ quizId }) {
     else exitQuiz()
   }
 
+  function handleDeleted(deleted, result) {
+    navigate('/quizzes', { replace: true, state: { notice: deletedNotice(deleted.title, result) } })
+  }
+
   function retake() {
     setAnswers({})
     setCurrent(0)
@@ -297,7 +336,10 @@ function QuizSession({ quizId }) {
     <PageLayout>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <p className={`${eyebrowClass} pt-1`}>Quiz in progress</p>
-        <button type="button" onClick={requestExit} disabled={submitting} className={neutralButtonClass}>Exit quiz</button>
+        <div className="flex flex-wrap gap-3">
+          {isOwner && <button type="button" onClick={() => setConfirmingDelete(true)} disabled={submitting} className={deleteButtonClass}>Delete quiz</button>}
+          <button type="button" onClick={requestExit} disabled={submitting} className={neutralButtonClass}>Exit quiz</button>
+        </div>
       </div>
       <h1 className={titleClass}>{quiz.title}</h1>
 
@@ -377,6 +419,7 @@ function QuizSession({ quizId }) {
       )}
 
       {confirmingExit && <ExitDialog onStay={() => setConfirmingExit(false)} onExit={exitQuiz} />}
+      {confirmingDelete && <DeleteQuizDialog quiz={quiz} onCancel={() => setConfirmingDelete(false)} onDeleted={handleDeleted} />}
     </PageLayout>
   )
 }

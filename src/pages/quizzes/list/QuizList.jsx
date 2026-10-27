@@ -1,17 +1,17 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import PageLayout from '../../../components/layout/PageLayout'
 import { copyNoteLink } from '../../home/recent-notes/note-actions'
 import { formatHistoryDate } from '../history/quiz-history-api'
-import { clearProgress } from '../taking/take-quiz'
-import { QUIZ_FILTERS, deleteQuiz, getQuizShareUrl, lastScorePercent, loadQuizList } from './quiz-list-api'
+import DeleteQuizDialog from './DeleteQuizDialog'
+import { deletedNotice, subscribeToQuizDeletions } from './quiz-deletion'
+import { QUIZ_FILTERS, getQuizShareUrl, lastScorePercent, loadQuizList } from './quiz-list-api'
 
 const focusClass = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6246c5]'
 const buttonClass = `inline-flex min-h-[40px] min-w-0 max-w-full cursor-pointer items-center justify-center gap-1.5 rounded-[7px] px-control-x py-control-y text-label leading-snug font-semibold no-underline transition-colors disabled:cursor-not-allowed ${focusClass}`
 const primaryButtonClass = `${buttonClass} border border-transparent bg-[#6246c5] text-white hover:bg-[#5037ad] disabled:opacity-60 disabled:hover:bg-[#6246c5]`
 const neutralButtonClass = `${buttonClass} border border-[#ccc] bg-white text-[#111] hover:bg-[#f5f3fa] disabled:text-[#aaa] disabled:hover:bg-white`
-const dangerButtonClass = `${buttonClass} border border-transparent bg-red-700 text-white hover:bg-red-800 disabled:opacity-60 disabled:hover:bg-red-700`
 const filterButtonClass = `min-h-[36px] cursor-pointer rounded-full border px-control-x py-1.5 text-label leading-snug font-medium transition-colors ${focusClass} border-[#333] bg-white text-[#111] not-aria-pressed:hover:bg-[#f0f2fb] aria-pressed:border-[#6b7fc4] aria-pressed:bg-[#b4c1ee] aria-pressed:text-[#1e2a5a]`
 const cardClass = 'min-w-0 rounded-[8px] border border-[#999] bg-white p-card shadow-[0_3px_6px_rgba(0,0,0,0.22)]'
 const dialogClass = 'm-auto w-[420px] max-w-[calc(100%_-_32px)] rounded-xl border border-[#aaa] bg-white p-card text-[#111] shadow-xl backdrop:bg-black/40'
@@ -166,60 +166,6 @@ function ShareDialog({ quiz, onClose }) {
   )
 }
 
-function DeleteDialog({ quiz, onCancel, onDeleted }) {
-  const id = useId()
-  const auth = useAuth()
-  const dialogRef = useRef(null)
-  const mountedRef = useRef(false)
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState('')
-
-  useLayoutEffect(() => {
-    const dialog = dialogRef.current
-    mountedRef.current = true
-    dialog.showModal()
-    dialog.querySelector('[data-cancel]').focus()
-    return () => {
-      mountedRef.current = false
-      if (dialog.open) dialog.close()
-    }
-  }, [])
-
-  function cancel() {
-    if (!pending) onCancel()
-  }
-
-  async function confirm() {
-    if (pending) return
-    setPending(true)
-    setError('')
-    try {
-      await deleteQuiz(quiz.id)
-      clearProgress(quiz.id)
-      if (mountedRef.current) onDeleted(quiz)
-    } catch (deleteError) {
-      if (!mountedRef.current) return
-      if (deleteError?.status === 401) auth?.expireSession?.()
-      setError(deleteError?.message || 'Could not delete the quiz. Please try again.')
-      setPending(false)
-    }
-  }
-
-  return (
-    <dialog ref={dialogRef} aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`} aria-busy={pending} className={dialogClass}
-      onCancel={(event) => { event.preventDefault(); cancel() }}
-      onClick={(event) => { if (isBackdropClick(event)) cancel() }}>
-      <h2 id={`${id}-title`} className="m-0 text-section leading-snug font-bold tracking-normal wrap-anywhere text-inherit">Delete {quiz.title}?</h2>
-      <p id={`${id}-description`} className="mt-content text-body leading-relaxed text-[#555]">The quiz and all of its questions will be permanently deleted. This can't be undone.</p>
-      {error && <p role="alert" className="mt-content mb-0 rounded-[8px] border border-red-200 bg-red-50 p-content text-secondary leading-relaxed text-red-800">{error}</p>}
-      <div className="mt-field flex flex-wrap justify-end gap-3">
-        <button type="button" data-cancel onClick={cancel} disabled={pending} className={neutralButtonClass}>Cancel</button>
-        <button type="button" onClick={confirm} disabled={pending} className={dangerButtonClass}>{pending ? 'Deleting…' : 'Delete quiz'}</button>
-      </div>
-    </dialog>
-  )
-}
-
 function QuizCard({ quiz, onEdit, onShare, onDelete }) {
   const titleId = `quiz-${quiz.id}-title`
   const percent = lastScorePercent(quiz)
@@ -235,7 +181,9 @@ function QuizCard({ quiz, onEdit, onShare, onDelete }) {
         <OptionsMenu quiz={quiz} onEdit={onEdit} onShare={onShare} onDelete={onDelete} />
       </div>
 
-      <h2 id={titleId} className="m-0 mt-content text-body leading-snug font-bold tracking-normal wrap-anywhere text-[#111]">{quiz.title}</h2>
+      <h2 id={titleId} className="m-0 mt-content text-body leading-snug font-bold tracking-normal wrap-anywhere text-[#111]">
+        {quiz.isDraft ? quiz.title : <Link to={`/take-quiz/${quiz.id}`} className={`rounded-sm text-inherit no-underline hover:text-[#6246c5] hover:underline ${focusClass}`}>{quiz.title}</Link>}
+      </h2>
       {quiz.description && (
         <p className="m-0 mt-1 text-body leading-relaxed wrap-anywhere text-[#555]">{quiz.description}</p>
       )}
@@ -277,19 +225,22 @@ export default function QuizList() {
   const auth = useAuth()
   const expireSession = auth?.expireSession
   const navigate = useNavigate()
+  const location = useLocation()
   const [state, setState] = useState({ quizzes: [], rejected: 0, error: '', isLoading: true })
   const [reloadVersion, setReloadVersion] = useState(0)
   const [filter, setFilter] = useState('all')
   const [sharing, setSharing] = useState(null)
   const [deleting, setDeleting] = useState(null)
-  const [notice, setNotice] = useState('')
+  // The quiz page passes its deletion confirmation here when it redirects.
+  const [notice, setNotice] = useState(() => (typeof location.state?.notice === 'string' ? location.state.notice : ''))
   const noticeRef = useRef(null)
+  const deletedIdsRef = useRef(new Set())
 
   useEffect(() => {
     const controller = new AbortController()
     setState((current) => ({ ...current, error: '', isLoading: true }))
     loadQuizList({ signal: controller.signal })
-      .then(({ quizzes, rejected }) => setState({ quizzes, rejected, error: '', isLoading: false }))
+      .then(({ quizzes, rejected }) => setState({ quizzes: quizzes.filter((quiz) => !deletedIdsRef.current.has(quiz.id)), rejected, error: '', isLoading: false }))
       .catch((error) => {
         if (controller.signal.aborted || error?.name === 'AbortError') return
         if (error?.status === 401) expireSession?.()
@@ -298,15 +249,27 @@ export default function QuizList() {
     return () => controller.abort()
   }, [reloadVersion, expireSession])
 
+  // Clear the passed notice from history so a refresh doesn't show it again.
+  useEffect(() => {
+    if (location.state?.notice) navigate(location.pathname, { replace: true, state: null })
+  }, [location, navigate])
+
+  // Quizzes deleted in another tab disappear here too.
+  useEffect(() => subscribeToQuizDeletions((quizId) => {
+    deletedIdsRef.current.add(quizId)
+    setState((current) => ({ ...current, quizzes: current.quizzes.filter((quiz) => quiz.id !== quizId) }))
+  }), [])
+
   // The deleted card's menu button is gone, so move focus to the confirmation.
   useEffect(() => {
     if (notice) noticeRef.current?.focus()
   }, [notice])
 
-  function handleDeleted(quiz) {
+  function handleDeleted(quiz, result) {
     setDeleting(null)
+    deletedIdsRef.current.add(quiz.id)
     setState((current) => ({ ...current, quizzes: current.quizzes.filter((item) => item.id !== quiz.id) }))
-    setNotice(`"${quiz.title}" was deleted.`)
+    setNotice(deletedNotice(quiz.title, result))
   }
 
   const activeFilter = QUIZ_FILTERS.find((item) => item.id === filter) ?? QUIZ_FILTERS[0]
@@ -373,7 +336,7 @@ export default function QuizList() {
       </div>
 
       {sharing && <ShareDialog quiz={sharing} onClose={() => setSharing(null)} />}
-      {deleting && <DeleteDialog quiz={deleting} onCancel={() => setDeleting(null)} onDeleted={handleDeleted} />}
+      {deleting && <DeleteQuizDialog quiz={deleting} onCancel={() => setDeleting(null)} onDeleted={handleDeleted} />}
     </PageLayout>
   )
 }

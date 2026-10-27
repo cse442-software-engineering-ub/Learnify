@@ -427,7 +427,30 @@ copyable take-quiz link) and Delete, which confirms and then sends
 otherwise); answers, questions and the quiz are removed in one transaction.
 Invalid list entries are skipped and counted. HTTP 401 expires the shared
 session. The list only contains the user's own quizzes, so every card offers
-Edit.
+Edit. Each active quiz's title links to its quiz page.
+
+### Quiz deletion
+
+Source: [DeleteQuizDialog.jsx](../src/pages/quizzes/list/DeleteQuizDialog.jsx)
+and [quiz-deletion.js](../src/pages/quizzes/list/quiz-deletion.js). Task tests
+are in [test_data/delete-quiz/](../test_data/delete-quiz/README.md).
+
+Delete is offered in the list's options menu and as a **Delete quiz** button on
+the quiz page (`/#/take-quiz/:quizId`). The quiz page shows the button only when
+the quiz is in the user's `get_quizzes.php` list, because `get_quiz.php` does
+not identify the author and the page is reachable through share links. Both use
+the same confirmation dialog. While a request is pending its buttons are
+disabled and further confirms are ignored, so only one DELETE is sent. Errors
+stay in the dialog, with a **Try again** button, and nothing is removed.
+
+`delete_quiz.php` returns HTTP 404 once a quiz is gone; the frontend treats that
+as already deleted, not as an error. After a deletion the quiz page redirects to
+`/#/quizzes` (replacing the history entry) and passes the confirmation as
+router state, which the list shows once. Other open tabs are told through a
+`BroadcastChannel`: lists drop the quiz, and quiz or edit pages for it redirect
+to `/#/quizzes` with a "deleted in another tab or window" note. A quiz page also
+re-checks `get_quiz.php` when its tab becomes visible, in case the browser
+paused it and the message was missed.
 
 ## Quiz editing
 

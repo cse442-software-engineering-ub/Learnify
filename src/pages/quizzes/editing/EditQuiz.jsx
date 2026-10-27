@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import PageLayout from '../../../components/layout/PageLayout'
+import { deletedNotice, subscribeToQuizDeletions } from '../list/quiz-deletion'
 import { toPositiveId } from '../taking/take-quiz-api'
 import { MAX_OPTIONS, MIN_OPTIONS, QUIZ_LIMITS, createOption, createQuestion, hasErrors, optionLetter, validateQuizDetails } from '../creation/create-quiz'
 import { buildUpdatePayload, isSavedQuestion, toEditableQuiz, validateEditQuestions } from './edit-quiz'
@@ -142,6 +143,7 @@ export default function EditQuiz({ onLoad = loadQuizForEdit, onSave = updateQuiz
   const quizId = toPositiveId(rawQuizId)
   const auth = useAuth()
   const expireSession = auth?.expireSession
+  const navigate = useNavigate()
   const formRef = useRef(null)
   const addQuestionRef = useRef(null)
   const noticeRef = useRef(null)
@@ -194,6 +196,13 @@ export default function EditQuiz({ onLoad = loadQuizForEdit, onSave = updateQuiz
   useEffect(() => {
     if (attempts) formRef.current?.querySelector('[aria-invalid="true"]')?.focus()
   }, [attempts])
+
+  // Leave for the quiz list if this quiz is deleted in another tab.
+  const titleRef = useRef('')
+  useEffect(() => { titleRef.current = details.title }, [details.title])
+  useEffect(() => subscribeToQuizDeletions((deletedId) => {
+    if (deletedId === quizId) navigate('/quizzes', { replace: true, state: { notice: deletedNotice(titleRef.current || 'This quiz', { elsewhere: true }) } })
+  }), [quizId, navigate])
 
   useEffect(() => {
     if (notice) noticeRef.current?.focus()
