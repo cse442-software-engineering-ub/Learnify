@@ -457,13 +457,21 @@ keep their IDs; new questions use `question_id: null` and omit answer IDs:
 }
 ```
 
-A HTTP 200 response with a nonblank `message` shows a success notice, and the
-page reloads the quiz so new questions get their IDs (saving them again would
-otherwise insert duplicates). `update_quiz.php` cannot delete questions or
+A HTTP 200 response with a nonblank `message` shows a success notice (with the
+number of questions added, if any), and the page reloads the quiz so new
+questions get their IDs (saving them again would otherwise insert duplicates).
+If that reload fails, the form is replaced by a "saved, but could not be
+reloaded" message instead of staying savable. A failed save keeps everything
+entered so the student can retry. `update_quiz.php` cannot delete questions or
 answers, or add answers to a saved question, so saved questions have no
 Delete, Add Option or remove-option controls; questions added before saving
-do. Only the author can save (HTTP 403 message is shown); HTTP 401 expires the
-shared session.
+do. HTTP 401 expires the shared session.
+
+`get_quiz_edit.php` returns any quiz, so the page also loads
+`get_quizzes.php` and shows "You can only edit quizzes you created." without
+the form when the quiz is not in the user's list. `update_quiz.php` rejects
+non-authors with HTTP 403 as well. Task tests are in
+[test_data/edit-quiz/](../test_data/edit-quiz/README.md).
 
 Frontend task tests use DevTools network overrides of `get_quiz.php`; the
 response files and steps are in [test_data/take-quiz/](../test_data/take-quiz/README.md).
