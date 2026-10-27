@@ -421,12 +421,49 @@ signed-in user's quizzes from `GET api/get_quizzes.php`, newest first:
 `attempt_score` is `null` until the quiz is taken; the card shows it as a
 percentage of `no_questions`. The All / Active / Drafts pills filter on
 `is_draft`. Active quizzes have a Start Quiz link to `/#/take-quiz/<quiz_id>`.
-The options menu offers Share (a copyable take-quiz link) and Delete, which
-confirms and then sends `DELETE api/delete_quiz.php?quiz_id=...`. Only the
-author can delete (HTTP 403 otherwise); answers, questions and the quiz are
-removed in one transaction. Invalid list entries are skipped and counted.
-HTTP 401 expires the shared session. There is no edit endpoint, so cards have
-no Edit action yet.
+The options menu offers Edit (opens [Quiz editing](#quiz-editing)), Share (a
+copyable take-quiz link) and Delete, which confirms and then sends
+`DELETE api/delete_quiz.php?quiz_id=...`. Only the author can delete (HTTP 403
+otherwise); answers, questions and the quiz are removed in one transaction.
+Invalid list entries are skipped and counted. HTTP 401 expires the shared
+session. The list only contains the user's own quizzes, so every card offers
+Edit.
+
+## Quiz editing
+
+Source: [editing/](../src/pages/quizzes/editing/).
+
+`/#/edit-quiz/:quizId` loads `GET api/get_quiz_edit.php?quiz_id=...`
+(`{ quiz_id, title, description, course, questions: [{ question_id, body,
+answers: [{ answer_id, body, is_correct }] }] }`, `is_correct` is `0`/`1`) into
+editable fields. Each question has one correct answer, chosen with a radio
+button; choosing another clears the previous one. Add Question appends a new
+question with four choices. Validation and length limits match
+[Quiz creation](#quiz-creation); errors appear after the first save attempt and
+no request is sent while any remain.
+
+Save Changes sends PATCH JSON to `api/update_quiz.php?quiz_id=...`. Saved rows
+keep their IDs; new questions use `question_id: null` and omit answer IDs:
+
+```json
+{
+  "title": "Midterm", "description": "", "course": "BIO 101",
+  "questions": [
+    { "question_id": 201, "body": "Edited question",
+      "answers": [{ "answer_id": 301, "body": "A", "is_correct": true }] },
+    { "question_id": null, "body": "New question",
+      "answers": [{ "body": "A", "is_correct": true }, { "body": "B", "is_correct": false }] }
+  ]
+}
+```
+
+A HTTP 200 response with a nonblank `message` shows a success notice, and the
+page reloads the quiz so new questions get their IDs (saving them again would
+otherwise insert duplicates). `update_quiz.php` cannot delete questions or
+answers, or add answers to a saved question, so saved questions have no
+Delete, Add Option or remove-option controls; questions added before saving
+do. Only the author can save (HTTP 403 message is shown); HTTP 401 expires the
+shared session.
 
 Frontend task tests use DevTools network overrides of `get_quiz.php`; the
 response files and steps are in [test_data/take-quiz/](../test_data/take-quiz/README.md).
