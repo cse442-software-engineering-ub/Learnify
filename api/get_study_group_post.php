@@ -102,7 +102,7 @@ try {
     $role = strtolower(trim($currentUser['role']));
 
     // Query the requested study_group post along with its group_id
-    $postStmt = $pdo->prepare("SELECT post_id, group_id, user_id, created_at, title, body FROM `study_group_post` WHERE post_id = :post_id");
+    $postStmt = $pdo->prepare("SELECT post_id, group_id, user_id, created_at, title, body, is_edited FROM `study_group_post` WHERE post_id = :post_id");
     $postStmt->execute([':post_id' => $postId]);
     $post = $postStmt->fetch();
 
@@ -142,7 +142,12 @@ try {
     // Expected Format: "post" : {post_id : {group_id, user_id, created_at, title, body}}
     // -----------------------------------------------------------------------------
 
-
+    if ((string) $post['is_edited'] === "0") {
+        $is_edited = False;
+    }
+    else {
+        $is_edited = True;
+    }
     // Test 1 - Successful post retrieval
     $formattedPost = [
         (int) $post['post_id'] => [
@@ -150,7 +155,8 @@ try {
             (int) $post['user_id'],
             (string) $post['created_at'],
             (string) $post['title'],
-            (string) $post['body']
+            (string) $post['body'],
+            $is_edited
         ]
     ];
 
@@ -174,7 +180,8 @@ try {
             'user_id' => $post['user_id'],
             'created_at' => $post['created_at'],
             'title' => $post['title'],
-            'body' => $post['body']
+            'body' => $post['body'],
+            'is_edited' => $is_edited
         ]);
         exit();
     }
