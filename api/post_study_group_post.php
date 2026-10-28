@@ -37,8 +37,13 @@ if ($authToken === null || trim($authToken) === '') {
 // -----------------------------------------------------------------------------
 // 4. RETRIEVE & VALIDATE INPUT PARAMETERS (POST / GET)
 // -----------------------------------------------------------------------------
-// Support both form-encoded POST body and query parameters
-$inputData = $_GET;
+$input =$_POST;
+$inputData = file_get_contents("php://input");
+if (!empty($inputData)) {
+    $jsonInput = json_decode($inputData, true);
+    if (is_array($jsonInput)) {$input = array_merge($input,$jsonInput);
+    }
+}
 
 $rawgroupId = $inputData['group_id'] ?? null;
 $title = $inputData['title'] ?? null;
