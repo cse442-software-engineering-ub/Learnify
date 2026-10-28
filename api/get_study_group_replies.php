@@ -116,7 +116,7 @@ try {
 
     $response_array = [];
     $replies = [];
-    foreach ($study_group_reply as $reply) {
+    foreach ($study_group_replies as $reply) {
         $replies[(string) $reply['reply_id']] = [
             "post_id" => $reply['post_id'], 
             "user_id" => $reply['user_id'],
