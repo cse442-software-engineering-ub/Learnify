@@ -51,10 +51,3 @@ export function lastScorePercent(quiz) {
   if (quiz.lastScore === null || quiz.questionCount === 0) return null;
   return Math.min(100, Math.round((quiz.lastScore / quiz.questionCount) * 100));
 }
-
-export function getQuizShareUrl(quizId, pageUrl = window.location.href) {
-  const url = new URL(pageUrl);
-  url.search = '';
-  url.hash = `/take-quiz/${encodeURIComponent(quizId)}`;
-  return url.href;
-}

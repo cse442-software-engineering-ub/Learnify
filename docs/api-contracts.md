@@ -423,14 +423,14 @@ signed-in user's quizzes from `GET api/get_quizzes.php`, newest first:
 
 `attempt_score` is `null` until the quiz is taken; the card shows it as a
 percentage of `no_questions`. The page shows the full quiz list without filter
-tabs. Active quizzes have a Start Quiz link to `/#/take-quiz/<quiz_id>`.
-The options menu offers Edit (opens [Quiz editing](#quiz-editing)), Share (a
-copyable take-quiz link) and Delete, which confirms and then sends
+tabs. Quizzes that are not drafts have a Start Quiz link to `/#/take-quiz/<quiz_id>`;
+cards do not show an Active badge. The options menu offers Edit (opens
+[Quiz editing](#quiz-editing)) and Delete, which confirms and then sends
 `DELETE api/delete_quiz.php?quiz_id=...`. Only the author can delete (HTTP 403
 otherwise); answers, questions and the quiz are removed in one transaction.
 Invalid list entries are skipped and counted. HTTP 401 expires the shared
 session. The list only contains the user's own quizzes, so every card offers
-Edit. Each active quiz's title links to its quiz page.
+Edit. Each quiz's title links to its quiz page unless it is a draft.
 
 ### Quiz deletion
 
@@ -441,7 +441,7 @@ are in [test_data/delete-quiz/](../test_data/delete-quiz/README.md).
 Delete is offered in the list's options menu and as a **Delete quiz** button on
 the quiz page (`/#/take-quiz/:quizId`). The quiz page shows the button only when
 the quiz is in the user's `get_quizzes.php` list, because `get_quiz.php` does
-not identify the author and the page is reachable through share links. Both use
+not identify the author and the page is reachable through direct links. Both use
 the same confirmation dialog. While a request is pending its buttons are
 disabled and further confirms are ignored, so only one DELETE is sent. Errors
 stay in the dialog, with a **Try again** button, and nothing is removed.

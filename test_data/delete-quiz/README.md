@@ -9,8 +9,8 @@ Site: https://aptitude.cse.buffalo.edu/CSE442/2026-Fall/cse-442t/#/login
 **Prerequisites:** two student accounts. Student A owns three quizzes created for
 these tests: `Delete this quiz`, `Delete this other quiz` and `Keep this quiz`
 (each with at least one question). Student B owns one quiz. Note the ID of Student
-B's quiz: log in as Student B, open **Quizzes**, click **…** on the quiz, choose
-**Share**, and read the number at the end of the link (`#/take-quiz/<id>`).
+B's quiz: log in as Student B, open **Quizzes**, click the quiz's title or
+**Start Quiz**, and read the number at the end of the address (`#/take-quiz/<id>`).
 
 **Opening a quiz:** on the **Quizzes** page, click the quiz's title (or its
 **Start Quiz** button). The quiz page shows **QUIZ IN PROGRESS**, the quiz title and,
