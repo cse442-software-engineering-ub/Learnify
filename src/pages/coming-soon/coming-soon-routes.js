@@ -6,4 +6,5 @@ export const comingSoonPaths = [
   '/view-notes/:id',
   '/edit-notes/:id',
   '/study-groups/:groupId/discussion',
+  '/study_group_posts/:groupId/:postId/edit',
 ]
