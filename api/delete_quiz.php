@@ -35,19 +35,27 @@ if ($authToken === null || trim($authToken) === '') {
 }
 
 // -----------------------------------------------------------------------------
-// 4. EXTRACT QUIZ ID
+// 4. EXTRACT QUIZ ID (Support both query parameters and clean URLs)
 // -----------------------------------------------------------------------------
-$rawQuizId = $_GET['quiz_id'] ?? null;
+$quizId = null;
 
-if (!is_string($rawQuizId) || !ctype_digit($rawQuizId) || strlen($rawQuizId) > 10 || (int)$rawQuizId <= 0) {
+if (isset($_GET['quiz_id'])) {
+    $quizId = (int)$_GET['quiz_id'];
+} else {
+    $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+    if (preg_match('/\/quizzes\/(\d+)/', $uri, $matches)) {
+        $quizId = (int)$matches[1];
+    }
+}
+
+if ($quizId === null || $quizId <= 0) {
     http_response_code(400);
     echo json_encode(["error" => "Quiz ID not provided or invalid"]);
     exit();
 }
-$quizId = (int)$rawQuizId;
 
 // -----------------------------------------------------------------------------
-// 5. DATABASE CONNECTION
+// 5. DATABASE CONNECTION & VERIFICATION
 // -----------------------------------------------------------------------------
 $configFile = __DIR__ . '/db_config.php';
 if (file_exists($configFile)) {
@@ -67,7 +75,7 @@ try {
         PDO::ATTR_EMULATE_PREPARES   => false
     ]);
 
-    // Verify user authentication and retrieve user_id
+    // Verify user authentication via auth_token
     $userStmt = $pdo->prepare("SELECT user_id FROM `user` WHERE auth_token = :token");
     $userStmt->execute([':token' => $authToken]);
     $user = $userStmt->fetch();
@@ -78,8 +86,12 @@ try {
         exit();
     }
 
-    // Only the author may delete a quiz
-    $quizStmt = $pdo->prepare("SELECT author_id FROM `quiz` WHERE quiz_id = :quiz_id");
+    $userId = (int)$user['user_id'];
+
+    // -----------------------------------------------------------------------------
+    // 6. CHECK IF QUIZ EXISTS & VERIFY AUTHORSHIP
+    // -----------------------------------------------------------------------------
+    $quizStmt = $pdo->prepare("SELECT quiz_id, author_id FROM `quiz` WHERE quiz_id = :quiz_id");
     $quizStmt->execute([':quiz_id' => $quizId]);
     $quiz = $quizStmt->fetch();
 
@@ -89,36 +101,60 @@ try {
         exit();
     }
 
-    if ((int)$quiz['author_id'] !== (int)$user['user_id']) {
+    // Verify that the quiz belongs to the authenticated user
+    if ((int)$quiz['author_id'] !== $userId) {
         http_response_code(403);
-        echo json_encode(["error" => "You can only delete quizzes you created"]);
+        echo json_encode(["error" => "Unauthorized action: you are not the author of this quiz"]);
         exit();
     }
 
     // -----------------------------------------------------------------------------
-    // 6. DELETE ANSWERS, QUESTIONS, THEN THE QUIZ (foreign keys have no cascade)
+    // 7. TRANSACTION-BASED SECURE CASCADE DELETION
     // -----------------------------------------------------------------------------
     $pdo->beginTransaction();
 
-    $pdo->prepare("
-        DELETE quiz_answer FROM quiz_answer
-        JOIN quiz_question ON quiz_answer.question_id = quiz_question.question_id
-        WHERE quiz_question.quiz_id = :quiz_id
-    ")->execute([':quiz_id' => $quizId]);
-    $pdo->prepare("DELETE FROM quiz_question WHERE quiz_id = :quiz_id")->execute([':quiz_id' => $quizId]);
-    $pdo->prepare("DELETE FROM quiz WHERE quiz_id = :quiz_id")->execute([':quiz_id' => $quizId]);
+    // Fetch all question IDs associated with this quiz
+    $qStmt = $pdo->prepare("SELECT question_id FROM `quiz_question` WHERE quiz_id = :quiz_id");
+    $qStmt->execute([':quiz_id' => $quizId]);
+    $questions = $qStmt->fetchAll();
+
+    if (!empty($questions)) {
+        $questionIds = array_column($questions, 'question_id');
+
+        // Delete answers associated with these questions
+        $inClause = implode(',', array_fill(0, count($questionIds), '?'));
+        $delAnswers = $pdo->prepare("DELETE FROM `quiz_answer` WHERE question_id IN ($inClause)");
+        $delAnswers->execute($questionIds);
+
+        // Delete questions associated with the quiz
+        $delQuestions = $pdo->prepare("DELETE FROM `quiz_question` WHERE quiz_id = ?");
+        $delQuestions->execute([$quizId]);
+    }
+
+    // Finally, delete the quiz record itself
+    $delQuiz = $pdo->prepare("DELETE FROM `quiz` WHERE quiz_id = :quiz_id");
+    $delQuiz->execute([':quiz_id' => $quizId]);
 
     $pdo->commit();
 
+    // -----------------------------------------------------------------------------
+    // 8. SUCCESS RESPONSE
+    // -----------------------------------------------------------------------------
     http_response_code(200);
-    echo json_encode(["message" => "Quiz deleted successfully", "quiz_id" => $quizId]);
+    echo json_encode([
+        "message" => "Quiz deleted successfully",
+        "quiz_id" => $quizId
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     exit();
 
 } catch (PDOException $e) {
-    if (isset($pdo) && $pdo->inTransaction()) {
+    if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
     http_response_code(500);
-    echo json_encode(["error" => "Database error encountered."]);
+    echo json_encode([
+        "error" => "Database error encountered during deletion.",
+        "debug" => $e->getMessage()
+    ]);
     exit();
 }
