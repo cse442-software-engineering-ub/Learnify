@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { useAuth } from '../../AuthContext'
+import DeleteStudyGroupPostButton from '../study-group-posts/DeleteStudyGroupPostButton'
 import { Link, useParams } from 'react-router-dom'
 import PageLayout from '../../components/layout/PageLayout'
 import { formatDiscussionDate } from '../discussion/board/discussion-list-api'
@@ -13,6 +15,17 @@ const backLinkClass = 'mb-section inline-flex min-h-[40px] max-w-full items-cent
 const errorClass = 'rounded-md bg-red-50 p-content text-secondary text-red-800 wrap-anywhere'
 
 function StudyGroupDetails({ groupId }) {
+  const { user } = useAuth()
+
+  function handlePostDeleted(postId) {
+    setState((current) => ({
+      ...current,
+      posts: {
+        ...current.posts,
+        data: current.posts.data.filter((post) => post.post_id !== postId),
+      },
+    }))
+  }
   const [state, setState] = useState({
     info: { data: null, loading: true, error: null },
     members: { data: [], loading: true, error: null },
@@ -127,6 +140,15 @@ function StudyGroupDetails({ groupId }) {
                           {post.title}
                         </Link>
                       </h3>
+                      {(Number(user?.user_id) === Number(post.user_id) ||
+                        user?.role?.toLowerCase() === 'admin') && (
+                        <div className="relative z-10 shrink-0">
+                          <DeleteStudyGroupPostButton
+                            postId={post.post_id}
+                            onDeleted={handlePostDeleted}
+                          />
+                        </div>
+                      )}
                       <details name="study-group-post-options" className="relative z-10 shrink-0">
                         <summary
                           aria-label={`Options for ${post.title}`}
@@ -148,14 +170,7 @@ function StudyGroupDetails({ groupId }) {
                           >
                             Edit
                           </button>
-                          <button
-                            type="button"
-                            disabled
-                            aria-describedby={`post-${post.post_id}-options-hint`}
-                            className="block min-h-[40px] w-full cursor-not-allowed rounded-md px-control-x py-control-y text-left text-label text-red-700 opacity-60"
-                          >
-                            Delete
-                          </button>
+
                           <p id={`post-${post.post_id}-options-hint`} className="px-control-x py-1 text-secondary text-[#666]">Coming soon</p>
                         </div>
                       </details>
