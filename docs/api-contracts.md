@@ -462,8 +462,8 @@ Source: [editing/](../src/pages/quizzes/editing/).
 `/#/edit-quiz/:quizId` loads `GET api/get_quiz_edit.php?quiz_id=...`
 (`{ quiz_id, title, description, course, questions: [{ question_id, body,
 answers: [{ answer_id, body, is_correct }] }] }`, `is_correct` is `0`/`1`) into
-editable fields. Each question has one correct answer, chosen with a radio
-button; choosing another clears the previous one. Add Question appends a new
+editable fields. Checkboxes allow multiple correct answers per question;
+at least one must be selected. Add Question appends a new
 question with four choices. Validation and length limits match
 [Quiz creation](#quiz-creation); errors appear after the first save attempt and
 no request is sent while any remain.

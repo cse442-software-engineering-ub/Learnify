@@ -22,7 +22,7 @@ read the number at the end of the address (`#/edit-quiz/<id>`).
 2. Click **Add Question**. Verify a new card **Question N+1** appears with an
    **Unsaved** label, an empty question field and four empty options.
 3. Enter the question `What is 2 + 2?` and the options `3`, `4`, `5`, `6`.
-4. Select the radio button beside `4`. Verify only `4` shows the green **CORRECT** badge.
+4. Select the checkbox beside `4`. Verify only `4` shows the green **CORRECT** badge.
 5. Click **Save Changes**. Verify the green message
    **Quiz saved. 1 new question was added.** appears and the **Unsaved** label is gone.
 6. Go back to **Quizzes**, click **…** on the quiz and choose **Edit**.
