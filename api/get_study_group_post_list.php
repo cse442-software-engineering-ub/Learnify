@@ -124,11 +124,12 @@ try {
             p.created_at,
             p.title,
             p.body,
+            p.is_edited,
             COUNT(r.reply_id) AS no_replies
         FROM `study_group_post` p
         LEFT JOIN `study_group_reply` r ON p.post_id = r.post_id
         WHERE p.group_id = :group_id
-        GROUP BY p.post_id, p.group_id, p.user_id, p.created_at, p.title, p.body
+        GROUP BY p.post_id, p.group_id, p.user_id, p.created_at, p.title, p.body, p.is_edited
     ");
     $postsStmt->execute([':group_id' => $groupId]);
     $postRows = $postsStmt->fetchAll();
@@ -142,6 +143,7 @@ try {
             "created_at" => (string)$row['created_at'],
             "title"      => (string)$row['title'],
             "body"       => (string)($row['body'] ?? ''),
+            "is_edited"  => (bool)$row['is_edited'],
             "no_replies" => (int)$row['no_replies']
         ];
     }
