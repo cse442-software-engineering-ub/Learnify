@@ -39,7 +39,7 @@ function App() {
         <Routes>
           <Route path="/" element={<RequireGuest><LandingPage /></RequireGuest>} />
           <Route path="/home" element={<RequireAuth><Home /></RequireAuth>} />
-          <Route path="/signup" element={<Signup />} />
+          <Route path="/signup" element={<RequireGuest><Signup /></RequireGuest>} />
           <Route path="/login" element={<RequireGuest><Login /></RequireGuest>} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
