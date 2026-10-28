@@ -34,6 +34,12 @@ if ($authToken === null || trim($authToken) === '') {
     exit();
 }
 
+if (strlen($authToken) > 64) {
+    http_response_code(401);
+    echo json_encode(["error" => "Auth token too long"]);
+    exit();
+}
+
 // -----------------------------------------------------------------------------
 // 4. RETRIEVE & VALIDATE QUERY PARAMETERS (`post_id`)
 // -----------------------------------------------------------------------------
@@ -85,25 +91,37 @@ try {
 
     if (!$currentUser) {
         http_response_code(401);
-        echo json_encode(["error" => "User not authenticated"]);
+        echo json_encode(["error" => "Auth token not associated with user of Learnify"]);
         exit();
     }
-
-    $userId = (int) $currentUser['user_id'];
-    $role = strtolower(trim($currentUser['role']));
 
     $get_post_info = $pdo->prepare("SELECT * FROM study_group_post WHERE post_id = :post_id");
     $get_post_info->execute([':post_id' => $rawPostID]);
     $post_info = $get_post_info->fetch();
 
+    $get_membership_stmt = $pdo->prepare("SELECT * FROM study_group_membership WHERE user_id = :user_id AND group_id = :group_id");
+    $get_membership_stmt->execute([':user_id' => $currentUser['user_id'], ':group_id' => $post_info['group_id']]);
+    $membership_info = $get_membership_stmt->fetch();
+
+
     // Check if post exists
     if (!$post_info) {
-        http_response_code(403);
+        http_response_code(404);
         echo json_encode(["error" => "Post does not exist"]);
         exit();
     }
 
-    $groupId = $post_info['group_id'];
+    if (!$membership_info) { // Not member or invited
+        http_response_code(403);
+        echo json_encode(["error" => "User not member of study group"]);
+        exit();
+    }
+
+    if ($currentUser['role'] != 'Admin' && (string) $membership_info['is_member'] != "1") {
+        http_response_code(403);
+        echo json_encode(["error" => "User has not accepted study group invitation. Please check your email!"]);
+        exit();
+    }
 
     // -----------------------------------------------------------------------------
     // 6. FETCH STUDY GROUP REPLIES
