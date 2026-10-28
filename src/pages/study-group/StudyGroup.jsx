@@ -55,7 +55,6 @@ function StudyGroupDetails({ groupId }) {
   }, [groupId])
 
   const group = state.info.data
-  const memberNames = new Map(state.members.data.map((member) => [member.user_id, member.name]))
 
   return (
     <PageLayout className="study-group-page">
@@ -175,7 +174,7 @@ function StudyGroupDetails({ groupId }) {
                     </div>
                     <p className="mt-content line-clamp-3 text-secondary leading-relaxed text-[#666] wrap-anywhere">{post.body}</p>
                     <p className="mt-content text-secondary leading-relaxed text-[#666] wrap-anywhere">
-                      By {memberNames.get(post.user_id) ?? `User ${post.user_id}`} | Date posted: {formatDiscussionDate(post.created_at)} | Replies: {post.no_replies}
+                      By {post.authorName} | Date posted: {formatDiscussionDate(post.created_at)} | Replies: {post.no_replies}
                     </p>
                   </article>
                 ))}

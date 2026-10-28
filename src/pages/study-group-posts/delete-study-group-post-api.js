@@ -13,6 +13,10 @@ export async function deleteStudyGroupPost(postId) {
     throw new Error('Failed to delete post')
   })
 
+  if (response.status === 404 && data.error === 'Post does not exist') {
+    return { message: 'Post already deleted' }
+  }
+
   if (!response.ok || data.error) {
     const error = new Error(data.error || 'Failed to delete post')
     error.status = response.status
