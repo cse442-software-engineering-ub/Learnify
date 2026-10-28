@@ -134,6 +134,23 @@ try {
         exit();
     }
 
+    
+    $getMembershipStmt = $pdo->prepare("SELECT * FROM `study_group_membership` WHERE group_id = :group_id AND user_id = :user_id");
+    $getMembershipStmt->execute([':group_id' => $groupId, ':user_id' => $userId]);
+    $found = $getMembershipStmt->fetch();
+
+    if (!$found) {
+        http_response_code(403);
+        echo json_encode(["error" => "User is not member of study group"]);
+        exit();
+    }
+    if (!$found['is_member']) {
+        http_response_code(403);
+        echo json_encode(["error" => "User has not accepted study group invitation. Please check your email!"]);
+        exit();
+
+    }
+
     // -----------------------------------------------------------------------------
     // 7. INSERT POST INTO DATABASE
     // -----------------------------------------------------------------------------
