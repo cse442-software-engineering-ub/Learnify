@@ -112,6 +112,7 @@ function StudyGroups({ isAuthenticated, onLogout }) {
               name="group_name"
               value={form.group_name}
               onChange={updateField}
+              disabled={submitting}
               maxLength={100}
               placeholder="e.g., Algorithms Study Crew"
               className="min-h-[40px] w-full min-w-0 rounded-[6px] border border-[#bbb] px-control-x py-control-y text-body"
@@ -140,6 +141,7 @@ function StudyGroups({ isAuthenticated, onLogout }) {
               max="100"
               value={form.group_size}
               onChange={updateField}
+              disabled={submitting}
               className="min-h-[40px] w-full min-w-0 rounded-[6px] border border-[#bbb] px-control-x py-control-y text-body"
             />
 
@@ -163,6 +165,7 @@ function StudyGroups({ isAuthenticated, onLogout }) {
               name="description"
               value={form.description}
               onChange={updateField}
+              disabled={submitting}
               maxLength={150}
               rows="4"
               placeholder="What will your group study?"

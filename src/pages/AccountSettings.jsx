@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import PageLayout from '../components/layout/PageLayout'
 import { useAuth } from '../AuthContext'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function AccountSettings() {
-  const { user } = useAuth()
+  const { user, refreshSession } = useAuth()
+  const editedFieldsRef = useRef(new Map())
+  const formUserIdRef = useRef(null)
 
   const [form, setForm] = useState({
     first_name: '',
@@ -21,15 +23,24 @@ function AccountSettings() {
   useEffect(() => {
     if (!user) return
 
+    const accountChanged = formUserIdRef.current !== null && formUserIdRef.current !== user.user_id
+    formUserIdRef.current = user.user_id
+    if (accountChanged) editedFieldsRef.current.clear()
+
+    // Background profile updates may fill untouched fields, but must keep drafts.
+    const firstNameEdited = editedFieldsRef.current.has('first_name')
+    const lastNameEdited = editedFieldsRef.current.has('last_name')
     setForm((current) => ({
       ...current,
-      first_name: user.first_name || '',
-      last_name: user.last_name || '',
+      first_name: firstNameEdited ? current.first_name : user.first_name || '',
+      last_name: lastNameEdited ? current.last_name : user.last_name || '',
+      email: accountChanged ? '' : current.email,
     }))
   }, [user])
 
   function updateField(event) {
     const { name, value } = event.target
+    editedFieldsRef.current.set(name, Symbol())
 
     setForm((current) => ({
       ...current,
@@ -126,6 +137,7 @@ function AccountSettings() {
       return
     }
 
+    const submittedEdits = new Map(editedFieldsRef.current)
     setSubmitting(true)
     setMessage('')
     setRequestError('')
@@ -137,6 +149,12 @@ function AccountSettings() {
 
       await updatePersonalInformation()
 
+      // Refresh saved values, but keep any edits made while saving.
+      void refreshSession?.({ background: true })
+      for (const [field, edit] of submittedEdits) {
+        if (editedFieldsRef.current.get(field) === edit) editedFieldsRef.current.delete(field)
+      }
+
       setMessage('Account information updated successfully.')
     } catch (error) {
       setRequestError(error.message)
@@ -146,6 +164,7 @@ function AccountSettings() {
   }
 
   function handleCancel() {
+    editedFieldsRef.current.clear()
     setForm({
       first_name: user?.first_name || '',
       last_name: user?.last_name || '',

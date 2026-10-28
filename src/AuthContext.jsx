@@ -42,12 +42,13 @@ export function AuthProvider({ children, profileApiUrl = userInfoApiUrl, logoutA
     }
   }, [cancelProfileRequest])
 
-  const refreshSession = useCallback(async () => {
+  const refreshSession = useCallback(async ({ background = false } = {}) => {
     cancelProfileRequest()
     const version = sessionVersionRef.current
     const controller = new AbortController()
     profileRequestRef.current = controller
-    setSession((current) => ({ ...current, isCheckingAuth: true, sessionError: null }))
+    // Only foreground checks should replace the current page with session UI.
+    if (!background) setSession((current) => ({ ...current, isCheckingAuth: true, sessionError: null }))
 
     try {
       const user = await loadSessionUser({ apiUrl: profileApiUrl, signal: controller.signal })
@@ -57,7 +58,11 @@ export function AuthProvider({ children, profileApiUrl = userInfoApiUrl, logoutA
       return user
     } catch {
       if (mountedRef.current && !controller.signal.aborted && version === sessionVersionRef.current) {
-        setSession((current) => ({ ...current, isCheckingAuth: false, sessionError: 'Could not check your login session. Please try again.' }))
+        setSession((current) => {
+          if (background && !current.isCheckingAuth) return current
+          // A replacement background request must still resolve an initial check.
+          return { ...current, isCheckingAuth: false, sessionError: 'Could not check your login session. Please try again.' }
+        })
       }
       return undefined
     } finally {
@@ -77,20 +82,18 @@ export function AuthProvider({ children, profileApiUrl = userInfoApiUrl, logoutA
 
     const checkVisibleSession = () => {
       if (document.visibilityState === 'visible' && !authRequestPendingRef.current && !profileRequestRef.current) {
-        void refreshSession()
+        void refreshSession({ background: true })
       }
     }
     window.addEventListener('focus', checkVisibleSession)
     window.addEventListener('pageshow', checkVisibleSession)
     document.addEventListener('visibilitychange', checkVisibleSession)
-    const interval = window.setInterval(checkVisibleSession, 30_000)
 
     return () => {
       mountedRef.current = false
       window.removeEventListener('focus', checkVisibleSession)
       window.removeEventListener('pageshow', checkVisibleSession)
       document.removeEventListener('visibilitychange', checkVisibleSession)
-      window.clearInterval(interval)
       cancelProfileRequest()
       logoutRequestRef.current?.abort()
     }
