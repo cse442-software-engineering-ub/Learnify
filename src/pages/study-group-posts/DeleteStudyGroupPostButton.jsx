@@ -21,7 +21,7 @@ export default function DeleteStudyGroupPostButton({
       setShowDialog(false)
       onDeleted?.(postId)
     } catch (err) {
-      setError(err.message || 'Failed to delete post')
+      setError(err instanceof TypeError || err?.name === 'NetworkError' ? 'Failed to delete post' : (err.message || 'Failed to delete post'))
     } finally {
       setDeleting(false)
     }
