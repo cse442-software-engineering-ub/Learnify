@@ -38,21 +38,21 @@ if ($authToken === null || trim($authToken) === '') {
 // 4. RETRIEVE & VALIDATE INPUT PARAMETERS (POST / GET)
 // -----------------------------------------------------------------------------
 $input =$_POST;
-$inputData = file_get_contents("php://input");
-if (!empty($inputData)) {
-    $jsonInput = json_decode($inputData, true);
+$rawInput = file_get_contents("php://input");
+if (!empty($rawInput)) {
+    $jsonInput = json_decode($rawInput, true);
     if (is_array($jsonInput)) {$input = array_merge($input,$jsonInput);
     }
 }
 
-$rawgroupId = $inputData['group_id'] ?? null;
-$title = $inputData['title'] ?? null;
-$body = $inputData['body'] ?? null;
+$rawGroupId =$input['group_id'] ?? null;
+$title   =$input['title'] ?? null;
+$body = $input['body'] ?? null;
 
 // Check missing group_id
-if ($rawgroupId === null || trim((string) $rawgroupId) === '') {
+if ($rawGroupId === null || trim((string) $rawGroupId) === '') {
     http_response_code(400);
-    echo json_encode(["error" => "group ID not provided"]);
+    echo json_encode(["error" => "Group ID not provided"]);
     exit();
 }
 
@@ -70,7 +70,7 @@ if ($body === null) {
     exit();
 }
 
-$groupId = (int) $rawgroupId;
+$groupId = (int) $rawGroupId;
 
 // -----------------------------------------------------------------------------
 // 5. LENGTH VALIDATION (TITLE & BODY LIMITS)
