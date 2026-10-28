@@ -45,13 +45,16 @@ The Remember me checkbox defaults to unchecked. The local
 lasting 30 days when `remember_me` is true. Passwords and tokens are not saved
 in browser storage; the response's token is not used by the frontend.
 
-`AuthProvider` owns the profile used by Navbar, Login, and Home. It checks on
-startup, focus, page show, visibility changes, and every 30 seconds while the
-page is visible. An initial check failure shows a retry screen. A background
-request failure keeps the previous authenticated user; a profile HTTP 401 clears
-the session. Protected routes wait for session resolution and redirect signed-out
-users to `/login`. Home data loaders and supported mutation flows also expire the
-shared session on HTTP 401.
+`AuthProvider` owns the profile used by Navbar, Login, and Home. The startup
+check restores authentication from the HttpOnly cookie; an initial failure shows
+a retry screen. Focus, page show, and visibility changes trigger background
+checks while the page is visible. These preserve the current page and form input
+while pending or on request failure; a confirmed profile HTTP 401 clears the
+session. There is no periodic polling. Profile checks do not renew the cookie,
+and protected APIs validate authentication on their own requests. Protected
+routes wait for session resolution and redirect signed-out users to `/login`.
+Home data loaders and supported mutation flows also expire the shared session
+on HTTP 401.
 
 Home uses the shared profile for its welcome message. A blank or missing first
 name shows **Welcome back!**; an optional surname is appended when present.
