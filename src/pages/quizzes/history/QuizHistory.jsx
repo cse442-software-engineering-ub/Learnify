@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import PageLayout from '../../../components/layout/PageLayout'
+import BackToQuizzes from '../BackToQuizzes'
 import { formatHistoryDate, loadQuizHistory } from './quiz-history-api'
 
 const focusClass = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6246c5]'
@@ -30,12 +31,12 @@ export default function QuizHistory() {
 
   return (
     <PageLayout>
+      <div className="mb-content"><BackToQuizzes /></div>
       <div className="mb-section flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="m-0 text-page leading-tight font-bold tracking-normal text-[#111]">Quiz history</h1>
           <p className="m-0 mt-3 text-body leading-snug text-[#555]">Quizzes you have completed and the scores you earned.</p>
         </div>
-        <Link to="/quizzes" className={secondaryButtonClass}>All quizzes</Link>
       </div>
 
       {state.isLoading ? (

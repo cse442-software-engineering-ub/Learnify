@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import PageLayout from '../../../components/layout/PageLayout'
+import BackToQuizzes from '../BackToQuizzes'
 import { createQuiz, parseQuizCreationResponse } from './quiz-creation-api'
 import {
   MAX_OPTIONS,
@@ -220,9 +221,9 @@ export default function CreateQuiz({ onCreate = createQuiz }) {
 
   return (
     <PageLayout>
+      <div className="mb-content"><BackToQuizzes /></div>
       <div className="mb-section flex flex-wrap items-center justify-between gap-3">
         <h1 className="m-0 text-page leading-tight font-bold tracking-normal text-[#111]">Create quiz</h1>
-        <Link to="/quizzes" className={`inline-flex min-h-[40px] items-center rounded-[7px] px-control-x py-control-y text-label leading-snug font-semibold no-underline ${secondaryButtonClass}`}>All quizzes</Link>
       </div>
 
       <form ref={formRef} noValidate onSubmit={handleSubmit} aria-busy={submitting}>

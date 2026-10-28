@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import PageLayout from '../../../components/layout/PageLayout'
+import BackToQuizzes from '../BackToQuizzes'
 import DeleteQuizDialog from '../list/DeleteQuizDialog'
 import { deletedNotice, subscribeToQuizDeletions } from '../list/quiz-deletion'
 import { loadQuizList } from '../list/quiz-list-api'
@@ -303,12 +304,18 @@ function QuizSession({ quizId }) {
   }
 
   if (load.isLoading) {
-    return <PageLayout><p role="status" className="m-0 text-secondary text-[#333]">Loading quiz…</p></PageLayout>
+    return (
+      <PageLayout>
+        <div className="mb-content"><BackToQuizzes /></div>
+        <p role="status" className="m-0 text-secondary text-[#333]">Loading quiz…</p>
+      </PageLayout>
+    )
   }
 
   if (!quiz) {
     return (
       <PageLayout>
+        <div className="mb-content"><BackToQuizzes /></div>
         <p className={eyebrowClass}>Quiz</p>
         <div role="alert" className="mt-3 rounded-[8px] border border-red-200 bg-red-50 p-card text-secondary leading-relaxed text-red-800">
           <p className="m-0 font-semibold">{load.error}</p>
@@ -316,14 +323,18 @@ function QuizSession({ quizId }) {
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
           {load.status !== 400 && <button type="button" onClick={() => setReloadVersion((version) => version + 1)} className={primaryButtonClass}>Try again</button>}
-          <Link to="/quizzes" className={neutralButtonClass}>Back to quizzes</Link>
         </div>
       </PageLayout>
     )
   }
 
   if (result) {
-    return <PageLayout><QuizResult quiz={quiz} result={result} onRetake={retake} /></PageLayout>
+    return (
+      <PageLayout>
+        <div className="mb-content"><BackToQuizzes /></div>
+        <QuizResult quiz={quiz} result={result} onRetake={retake} />
+      </PageLayout>
+    )
   }
 
   const total = quiz.questions.length
@@ -334,13 +345,11 @@ function QuizSession({ quizId }) {
 
   return (
     <PageLayout>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <p className={`${eyebrowClass} pt-1`}>Quiz in progress</p>
-        <div className="flex flex-wrap gap-3">
-          {isOwner && <button type="button" onClick={() => setConfirmingDelete(true)} disabled={submitting} className={deleteButtonClass}>Delete quiz</button>}
-          <button type="button" onClick={requestExit} disabled={submitting} className={neutralButtonClass}>Exit quiz</button>
-        </div>
+      <div className="mb-content flex flex-wrap items-center justify-between gap-3">
+        <BackToQuizzes onClick={requestExit} disabled={submitting} />
+        {isOwner && <button type="button" onClick={() => setConfirmingDelete(true)} disabled={submitting} className={deleteButtonClass}>Delete quiz</button>}
       </div>
+      <p className={eyebrowClass}>Quiz in progress</p>
       <h1 className={titleClass}>{quiz.title}</h1>
 
       {total === 0 ? (

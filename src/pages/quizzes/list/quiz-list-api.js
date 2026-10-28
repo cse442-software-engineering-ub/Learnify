@@ -2,12 +2,6 @@ import { requestQuizJson, toPositiveId } from '../taking/take-quiz-api';
 
 const toCount = (value) => Number.isSafeInteger(value) && value >= 0 ? value : null;
 
-export const QUIZ_FILTERS = [
-  { id: 'all', label: 'All', matches: () => true },
-  { id: 'active', label: 'Active', matches: (quiz) => !quiz.isDraft },
-  { id: 'drafts', label: 'Drafts', matches: (quiz) => quiz.isDraft },
-];
-
 // Normalizes get_quizzes.php output. Invalid entries are skipped and counted.
 export function parseQuizList(data) {
   if (data === null || typeof data !== 'object' || !Array.isArray(data.quizzes)) {
@@ -56,11 +50,4 @@ export async function deleteQuiz(quizId, { baseUrl, signal } = {}) {
 export function lastScorePercent(quiz) {
   if (quiz.lastScore === null || quiz.questionCount === 0) return null;
   return Math.min(100, Math.round((quiz.lastScore / quiz.questionCount) * 100));
-}
-
-export function getQuizShareUrl(quizId, pageUrl = window.location.href) {
-  const url = new URL(pageUrl);
-  url.search = '';
-  url.hash = `/take-quiz/${encodeURIComponent(quizId)}`;
-  return url.href;
 }

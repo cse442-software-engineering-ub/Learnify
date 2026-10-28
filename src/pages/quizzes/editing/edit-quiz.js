@@ -23,7 +23,6 @@ export function validateEditQuestions(questions) {
   return validateQuestions(questions).map((errors, index) => {
     const result = { ...errors };
     if (errors.options && isSavedQuestion(questions[index]) && questions[index].options.length >= MIN_OPTIONS) result.options = 'Fill in every answer.';
-    if (errors.correct) result.correct = 'Select the correct answer.';
     return result;
   });
 }

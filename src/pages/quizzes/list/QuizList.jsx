@@ -1,20 +1,16 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import PageLayout from '../../../components/layout/PageLayout'
-import { copyNoteLink } from '../../home/recent-notes/note-actions'
 import { formatHistoryDate } from '../history/quiz-history-api'
 import DeleteQuizDialog from './DeleteQuizDialog'
 import { deletedNotice, subscribeToQuizDeletions } from './quiz-deletion'
-import { QUIZ_FILTERS, getQuizShareUrl, lastScorePercent, loadQuizList } from './quiz-list-api'
+import { lastScorePercent, loadQuizList } from './quiz-list-api'
 
 const focusClass = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6246c5]'
 const buttonClass = `inline-flex min-h-[40px] min-w-0 max-w-full cursor-pointer items-center justify-center gap-1.5 rounded-[7px] px-control-x py-control-y text-label leading-snug font-semibold no-underline transition-colors disabled:cursor-not-allowed ${focusClass}`
 const primaryButtonClass = `${buttonClass} border border-transparent bg-[#6246c5] text-white hover:bg-[#5037ad] disabled:opacity-60 disabled:hover:bg-[#6246c5]`
-const neutralButtonClass = `${buttonClass} border border-[#ccc] bg-white text-[#111] hover:bg-[#f5f3fa] disabled:text-[#aaa] disabled:hover:bg-white`
-const filterButtonClass = `min-h-[36px] cursor-pointer rounded-full border px-control-x py-1.5 text-label leading-snug font-medium transition-colors ${focusClass} border-[#333] bg-white text-[#111] not-aria-pressed:hover:bg-[#f0f2fb] aria-pressed:border-[#6b7fc4] aria-pressed:bg-[#b4c1ee] aria-pressed:text-[#1e2a5a]`
 const cardClass = 'min-w-0 rounded-[8px] border border-[#999] bg-white p-card shadow-[0_3px_6px_rgba(0,0,0,0.22)]'
-const dialogClass = 'm-auto w-[420px] max-w-[calc(100%_-_32px)] rounded-xl border border-[#aaa] bg-white p-card text-[#111] shadow-xl backdrop:bg-black/40'
 const statLabelClass = 'm-0 text-secondary leading-snug text-[#777]'
 const statValueClass = 'm-0 mt-1 min-w-0 text-body leading-snug font-bold wrap-anywhere text-[#111]'
 
@@ -30,15 +26,8 @@ function MoreIcon() {
   return <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
 }
 
-// Closes the browser dialog when its backdrop (outside the dialog box) is clicked.
-function isBackdropClick(event) {
-  if (event.target !== event.currentTarget) return false
-  const bounds = event.currentTarget.getBoundingClientRect()
-  return event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom
-}
-
 // get_quizzes.php only returns quizzes the user authored, so every card can be edited.
-function OptionsMenu({ quiz, onEdit, onShare, onDelete }) {
+function OptionsMenu({ quiz, onEdit, onDelete }) {
   const id = useId()
   const [open, setOpen] = useState(false)
   const rootRef = useRef(null)
@@ -77,7 +66,7 @@ function OptionsMenu({ quiz, onEdit, onShare, onDelete }) {
   }
 
   return (
-    <div ref={rootRef} className="relative">
+    <div ref={rootRef} className="relative shrink-0">
       <button
         ref={buttonRef}
         type="button"
@@ -99,7 +88,6 @@ function OptionsMenu({ quiz, onEdit, onShare, onDelete }) {
           className="absolute top-full right-0 z-10 mt-1 w-[150px] overflow-hidden rounded-[8px] border border-[#ddd] bg-white py-1 shadow-[0_6px_16px_rgba(0,0,0,0.16)]"
         >
           <button type="button" role="menuitem" tabIndex={-1} onClick={() => choose(onEdit)} className="block w-full cursor-pointer border-0 bg-white px-3 py-2.5 text-left text-label text-[#111] hover:bg-[#f5f3fa] focus-visible:bg-[#f5f3fa] focus-visible:outline-none">Edit</button>
-          <button type="button" role="menuitem" tabIndex={-1} onClick={() => choose(onShare)}className="block w-full cursor-pointer border-0 bg-white px-3 py-2.5 text-left text-label text-[#111] hover:bg-[#f5f3fa] focus-visible:bg-[#f5f3fa] focus-visible:outline-none">Share</button>
           <div aria-hidden="true" className="mx-0 h-px bg-[#eee]" />
           <button type="button" role="menuitem" tabIndex={-1} onClick={() => choose(onDelete)} className="block w-full cursor-pointer border-0 bg-white px-3 py-2.5 text-left text-label text-red-600 hover:bg-red-50 focus-visible:bg-red-50 focus-visible:outline-none">Delete</button>
         </div>
@@ -108,65 +96,7 @@ function OptionsMenu({ quiz, onEdit, onShare, onDelete }) {
   )
 }
 
-function ShareDialog({ quiz, onClose }) {
-  const id = useId()
-  const dialogRef = useRef(null)
-  const inputRef = useRef(null)
-  const mountedRef = useRef(false)
-  const [link] = useState(() => getQuizShareUrl(quiz.id))
-  const [message, setMessage] = useState('')
-  const [error, setError] = useState('')
-
-  useLayoutEffect(() => {
-    const dialog = dialogRef.current
-    mountedRef.current = true
-    dialog.showModal()
-    inputRef.current.focus()
-    inputRef.current.select()
-    return () => {
-      mountedRef.current = false
-      if (dialog.open) dialog.close()
-    }
-  }, [])
-
-  async function handleCopy() {
-    setMessage('')
-    setError('')
-    try {
-      await copyNoteLink(link, inputRef.current, { isActive: () => mountedRef.current })
-      if (mountedRef.current) setMessage('Link copied!')
-    } catch {
-      if (mountedRef.current) setError('Could not copy the link. Select it and copy it manually.')
-    }
-  }
-
-  return (
-    <dialog ref={dialogRef} aria-labelledby={`${id}-title`} className={dialogClass}
-      onCancel={(event) => { event.preventDefault(); onClose() }}
-      onClick={(event) => { if (isBackdropClick(event)) onClose() }}>
-      <h2 id={`${id}-title`} className="m-0 text-section leading-snug font-bold tracking-normal wrap-anywhere text-inherit">Share {quiz.title}</h2>
-      <p className="mt-content text-body leading-relaxed text-[#555]">Anyone signed in to Learnify can take this quiz with the link.</p>
-      <label htmlFor={`${id}-link`} className="mt-field mb-1.5 block text-label font-semibold">Quiz link</label>
-      <input
-        id={`${id}-link`}
-        ref={inputRef}
-        type="text"
-        readOnly
-        value={link}
-        onFocus={(event) => event.currentTarget.select()}
-        className={`w-full min-w-0 rounded-md border border-[#bbb] bg-[#fafafa] px-control-x py-control-y text-body text-[#111] ${focusClass}`}
-      />
-      {message && <p role="status" className="mt-content mb-0 text-secondary text-[#4b338f]">{message}</p>}
-      {error && <p role="alert" className="mt-content mb-0 text-secondary text-red-700">{error}</p>}
-      <div className="mt-field flex flex-wrap justify-end gap-3">
-        <button type="button" onClick={onClose} className={neutralButtonClass}>Close</button>
-        <button type="button" onClick={handleCopy} className={primaryButtonClass}>Copy link</button>
-      </div>
-    </dialog>
-  )
-}
-
-function QuizCard({ quiz, onEdit, onShare, onDelete }) {
+function QuizCard({ quiz, onEdit, onDelete }) {
   const titleId = `quiz-${quiz.id}-title`
   const percent = lastScorePercent(quiz)
   const created = formatHistoryDate(quiz.createdAt)
@@ -174,16 +104,13 @@ function QuizCard({ quiz, onEdit, onShare, onDelete }) {
 
   return (
     <article aria-labelledby={titleId} className={cardClass}>
-      <div className="flex items-start justify-between gap-3">
-        {quiz.isDraft
-          ? <span className="rounded-[4px] bg-[#fef3c7] px-1.5 py-0.5 text-secondary leading-snug font-semibold text-[#92400e]">Draft</span>
-          : <span className="rounded-[4px] bg-[#dcfce7] px-1.5 py-0.5 text-secondary leading-snug font-semibold text-[#15803d]">Active</span>}
-        <OptionsMenu quiz={quiz} onEdit={onEdit} onShare={onShare} onDelete={onDelete} />
+      {quiz.isDraft && <span className="mb-2 inline-flex rounded-[4px] bg-[#fef3c7] px-1.5 py-0.5 text-secondary leading-snug font-semibold text-[#92400e]">Draft</span>}
+      <div className="flex min-w-0 items-start gap-3">
+        <h2 id={titleId} className="m-0 min-w-0 flex-1 text-body leading-snug font-bold tracking-normal wrap-anywhere text-[#111]">
+          {quiz.isDraft ? quiz.title : <Link to={`/take-quiz/${quiz.id}`} className={`rounded-sm text-inherit no-underline hover:text-[#6246c5] hover:underline ${focusClass}`}>{quiz.title}</Link>}
+        </h2>
+        <OptionsMenu quiz={quiz} onEdit={onEdit} onDelete={onDelete} />
       </div>
-
-      <h2 id={titleId} className="m-0 mt-content text-body leading-snug font-bold tracking-normal wrap-anywhere text-[#111]">
-        {quiz.isDraft ? quiz.title : <Link to={`/take-quiz/${quiz.id}`} className={`rounded-sm text-inherit no-underline hover:text-[#6246c5] hover:underline ${focusClass}`}>{quiz.title}</Link>}
-      </h2>
       {quiz.description && (
         <p className="m-0 mt-1 text-body leading-relaxed wrap-anywhere text-[#555]">{quiz.description}</p>
       )}
@@ -228,8 +155,6 @@ export default function QuizList() {
   const location = useLocation()
   const [state, setState] = useState({ quizzes: [], rejected: 0, error: '', isLoading: true })
   const [reloadVersion, setReloadVersion] = useState(0)
-  const [filter, setFilter] = useState('all')
-  const [sharing, setSharing] = useState(null)
   const [deleting, setDeleting] = useState(null)
   // The quiz page passes its deletion confirmation here when it redirects.
   const [notice, setNotice] = useState(() => (typeof location.state?.notice === 'string' ? location.state.notice : ''))
@@ -272,24 +197,10 @@ export default function QuizList() {
     setNotice(deletedNotice(quiz.title, result))
   }
 
-  const activeFilter = QUIZ_FILTERS.find((item) => item.id === filter) ?? QUIZ_FILTERS[0]
-  const visible = state.quizzes.filter(activeFilter.matches)
-  const emptyMessage = state.quizzes.length === 0
-    ? "You haven't created any quizzes yet. Create one to get started."
-    : filter === 'drafts' ? 'You have no draft quizzes.' : 'You have no active quizzes.'
-
   return (
     <PageLayout>
-      <h1 className="m-0 mb-section text-page leading-snug font-bold tracking-normal text-[#111]">Quizzes</h1>
-
       <div className="flex flex-wrap items-center justify-between gap-content">
-        <div role="group" aria-label="Filter quizzes" className="flex flex-wrap gap-2">
-          {QUIZ_FILTERS.map((item) => (
-            <button key={item.id} type="button" aria-pressed={filter === item.id} onClick={() => setFilter(item.id)} className={filterButtonClass}>
-              {item.label}{state.isLoading || state.error ? '' : ` (${state.quizzes.filter(item.matches).length})`}
-            </button>
-          ))}
-        </div>
+        <h1 className="m-0 text-page leading-snug font-bold tracking-normal text-[#111]">Quizzes</h1>
         <Link to="/quiz-history" className={`text-label font-semibold text-[#6246c5] underline-offset-2 hover:underline ${focusClass}`}>Quiz history</Link>
       </div>
 
@@ -315,13 +226,13 @@ export default function QuizList() {
           </div>
         ) : (
           <>
-            {visible.length === 0 ? (
-              <p className="m-0 rounded-[8px] border border-[#ddd] p-card text-body leading-relaxed text-[#333]">{emptyMessage}</p>
+            {state.quizzes.length === 0 ? (
+              <p className="m-0 rounded-[8px] border border-[#ddd] p-card text-body leading-relaxed text-[#333]">You haven't created any quizzes yet. Create one to get started.</p>
             ) : (
-              <ul aria-label={`${activeFilter.label} quizzes`} className="m-0 grid list-none gap-content p-0">
-                {visible.map((quiz) => (
+              <ul aria-label="Your quizzes" className="m-0 grid list-none gap-content p-0">
+                {state.quizzes.map((quiz) => (
                   <li key={quiz.id}>
-                    <QuizCard quiz={quiz} onEdit={(item) => navigate(`/edit-quiz/${item.id}`)} onShare={setSharing} onDelete={(item) => { setNotice(''); setDeleting(item) }} />
+                    <QuizCard quiz={quiz} onEdit={(item) => navigate(`/edit-quiz/${item.id}`)} onDelete={(item) => { setNotice(''); setDeleting(item) }} />
                   </li>
                 ))}
               </ul>
@@ -335,7 +246,6 @@ export default function QuizList() {
         )}
       </div>
 
-      {sharing && <ShareDialog quiz={sharing} onClose={() => setSharing(null)} />}
       {deleting && <DeleteQuizDialog quiz={deleting} onCancel={() => setDeleting(null)} onDeleted={handleDeleted} />}
     </PageLayout>
   )
