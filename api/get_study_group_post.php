@@ -126,7 +126,7 @@ try {
     if (!$found) {
         // Test 2 - Not member of study group
         http_response_code(403);
-        echo json_encode(["error" => "User is not member of study group"]);
+        echo json_encode(["error" => "User not authorized to view post"]);
         exit();
     }
     if (!$found['is_member']) {
@@ -160,15 +160,12 @@ try {
         ]
     ];
 
-    if ($post['created_at'] === null || $post['title'] === null || $post['body'] === null) {
+    if ($post['created_at'] === null || $post['title'] === null) {
         // This makes little sense but it fulfills the task.
         if ($post['created_at'] == "") {
             $post['created_at'] = null;
         }
         if ($post['title'] == "") {
-            $post['title'] = null;
-        }
-        if ($post['body'] == "") {
             $post['title'] = null;
         }
 
