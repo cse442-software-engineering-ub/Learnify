@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../AuthContext";
 import PageLayout from "../../components/layout/PageLayout";
 import StudyGroupReplies from "./StudyGroupReplies";
@@ -25,6 +25,7 @@ function formatDate(value) {
 
 function StudyGroupPost() {
   const { groupId, postId } = useParams();
+  const navigate = useNavigate();
   const { user, expireSession } = useAuth() ?? {};
 
   const [post, setPost] = useState(null);
@@ -60,8 +61,7 @@ function StudyGroupPost() {
       await deleteStudyGroupPost(post.postId);
 
       setShowDeleteDialog(false);
-      setPost(null);
-      setError("This post has been deleted.");
+      navigate("/study-group-list", { replace: true });
     } catch (error) {
       if (error.status === 401) {
         expireSession?.();
