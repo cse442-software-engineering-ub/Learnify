@@ -116,12 +116,13 @@ try {
     $groupId = (int) $post['group_id'];
     $isAuthorized = false;
 
-    $enrollStmt = $pdo->prepare("SELECT 1 FROM `study_group_membership` WHERE group_id = :group_id AND user_id = :user_id");
-    $enrollStmt->execute([':group_id' => $groupId, ':user_id' => $userId]);
-    $found = $enrollStmt->fetch();
+    $getMembershipStmt = $pdo->prepare("SELECT * FROM `study_group_membership` WHERE group_id = :group_id AND user_id = :user_id");
+    $getMembershipStmt->execute([':group_id' => $groupId, ':user_id' => $userId]);
+    $found = $getMembershipStmt->fetch();
 
 
-    echo $found['is_enrolled'];
+    //var_dump($found);
+    //echo $found['is_member'];
     if (!$found) {
         // Test 2 - Not member of study group
         http_response_code(403);
