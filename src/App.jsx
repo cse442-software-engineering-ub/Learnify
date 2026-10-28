@@ -7,6 +7,7 @@ import StudyGroups from './pages/StudyGroups'
 import StudyGroupList from './pages/StudyGroupList'
 import StudyGroup from './pages/study-group/StudyGroup'
 import StudyGroupPost from './pages/study-group-posts/StudyGroupPost'
+import EditStudyGroupPost from './pages/study-group-posts/EditStudyGroupPost'
 import CreateStudyGroupPost from './pages/study-group-posts/CreateStudyGroupPost'
 import ForgotPassword from './pages/password-recovery/ForgotPassword'
 import ResetPassword from './pages/password-recovery/ResetPassword'
@@ -46,6 +47,7 @@ function App() {
           <Route path="/study-group-list" element={<RequireAuth><StudyGroupList /></RequireAuth>} />
           <Route path="/study-groups/:groupId" element={<RequireAuth><StudyGroup /></RequireAuth>} />
           <Route path="/study-groups/:groupId/create-post" element={<RequireAuth><CreateStudyGroupPost /></RequireAuth>} />
+          <Route path="/study_group_posts/:groupId/:postId/edit" element={<RequireAuth><EditStudyGroupPost /></RequireAuth>} />
           <Route path="/study_group_posts/:groupId/:postId" element={<RequireAuth><StudyGroupPost /></RequireAuth>} />
           <Route path="/settings" element={<RequireAuth><AccountSettings /></RequireAuth>} />
           <Route path="/study-groups/create" element={<RequireAuth><StudyGroups /></RequireAuth>} />
