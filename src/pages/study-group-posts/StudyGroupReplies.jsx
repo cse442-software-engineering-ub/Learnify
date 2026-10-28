@@ -136,11 +136,6 @@ function StudyGroupReplies({ postId }) {
         </article>
       ))}
 
-      {!loading && !error && replies.length === 0 && (
-        <p className="text-secondary text-[#777]">
-          No replies yet.
-        </p>
-      )}
     </section>
   )
 }
