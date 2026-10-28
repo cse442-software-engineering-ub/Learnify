@@ -137,7 +137,7 @@ try {
     }
 
     if ($foundPost['user_id'] != $userId) {
-        http_response_code(400);
+        http_response_code(403);
         echo json_encode(["error" => "User is not author of post"]);
         exit();
     }
