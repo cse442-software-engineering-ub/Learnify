@@ -136,6 +136,12 @@ try {
         exit();
     }
 
+    if ($foundPost['user_id'] != $userId) {
+        http_response_code(403);
+        echo json_encode(["error" => "User is not author of post"]);
+        exit();
+    }
+
     $groupId = $foundPost['group_id'];
     $getMembershipStmt = $pdo->prepare("SELECT * FROM `study_group_membership` WHERE group_id = :group_id AND user_id = :user_id");
     $getMembershipStmt->execute([':group_id' => $groupId, ':user_id' => $userId]);
@@ -158,7 +164,7 @@ try {
     // -----------------------------------------------------------------------------
     $updateStmt = $pdo->prepare("
         UPDATE `study_group_post` 
-        SET `title` = :title, `body` = :body 
+        SET `title` = :title, `body` = :body, is_edited = True
         WHERE `post_id` = :post_id
     ");
 
