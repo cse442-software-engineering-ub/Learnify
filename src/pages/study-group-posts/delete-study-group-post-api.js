@@ -1,17 +1,11 @@
 const apiBase = import.meta.env.BASE_URL.replace(/\/$/, '')
 
-// The final endpoint path and request format will be confirmed
-// when the backend task is finished.
 export async function deleteStudyGroupPost(postId) {
   const response = await fetch(
-    `${apiBase}/api/delete_study_group_post.php`,
+    `${apiBase}/api/delete_study_group_post.php?post_id=${encodeURIComponent(postId)}`,
     {
       method: 'DELETE',
       credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ post_id: Number(postId) }),
     }
   )
 
