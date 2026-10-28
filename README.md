@@ -44,7 +44,7 @@ links use paths such as `/home`.
 | `/discussion_pages/:courseId/create_post.html` | Create a discussion post, then return to the course board. |
 | `/discussion_pages/:courseId/settings.html` | Course settings, subject to role and ownership checks. |
 | `/join-course` | Join a course with its registration code. |
-| `/quizzes` | Quiz list with filters, sharing, deletion, and links to take a quiz. |
+| `/quizzes` | Quiz list with sharing, deletion, and links to take a quiz. |
 | `/create-quiz` | Quiz creation form. |
 | `/take-quiz/:quizId` | Take a quiz and view the submitted score. |
 | `/quiz-history` | Completed quiz attempts and retake links. |

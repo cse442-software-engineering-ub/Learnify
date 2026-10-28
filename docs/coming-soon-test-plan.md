@@ -80,7 +80,7 @@ attempts. Home's **Create quiz** shortcut opens `/create-quiz`.
 2. Open `/study-groups/create` and `/join-course` directly. Verify that their
    existing forms appear.
 3. Select Quizzes in the navigation. Verify that the quiz list appears with
-   its filters, Create Quiz control, and Quiz history link.
+   its quiz cards, Create Quiz control, and Quiz history link.
 4. Select Create Quiz from the quiz list, then return Home and select Create
    quiz. Verify that both display the same creation form at `/create-quiz`.
 5. Open the prepared quiz from the quiz list or directly at

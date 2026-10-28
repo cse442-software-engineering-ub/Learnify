@@ -6,13 +6,12 @@ import { copyNoteLink } from '../../home/recent-notes/note-actions'
 import { formatHistoryDate } from '../history/quiz-history-api'
 import DeleteQuizDialog from './DeleteQuizDialog'
 import { deletedNotice, subscribeToQuizDeletions } from './quiz-deletion'
-import { QUIZ_FILTERS, getQuizShareUrl, lastScorePercent, loadQuizList } from './quiz-list-api'
+import { getQuizShareUrl, lastScorePercent, loadQuizList } from './quiz-list-api'
 
 const focusClass = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6246c5]'
 const buttonClass = `inline-flex min-h-[40px] min-w-0 max-w-full cursor-pointer items-center justify-center gap-1.5 rounded-[7px] px-control-x py-control-y text-label leading-snug font-semibold no-underline transition-colors disabled:cursor-not-allowed ${focusClass}`
 const primaryButtonClass = `${buttonClass} border border-transparent bg-[#6246c5] text-white hover:bg-[#5037ad] disabled:opacity-60 disabled:hover:bg-[#6246c5]`
 const neutralButtonClass = `${buttonClass} border border-[#ccc] bg-white text-[#111] hover:bg-[#f5f3fa] disabled:text-[#aaa] disabled:hover:bg-white`
-const filterButtonClass = `min-h-[36px] cursor-pointer rounded-full border px-control-x py-1.5 text-label leading-snug font-medium transition-colors ${focusClass} border-[#333] bg-white text-[#111] not-aria-pressed:hover:bg-[#f0f2fb] aria-pressed:border-[#6b7fc4] aria-pressed:bg-[#b4c1ee] aria-pressed:text-[#1e2a5a]`
 const cardClass = 'min-w-0 rounded-[8px] border border-[#999] bg-white p-card shadow-[0_3px_6px_rgba(0,0,0,0.22)]'
 const dialogClass = 'm-auto w-[420px] max-w-[calc(100%_-_32px)] rounded-xl border border-[#aaa] bg-white p-card text-[#111] shadow-xl backdrop:bg-black/40'
 const statLabelClass = 'm-0 text-secondary leading-snug text-[#777]'
@@ -228,7 +227,6 @@ export default function QuizList() {
   const location = useLocation()
   const [state, setState] = useState({ quizzes: [], rejected: 0, error: '', isLoading: true })
   const [reloadVersion, setReloadVersion] = useState(0)
-  const [filter, setFilter] = useState('all')
   const [sharing, setSharing] = useState(null)
   const [deleting, setDeleting] = useState(null)
   // The quiz page passes its deletion confirmation here when it redirects.
@@ -272,24 +270,10 @@ export default function QuizList() {
     setNotice(deletedNotice(quiz.title, result))
   }
 
-  const activeFilter = QUIZ_FILTERS.find((item) => item.id === filter) ?? QUIZ_FILTERS[0]
-  const visible = state.quizzes.filter(activeFilter.matches)
-  const emptyMessage = state.quizzes.length === 0
-    ? "You haven't created any quizzes yet. Create one to get started."
-    : filter === 'drafts' ? 'You have no draft quizzes.' : 'You have no active quizzes.'
-
   return (
     <PageLayout>
-      <h1 className="m-0 mb-section text-page leading-snug font-bold tracking-normal text-[#111]">Quizzes</h1>
-
       <div className="flex flex-wrap items-center justify-between gap-content">
-        <div role="group" aria-label="Filter quizzes" className="flex flex-wrap gap-2">
-          {QUIZ_FILTERS.map((item) => (
-            <button key={item.id} type="button" aria-pressed={filter === item.id} onClick={() => setFilter(item.id)} className={filterButtonClass}>
-              {item.label}{state.isLoading || state.error ? '' : ` (${state.quizzes.filter(item.matches).length})`}
-            </button>
-          ))}
-        </div>
+        <h1 className="m-0 text-page leading-snug font-bold tracking-normal text-[#111]">Quizzes</h1>
         <Link to="/quiz-history" className={`text-label font-semibold text-[#6246c5] underline-offset-2 hover:underline ${focusClass}`}>Quiz history</Link>
       </div>
 
@@ -315,11 +299,11 @@ export default function QuizList() {
           </div>
         ) : (
           <>
-            {visible.length === 0 ? (
-              <p className="m-0 rounded-[8px] border border-[#ddd] p-card text-body leading-relaxed text-[#333]">{emptyMessage}</p>
+            {state.quizzes.length === 0 ? (
+              <p className="m-0 rounded-[8px] border border-[#ddd] p-card text-body leading-relaxed text-[#333]">You haven't created any quizzes yet. Create one to get started.</p>
             ) : (
-              <ul aria-label={`${activeFilter.label} quizzes`} className="m-0 grid list-none gap-content p-0">
-                {visible.map((quiz) => (
+              <ul aria-label="Your quizzes" className="m-0 grid list-none gap-content p-0">
+                {state.quizzes.map((quiz) => (
                   <li key={quiz.id}>
                     <QuizCard quiz={quiz} onEdit={(item) => navigate(`/edit-quiz/${item.id}`)} onShare={setSharing} onDelete={(item) => { setNotice(''); setDeleting(item) }} />
                   </li>

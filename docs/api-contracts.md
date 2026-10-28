@@ -422,8 +422,8 @@ signed-in user's quizzes from `GET api/get_quizzes.php`, newest first:
 ```
 
 `attempt_score` is `null` until the quiz is taken; the card shows it as a
-percentage of `no_questions`. The All / Active / Drafts pills filter on
-`is_draft`. Active quizzes have a Start Quiz link to `/#/take-quiz/<quiz_id>`.
+percentage of `no_questions`. The page shows the full quiz list without filter
+tabs. Active quizzes have a Start Quiz link to `/#/take-quiz/<quiz_id>`.
 The options menu offers Edit (opens [Quiz editing](#quiz-editing)), Share (a
 copyable take-quiz link) and Delete, which confirms and then sends
 `DELETE api/delete_quiz.php?quiz_id=...`. Only the author can delete (HTTP 403

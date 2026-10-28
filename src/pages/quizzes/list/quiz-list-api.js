@@ -2,12 +2,6 @@ import { requestQuizJson, toPositiveId } from '../taking/take-quiz-api';
 
 const toCount = (value) => Number.isSafeInteger(value) && value >= 0 ? value : null;
 
-export const QUIZ_FILTERS = [
-  { id: 'all', label: 'All', matches: () => true },
-  { id: 'active', label: 'Active', matches: (quiz) => !quiz.isDraft },
-  { id: 'drafts', label: 'Drafts', matches: (quiz) => quiz.isDraft },
-];
-
 // Normalizes get_quizzes.php output. Invalid entries are skipped and counted.
 export function parseQuizList(data) {
   if (data === null || typeof data !== 'object' || !Array.isArray(data.quizzes)) {

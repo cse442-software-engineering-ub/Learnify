@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import PageLayout from '../../../components/layout/PageLayout'
+import BackToQuizzes from '../BackToQuizzes'
 import { deletedNotice, subscribeToQuizDeletions } from '../list/quiz-deletion'
 import { toPositiveId } from '../taking/take-quiz-api'
 import { MAX_OPTIONS, MIN_OPTIONS, QUIZ_LIMITS, createOption, createQuestion, hasErrors, optionLetter, validateQuizDetails } from '../creation/create-quiz'
@@ -10,7 +11,6 @@ import { loadQuizForEdit, updateQuiz } from './edit-quiz-api'
 
 const focusClass = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6246c5]'
 const primaryButtonClass = `border border-transparent bg-[#6246c5] text-white transition-colors hover:bg-[#5037ad] disabled:hover:bg-[#6246c5] ${focusClass}`
-const secondaryButtonClass = `border border-[#d3cbea] bg-white text-[#6246c5] transition-colors hover:bg-[#eeeaff] disabled:hover:bg-white ${focusClass}`
 const saveButtonClass = `min-h-[40px] cursor-pointer rounded-[7px] px-control-x py-control-y text-label leading-snug font-semibold shadow-[0_3px_6px_rgba(98,70,197,0.35)] disabled:cursor-wait disabled:opacity-65 ${primaryButtonClass}`
 const deleteButtonClass = `border-0 bg-transparent text-[#333] transition-colors hover:bg-red-50 hover:text-red-700 disabled:text-[#999] disabled:hover:bg-transparent ${focusClass}`
 const cardClass = '@container/quiz-card min-w-0 rounded-[8px] border border-[#999] bg-white p-card shadow-[0_3px_6px_rgba(0,0,0,0.22)]'
@@ -280,11 +280,10 @@ export default function EditQuiz({ onLoad = loadQuizForEdit, onSave = updateQuiz
 
   return (
     <PageLayout>
+      <div className="mb-content"><BackToQuizzes /></div>
       <div className="mb-section flex flex-wrap items-center justify-between gap-3">
         <h1 className="m-0 text-page leading-tight font-bold tracking-normal text-[#111]">Edit Quiz</h1>
-        {load.status === 'ready' ? saveButton : (
-          <Link to="/quizzes" className={`inline-flex min-h-[40px] items-center rounded-[7px] px-control-x py-control-y text-label leading-snug font-semibold no-underline ${secondaryButtonClass}`}>All quizzes</Link>
-        )}
+        {load.status === 'ready' && saveButton}
       </div>
 
       {load.status === 'loading' && <p role="status" className="m-0 text-secondary text-[#333]">Loading quiz…</p>}
