@@ -63,13 +63,6 @@ if ($title === null || trim((string) $title) === '') {
     exit();
 }
 
-// Check missing body (Test 4 expects 403 when body is null/missing)
-if ($body === null) {
-    http_response_code(403);
-    echo json_encode(["error" => "User not authorized to create post"]);
-    exit();
-}
-
 $groupId = (int) $rawGroupId;
 
 // -----------------------------------------------------------------------------
