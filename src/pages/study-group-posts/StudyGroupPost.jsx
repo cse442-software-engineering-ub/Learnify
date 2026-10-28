@@ -51,7 +51,7 @@ function StudyGroupPost() {
     setDeleteError("");
   }
   async function handleDelete() {
-    if (deleting || !post || user?.user_id !== post.userId) return;
+    if (deleting || !post || (user?.user_id !== post.userId && user?.role !== 'Admin')) return;
 
     setDeleting(true);
     setDeleteError("");
@@ -196,22 +196,22 @@ function StudyGroupPost() {
             )}
 
             {user?.user_id === post.userId && (
-              <>
-                <Link
-                  to={`/study_group_posts/${groupId}/${postId}/edit`}
-                  className="rounded-md bg-[#6246c5] px-4 py-2 font-semibold text-white"
-                >
-                  Edit
-                </Link>
+              <Link
+                to={`/study_group_posts/${groupId}/${postId}/edit`}
+                className="rounded-md bg-[#6246c5] px-4 py-2 font-semibold text-white"
+              >
+                Edit
+              </Link>
+            )}
 
-                <button
-                  type="button"
-                  onClick={openDeleteDialog}
-                  className="rounded-md border border-red-600 bg-transparent px-4 py-2 font-semibold text-red-600 hover:bg-red-50"
-                >
-                  Delete
-                </button>
-              </>
+            {(user?.user_id === post.userId || user?.role === 'Admin') && (
+              <button
+                type="button"
+                onClick={openDeleteDialog}
+                className="rounded-md border border-red-600 bg-transparent px-4 py-2 font-semibold text-red-600 hover:bg-red-50"
+              >
+                Delete
+              </button>
             )}
           </div>
         </article>
