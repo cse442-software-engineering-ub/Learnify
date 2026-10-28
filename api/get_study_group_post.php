@@ -120,11 +120,20 @@ try {
     $enrollStmt->execute([':group_id' => $groupId, ':user_id' => $userId]);
     $found = $enrollStmt->fetch();
 
+
+    echo $found['is_enrolled'];
     if (!$found) {
         // Test 2 - Not member of study group
+        http_response_code(403);
+        echo json_encode(["error" => "User is not member of study group"]);
+        exit();
     }
     if (!$found['is_member']) {
         // Test 3 - User hasn't accepted invite yet
+        http_response_code(403);
+        echo json_encode(["error" => "User has not accepted study group invitation. Please check your email!"]);
+        exit();
+
     }
 
     // -----------------------------------------------------------------------------
