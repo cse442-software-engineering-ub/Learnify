@@ -52,7 +52,7 @@ function StudyGroupPost() {
     setDeleteError("");
   }
   async function handleDelete() {
-    if (deleting || !post || (user?.user_id !== post.userId && user?.role !== 'Admin')) return;
+    if (deleting || !post || (Number(user?.user_id) !== Number(post.userId) && user?.role?.toLowerCase() !== 'admin')) return;
 
     setDeleting(true);
     setDeleteError("");
@@ -61,7 +61,7 @@ function StudyGroupPost() {
       await deleteStudyGroupPost(post.postId);
 
       setShowDeleteDialog(false);
-      navigate("/study-group-list", { replace: true });
+      navigate(`/study-groups/${groupId}`, { replace: true });
     } catch (error) {
       if (error.status === 401) {
         expireSession?.();
@@ -204,7 +204,7 @@ function StudyGroupPost() {
               </Link>
             )}
 
-            {(user?.user_id === post.userId || user?.role === 'Admin') && (
+            {(Number(user?.user_id) === Number(post.userId) || user?.role?.toLowerCase() === 'admin') && (
               <button
                 type="button"
                 onClick={openDeleteDialog}
