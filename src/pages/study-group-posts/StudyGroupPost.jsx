@@ -1,99 +1,140 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { useAuth } from '../../AuthContext'
-import PageLayout from '../../components/layout/PageLayout'
-import StudyGroupReplies from './StudyGroupReplies'
-import StudyGroupCommentBox from './StudyGroupCommentBox'
+import { useCallback, useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { useAuth } from "../../AuthContext";
+import PageLayout from "../../components/layout/PageLayout";
+import StudyGroupReplies from "./StudyGroupReplies";
+import StudyGroupCommentBox from "./StudyGroupCommentBox";
+import DeleteStudyGroupPostDialog from "./DeleteStudyGroupPostDialog";
+import { deleteStudyGroupPost } from "./delete-study-group-post-api";
 import {
   getStudyGroupPost,
   getStudyGroupPostAuthor,
-} from './study-group-post-api'
+} from "./study-group-post-api";
 
 function formatDate(value) {
-  const date = new Date(value.replace(' ', 'T'))
+  const date = new Date(value.replace(" ", "T"));
 
-  if (Number.isNaN(date.getTime())) return value
+  if (Number.isNaN(date.getTime())) return value;
 
-  return date.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  })
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 }
 
 function StudyGroupPost() {
-  const { groupId, postId } = useParams()
-  const { user, expireSession } = useAuth() ?? {}
+  const { groupId, postId } = useParams();
+  const { user, expireSession } = useAuth() ?? {};
 
-  const [post, setPost] = useState(null)
-  const [authorName, setAuthorName] = useState('')
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [retryCount, setRetryCount] = useState(0)
+  const [post, setPost] = useState(null);
+  const [authorName, setAuthorName] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [retryCount, setRetryCount] = useState(0);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   const retry = useCallback(() => {
-    setRetryCount((count) => count + 1)
-  }, [])
+    setRetryCount((count) => count + 1);
+  }, []);
+  function openDeleteDialog() {
+    setDeleteError("");
+    setShowDeleteDialog(true);
+  }
+
+  function cancelDelete() {
+    if (deleting) return;
+
+    setShowDeleteDialog(false);
+    setDeleteError("");
+  }
+  async function handleDelete() {
+    if (deleting || !post || user?.user_id !== post.userId) return;
+
+    setDeleting(true);
+    setDeleteError("");
+
+    try {
+      await deleteStudyGroupPost(post.postId);
+
+      setShowDeleteDialog(false);
+      setPost(null);
+      setError("This post has been deleted.");
+    } catch (error) {
+      if (error.status === 401) {
+        expireSession?.();
+        return;
+      }
+
+      setDeleteError("Failed to delete post");
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   useEffect(() => {
-    const controller = new AbortController()
-    let active = true
+    const controller = new AbortController();
+    let active = true;
 
     async function loadPost() {
-      setLoading(true)
-      setError('')
-      setPost(null)
-      setAuthorName('')
+      setLoading(true);
+      setError("");
+      setPost(null);
+      setAuthorName("");
 
       try {
-        const result = await getStudyGroupPost(postId, controller.signal)
+        const result = await getStudyGroupPost(postId, controller.signal);
 
         if (Number(result.groupId) !== Number(groupId)) {
-          throw new Error('This post does not belong to the selected study group.')
+          throw new Error(
+            "This post does not belong to the selected study group.",
+          );
         }
 
-        if (!active) return
+        if (!active) return;
 
-        setPost(result)
+        setPost(result);
 
         try {
           const name = await getStudyGroupPostAuthor(
             result.userId,
-            controller.signal
-          )
+            controller.signal,
+          );
 
-          if (active) setAuthorName(name)
+          if (active) setAuthorName(name);
         } catch (authorError) {
-          if (authorError.name === 'AbortError') return
+          if (authorError.name === "AbortError") return;
 
           if (authorError.status === 401) {
-            expireSession?.()
-            return
+            expireSession?.();
+            return;
           }
 
-          if (active) setAuthorName(`User ${result.userId}`)
+          if (active) setAuthorName(`User ${result.userId}`);
         }
       } catch (requestError) {
-        if (requestError.name === 'AbortError' || !active) return
+        if (requestError.name === "AbortError" || !active) return;
 
         if (requestError.status === 401) {
-          expireSession?.()
-          return
+          expireSession?.();
+          return;
         }
 
-        setError(requestError.message || 'Post failed to load')
+        setError(requestError.message || "Post failed to load");
       } finally {
-        if (active) setLoading(false)
+        if (active) setLoading(false);
       }
     }
 
-    loadPost()
+    loadPost();
 
     return () => {
-      active = false
-      controller.abort()
-    }
-  }, [postId, groupId, retryCount, expireSession])
+      active = false;
+      controller.abort();
+    };
+  }, [postId, groupId, retryCount, expireSession]);
 
   return (
     <PageLayout>
@@ -130,14 +171,11 @@ function StudyGroupPost() {
 
       {!loading && post && !error && (
         <article className="rounded-lg border border-[#ddd] bg-white p-card">
-          <h1 className="m-0 break-words text-page font-bold">
-            {post.title}
-          </h1>
+          <h1 className="m-0 break-words text-page font-bold">{post.title}</h1>
 
           <p className="mt-3 text-secondary text-[#666]">
-            Posted by{' '}
-            <strong>{authorName || `User ${post.userId}`}</strong>
-            {' '}on {formatDate(post.createdAt)}
+            Posted by <strong>{authorName || `User ${post.userId}`}</strong> on{" "}
+            {formatDate(post.createdAt)}
           </p>
 
           <hr className="my-5 border-[#ddd]" />
@@ -154,18 +192,26 @@ function StudyGroupPost() {
 
           <div className="mt-4 flex flex-wrap items-center justify-end gap-3">
             {post.isEdited && (
-              <span className="text-secondary text-[#777]">
-                (Edited)
-              </span>
+              <span className="text-secondary text-[#777]">(Edited)</span>
             )}
 
             {user?.user_id === post.userId && (
-              <Link
-                to={`/study_group_posts/${groupId}/${postId}/edit`}
-                className="rounded-md bg-[#6246c5] px-4 py-2 font-semibold text-white"
-              >
-                Edit
-              </Link>
+              <>
+                <Link
+                  to={`/study_group_posts/${groupId}/${postId}/edit`}
+                  className="rounded-md bg-[#6246c5] px-4 py-2 font-semibold text-white"
+                >
+                  Edit
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={openDeleteDialog}
+                  className="rounded-md border border-red-600 bg-transparent px-4 py-2 font-semibold text-red-600 hover:bg-red-50"
+                >
+                  Delete
+                </button>
+              </>
             )}
           </div>
         </article>
@@ -177,8 +223,15 @@ function StudyGroupPost() {
           <StudyGroupCommentBox />
         </>
       )}
+      <DeleteStudyGroupPostDialog
+        open={showDeleteDialog}
+        loading={deleting}
+        error={deleteError}
+        onCancel={cancelDelete}
+        onDelete={handleDelete}
+      />
     </PageLayout>
-  )
+  );
 }
 
-export default StudyGroupPost
+export default StudyGroupPost;
