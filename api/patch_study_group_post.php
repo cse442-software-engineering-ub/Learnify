@@ -126,7 +126,7 @@ try {
     $role = strtolower(trim($currentUser['role']));
 
     // Check if study group post exists
-    $dbCheck = $pdo->prepare("SELECT 1 FROM `study_group_post` WHERE post_id = :post_id");
+    $dbCheck = $pdo->prepare("SELECT * FROM `study_group_post` WHERE post_id = :post_id");
     $dbCheck->execute([':post_id' => $postId]);
     $foundPost = $dbCheck->fetch();
 
