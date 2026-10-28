@@ -113,15 +113,13 @@ function StudyGroupDetails({ groupId }) {
                 )}
               </div>
               <div className="ml-auto flex max-w-full flex-col items-end gap-1">
-                <button
-                  type="button"
-                  disabled
-                  aria-describedby="study-group-create-post-hint"
-                  className="inline-flex min-h-[40px] max-w-full cursor-not-allowed items-center justify-center rounded-md border border-[#6246c5] bg-[#6246c5] px-control-x py-control-y text-center text-label font-semibold text-white opacity-60"
+                <Link
+                  to={`/study-groups/${groupId}/create-post`}
+                  className="inline-flex min-h-[40px] max-w-full items-center justify-center rounded-md border border-[#6246c5] bg-[#6246c5] px-control-x py-control-y text-center text-label font-semibold text-white no-underline hover:bg-[#5037ad]"
                 >
                   Create Post
-                </button>
-                <p id="study-group-create-post-hint" className="text-secondary text-[#666]">Coming soon</p>
+                </Link>
+
               </div>
             </div>
             {state.posts.loading ? (
