@@ -87,9 +87,10 @@ export async function getStudyGroupReplies(postId, signal) {
   })
 }
 
-export async function getStudyGroupPostAuthor(userId, signal) {
+export async function getStudyGroupPostAuthor(userId, signal, baseUrl = apiBase) {
+  const prefix = baseUrl.replace(/\/$/, '')
   const data = await getJson(
-    `${apiBase}/api/get_user_info.php?user_id=${encodeURIComponent(userId)}`,
+    `${prefix}/api/get_user_info.php?user_id=${encodeURIComponent(userId)}`,
     signal
   )
 

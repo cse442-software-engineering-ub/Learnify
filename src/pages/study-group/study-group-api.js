@@ -1,3 +1,5 @@
+import { getStudyGroupPostAuthor } from '../study-group-posts/study-group-post-api';
+
 const GROUP_ERROR = 'Error: Failed to load study group';
 const MEMBERS_ERROR = 'Error: Failed to load study group members';
 const POSTS_ERROR = 'Error: Failed to load study group posts';
@@ -119,8 +121,23 @@ export async function loadStudyGroupPosts({ groupId, baseUrl = '/', signal } = {
     seen.add(postId);
     return { ...post, post_id: postId, group_id: id, user_id: userId, body: post.body ?? '', no_replies: replies };
   });
+
+  // Historical post authors may no longer be in the current member roster.
+  const authorNames = new Map();
+  await Promise.all([...new Set(posts.map((post) => post.user_id))].map(async (userId) => {
+    try {
+      const name = await getStudyGroupPostAuthor(userId, signal, baseUrl);
+      authorNames.set(userId, name);
+    } catch (error) {
+      checkAbort(signal);
+      if (error?.name === 'AbortError' || error?.status === 401) throw error;
+      authorNames.set(userId, `User ${userId}`);
+    }
+  }));
+  checkAbort(signal);
+
   return posts.sort((left, right) => (
     Date.parse(right.created_at.replace(' ', 'T')) - Date.parse(left.created_at.replace(' ', 'T'))
     || right.post_id - left.post_id
-  ));
+  )).map((post) => ({ ...post, authorName: authorNames.get(post.user_id) }));
 }
