@@ -325,26 +325,26 @@ function StudyGroupList() {
             return (
               <article
                 key={group.group_id}
-                className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--bg)] p-card"
+                className="min-w-0 rounded-lg border border-[#e5e4e7] bg-white p-card"
               >
                 {joined ? (
                   <Link
                     to={`/study-groups/${group.group_id}`}
-                    className="text-[19.5px] font-semibold text-[#6246c5] wrap-anywhere" 
+                    className="text-[19.5px] font-semibold text-[#6246c5] no-underline underline-offset-4 wrap-anywhere hover:underline focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6246c5]"
                   >
                     {group.name}
                   </Link>
                 ) : (
-                  <h2 className="mb-2 text-body font-semibold text-[var(--text-h)] wrap-anywhere">
+                  <h2 className="mb-2 text-body font-semibold text-[#08060d] wrap-anywhere">
                     {group.name}
                   </h2>
                 )}
 
-                <p className="my-3 text-body text-[var(--text)] wrap-anywhere">
+                <p className="my-3 text-body text-[#6b6375] wrap-anywhere">
                   {group.description}
                 </p>
 
-                <p className="text-secondary text-[var(--text)]">
+                <p className="text-secondary text-[#6b6375]">
                   {group.member_count}/{group.max_members} members
                 </p>
 
@@ -369,7 +369,7 @@ function StudyGroupList() {
                       type="button"
                       onClick={() => openLeaveConfirmation(group.group_id)}
                       disabled={joiningId !== null || leavingId !== null}
-                      className="rounded-md border border-[var(--border)] px-4 py-2 text-[14.5px] font-semibold text-[var(--text)] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="cursor-pointer rounded-md border border-[#e5e4e7] px-4 py-2 text-[14.5px] font-semibold text-[#6b6375] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {Number(leavingId) === Number(group.group_id) && leavingId !== null
                         ? 'Leaving...'
@@ -438,7 +438,7 @@ function StudyGroupList() {
                 type="button"
                 onClick={() => handleLeave(confirmLeaveId)}
                 disabled={leavingId !== null}
-                className="rounded-md bg-[#6246c5] px-4 py-2 font-semibold text-white disabled:opacity-50"
+                className="cursor-pointer rounded-md bg-[#6246c5] px-4 py-2 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {leavingId !== null ? 'Leaving...' : 'Leave Group'}
               </button>

@@ -99,7 +99,7 @@ function StudyGroupPost() {
     <PageLayout>
       <section className="mb-section">
         <Link
-          to="/study-group-list"
+          to={`/study-groups/${groupId}`}
           className="inline-block rounded-md border border-[#6246c5] px-4 py-2 font-semibold text-[#6246c5]"
         >
           ← Back to study group
