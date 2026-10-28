@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import PageLayout from '../../../components/layout/PageLayout'
 import { toPositiveId } from '../taking/take-quiz-api'
@@ -142,9 +142,9 @@ export default function EditQuiz({ onLoad = loadQuizForEdit, onSave = updateQuiz
   const quizId = toPositiveId(rawQuizId)
   const auth = useAuth()
   const expireSession = auth?.expireSession
+  const navigate = useNavigate()
   const formRef = useRef(null)
   const addQuestionRef = useRef(null)
-  const noticeRef = useRef(null)
   const pendingRef = useRef(false)
   const mountedRef = useRef(true)
   const [load, setLoad] = useState({ status: 'loading', error: '' })
@@ -155,7 +155,6 @@ export default function EditQuiz({ onLoad = loadQuizForEdit, onSave = updateQuiz
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [saveStatus, setSaveStatus] = useState(0)
-  const [notice, setNotice] = useState('')
   // Errors appear after the first Save attempt, then update live as fields change.
   const detailErrors = attempts ? validateQuizDetails(details) : {}
   const questionErrors = attempts ? validateEditQuestions(questions) : questions.map(() => ({}))
@@ -195,14 +194,9 @@ export default function EditQuiz({ onLoad = loadQuizForEdit, onSave = updateQuiz
     if (attempts) formRef.current?.querySelector('[aria-invalid="true"]')?.focus()
   }, [attempts])
 
-  useEffect(() => {
-    if (notice) noticeRef.current?.focus()
-  }, [notice])
-
   function clearSubmission() {
     setSaveError('')
     setSaveStatus(0)
-    setNotice('')
   }
 
   function updateDetails(field, value) {
@@ -240,11 +234,8 @@ export default function EditQuiz({ onLoad = loadQuizForEdit, onSave = updateQuiz
     setSaving(true)
     try {
       await onSave(quizId, buildUpdatePayload(details, questions))
-      // Reload so new questions get their database IDs; saving them again would insert duplicates.
-      const saved = await onLoad(quizId)
       if (!mountedRef.current) return
-      applyQuiz(saved)
-      setNotice('Your changes were saved.')
+      navigate('/quizzes', { state: { notice: `Your changes to "${details.title.trim()}" were saved.` } })
     } catch (error) {
       if (!mountedRef.current) return
       if (error?.status === 401) expireSession?.()
@@ -262,11 +253,12 @@ export default function EditQuiz({ onLoad = loadQuizForEdit, onSave = updateQuiz
 
   return (
     <PageLayout>
+      <Link to="/quizzes" className={`mb-content inline-flex min-h-[40px] items-center gap-1.5 rounded-[7px] px-control-x py-control-y text-label leading-snug font-semibold no-underline ${secondaryButtonClass}`}>
+        <span aria-hidden="true">←</span>Back to quizzes
+      </Link>
       <div className="mb-section flex flex-wrap items-center justify-between gap-3">
         <h1 className="m-0 text-page leading-tight font-bold tracking-normal text-[#111]">Edit Quiz</h1>
-        {load.status === 'ready' ? saveButton : (
-          <Link to="/quizzes" className={`inline-flex min-h-[40px] items-center rounded-[7px] px-control-x py-control-y text-label leading-snug font-semibold no-underline ${secondaryButtonClass}`}>All quizzes</Link>
-        )}
+        {load.status === 'ready' && saveButton}
       </div>
 
       {load.status === 'loading' && <p role="status" className="m-0 text-secondary text-[#333]">Loading quiz…</p>}
@@ -282,9 +274,6 @@ export default function EditQuiz({ onLoad = loadQuizForEdit, onSave = updateQuiz
 
       {load.status === 'ready' && (
         <form id="edit-quiz-form" ref={formRef} noValidate onSubmit={handleSubmit} aria-busy={saving}>
-          {notice && (
-            <p ref={noticeRef} tabIndex={-1} role="status" className={`m-0 mb-content rounded-[8px] border border-[#86efac] bg-[#f0fdf4] p-content text-secondary leading-relaxed font-semibold text-[#166534] ${focusClass}`}>{notice}</p>
-          )}
           {showSummary && <p role="alert" className="m-0 mb-content text-secondary leading-relaxed text-red-700">Fix the highlighted fields before saving the quiz.</p>}
           {saveError && (
             <div role="alert" className="mb-content rounded-[8px] border border-red-200 bg-red-50 p-content text-secondary leading-relaxed text-red-800">

@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import PageLayout from '../../../components/layout/PageLayout'
 import { copyNoteLink } from '../../home/recent-notes/note-actions'
@@ -277,13 +277,20 @@ export default function QuizList() {
   const auth = useAuth()
   const expireSession = auth?.expireSession
   const navigate = useNavigate()
+  const location = useLocation()
   const [state, setState] = useState({ quizzes: [], rejected: 0, error: '', isLoading: true })
   const [reloadVersion, setReloadVersion] = useState(0)
   const [filter, setFilter] = useState('all')
   const [sharing, setSharing] = useState(null)
   const [deleting, setDeleting] = useState(null)
-  const [notice, setNotice] = useState('')
+  // Edit Quiz redirects here after saving and passes its confirmation along.
+  const [notice, setNotice] = useState(() => location.state?.notice || '')
   const noticeRef = useRef(null)
+
+  // Drop the redirect notice from history so a refresh doesn't show it again.
+  useEffect(() => {
+    if (location.state?.notice) navigate(location.pathname, { replace: true, state: null })
+  }, [location, navigate])
 
   useEffect(() => {
     const controller = new AbortController()
