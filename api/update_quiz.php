@@ -101,7 +101,7 @@ try {
 
     $userId = (int)$user['user_id'];
 
-    // Fetch quiz to verify existence and authorship
+    // Fetch quiz to verify existence
     $quizStmt = $pdo->prepare("SELECT quiz_id, author_id, title, description, course FROM `quiz` WHERE quiz_id = :quiz_id");
     $quizStmt->execute([':quiz_id' => $quizId]);
     $quiz = $quizStmt->fetch();
@@ -112,7 +112,7 @@ try {
         exit();
     }
 
-    // Strict Authorization: Only the quiz author can update it
+    // STRICT AUTHORIZATION: Only the original quiz author can update it.
     if ((int)$quiz['author_id'] !== $userId) {
         http_response_code(403);
         echo json_encode(["error" => "Unauthorized action: you are not the author of this quiz"]);
@@ -132,7 +132,6 @@ try {
 
     if (isset($inputData['questions']) && is_array($inputData['questions'])) {
         foreach ($inputData['questions'] as $q) {
-            // Validate new or updated question answers
             if (isset($q['answers'])) {
                 if (!is_array($q['answers']) || count($q['answers']) === 0) {
                     http_response_code(400);
@@ -148,7 +147,6 @@ try {
                     }
                 }
 
-                // If answers are supplied and it's a new question or explicitly updating correct flags, ensure one is correct
                 if (!$hasCorrect && (!isset($q['question_id']) || $q['question_id'] === null)) {
                     http_response_code(400);
                     echo json_encode(["error" => "Each question must have at least one correct answer selected"]);
@@ -167,7 +165,6 @@ try {
     $updatedQuestions = 0;
     $updatedAnswers = 0;
 
-    // A. Update Quiz Metadata if provided
     $newTitle = $quiz['title'];
     $newDesc = $quiz['description'];
     $newCourse = $quiz['course'];
@@ -195,6 +192,7 @@ try {
         $metadataUpdated = true;
     }
 
+    // NOTE: author_id is explicitly excluded from updates to prevent ownership hijacking
     if (!empty($updateFields)) {
         $sql = "UPDATE `quiz` SET " . implode(", ", $updateFields) . " WHERE quiz_id = :quiz_id";
         $stmt = $pdo->prepare($sql);
@@ -223,7 +221,6 @@ try {
                 $newQId = $pdo->lastInsertId();
                 $addedQuestions++;
 
-                // Insert Answers for New Question
                 $ansOrder = 1;
                 foreach ($answers as $a) {
                     $insA = $pdo->prepare("INSERT INTO `quiz_answer` (question_id, body, is_correct, answer_order) VALUES (:q_id, :body, :is_corr, :order)");
@@ -235,7 +232,13 @@ try {
                     ]);
                 }
             } else {
-                // Update Existing Question
+                // Verify that the existing question belongs to this quiz
+                $chkQ = $pdo->prepare("SELECT question_id FROM `quiz_question` WHERE question_id = :q_id AND quiz_id = :quiz_id");
+                $chkQ->execute([':q_id' => (int)$qId, ':quiz_id' => $quizId]);
+                if (!$chkQ->fetch()) {
+                    continue;
+                }
+
                 if ($qBody !== null) {
                     $updQ = $pdo->prepare("UPDATE `quiz_question` SET body = :body WHERE question_id = :q_id AND quiz_id = :quiz_id");
                     $updQ->execute([
@@ -246,11 +249,16 @@ try {
                     $updatedQuestions++;
                 }
 
-                // Update Answers for Existing Question
                 if (!empty($answers)) {
                     foreach ($answers as $a) {
                         $aId = $a['answer_id'] ?? null;
                         if ($aId !== null) {
+                            $chkA = $pdo->prepare("SELECT answer_id FROM `quiz_answer` WHERE answer_id = :a_id AND question_id = :q_id");
+                            $chkA->execute([':a_id' => (int)$aId, ':q_id' => (int)$qId]);
+                            if (!$chkA->fetch()) {
+                                continue;
+                            }
+
                             $ansFields = [];
                             $ansParams = [':a_id' => (int)$aId, ':q_id' => (int)$qId];
 
@@ -275,7 +283,6 @@ try {
         }
     }
 
-    // Update total question count on quiz table
     $countStmt = $pdo->prepare("SELECT COUNT(*) AS cnt FROM `quiz_question` WHERE quiz_id = :quiz_id");
     $countStmt->execute([':quiz_id' => $quizId]);
     $totalQ = $countStmt->fetch()['cnt'];
@@ -286,12 +293,11 @@ try {
     $pdo->commit();
 
     // -----------------------------------------------------------------------------
-    // 9. BUILD & RETURN EXACT SUCCESS RESPONSE MATCHING TEST SUITE
+    // 9. BUILD & RETURN SUCCESS RESPONSE
     // -----------------------------------------------------------------------------
     http_response_code(200);
 
     if ($metadataUpdated && $addedQuestions === 0 && $updatedQuestions === 0 && $updatedAnswers === 0) {
-        // Test 1 response format
         echo json_encode([
             "message"     => "Quiz updated successfully",
             "quiz_id"     => (int)$quizId,
