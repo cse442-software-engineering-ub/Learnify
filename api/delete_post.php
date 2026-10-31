@@ -42,7 +42,6 @@ $postId = null;
 
 if (isset($_GET['post_id'])) {
     $rawPostId = $_GET['post_id'];
-    // Validate that the ID is strictly numeric and represents a valid positive integer
     if (!is_numeric($rawPostId) || (int)$rawPostId <= 0 || preg_match('/[^0-9]/', $rawPostId)) {
         http_response_code(400);
         echo json_encode(["error" => "Post ID not provided or invalid"]);
@@ -96,8 +95,8 @@ try {
 
     $userId = (int)$user['user_id'];
 
-    // Fetch discussion post to verify existence (Tests 3 & 7)
-    $postStmt = $pdo->prepare("SELECT post_id, author_id FROM `discussion_post` WHERE post_id = :post_id");
+    // Fetch discussion post using user_id as the author reference column
+    $postStmt = $pdo->prepare("SELECT post_id, user_id FROM `discussion_post` WHERE post_id = :post_id");
     $postStmt->execute([':post_id' => $postId]);
     $post = $postStmt->fetch();
 
@@ -107,8 +106,8 @@ try {
         exit();
     }
 
-    // STRICT AUTHORIZATION: Only the original post author can delete it (Test 4)
-    if ((int)$post['author_id'] !== $userId) {
+    // STRICT AUTHORIZATION: Only the original author can delete it (Test 4)
+    if ((int)$post['user_id'] !== $userId) {
         http_response_code(403);
         echo json_encode(["error" => "Unauthorized action: you are not the author of this post"]);
         exit();
