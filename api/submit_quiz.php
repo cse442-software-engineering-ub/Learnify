@@ -183,22 +183,18 @@ try {
     }
 
     // -----------------------------------------------------------------------------
-    // 8. DATABASE TRANSACTION (Record attempt)
+    // 8. SAVE THE LATEST SCORE FOR QUIZ HISTORY
     // -----------------------------------------------------------------------------
-    $pdo->beginTransaction();
-
-    $insertAttempt = $pdo->prepare("
-        INSERT INTO `quiz_attempts` (quiz_id, user_id, score, total, submitted_at) 
-        VALUES (:quiz_id, :user_id, :score, :total, NOW())
+    $updateScore = $pdo->prepare("
+        UPDATE `quiz`
+        SET attempt_score = :score
+        WHERE quiz_id = :quiz_id AND author_id = :user_id
     ");
-    $insertAttempt->execute([
-        ':quiz_id' => $quizId,
-        ':user_id' => $userId,
+    $updateScore->execute([
         ':score'   => $score,
-        ':total'   => $totalQuestions
+        ':quiz_id' => $quizId,
+        ':user_id' => $userId
     ]);
-
-    $pdo->commit();
 
     // -----------------------------------------------------------------------------
     // 9. SUCCESS RESPONSE
@@ -214,9 +210,6 @@ try {
     exit();
 
 } catch (PDOException $e) {
-    if (isset($pdo) && $pdo->inTransaction()) {
-        $pdo->rollBack();
-    }
     http_response_code(500);
     echo json_encode([
         "error" => "Database error encountered.",
