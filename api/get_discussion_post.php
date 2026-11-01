@@ -72,7 +72,7 @@ if ($postId <= 0 &&$postId !== -1) {
 // -----------------------------------------------------------------------------
 // 5. DATABASE CONNECTION & AUTHORIZATION LOGIC
 // -----------------------------------------------------------------------------
-$configFile = __DIR__ . 'db_config.php';
+$configFile = __DIR__ . '/db_config.php';
 if (file_exists($configFile)) {
     require_once $configFile;
 }
