@@ -48,7 +48,7 @@ if ($rawPostId === null || trim((string)$rawPostId) === '') {
 // Check if it's numeric
 if (!is_numeric($rawPostId)) {
     http_response_code(400);
-    echo json_encode(["error" => "Post ID too large"]);
+    echo json_encode(["error" => "Post ID is non-numeric."]);
     exit();
 }
 
