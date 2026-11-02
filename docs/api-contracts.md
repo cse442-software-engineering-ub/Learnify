@@ -408,6 +408,15 @@ view. `/#/quiz-history` loads `GET api/quiz_history.php` and lists
 and the Quizzes page. HTTP 401 expires the shared session. Exit quiz returns
 to `/#/quizzes`.
 
+Submission updates `quiz.attempt_score`, which history and the quiz list read.
+The existing schema stores one latest score per owned quiz; a retake replaces
+that score. History uses the quiz ID as `attempt_id`, the current question count
+as `total`, and the quiz's `created_at` as `submitted_at`. It therefore does not
+store separate attempts, submission dates, or historical question counts.
+Submitting preserves quiz authorship and creation time. No additional table or
+migration is required. Manual verification steps are in
+[test_data/quiz-history/](../test_data/quiz-history/README.md).
+
 ## Quiz list
 
 Source: [list/](../src/pages/quizzes/list/).

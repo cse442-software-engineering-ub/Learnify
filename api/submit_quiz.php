@@ -69,7 +69,7 @@ if (!is_array($inputData) || !isset($inputData['answers']) || !is_array($inputDa
 $submittedAnswers = $inputData['answers'];
 
 // -----------------------------------------------------------------------------
-// 6. DATABASE CONNECTION & VERIFICATION
+// 6. DATABASE CONNECTION & AUTHENTICATION VERIFICATION
 // -----------------------------------------------------------------------------
 $configFile = __DIR__ . '/db_config.php';
 if (file_exists($configFile)) {
@@ -89,7 +89,7 @@ try {
         PDO::ATTR_EMULATE_PREPARES   => false
     ]);
 
-    // Verify user authentication via auth_token in database
+    // Verify user authentication via auth_token
     $userStmt = $pdo->prepare("SELECT user_id FROM `user` WHERE auth_token = :token");
     $userStmt->execute([':token' => $authToken]);
     $user = $userStmt->fetch();
@@ -102,8 +102,8 @@ try {
 
     $userId = (int)$user['user_id'];
 
-    // Check if the quiz exists and retrieve author_id
-    $quizStmt = $pdo->prepare("SELECT quiz_id, author_id FROM `quiz` WHERE quiz_id = :quiz_id");
+    // Check if the quiz exists and retrieve author details
+    $quizStmt = $pdo->prepare("SELECT quiz_id, author_id, no_questions FROM `quiz` WHERE quiz_id = :quiz_id");
     $quizStmt->execute([':quiz_id' => $quizId]);
     $quiz = $quizStmt->fetch();
 
@@ -129,7 +129,7 @@ try {
     $totalQuestions = count($validQuestionIds);
 
     // -----------------------------------------------------------------------------
-    // 7. RIGOROUS SUBMISSION VALIDATION
+    // 7. RIGOROUS VALIDATION (Incomplete, Duplicates, or Mismatched Questions)
     // -----------------------------------------------------------------------------
     if (count($submittedAnswers) !== $totalQuestions) {
         http_response_code(400);
@@ -147,12 +147,14 @@ try {
         $submittedQIds[] = (int)$sub['question_id'];
     }
 
+    // Block duplicate question IDs in submission
     if (count($submittedQIds) !== count(array_unique($submittedQIds))) {
         http_response_code(400);
         echo json_encode(["error" => "Duplicate or invalid question submission"]);
         exit();
     }
 
+    // Ensure submitted question IDs exactly match the quiz's valid question set
     sort($submittedQIds);
     sort($validQuestionIds);
     if ($submittedQIds !== $validQuestionIds) {
@@ -167,6 +169,7 @@ try {
         $qId = (int)$sub['question_id'];
         $aId = (int)$sub['answer_id'];
 
+        // Verify that the answer_id belongs to this question_id in the database
         $ansCheck = $pdo->prepare("SELECT answer_id, is_correct FROM `quiz_answer` WHERE answer_id = :answer_id AND question_id = :question_id");
         $ansCheck->execute([':answer_id' => $aId, ':question_id' => $qId]);
         $answerRecord = $ansCheck->fetch();
@@ -177,28 +180,24 @@ try {
             exit();
         }
 
+        // Check if correct
         if ((int)$answerRecord['is_correct'] === 1) {
             $score++;
         }
     }
 
     // -----------------------------------------------------------------------------
-    // 8. DATABASE TRANSACTION (Record attempt)
+    // 8. UPDATE QUIZ SCORE DIRECTLY IN QUIZ TABLE (Preserving author ownership)
     // -----------------------------------------------------------------------------
-    $pdo->beginTransaction();
-
-    $insertAttempt = $pdo->prepare("
-        INSERT INTO `quiz_attempts` (quiz_id, user_id, score, total, submitted_at) 
-        VALUES (:quiz_id, :user_id, :score, :total, NOW())
+    $updateScore = $pdo->prepare("
+        UPDATE `quiz` 
+        SET attempt_score = :score 
+        WHERE quiz_id = :quiz_id
     ");
-    $insertAttempt->execute([
-        ':quiz_id' => $quizId,
-        ':user_id' => $userId,
+    $updateScore->execute([
         ':score'   => $score,
-        ':total'   => $totalQuestions
+        ':quiz_id' => $quizId
     ]);
-
-    $pdo->commit();
 
     // -----------------------------------------------------------------------------
     // 9. SUCCESS RESPONSE
@@ -214,9 +213,6 @@ try {
     exit();
 
 } catch (PDOException $e) {
-    if (isset($pdo) && $pdo->inTransaction()) {
-        $pdo->rollBack();
-    }
     http_response_code(500);
     echo json_encode([
         "error" => "Database error encountered.",
