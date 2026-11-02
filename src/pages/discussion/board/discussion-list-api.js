@@ -246,11 +246,9 @@ export async function loadDiscussionList({ courseId, baseUrl = '/', signal, load
 export async function deleteDiscussionPost({ postId, baseUrl = '/', signal } = {}) {
   const id = positiveInteger(postId);
   if (id === null) throw requestError('Error: Invalid post ID', 400);
-  await readResponse(apiUrl(baseUrl, 'delete_post.php'), {
+  await readResponse(apiUrl(baseUrl, `delete_post.php?post_id=${id}`), {
     method: 'DELETE',
     credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ post_id: id }),
     signal,
   }, DELETE_ERROR, true);
 }
