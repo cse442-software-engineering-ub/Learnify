@@ -114,7 +114,11 @@ export default function DiscussionList() {
           )}
         </div>
       )}
-      {(state.error || actionError) && <p role="alert" className="mb-section rounded-md bg-red-50 p-content text-secondary text-red-800">{state.error || actionError}</p>}
+      {(state.error || actionError || location.state?.discussionPostError) && (
+        <p role="alert" className="mb-section rounded-md bg-red-50 p-content text-secondary text-red-800">
+          {state.error || actionError || location.state?.discussionPostError}
+        </p>
+      )}
       {state.postsError && <p role="alert" className="mb-section rounded-md bg-red-50 p-content text-secondary text-red-800">{state.postsError}</p>}
       {state.failedCount > 0 && <p role="alert" className="mb-section rounded-md bg-red-50 p-content text-secondary text-red-800">Error: {state.failedCount} {state.failedCount === 1 ? 'post' : 'posts'} failed to load</p>}
 
@@ -157,7 +161,7 @@ export default function DiscussionList() {
                       By {post.authorName} | Date posted: {formatDiscussionDate(post.created_at)} | Replies: {post.no_replies}
                     </p>
                   </Link>
-                  {(isStaff || Number(user?.user_id) === Number(post.user_id)) && (
+                  {(user?.user_id != null && Number(user.user_id) === Number(post.user_id)) && (
                     <button
                       type="button"
                       aria-label={`Delete post: ${post.title}`}

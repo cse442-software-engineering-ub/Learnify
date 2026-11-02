@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import PageLayout from '../../../components/layout/PageLayout'
 import { formatPostDate, loadDiscussionPost } from './discussion-post-api'
+import { deleteDiscussionPost } from '../board/discussion-list-api'
 
 const baseUrl = import.meta.env.BASE_URL
 const initialState = { post: null, replies: [], failedReplyCount: 0, repliesError: null, error: null, isLoading: true }
@@ -53,6 +54,8 @@ export default function DiscussionPost() {
   const [state, setState] = useState(initialState)
   const [reloadVersion, setReloadVersion] = useState(0)
   const [now, setNow] = useState(() => Date.now())
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState(null)
   const visible = state.resourceKey === resourceKey ? state : initialState
 
   useEffect(() => {
@@ -78,6 +81,14 @@ export default function DiscussionPost() {
           navigate('/login', { replace: true })
           return
         }
+        if (error.status === 404 && error.message === 'Error: Post not found') {
+          navigate(`/discussion_pages/${courseId}`, {
+            replace: true,
+            state: { discussionPostError: 'Error: Post not found' },
+          })
+          return
+        }
+
         setState({ ...initialState, resourceKey, isLoading: false, error: error.message })
       }
     }
@@ -85,6 +96,27 @@ export default function DiscussionPost() {
     void load()
     return () => controller.abort()
   }, [courseId, postId, resourceKey, expireSession, navigate, reloadVersion])
+
+  async function handleDelete() {
+    if (isDeleting || !visible.post) return
+
+    setIsDeleting(true)
+    setDeleteError(null)
+
+    try {
+      await deleteDiscussionPost({ postId: visible.post.postId, baseUrl })
+      navigate(`/discussion_pages/${courseId}`, { replace: true })
+    } catch (error) {
+      if (error.status === 401) {
+        expireSession?.()
+        navigate('/login', { replace: true })
+      } else {
+        setDeleteError(error.message || 'Error: Failed to delete post')
+      }
+    } finally {
+      setIsDeleting(false)
+    }
+  }
 
   return (
     <PageLayout className="discussion-post-page">
@@ -111,6 +143,21 @@ export default function DiscussionPost() {
             <div className="mt-field border-t border-[#eee] pt-field text-body leading-relaxed whitespace-pre-wrap wrap-anywhere text-[#333]">
               {visible.post.body?.trim() ? visible.post.body : <p className="text-[#777] italic">[This post was published with an empty body]</p>}
             </div>
+            {user?.user_id != null && Number(user.user_id) === visible.post.userId && (
+              <div className="mt-field flex flex-wrap justify-end gap-content">
+                <button
+                  type="button"
+                  onClick={() => void handleDelete()}
+                  disabled={isDeleting}
+                  className="min-h-[40px] rounded-md border border-red-200 px-control-x py-control-y text-label text-red-700 hover:bg-red-50 disabled:cursor-wait disabled:opacity-60"
+                >
+                  {isDeleting ? 'Deleting…' : 'Delete'}
+                </button>
+              </div>
+            )}
+            {deleteError && (
+              <p role="alert" className={`${errorClass} mt-field`}>{deleteError}</p>
+            )}
           </article>
 
           <section className="mt-section" aria-labelledby="discussion-replies-title">
