@@ -66,6 +66,10 @@ function responseError(data, status, fallback) {
   if (status === 403 || /not authorized|not member|not enrolled|access denied|forbidden/i.test(message)) {
     return requestError('Error: User not authorized to view post', 403);
   }
+  if (status === 404 && /post not found/i.test(message)) {
+    return requestError('Error: Post not found', 404);
+  }
+
   return requestError(fallback, status);
 }
 
