@@ -1,0 +1,20 @@
+{
+  "groups": [
+    {
+      "group_id": 104,
+      "name": "Mathematics Group",
+      "description": "Review algebra and ask class questions.",
+      "max_members": 5,
+      "member_count": 3,
+      "is_member": false
+    },
+    {
+      "group_id": 108,
+      "name": "Web Dev Squad",
+      "description": "Review web development together.",
+      "max_members": 5,
+      "member_count": 1,
+      "is_member": false
+    }
+  ]
+}

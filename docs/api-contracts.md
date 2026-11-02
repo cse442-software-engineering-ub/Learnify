@@ -45,13 +45,16 @@ The Remember me checkbox defaults to unchecked. The local
 lasting 30 days when `remember_me` is true. Passwords and tokens are not saved
 in browser storage; the response's token is not used by the frontend.
 
-`AuthProvider` owns the profile used by Navbar, Login, and Home. It checks on
-startup, focus, page show, visibility changes, and every 30 seconds while the
-page is visible. An initial check failure shows a retry screen. A background
-request failure keeps the previous authenticated user; a profile HTTP 401 clears
-the session. Protected routes wait for session resolution and redirect signed-out
-users to `/login`. Home data loaders and supported mutation flows also expire the
-shared session on HTTP 401.
+`AuthProvider` owns the profile used by Navbar, Login, and Home. The startup
+check restores authentication from the HttpOnly cookie; an initial failure shows
+a retry screen. Focus, page show, and visibility changes trigger background
+checks while the page is visible. These preserve the current page and form input
+while pending or on request failure; a confirmed profile HTTP 401 clears the
+session. There is no periodic polling. Profile checks do not renew the cookie,
+and protected APIs validate authentication on their own requests. Protected
+routes wait for session resolution and redirect signed-out users to `/login`.
+Home data loaders and supported mutation flows also expire the shared session
+on HTTP 401.
 
 Home uses the shared profile for its welcome message. A blank or missing first
 name shows **Welcome back!**; an optional surname is appended when present.
@@ -105,7 +108,8 @@ Previews count Unicode code points. Bodies with at least 100 characters show
 the first 100 followed by the literal suffix ` ...`, including at exactly 100.
 
 Default View and Edit actions link to `/view-notes/:note_id` and
-`/edit-notes/:note_id`; these pages have no routes yet. The share dialog copies
+`/edit-notes/:note_id`; both routes display the shared Coming Soon page and
+require the same sign-in check as other student pages. The share dialog copies
 an absolute URL ending in `#/view-notes/:note_id`, with visible success/failure
 feedback. Close, Escape, and the backdrop dismiss it. Callers can override
 default card actions through callbacks.
@@ -305,9 +309,9 @@ Source: [CreateQuiz.jsx](../src/pages/quizzes/creation/CreateQuiz.jsx),
 
 `/#/create-quiz` validates and submits a multiple choice quiz through the
 `createQuiz` adapter by default. The [app route](../src/App.jsx) does not need
-to supply a save callback. There is no general `/quizzes` page. The sidebar
-temporarily opens `/create-quiz`; Home's Create quiz quick action still points
-to the unimplemented `/quizzes` route.
+to supply a save callback. The sidebar opens the [quiz list](#quiz-list) at
+`/quizzes`; its Create Quiz button and Home's Create quiz quick action open
+`/create-quiz`.
 
 Title and course are required; description is optional. Each question requires
 text, at least two completed answer choices, and at least one correct answer.
@@ -351,8 +355,8 @@ strings, including when the page validates the adapter result again. HTTP 201
 and numeric IDs are rejected. JSON `{ "error": "..." }` failures are surfaced.
 The supplied backend test specification expects HTTP 201 and a numeric ID;
 those expectations differ from the current backend and frontend contract.
-The PHP endpoint is absent from this checkout, so saving requires a separately
-deployed endpoint.
+The PHP endpoint is included in this checkout; saving requires a configured
+PHP/database environment.
 
 The route uses `<CreateQuiz />` to submit through the default adapter, which
 uses `import.meta.env.BASE_URL`. A custom save handler can still be injected:
@@ -369,13 +373,143 @@ import { createQuiz } from './pages/quizzes/creation/quiz-creation-api'
 The form labels answer choices as "Answers", locks while saving, and prevents
 duplicate pending submissions. After a valid save, it immediately redirects to
 `/#/take-quiz/<quiz_id>` using the returned quiz ID and replaces the creation
-entry in browser history. The Take Quiz page is not implemented yet; only the
-redirect URL is provided. Service errors keep entered values in the form and
+entry in browser history; see [Quiz taking](#quiz-taking-and-history). Service errors keep entered values in the form and
 do not redirect.
 HTTP 401 follows the shared
 authentication flow back to Login when the auth provider is present.
 Endpoint deployment, actual persistence, and live
 cookie/database behavior still require verification against the deployed API.
+
+## Quiz taking and history
+
+Source: [taking/](../src/pages/quizzes/taking/) and
+[history/](../src/pages/quizzes/history/).
+
+`/#/take-quiz/:quizId` loads `GET api/get_quiz.php?quiz_id=...` and shows one
+question at a time with Previous/Next, a progress grid, and a Submit quiz button
+that is always visible. Quiz and answer IDs must be unique positive integers;
+backend question and answer order is preserved. Each question holds one selected
+answer, so a new choice replaces the previous one. Selected answers and the
+current question are kept in `sessionStorage` and survive a refresh in the same
+tab. Successful submission and Exit quiz clear them.
+
+Submitting with unanswered questions shows a warning that lists them, and sends
+no request, because the backend rejects incomplete submissions. Otherwise the
+page sends POST JSON to `api/submit_quiz.php?quiz_id=...`:
+
+```json
+{ "answers": [{ "question_id": 201, "answer_id": 301 }] }
+```
+
+It accepts `{ "score": 2, "total": 3, ... }` and shows the score on a result
+view. `/#/quiz-history` loads `GET api/quiz_history.php` and lists
+`attempts[]` entries (`attempt_id`, `quiz_id`, `title`, `score`, `total`,
+`submitted_at`), with a Retake link for each. It is linked from the result view
+and the Quizzes page. HTTP 401 expires the shared session. Exit quiz returns
+to `/#/quizzes`.
+
+Submission updates `quiz.attempt_score`, which history and the quiz list read.
+The existing schema stores one latest score per owned quiz; a retake replaces
+that score. History uses the quiz ID as `attempt_id`, the current question count
+as `total`, and the quiz's `created_at` as `submitted_at`. It therefore does not
+store separate attempts, submission dates, or historical question counts.
+Submitting preserves quiz authorship and creation time. No additional table or
+migration is required. Manual verification steps are in
+[test_data/quiz-history/](../test_data/quiz-history/README.md).
+
+## Quiz list
+
+Source: [list/](../src/pages/quizzes/list/).
+
+`/#/quizzes` is the Quizzes landing page. It links to Create Quiz and lists the
+signed-in user's quizzes from `GET api/get_quizzes.php`, newest first:
+
+```json
+{ "quizzes": [{ "quiz_id": 101, "title": "Midterm", "course": "BIO 101",
+  "description": "", "no_questions": 24, "is_draft": false,
+  "attempt_score": 20, "created_at": "2026-10-22 14:05:00" }] }
+```
+
+`attempt_score` is `null` until the quiz is taken; the card shows it as a
+percentage of `no_questions`. The page shows the full quiz list without filter
+tabs. Quizzes that are not drafts have a Start Quiz link to `/#/take-quiz/<quiz_id>`;
+cards do not show an Active badge. The options menu offers Edit (opens
+[Quiz editing](#quiz-editing)) and Delete, which confirms and then sends
+`DELETE api/delete_quiz.php?quiz_id=...`. Only the author can delete (HTTP 403
+otherwise); answers, questions and the quiz are removed in one transaction.
+Invalid list entries are skipped and counted. HTTP 401 expires the shared
+session. The list only contains the user's own quizzes, so every card offers
+Edit. Each quiz's title links to its quiz page unless it is a draft.
+
+### Quiz deletion
+
+Source: [DeleteQuizDialog.jsx](../src/pages/quizzes/list/DeleteQuizDialog.jsx)
+and [quiz-deletion.js](../src/pages/quizzes/list/quiz-deletion.js). Task tests
+are in [test_data/delete-quiz/](../test_data/delete-quiz/README.md).
+
+Delete is offered in the list's options menu and as a **Delete quiz** button on
+the quiz page (`/#/take-quiz/:quizId`). The quiz page shows the button only when
+the quiz is in the user's `get_quizzes.php` list, because `get_quiz.php` does
+not identify the author and the page is reachable through direct links. Both use
+the same confirmation dialog. While a request is pending its buttons are
+disabled and further confirms are ignored, so only one DELETE is sent. Errors
+stay in the dialog, with a **Try again** button, and nothing is removed.
+
+`delete_quiz.php` returns HTTP 404 once a quiz is gone; the frontend treats that
+as already deleted, not as an error. After a deletion the quiz page redirects to
+`/#/quizzes` (replacing the history entry) and passes the confirmation as
+router state, which the list shows once. Other open tabs are told through a
+`BroadcastChannel`: lists drop the quiz, and quiz or edit pages for it redirect
+to `/#/quizzes` with a "deleted in another tab or window" note. A quiz page also
+re-checks `get_quiz.php` when its tab becomes visible, in case the browser
+paused it and the message was missed.
+
+## Quiz editing
+
+Source: [editing/](../src/pages/quizzes/editing/).
+
+`/#/edit-quiz/:quizId` loads `GET api/get_quiz_edit.php?quiz_id=...`
+(`{ quiz_id, title, description, course, questions: [{ question_id, body,
+answers: [{ answer_id, body, is_correct }] }] }`, `is_correct` is `0`/`1`) into
+editable fields. Checkboxes allow multiple correct answers per question;
+at least one must be selected. Add Question appends a new
+question with four choices. Validation and length limits match
+[Quiz creation](#quiz-creation); errors appear after the first save attempt and
+no request is sent while any remain.
+
+Save Changes sends PATCH JSON to `api/update_quiz.php?quiz_id=...`. Saved rows
+keep their IDs; new questions use `question_id: null` and omit answer IDs:
+
+```json
+{
+  "title": "Midterm", "description": "", "course": "BIO 101",
+  "questions": [
+    { "question_id": 201, "body": "Edited question",
+      "answers": [{ "answer_id": 301, "body": "A", "is_correct": true }] },
+    { "question_id": null, "body": "New question",
+      "answers": [{ "body": "A", "is_correct": true }, { "body": "B", "is_correct": false }] }
+  ]
+}
+```
+
+A HTTP 200 response with a nonblank `message` shows a success notice (with the
+number of questions added, if any), and the page reloads the quiz so new
+questions get their IDs (saving them again would otherwise insert duplicates).
+If that reload fails, the form is replaced by a "saved, but could not be
+reloaded" message instead of staying savable. A failed save keeps everything
+entered so the student can retry. `update_quiz.php` cannot delete questions or
+answers, or add answers to a saved question, so saved questions have no
+Delete, Add Option or remove-option controls; questions added before saving
+do. HTTP 401 expires the shared session.
+
+`get_quiz_edit.php` returns any quiz, so the page also loads
+`get_quizzes.php` and shows "You can only edit quizzes you created." without
+the form when the quiz is not in the user's list. `update_quiz.php` rejects
+non-authors with HTTP 403 as well. Task tests are in
+[test_data/edit-quiz/](../test_data/edit-quiz/README.md).
+
+Frontend task tests use DevTools network overrides of `get_quiz.php`; the
+response files and steps are in [test_data/take-quiz/](../test_data/take-quiz/README.md).
 
 ## Upcoming data
 

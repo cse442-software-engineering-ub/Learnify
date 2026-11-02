@@ -236,18 +236,19 @@ export async function loadDiscussionList({ courseId, baseUrl = '/', signal, load
     }
   }));
 
-  const posts = withAuthors.filter(Boolean);
+  const posts = withAuthors.filter(Boolean).sort((a, b) => (
+    Date.parse(b.created_at.replace(' ', 'T')) - Date.parse(a.created_at.replace(' ', 'T'))
+    || b.post_id - a.post_id
+  ));
   return { courseInfo, posts, failedCount: parsed.failedCount + withAuthors.length - posts.length, error: null, postsError: null, postsAvailable: true };
 }
 
 export async function deleteDiscussionPost({ postId, baseUrl = '/', signal } = {}) {
   const id = positiveInteger(postId);
   if (id === null) throw requestError('Error: Invalid post ID', 400);
-  await readResponse(apiUrl(baseUrl, 'delete_post.php'), {
+  await readResponse(apiUrl(baseUrl, `delete_post.php?post_id=${id}`), {
     method: 'DELETE',
     credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ post_id: id }),
     signal,
   }, DELETE_ERROR, true);
 }

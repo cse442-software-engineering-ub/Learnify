@@ -10,7 +10,7 @@ import {
 } from './discussion-pages'
 
 const defaultApiUrl = `${import.meta.env.BASE_URL}api/get_enrolled_courses.php`
-const courseLinkClass = 'flex min-h-[28px] min-w-0 items-center justify-center rounded-[5px] bg-white px-[4px] py-[4px] text-center text-[8px] leading-relaxed wrap-break-word text-[#6047c3] no-underline hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#684dc9]'
+const courseLinkClass = 'flex min-h-[40px] min-w-0 items-center justify-center rounded-[5px] bg-white px-control-x py-control-y text-center text-label leading-relaxed wrap-break-word text-[#6047c3] no-underline hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#684dc9]'
 
 function JoinCourseDialog({ id, onClose }) {
   const dialogRef = useRef(null)
@@ -77,43 +77,43 @@ function JoinCourseDialog({ id, onClose }) {
         if (!submitting) closeDialog()
       }}
     >
-      <div className="relative p-5 pt-12 min-[701px]:p-8 min-[701px]:pt-12">
+      <div className="relative p-card pt-16">
         <button
           type="button"
           onClick={closeDialog}
           disabled={submitting}
           aria-label="Close join course popup"
-          className="absolute top-2 right-3 cursor-pointer text-[24px] text-[#444]"
+          className="absolute top-2 right-2 flex size-[44px] cursor-pointer items-center justify-center rounded-md text-[1.5rem] text-[#444]"
         >
           ×
         </button>
 
         {registeredCourseId !== null ? (
           <div role="status">
-            <h2 id={`${id}-title`} className="text-[22px] font-bold">
+            <h2 id={`${id}-title`} className="text-section font-bold">
               Registration Successful
             </h2>
-            <p className="mt-4">
+            <p className="mt-content text-body">
               You have successfully joined the course.
             </p>
             <button
               type="button"
               onClick={finishRegistration}
-              className="mt-6 min-h-[56px] w-full cursor-pointer rounded-xl bg-[#6047b7] px-4 py-3 font-semibold text-white"
+              className="mt-section min-h-[44px] w-full cursor-pointer rounded-xl bg-[#6047b7] px-control-x py-control-y text-label font-semibold text-white"
             >
               OK — Open Discussion Page
             </button>
           </div>
         ) : (
           <>
-            <h2 id={`${id}-title`} className="text-[22px] font-bold">
+            <h2 id={`${id}-title`} className="text-section font-bold">
               Join a Course
             </h2>
-            <p className="mt-3 text-[14px]">
+            <p className="mt-content text-secondary">
               Enter the numeric registration code from your course invitation.
             </p>
-            <form onSubmit={handleSubmit} className="mt-6">
-              <label htmlFor={`${id}-code`} className="mb-2 block font-bold">
+            <form onSubmit={handleSubmit} className="mt-section">
+              <label htmlFor={`${id}-code`} className="mb-3 block text-label font-bold">
                 Registration Code
               </label>
               <input
@@ -131,17 +131,17 @@ function JoinCourseDialog({ id, onClose }) {
                 }}
                 disabled={submitting}
                 placeholder="e.g. 123456789"
-                className="block min-h-[58px] w-full rounded-xl border-2 border-[#292341] bg-white px-4 py-3 text-[22px] text-black"
+                className="block min-h-[44px] w-full rounded-xl border-2 border-[#292341] bg-white px-control-x py-control-y text-body text-black"
               />
               <button
                 type="submit"
                 disabled={submitting}
-                className="mt-6 min-h-[56px] w-full cursor-pointer rounded-xl bg-[#6047b7] px-4 py-3 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-section min-h-[44px] w-full cursor-pointer rounded-xl bg-[#6047b7] px-control-x py-control-y text-label font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {submitting ? 'Registering...' : 'Register for Course'}
               </button>
               {message && (
-                <p role="alert" className="mt-3 text-[14px] text-red-700">
+                <p role="alert" className="mt-content text-secondary text-red-700">
                   {message}
                 </p>
               )}
@@ -175,15 +175,15 @@ export function DiscussionPagesSection({
   const Heading = fullPage ? 'h1' : 'h2'
 
   return (
-    <section aria-labelledby={headingId} className={fullPage ? 'min-w-0' : 'min-w-0 rounded-[8px] bg-white p-0 min-[701px]:bg-[#f7f5ff] min-[701px]:p-[13px]'}>
-      <div className={fullPage ? 'flex flex-wrap items-center justify-between gap-3' : 'block'}>
-        <Heading id={headingId} className={fullPage ? 'm-0 text-[26px] leading-snug font-bold tracking-normal text-inherit' : 'm-0 text-[13px] text-inherit min-[701px]:text-[16px]'}>Discussion Boards</Heading>
+    <section aria-labelledby={headingId} className={fullPage ? 'min-w-0' : 'min-w-0 rounded-[12px] bg-[#f7f5ff] p-3 min-[701px]:p-card'}>
+      <div className={fullPage ? 'flex flex-wrap items-center justify-between gap-field' : 'block'}>
+        <Heading id={headingId} className={fullPage ? 'm-0 text-page leading-snug font-bold tracking-normal wrap-anywhere text-inherit' : 'm-0 text-section leading-snug text-inherit'}>Discussion Boards</Heading>
         {fullPage && canCreate && (
           <Link
             to="/discussion/create"
-            className="inline-flex min-h-[32px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[7px] bg-[#6047b7] px-2.5 py-1 text-[12px] leading-tight font-semibold text-white no-underline hover:bg-[#5037ad] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#684dc9]"
+            className="inline-flex min-h-[40px] max-w-full cursor-pointer items-center justify-center gap-3 rounded-[7px] bg-[#6047b7] px-control-x py-control-y text-label leading-tight font-semibold text-white no-underline hover:bg-[#5037ad] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#684dc9]"
           >
-            <span aria-hidden="true" className="text-[16px] leading-none">+</span>
+            <span aria-hidden="true" className="text-body leading-none">+</span>
             Create Course
           </Link>
         )}
@@ -194,26 +194,26 @@ export function DiscussionPagesSection({
             aria-expanded={isJoinOpen}
             aria-controls={isJoinOpen ? joinDialogId : undefined}
             onClick={() => setIsJoinOpen(true)}
-            className="inline-flex min-h-[32px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[7px] border border-[#684dc9] bg-white px-2.5 py-1 text-[12px] leading-tight font-semibold text-[#6047c3] hover:bg-[#f7f5ff] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#684dc9]"
+            className="inline-flex min-h-[40px] max-w-full cursor-pointer items-center justify-center gap-3 rounded-[7px] border border-[#684dc9] bg-white px-control-x py-control-y text-label leading-tight font-semibold text-[#6047c3] hover:bg-[#f7f5ff] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#684dc9]"
           >
-            <span aria-hidden="true" className="text-[16px] leading-none">+</span>
+            <span aria-hidden="true" className="text-body leading-none">+</span>
             Join a Course
           </button>
         )}
       </div>
-      <p className={fullPage ? 'mt-2 mb-6 text-[13px] leading-relaxed text-[#777]' : 'm-0 mt-[4px] mb-[12px] text-[8px] text-[#777]'}>{fullPage ? 'Choose a course to open its discussion board.' : 'Your courses, close at hand.'}</p>
+      <p className={fullPage ? 'mt-content mb-section text-secondary leading-relaxed text-[#777]' : 'm-0 mt-content mb-field text-secondary text-[#777]'}>{fullPage ? 'Choose a course to open its discussion board.' : 'Your courses, close at hand.'}</p>
 
-      {error && <p role="alert" className={`mb-3 text-red-700 ${fullPage ? 'text-[13px]' : 'text-[11px]'}`}>{error}</p>}
+      {error && <p role="alert" className="mb-content text-secondary text-red-700">{error}</p>}
 
       {isLoading ? (
-        <p role="status" className={`text-[#666] ${fullPage ? 'text-[13px]' : 'text-[11px]'}`}>Loading discussion pages…</p>
+        <p role="status" className="text-secondary text-[#666]">Loading discussion pages…</p>
       ) : courses.length === 0 ? (
-        <p className={`leading-relaxed text-[#666] ${fullPage ? 'text-[13px]' : 'text-[11px]'}`}>{canCreate ? 'No discussion pages are available yet.' : DISCUSSION_PAGES_EMPTY_MESSAGE}</p>
+        <p className="text-secondary leading-relaxed text-[#666]">{canCreate ? 'No discussion pages are available yet.' : DISCUSSION_PAGES_EMPTY_MESSAGE}</p>
       ) : (
         <>
-          <div id={coursesId} className={fullPage ? 'grid gap-3 min-[701px]:grid-cols-2' : 'grid grid-cols-2 gap-[8px]'}>
+          <div id={coursesId} className={fullPage ? 'grid gap-field min-[701px]:grid-cols-2' : 'grid grid-cols-2 gap-1.5 min-[701px]:gap-content'}>
             {visibleCourses.map((course) => (
-              <Link key={course.course_id} to={`/discussion_pages/${course.course_id}`} className={fullPage ? 'flex min-h-[64px] min-w-0 items-center rounded-lg border border-[#ddd8fa] bg-[#f7f5ff] p-4 text-[15px] leading-relaxed font-medium wrap-anywhere text-[#6047c3] no-underline hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#684dc9]' : courseLinkClass}>
+              <Link key={course.course_id} to={`/discussion_pages/${course.course_id}`} className={fullPage ? 'flex min-h-[48px] min-w-0 items-center rounded-lg border border-[#ddd8fa] bg-[#f7f5ff] p-card text-label leading-relaxed font-medium wrap-anywhere text-[#6047c3] no-underline hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#684dc9]' : courseLinkClass}>
                 {course.code}
               </Link>
             ))}
@@ -225,7 +225,7 @@ export function DiscussionPagesSection({
               aria-expanded={isExpanded}
               aria-controls={coursesId}
               onClick={onExpand}
-              className="mt-[12px] min-h-[27px] w-full rounded-[5px] border border-[#ddd8fa] bg-white px-2 py-1 text-[8px] text-[#6245c4] hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#684dc9]"
+              className="mt-field min-h-[40px] w-full rounded-[5px] border border-[#ddd8fa] bg-white px-control-x py-control-y text-label text-[#6245c4] hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#684dc9]"
             >
               View More
             </button>

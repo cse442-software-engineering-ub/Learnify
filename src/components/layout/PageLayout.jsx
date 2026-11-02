@@ -13,11 +13,11 @@ function PageLayout({
   mainClassName = '',
 }) {
   return (
-    <div className={`flex min-h-svh w-full flex-col bg-white text-[#111] [--header-height:60px] min-[701px]:[--header-height:78px] ${className}`}>
+    <div className={`flex min-h-svh w-full min-w-0 flex-col bg-white text-body text-[#111] [--header-height:3.75rem] [--bottom-nav-height:9rem] [--sidebar-width:9rem] min-[701px]:[--header-height:4.875rem] ${className}`}>
       <Navbar {...navbarProps} isAuthenticated={isAuthenticated} onLogout={onLogout} />
       <SidebarLayout className="flex-1">
         <Sidebar {...sidebarProps} />
-        <main className={`mx-auto w-full min-w-0 px-[14px] pt-5 pb-8 min-[701px]:max-w-[980px] min-[701px]:px-7 min-[701px]:pt-[30px] min-[701px]:pb-[50px] ${mainClassName}`}>
+        <main className={`mx-auto w-full min-w-0 max-w-[1100px] px-page-gutter py-page-block ${mainClassName}`}>
           {children}
         </main>
       </SidebarLayout>

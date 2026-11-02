@@ -4,11 +4,16 @@ import Login from './Login'
 import Home from './pages/home/Home'
 import LandingPage from './pages/landing-page/LandingPage'
 import StudyGroups from './pages/StudyGroups'
+import StudyGroupList from './pages/StudyGroupList'
+import StudyGroup from './pages/study-group/StudyGroup'
+import StudyGroupPost from './pages/study-group-posts/StudyGroupPost'
+import EditStudyGroupPost from './pages/study-group-posts/EditStudyGroupPost'
+import CreateStudyGroupPost from './pages/study-group-posts/CreateStudyGroupPost'
 import ForgotPassword from './pages/password-recovery/ForgotPassword'
 import ResetPassword from './pages/password-recovery/ResetPassword'
 import TestPage from './test/TestPage'
 import TestPage2 from './test/TestPage2'
-import { AuthProvider, RequireAuth } from './AuthContext'
+import { AuthProvider, RequireAuth, RequireGuest } from './AuthContext'
 import DiscussionList from './pages/discussion/board/DiscussionList'
 import DiscussionPages from './pages/discussion/overview/DiscussionPages'
 import PageLayout from './components/layout/PageLayout'
@@ -18,7 +23,13 @@ import DiscussionPageCreation from './pages/discussion/creation/DiscussionPageCr
 import DiscussionPostCreation from './pages/discussion/post-creation/DiscussionPostCreation'
 import DiscussionPost from './pages/discussion/post/DiscussionPost'
 import CreateQuiz from './pages/quizzes/creation/CreateQuiz'
+import EditQuiz from './pages/quizzes/editing/EditQuiz'
+import TakeQuiz from './pages/quizzes/taking/TakeQuiz'
+import QuizHistory from './pages/quizzes/history/QuizHistory'
+import QuizList from './pages/quizzes/list/QuizList'
 import JoinCourse from './pages/join-course/JoinCourse'
+import ComingSoon from './pages/coming-soon/ComingSoon'
+import { comingSoonPaths } from './pages/coming-soon/coming-soon-routes'
 
 
 function App() {
@@ -26,13 +37,18 @@ function App() {
     <HashRouter>
       <AuthProvider>
         <Routes>
-          <Route path="/" element={<LandingPage />} />
+          <Route path="/" element={<RequireGuest><LandingPage /></RequireGuest>} />
           <Route path="/home" element={<RequireAuth><Home /></RequireAuth>} />
-          <Route path="/signup" element={<Signup />} />
-          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<RequireGuest><Signup /></RequireGuest>} />
+          <Route path="/login" element={<RequireGuest><Login /></RequireGuest>} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/study-groups" element={<RequireAuth><StudyGroups /></RequireAuth>} />
+          <Route path="/study-group-list" element={<RequireAuth><StudyGroupList /></RequireAuth>} />
+          <Route path="/study-groups/:groupId" element={<RequireAuth><StudyGroup /></RequireAuth>} />
+          <Route path="/study-groups/:groupId/create-post" element={<RequireAuth><CreateStudyGroupPost /></RequireAuth>} />
+          <Route path="/study_group_posts/:groupId/:postId/edit" element={<RequireAuth><EditStudyGroupPost /></RequireAuth>} />
+          <Route path="/study_group_posts/:groupId/:postId" element={<RequireAuth><StudyGroupPost /></RequireAuth>} />
           <Route path="/settings" element={<RequireAuth><AccountSettings /></RequireAuth>} />
           <Route path="/study-groups/create" element={<RequireAuth><StudyGroups /></RequireAuth>} />
           <Route path="/discussion" element={<RequireAuth><PageLayout><DiscussionPages fullPage /></PageLayout></RequireAuth>} />
@@ -47,8 +63,15 @@ function App() {
           <Route path="/discussion_pages/:courseId/:postId" element={<RequireAuth><DiscussionPost /></RequireAuth>} />
           <Route path="/discussion_pages/:courseId/post/:postId" element={<RequireAuth><DiscussionPost /></RequireAuth>} />
           <Route path="/discussion_posts/:courseId/post/:postId" element={<RequireAuth><DiscussionPost /></RequireAuth>} />
+          <Route path="/quizzes" element={<RequireAuth><QuizList /></RequireAuth>} />
           <Route path="/create-quiz" element={<RequireAuth><CreateQuiz /></RequireAuth>} />
+          <Route path="/edit-quiz/:quizId" element={<RequireAuth><EditQuiz /></RequireAuth>} />
+          <Route path="/take-quiz/:quizId" element={<RequireAuth><TakeQuiz /></RequireAuth>} />
+          <Route path="/quiz-history" element={<RequireAuth><QuizHistory /></RequireAuth>} />
           <Route path="/join-course" element={<RequireAuth><PageLayout><JoinCourse /></PageLayout></RequireAuth>} />
+          {comingSoonPaths.map((path) => (
+            <Route key={path} path={path} element={<RequireAuth><ComingSoon /></RequireAuth>} />
+          ))}
           
           <Route path="/test" element={<TestPage />} />
           <Route path="/test2" element={<TestPage2 />} />

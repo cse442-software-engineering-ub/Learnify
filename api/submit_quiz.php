@@ -187,16 +187,17 @@ try {
     }
 
     // -----------------------------------------------------------------------------
-    // 8. UPDATE QUIZ SCORE DIRECTLY IN QUIZ TABLE (Preserving author ownership)
+    // 8. DATABASE TRANSACTION (Record attempt)
     // -----------------------------------------------------------------------------
-    $updateScore = $pdo->prepare("
-        UPDATE `quiz` 
-        SET attempt_score = :score 
-        WHERE quiz_id = :quiz_id
+    $pdo->beginTransaction();
+
+    $insertAttempt = $pdo->prepare("
+        INSERT INTO `quiz_attempts` (quiz_id, user_id, score, total, submitted_at) 
+        VALUES (:quiz_id, :user_id, :score, :total, NOW())
     ");
     $updateScore->execute([
         ':score'   => $score,
-        ':quiz_id' => $quizId
+        ':total'   => $totalQuestions
     ]);
 
     // -----------------------------------------------------------------------------
