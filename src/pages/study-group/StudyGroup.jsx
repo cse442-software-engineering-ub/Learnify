@@ -146,31 +146,29 @@ function StudyGroupDetails({ groupId }) {
                           />
                         </div>
                       )}
-                      <details name="study-group-post-options" className="relative z-10 shrink-0">
-                        <summary
-                          aria-label={`Options for ${post.title}`}
-                          title="Post options"
-                          className="flex size-[40px] cursor-pointer list-none items-center justify-center rounded-md border border-[#ddd8fa] bg-white text-[#6246c5] hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6246c5] [&::-webkit-details-marker]:hidden"
-                        >
-                          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <circle cx="5" cy="12" r="2" />
-                            <circle cx="12" cy="12" r="2" />
-                            <circle cx="19" cy="12" r="2" />
-                          </svg>
-                        </summary>
-                        <div className="absolute top-full right-0 mt-1 w-40 max-w-[calc(100vw-64px)] rounded-lg border border-[#ddd8fa] bg-white p-1 shadow-lg">
-                          <button
-                            type="button"
-                            disabled
-                            aria-describedby={`post-${post.post_id}-options-hint`}
-                            className="block min-h-[40px] w-full cursor-not-allowed rounded-md px-control-x py-control-y text-left text-label text-[#111] opacity-60"
+                      {Number(user?.user_id) === Number(post.user_id) && (
+                        <details name="study-group-post-options" className="relative z-10 shrink-0">
+                          <summary
+                            aria-label={`Options for ${post.title}`}
+                            title="Post options"
+                            className="flex size-[40px] cursor-pointer list-none items-center justify-center rounded-md border border-[#ddd8fa] bg-white text-[#6246c5] hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6246c5] [&::-webkit-details-marker]:hidden"
                           >
-                            Edit
-                          </button>
-
-                          <p id={`post-${post.post_id}-options-hint`} className="px-control-x py-1 text-secondary text-[#666]">Coming soon</p>
-                        </div>
-                      </details>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                              <circle cx="5" cy="12" r="2" />
+                              <circle cx="12" cy="12" r="2" />
+                              <circle cx="19" cy="12" r="2" />
+                            </svg>
+                          </summary>
+                          <div className="absolute top-full right-0 mt-1 w-40 max-w-[calc(100vw-64px)] rounded-lg border border-[#ddd8fa] bg-white p-1 shadow-lg">
+                            <Link
+                              to={`/study_group_posts/${groupId}/${post.post_id}/edit`}
+                              className="block min-h-[40px] w-full rounded-md px-control-x py-control-y text-left text-label text-[#111] no-underline hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6246c5]"
+                            >
+                              Edit
+                            </Link>
+                          </div>
+                        </details>
+                      )}
                     </div>
                     <p className="mt-content line-clamp-3 text-secondary leading-relaxed text-[#666] wrap-anywhere">{post.body}</p>
                     <p className="mt-content text-secondary leading-relaxed text-[#666] wrap-anywhere">
