@@ -1,3 +1,5 @@
+import { createPortal } from 'react-dom'
+
 function DeleteStudyGroupPostDialog({
   open,
   loading,
@@ -7,7 +9,7 @@ function DeleteStudyGroupPostDialog({
 }) {
   if (!open) return null
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       role="presentation"
@@ -16,7 +18,7 @@ function DeleteStudyGroupPostDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="delete-study-group-post-title"
-        className="w-full max-w-md rounded-lg bg-white p-6 shadow-lg"
+        className="w-full max-w-md rounded-lg bg-white p-6 text-[#111] shadow-lg"
       >
         <h2
           id="delete-study-group-post-title"
@@ -51,7 +53,8 @@ function DeleteStudyGroupPostDialog({
           </p>
         )}
       </section>
-    </div>
+    </div>,
+    document.body,
   )
 }
 
