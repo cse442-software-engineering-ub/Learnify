@@ -1,4 +1,4 @@
-// Limits from the documented post_quiz.php request contract.
+// Limits from the documented quiz-creation request contract.
 export const QUIZ_LIMITS = Object.freeze({ title: 100, description: 150, course: 45, question: 150, answer: 50 });
 export const MIN_OPTIONS = 2;
 export const MAX_OPTIONS = 8;
