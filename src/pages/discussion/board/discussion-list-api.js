@@ -151,8 +151,10 @@ function parseCourseInfo(data) {
 }
 
 function parsePosts(data, raw, courseId) {
+  // The PHP endpoint returns [] when empty; populated lists must be keyed objects.
   if (!data || typeof data !== 'object' || Array.isArray(data)
-    || !data.posts || typeof data.posts !== 'object' || Array.isArray(data.posts)) {
+    || !data.posts || typeof data.posts !== 'object'
+    || (Array.isArray(data.posts) && data.posts.length !== 0)) {
     throw requestError(DISCUSSION_POSTS_LOAD_ERROR);
   }
 
@@ -218,6 +220,9 @@ export async function loadDiscussionList({ courseId, baseUrl = '/', signal, load
     if (listResult.status === 'rejected') throw listResult.reason;
     parsed = parsePosts(listResult.value.data, listResult.value.raw, id);
   } catch (error) {
+    if (error.status === 404) {
+      return { courseInfo, posts: [], failedCount: 0, error: null, postsError: null, postsAvailable: false };
+    }
     return { courseInfo, posts: [], failedCount: 0, error: null, postsError: error.message || DISCUSSION_POSTS_LOAD_ERROR, postsAvailable: true };
   }
   const withAuthors = await Promise.all(parsed.posts.map(async (post) => {
@@ -231,18 +236,19 @@ export async function loadDiscussionList({ courseId, baseUrl = '/', signal, load
     }
   }));
 
-  const posts = withAuthors.filter(Boolean);
+  const posts = withAuthors.filter(Boolean).sort((a, b) => (
+    Date.parse(b.created_at.replace(' ', 'T')) - Date.parse(a.created_at.replace(' ', 'T'))
+    || b.post_id - a.post_id
+  ));
   return { courseInfo, posts, failedCount: parsed.failedCount + withAuthors.length - posts.length, error: null, postsError: null, postsAvailable: true };
 }
 
 export async function deleteDiscussionPost({ postId, baseUrl = '/', signal } = {}) {
   const id = positiveInteger(postId);
   if (id === null) throw requestError('Error: Invalid post ID', 400);
-  await readResponse(apiUrl(baseUrl, 'delete_post.php'), {
+  await readResponse(apiUrl(baseUrl, `delete_post.php?post_id=${id}`), {
     method: 'DELETE',
     credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ post_id: id }),
     signal,
   }, DELETE_ERROR, true);
 }

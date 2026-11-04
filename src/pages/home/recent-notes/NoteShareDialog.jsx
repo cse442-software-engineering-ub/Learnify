@@ -46,7 +46,7 @@ function NoteShareDialog({ id, note, onClose }) {
       id={id}
       ref={dialogRef}
       aria-labelledby={`${id}-title`}
-      className="m-auto w-[420px] max-w-[calc(100%_-_32px)] rounded-[10px] border border-[#ddd8fa] bg-white p-0 text-[#111] shadow-xl backdrop:bg-black/40"
+      className="m-auto max-h-[calc(100svh_-_32px)] w-[520px] max-w-[calc(100%_-_32px)] overflow-y-auto rounded-[10px] border border-[#ddd8fa] bg-white p-0 text-[#111] shadow-xl backdrop:bg-black/40"
       onCancel={(event) => {
         event.preventDefault()
         onClose()
@@ -55,13 +55,13 @@ function NoteShareDialog({ id, note, onClose }) {
         if (event.target === event.currentTarget) onClose()
       }}
     >
-      <div className="p-5">
-        <div className="mb-4 flex items-start justify-between gap-3">
-          <h2 id={`${id}-title`} className="m-0 min-w-0 text-[16px] leading-snug font-semibold wrap-break-word">Share {note.title}</h2>
-          <button type="button" onClick={onClose} aria-label="Close share popup" className="shrink-0 rounded p-1 text-[16px] leading-none text-[#555] hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6245c4]">×</button>
+      <div className="p-card">
+        <div className="mb-content flex items-start justify-between gap-content">
+          <h2 id={`${id}-title`} className="m-0 min-w-0 text-section leading-snug font-semibold wrap-break-word">Share {note.title}</h2>
+          <button type="button" onClick={onClose} aria-label="Close share popup" className="flex size-10 shrink-0 items-center justify-center rounded p-2 text-label leading-none text-[#555] hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6245c4]">×</button>
         </div>
 
-        <label htmlFor={`${id}-link`} className="mb-2 block text-[13px] font-semibold">Note link</label>
+        <label htmlFor={`${id}-link`} className="mb-content block text-label font-semibold">Note link</label>
         <input
           id={`${id}-link`}
           ref={inputRef}
@@ -69,14 +69,14 @@ function NoteShareDialog({ id, note, onClose }) {
           readOnly
           value={link}
           onFocus={(event) => event.currentTarget.select()}
-          className="w-full rounded-md border border-[#bbb] bg-[#fafafa] px-3 py-2 text-[13px] text-[#111] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6245c4]"
+          className="w-full rounded-md border border-[#bbb] bg-[#fafafa] px-control-x py-control-y text-body text-[#111] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6245c4]"
         />
 
-        {message && <p role="status" className="mb-0 text-[13px] text-[#4b338f]">{message}</p>}
-        {error && <p role="alert" className="mb-0 text-[13px] text-red-700">{error}</p>}
+        {message && <p role="status" className="mb-0 mt-content text-secondary text-[#4b338f]">{message}</p>}
+        {error && <p role="alert" className="mb-0 mt-content text-secondary text-red-700">{error}</p>}
 
-        <div className="mt-4 flex justify-end">
-          <button type="button" onClick={handleShare} disabled={isCopying} aria-busy={isCopying} className="rounded-md bg-[#6245c4] px-5 py-2 text-[13px] font-semibold text-white hover:bg-[#5037ad] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6245c4] disabled:cursor-wait disabled:opacity-60">{isCopying ? 'Copying…' : 'Share'}</button>
+        <div className="mt-content flex justify-end">
+          <button type="button" onClick={handleShare} disabled={isCopying} aria-busy={isCopying} className="min-h-[40px] rounded-md bg-[#6245c4] px-control-x py-control-y text-label font-semibold text-white hover:bg-[#5037ad] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6245c4] disabled:cursor-wait disabled:opacity-60">{isCopying ? 'Copying…' : 'Share'}</button>
         </div>
       </div>
     </dialog>

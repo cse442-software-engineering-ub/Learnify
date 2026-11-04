@@ -10,12 +10,12 @@ import {
 
 const baseUrl = import.meta.env.BASE_URL
 const focusClass = 'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6246c5]'
-const inputClass = `block min-h-[40px] w-full min-w-0 rounded-[7px] border border-[#333] bg-white px-3 py-2 text-[14px] leading-snug text-[#111] placeholder:text-[#595959] aria-invalid:border-red-500 ${focusClass}`
-const panelClass = 'min-w-0 rounded-[12px] border border-[#333] bg-[#d9d9d9] p-4 min-[701px]:p-5'
-const labelClass = 'mb-1.5 block text-[11px] leading-snug font-semibold text-[#111]'
+const inputClass = `block min-h-[40px] w-full min-w-0 rounded-[7px] border border-[#333] bg-white px-control-x py-control-y text-body leading-snug text-[#111] placeholder:text-[#595959] aria-invalid:border-red-500 ${focusClass}`
+const panelClass = 'min-w-0 rounded-[12px] border border-[#333] bg-[#d9d9d9] p-card'
+const labelClass = 'mb-3 block text-label leading-snug font-semibold text-[#111]'
 
 function FieldError({ id, children }) {
-  return children ? <p id={id} className="mt-1.5 text-[12px] leading-relaxed wrap-anywhere text-red-700">{children}</p> : null
+  return children ? <p id={id} className="mt-3 text-secondary leading-relaxed wrap-anywhere text-red-700">{children}</p> : null
 }
 
 function TrashIcon() {
@@ -108,7 +108,7 @@ export default function DiscussionPageCreation() {
   if (!auth?.user) {
     return (
       <PageLayout>
-        {auth?.sessionError ? <div className="text-[14px]"><p role="alert">{auth.sessionError}</p><button type="button" onClick={() => void auth.refreshSession()} className={`mt-4 rounded-md bg-[#6246c5] px-4 py-2 text-white ${focusClass}`}>Try again</button></div> : <p role="status" className="text-[14px] text-[#666]">Checking professor access…</p>}
+        {auth?.sessionError ? <div className="text-secondary"><p role="alert">{auth.sessionError}</p><button type="button" onClick={() => void auth.refreshSession()} className={`mt-field min-h-[40px] rounded-md bg-[#6246c5] px-control-x py-control-y text-label text-white ${focusClass}`}>Try again</button></div> : <p role="status" className="text-secondary text-[#666]">Checking professor access…</p>}
       </PageLayout>
     )
   }
@@ -116,30 +116,30 @@ export default function DiscussionPageCreation() {
   if (!canCreate) {
     return (
       <PageLayout>
-        <h1 className="m-0 text-[26px] font-bold tracking-normal text-[#111]">Professor access required</h1>
-        <p role="alert" className="mt-3 text-[14px] leading-relaxed">Only professors can create courses and discussion boards.</p>
-        <Link to="/discussion" className={`mt-5 inline-flex min-h-[44px] items-center rounded-md border border-[#6246c5] px-4 py-2 text-[14px] text-[#6246c5] no-underline ${focusClass}`}>Back to Discussion Boards</Link>
+        <h1 className="m-0 text-page font-bold tracking-normal text-[#111]">Professor access required</h1>
+        <p role="alert" className="mt-content text-secondary leading-relaxed">Only professors can create courses and discussion boards.</p>
+        <Link to="/discussion" className={`mt-section inline-flex min-h-[40px] max-w-full items-center rounded-md border border-[#6246c5] px-control-x py-control-y text-label text-[#6246c5] no-underline ${focusClass}`}>Back to Discussion Boards</Link>
       </PageLayout>
     )
   }
 
   return (
-    <PageLayout mainClassName="min-[701px]:max-w-none">
-      <div className="max-w-[660px]">
-        <header className="mb-6">
-          <div className="flex items-center gap-2">
-            <Link to="/discussion" aria-label="Back to Discussion Boards" className={`-ml-2 flex size-[32px] shrink-0 items-center justify-center rounded-md text-[28px] leading-none text-[#6246c5] no-underline hover:bg-[#eeeaff] ${focusClass}`}><span aria-hidden="true">‹</span></Link>
-            <h1 className="m-0 text-[26px] leading-snug font-bold tracking-normal text-[#111] min-[701px]:text-[30px]">Create Course</h1>
+    <PageLayout>
+      <div className="max-w-[820px]">
+        <header className="mb-section">
+          <div className="flex items-center gap-content">
+            <Link to="/discussion" aria-label="Back to Discussion Boards" className={`-ml-2 flex size-[44px] shrink-0 items-center justify-center rounded-md text-[28px] leading-none text-[#6246c5] no-underline hover:bg-[#eeeaff] ${focusClass}`}><span aria-hidden="true">‹</span></Link>
+            <h1 className="m-0 text-page leading-snug font-bold tracking-normal text-[#111]">Create Course</h1>
           </div>
-          <p className="mt-2 ml-8 text-[13px] leading-relaxed text-[#666]">Fill in the course details to create a new discussion board.</p>
+          <p className="mt-content min-[501px]:ml-[52px] text-secondary leading-relaxed text-[#666]">Fill in the course details to create a new discussion board.</p>
         </header>
 
         <form ref={formRef} noValidate onSubmit={(event) => void handleSubmit(event)} aria-busy={submitting}>
-          {(requestError || uncertainCreation) && <div role="alert" className="mb-5 rounded-lg border border-red-200 bg-red-50 p-4 text-[13px] leading-relaxed wrap-anywhere text-red-800"><p>{requestError}</p>{requestStatus === 401 && <Link to="/login" className={`mt-2 inline-block font-semibold text-red-800 underline ${focusClass}`}>Log in again</Link>}{uncertainCreation && <><p className="mt-2">The course may already exist. Check it before starting another creation request.</p><Link to={uncertainCreation.courseId ? `/discussion_pages/${uncertainCreation.courseId}` : '/discussion'} className={`mt-2 inline-block font-semibold text-red-800 underline ${focusClass}`}>{uncertainCreation.courseId ? 'Open discussion board' : 'Back to Discussion Boards'}</Link></>}</div>}
+          {(requestError || uncertainCreation) && <div role="alert" className="mb-field rounded-lg border border-red-200 bg-red-50 p-content text-secondary leading-relaxed wrap-anywhere text-red-800"><p>{requestError}</p>{requestStatus === 401 && <Link to="/login" className={`mt-content inline-block text-label font-semibold text-red-800 underline ${focusClass}`}>Log in again</Link>}{uncertainCreation && <><p className="mt-content">The course may already exist. Check it before starting another creation request.</p><Link to={uncertainCreation.courseId ? `/discussion_pages/${uncertainCreation.courseId}` : '/discussion'} className={`mt-content inline-block text-label font-semibold text-red-800 underline ${focusClass}`}>{uncertainCreation.courseId ? 'Open discussion board' : 'Back to Discussion Boards'}</Link></>}</div>}
           <fieldset disabled={submitting || Boolean(uncertainCreation)} className="m-0 min-w-0 border-0 p-0">
             <section aria-labelledby="course-details-heading" className={panelClass}>
-              <h2 id="course-details-heading" className="m-0 mb-5 text-[14px] leading-snug font-bold tracking-normal text-[#111]">Course Details</h2>
-              <div className="grid gap-4">
+              <h2 id="course-details-heading" className="m-0 mb-field text-section leading-snug font-bold tracking-normal text-[#111]">Course Details</h2>
+              <div className="grid gap-field">
                 {[{ name: 'name', label: 'Course Name', placeholder: 'e.g. College Calculus 1' }, { name: 'code', label: 'Course Number', placeholder: 'e.g. MTH 141' }].map((field) => {
                   const error = (attempts || touched[field.name]) && errors[field.name]
                   return <div key={field.name} className="min-w-0">
@@ -150,40 +150,40 @@ export default function DiscussionPageCreation() {
                 })}
                 <div className="min-w-0">
                   <label htmlFor="course-description" className={`${labelClass} text-[#555]`}>COURSE DESCRIPTION <span className="font-normal">(Optional)</span></label>
-                  <textarea id="course-description" name="description" rows={3} value={course.description} placeholder="Brief description of the course" className={`${inputClass} min-h-[80px] resize-y`} onChange={updateCourse} onBlur={() => setTouched((current) => ({ ...current, description: true }))} aria-invalid={(attempts || touched.description) && errors.description ? true : undefined} aria-describedby={(attempts || touched.description) && errors.description ? 'course-description-error' : undefined} />
+                  <textarea id="course-description" name="description" rows={3} value={course.description} placeholder="Brief description of the course" className={`${inputClass} min-h-[128px] resize-y`} onChange={updateCourse} onBlur={() => setTouched((current) => ({ ...current, description: true }))} aria-invalid={(attempts || touched.description) && errors.description ? true : undefined} aria-describedby={(attempts || touched.description) && errors.description ? 'course-description-error' : undefined} />
                   <FieldError id="course-description-error">{(attempts || touched.description) && errors.description}</FieldError>
                 </div>
               </div>
             </section>
 
-            <section aria-labelledby="student-roster-heading" className={`${panelClass} mt-5`}>
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <h2 id="student-roster-heading" className="m-0 text-[14px] leading-snug font-bold tracking-normal text-[#111]">Student Roster <span className="text-[12px] font-normal text-[#555]">(Optional)</span></h2>
-                <button type="button" onClick={addStudent} className={`inline-flex min-h-[36px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[7px] border border-[#333] bg-white px-3 py-1.5 text-[12px] leading-snug font-semibold text-[#111] hover:bg-[#f7f5ff] ${focusClass}`}><span aria-hidden="true" className="text-[18px]">+</span>Add Student</button>
+            <section aria-labelledby="student-roster-heading" className={`${panelClass} mt-section`}>
+              <div className="mb-field flex flex-wrap items-center justify-between gap-content">
+                <h2 id="student-roster-heading" className="m-0 text-section leading-snug font-bold tracking-normal text-[#111]">Student Roster <span className="text-secondary font-normal text-[#555]">(Optional)</span></h2>
+                <button type="button" onClick={addStudent} className={`inline-flex min-h-[40px] max-w-full cursor-pointer items-center justify-center gap-3 rounded-[7px] border border-[#333] bg-white px-control-x py-control-y text-label leading-snug font-semibold text-[#111] hover:bg-[#f7f5ff] ${focusClass}`}><span aria-hidden="true" className="text-[18px]">+</span>Add Student</button>
               </div>
-              {students.length === 0 ? <p className="py-2 text-center text-[12px] leading-relaxed text-[#595959]">No students added yet. Students will receive an invitation email with a registration code.</p> : (
-                <div className="grid gap-3">
+              {students.length === 0 ? <p className="py-content text-center text-secondary leading-relaxed text-[#595959]">No students added yet. Students will receive an invitation email with a registration code.</p> : (
+                <div className="grid gap-field">
                   {students.map((student, index) => (
-                    <div key={student.id} className="grid min-w-0 grid-cols-[minmax(0,1fr)_36px] items-start gap-x-2 gap-y-3 min-[501px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_36px]">
+                    <div key={student.id} className="grid min-w-0 grid-cols-[minmax(0,1fr)_44px] items-start gap-content min-[701px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_44px]">
                       {['name', 'email'].map((field) => {
                         const error = (attempts || touched[`student-${student.id}-${field}`]) && rosterErrors[index]?.[field]
-                        return <div key={field} className={`min-w-0 ${field === 'email' ? 'col-start-1 min-[501px]:col-start-auto' : ''}`}>
+                        return <div key={field} className={`min-w-0 ${field === 'email' ? 'col-start-1 min-[701px]:col-start-auto' : ''}`}>
                           <label htmlFor={`student-${student.id}-${field}`} className={`${labelClass} text-[#555]`}>{field.toUpperCase()}<span className="sr-only"> for student {index + 1}</span></label>
                           <input id={`student-${student.id}-${field}`} type={field === 'email' ? 'email' : 'text'} required value={student[field]} placeholder={field === 'email' ? 'Email address' : 'Full name'} autoComplete="off" className={inputClass} onChange={(event) => updateStudent(student.id, field, event.target.value)} onBlur={() => setTouched((current) => ({ ...current, [`student-${student.id}-${field}`]: true }))} aria-invalid={error ? true : undefined} aria-describedby={error ? `student-${student.id}-${field}-error` : undefined} />
                           <FieldError id={`student-${student.id}-${field}-error`}>{error}</FieldError>
                         </div>
                       })}
-                      <button type="button" onClick={() => setStudents((current) => current.filter((entry) => entry.id !== student.id))} aria-label={`Remove student ${index + 1}${student.name.trim() ? `: ${student.name.trim()}` : ''}`} className={`col-start-2 row-start-1 mt-5 flex min-h-[40px] w-[36px] cursor-pointer items-center justify-center rounded-md text-red-600 hover:bg-red-50 min-[501px]:col-start-3 ${focusClass}`}><TrashIcon /></button>
+                      <button type="button" onClick={() => setStudents((current) => current.filter((entry) => entry.id !== student.id))} aria-label={`Remove student ${index + 1}${student.name.trim() ? `: ${student.name.trim()}` : ''}`} className={`col-start-2 row-start-1 mt-8 flex min-h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-md text-red-600 hover:bg-red-50 min-[701px]:col-start-3 ${focusClass}`}><TrashIcon /></button>
                     </div>
                   ))}
                 </div>
               )}
             </section>
           </fieldset>
-          <div className="mt-5 flex justify-end">
-            <button type="submit" disabled={submitting || Boolean(uncertainCreation) || auth?.isCheckingAuth} className={`min-h-[44px] w-full cursor-pointer rounded-[9px] bg-[#6047b7] px-7 py-3 text-[14px] leading-snug font-semibold text-white hover:bg-[#5037ad] disabled:cursor-wait disabled:opacity-65 min-[501px]:w-auto ${focusClass}`}>{submitting ? 'Creating Course…' : 'Create Course'}</button>
+          <div className="mt-section flex flex-wrap justify-end">
+            <button type="submit" disabled={submitting || Boolean(uncertainCreation) || auth?.isCheckingAuth} className={`min-h-[40px] w-full cursor-pointer rounded-[9px] bg-[#6047b7] px-control-x py-control-y text-label leading-snug font-semibold text-white hover:bg-[#5037ad] disabled:cursor-wait disabled:opacity-65 min-[501px]:w-auto ${focusClass}`}>{submitting ? 'Creating Course…' : 'Create Course'}</button>
           </div>
-          {submitting && <p role="status" className="mt-3 text-[13px] leading-relaxed text-[#666]">Creating the discussion board and registering students…</p>}
+          {submitting && <p role="status" className="mt-content text-secondary leading-relaxed text-[#666]">Creating the discussion board and registering students…</p>}
         </form>
       </div>
     </PageLayout>

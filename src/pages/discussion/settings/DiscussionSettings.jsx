@@ -14,12 +14,12 @@ import {
 } from './discussion-settings-api'
 
 const baseUrl = import.meta.env.BASE_URL
-const controlClass = 'inline-flex min-h-[34px] cursor-pointer items-center justify-center rounded-md border leading-snug font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait disabled:opacity-60'
-const buttonClass = `${controlClass} border-[#d3cbea] bg-white px-3 py-1.5 text-[12px] text-[#6047b7] hover:bg-[#f3efff] focus-visible:outline-[#6047b7]`
-const primaryClass = `${controlClass} border-transparent bg-[#6047b7] px-3 py-1.5 text-[12px] text-white hover:bg-[#5037ad] focus-visible:outline-[#6047b7]`
-const dangerClass = `${controlClass} border-red-700 bg-red-700 px-3 py-1.5 text-[12px] text-white hover:bg-red-800 focus-visible:outline-red-700`
-const compactButtonClass = `${controlClass} border-[#d3cbea] bg-white px-1 py-1.5 text-[10px] text-[#6047b7] hover:bg-[#f3efff] focus-visible:outline-[#6047b7]`
-const inputClass = 'block min-h-[38px] w-full min-w-0 rounded-md border border-[#b8b4c4] bg-white px-2.5 py-2 text-[13px] leading-snug text-[#111] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6047b7] aria-invalid:border-red-700 aria-invalid:bg-red-50'
+const controlClass = 'inline-flex min-h-[40px] max-w-full cursor-pointer items-center justify-center rounded-md border leading-snug font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait disabled:opacity-60'
+const buttonClass = `${controlClass} border-[#d3cbea] bg-white px-control-x py-control-y text-label text-[#6047b7] hover:bg-[#f3efff] focus-visible:outline-[#6047b7]`
+const primaryClass = `${controlClass} border-transparent bg-[#6047b7] px-control-x py-control-y text-label text-white hover:bg-[#5037ad] focus-visible:outline-[#6047b7]`
+const dangerClass = `${controlClass} border-red-700 bg-red-700 px-control-x py-control-y text-label text-white hover:bg-red-800 focus-visible:outline-red-700`
+const compactButtonClass = `${controlClass} border-[#d3cbea] bg-white px-control-x py-control-y text-label text-[#6047b7] hover:bg-[#f3efff] focus-visible:outline-[#6047b7]`
+const inputClass = 'block min-h-[40px] w-full min-w-0 rounded-md border border-[#b8b4c4] bg-white px-control-x py-control-y text-body leading-snug text-[#111] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6047b7] aria-invalid:border-red-700 aria-invalid:bg-red-50'
 const emptyStudent = { first_name: '', last_name: '', email: '' }
 const initialState = { courseInfo: null, roster: [], rosterError: null, error: null, isLoading: true }
 const fieldLabels = { code: 'Course code', name: 'Course name', description: 'Discussion board description' }
@@ -51,17 +51,17 @@ function SettingsDialog({ action, busy, error, onClose, onConfirm }) {
 
   return (
     <dialog ref={dialogRef} aria-labelledby={`${id}-title`} aria-describedby={!isEdit ? `${id}-description` : undefined}
-      className="m-auto max-h-[calc(100svh_-_32px)] w-[480px] max-w-[calc(100%_-_32px)] overflow-y-auto rounded-xl border border-[#aaa] bg-white p-6 text-[#111] shadow-xl backdrop:bg-black/40"
+      className="m-auto max-h-[calc(100svh_-_32px)] w-[480px] max-w-[calc(100%_-_32px)] overflow-y-auto rounded-xl border border-[#aaa] bg-white p-card text-[#111] shadow-xl backdrop:bg-black/40"
       onCancel={(event) => { event.preventDefault(); dismiss() }}
       onClick={(event) => {
         if (event.target !== event.currentTarget) return
         const bounds = event.currentTarget.getBoundingClientRect()
         if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dismiss()
       }}>
-      <h2 id={`${id}-title`} className="m-0 text-[19px] leading-snug font-bold tracking-normal text-inherit">
+      <h2 id={`${id}-title`} className="m-0 text-section leading-snug font-bold tracking-normal text-inherit">
         {isEdit ? `Modify ${fieldLabels[action.field].toLowerCase()}` : messages[action.type]}
       </h2>
-      {!isEdit && <p id={`${id}-description`} className="mt-3 text-[13px] leading-relaxed wrap-anywhere text-[#666]">
+      {!isEdit && <p id={`${id}-description`} className="mt-content text-secondary leading-relaxed wrap-anywhere text-[#666]">
         {action.type === 'deleteCourse' ? 'This permanently deletes the course and its discussion board. This action cannot be undone.' : `${action.student.first_name} ${action.student.last_name ?? ''} · ${action.student.email}`}
       </p>}
       <form onSubmit={(event) => {
@@ -70,8 +70,8 @@ function SettingsDialog({ action, busy, error, onClose, onConfirm }) {
         setValidationError(nextError)
         if (!nextError && !busy) onConfirm(value)
       }}>
-        {isEdit && <div className="mt-5">
-          <label htmlFor={`${id}-value`} className="mb-2 block text-[12px] font-semibold">{fieldLabels[action.field]}</label>
+        {isEdit && <div className="mt-field">
+          <label htmlFor={`${id}-value`} className="mb-3 block text-label font-semibold">{fieldLabels[action.field]}</label>
           {action.field === 'description' ? (
             <textarea id={`${id}-value`} rows={4} maxLength={fieldLimits[action.field]} value={value} disabled={busy}
               onChange={(event) => { setValue(event.target.value); setValidationError(null) }} className={inputClass} aria-invalid={Boolean(validationError)} aria-describedby={validationError || error ? `${id}-error` : undefined} />
@@ -80,8 +80,8 @@ function SettingsDialog({ action, busy, error, onClose, onConfirm }) {
               onChange={(event) => { setValue(event.target.value); setValidationError(null) }} className={inputClass} aria-invalid={Boolean(validationError)} aria-describedby={validationError || error ? `${id}-error` : undefined} />
           )}
         </div>}
-        {(validationError || error) && <p id={`${id}-error`} role="alert" className="mt-4 text-[13px] leading-relaxed text-red-800">{validationError || error}</p>}
-        <div className="mt-6 flex justify-end gap-3">
+        {(validationError || error) && <p id={`${id}-error`} role="alert" className="mt-content text-secondary leading-relaxed text-red-800">{validationError || error}</p>}
+        <div className="mt-section flex flex-wrap justify-end gap-content">
           <button type="button" data-cancel onClick={dismiss} disabled={busy} className={buttonClass}>Cancel</button>
           <button type="submit" disabled={busy} className={action.type === 'deleteCourse' || action.type === 'remove' ? dangerClass : primaryClass}>
             {busy ? 'Saving…' : isEdit ? 'Save changes' : labels[action.type]}
@@ -93,8 +93,8 @@ function SettingsDialog({ action, busy, error, onClose, onConfirm }) {
 }
 
 function RosterCell({ label, children, className = '' }) {
-  return <td className={`min-w-0 align-top min-[701px]:border-t min-[701px]:border-[#e5e1ed] min-[701px]:px-3 min-[701px]:py-3 ${className}`}>
-    <span aria-hidden="true" className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-[#6a6475] min-[701px]:hidden">{label}</span>
+  return <td className={`min-w-0 align-top min-[1101px]:border-t min-[1101px]:border-[#e5e1ed] min-[1101px]:px-control-x min-[1101px]:py-field ${className}`}>
+    <span aria-hidden="true" className="mb-3 block text-label font-semibold uppercase tracking-wide text-[#6a6475] min-[1101px]:hidden">{label}</span>
     {children}
   </td>
 }
@@ -219,71 +219,71 @@ export default function DiscussionSettings() {
   const course = state.courseInfo
   return (
     <PageLayout className="discussion-settings-page">
-      <Link to={postListPath} className={`${buttonClass} mb-5 gap-2`}><span aria-hidden="true">←</span>Back to discussion posts</Link>
-      <header className="mb-6 min-w-0">
-        <h1 className="m-0 text-[26px] leading-snug font-bold tracking-normal text-inherit">Course Settings</h1>
-        {course && <p className="mt-2 text-[16px] leading-relaxed wrap-anywhere text-[#666]">{course.code} — {course.name}</p>}
+      <Link to={postListPath} className={`${buttonClass} mb-section gap-3`}><span aria-hidden="true">←</span>Back to discussion posts</Link>
+      <header className="mb-section min-w-0">
+        <h1 className="m-0 text-page leading-snug font-bold tracking-normal text-inherit">Course Settings</h1>
+        {course && <p className="mt-content text-secondary leading-relaxed wrap-anywhere text-[#666]">{course.code} — {course.name}</p>}
       </header>
-      {notice && <p role="status" className="mb-5 rounded-md bg-[#f3efff] p-3 text-[13px] text-[#5037ad]">{notice}</p>}
-      {(state.error || (actionError && !action)) && <p role="alert" className="mb-5 rounded-md bg-red-50 p-3 text-[13px] text-red-800">{state.error || actionError}</p>}
-      {state.isLoading && <p role="status" className="text-[13px] text-[#666]">Loading course settings…</p>}
+      {notice && <p role="status" className="mb-field rounded-md bg-[#f3efff] p-content text-secondary text-[#5037ad]">{notice}</p>}
+      {(state.error || (actionError && !action)) && <p role="alert" className="mb-field rounded-md bg-red-50 p-content text-secondary text-red-800">{state.error || actionError}</p>}
+      {state.isLoading && <p role="status" className="text-secondary text-[#666]">Loading course settings…</p>}
       {!state.isLoading && !course && <button type="button" onClick={() => setReloadVersion((version) => version + 1)} className={buttonClass}>Try again</button>}
-      {course && <div className="grid min-w-0 gap-6">
-        <section aria-labelledby="course-info-heading" className="min-w-0 rounded-xl border border-[#ded9e9] bg-white p-4 min-[701px]:p-5">
-          <h2 id="course-info-heading" className="m-0 mb-4 text-[18px] leading-snug font-bold tracking-normal text-inherit">Course info</h2>
-          <dl className="m-0 grid gap-4">
-            {Object.entries(fieldLabels).map(([field, label]) => <div key={field} className="flex min-w-0 items-start justify-between gap-3 border-b border-[#eeeaf5] pb-4">
-              <div className="min-w-0 flex-1"><dt className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#777]">{label}</dt><dd className="m-0 text-[14px] leading-relaxed whitespace-pre-wrap wrap-anywhere">{course[field] || 'No description yet.'}</dd></div>
+      {course && <div className="grid min-w-0 gap-section">
+        <section aria-labelledby="course-info-heading" className="min-w-0 rounded-xl border border-[#ded9e9] bg-white p-card">
+          <h2 id="course-info-heading" className="m-0 mb-field text-section leading-snug font-bold tracking-normal text-inherit">Course info</h2>
+          <dl className="m-0 grid gap-field">
+            {Object.entries(fieldLabels).map(([field, label]) => <div key={field} className="flex min-w-0 flex-col items-start justify-between gap-content border-b border-[#eeeaf5] pb-field min-[640px]:flex-row">
+              <div className="min-w-0 flex-1"><dt className="mb-3 text-label font-semibold uppercase tracking-wide text-[#777]">{label}</dt><dd className="m-0 text-body leading-relaxed whitespace-pre-wrap wrap-anywhere">{course[field] || 'No description yet.'}</dd></div>
               <button type="button" aria-label={`Modify ${label.toLowerCase()}`} disabled={busy} onClick={() => openAction({ type: 'edit', field, value: course[field] })} className={`${buttonClass} shrink-0`}>Modify</button>
             </div>)}
-            <div className="grid min-w-0 grid-cols-2 gap-4">
-              <div className="min-w-0"><dt className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#777]">Professor first name</dt><dd className="m-0 text-[14px] leading-relaxed wrap-anywhere">{course.professorFirst}</dd></div>
-              <div className="min-w-0"><dt className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[#777]">Professor last name</dt><dd className="m-0 text-[14px] leading-relaxed wrap-anywhere">{course.professorLast || '—'}</dd></div>
+            <div className="grid min-w-0 grid-cols-1 gap-field min-[640px]:grid-cols-2">
+              <div className="min-w-0"><dt className="mb-3 text-label font-semibold uppercase tracking-wide text-[#777]">Professor first name</dt><dd className="m-0 text-body leading-relaxed wrap-anywhere">{course.professorFirst || 'Unavailable'}</dd></div>
+              <div className="min-w-0"><dt className="mb-3 text-label font-semibold uppercase tracking-wide text-[#777]">Professor last name</dt><dd className="m-0 text-body leading-relaxed wrap-anywhere">{course.professorLast || 'Unavailable'}</dd></div>
             </div>
           </dl>
-          <p className="mt-3 text-[12px] leading-relaxed text-[#666]">To modify your name, go to your user settings page</p>
+          <p className="mt-content text-secondary leading-relaxed text-[#666]">To modify your name, go to your user settings page</p>
         </section>
 
-        <section aria-labelledby="course-roster-heading" className="min-w-0 rounded-xl border border-[#ded9e9] bg-white p-4 min-[701px]:p-5">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h2 id="course-roster-heading" className="m-0 text-[18px] leading-snug font-bold tracking-normal text-inherit">Course roster</h2>
-            <span className="text-[12px] text-[#777]">{state.roster.length} {state.roster.length === 1 ? 'student' : 'students'}</span>
+        <section aria-labelledby="course-roster-heading" className="min-w-0 rounded-xl border border-[#ded9e9] bg-white p-card">
+          <div className="mb-field flex flex-wrap items-center justify-between gap-content">
+            <h2 id="course-roster-heading" className="m-0 text-section leading-snug font-bold tracking-normal text-inherit">Course roster</h2>
+            <span className="text-secondary text-[#777]">{state.roster.length} {state.roster.length === 1 ? 'student' : 'students'}</span>
           </div>
-          {state.rosterError && <p role="alert" className="mb-4 rounded-md bg-red-50 p-3 text-[13px] leading-relaxed text-red-800">{state.rosterError}</p>}
+          {state.rosterError && <p role="alert" className="mb-field rounded-md bg-red-50 p-content text-secondary leading-relaxed text-red-800">{state.rosterError}</p>}
           <form id={formId} onSubmit={addStudent}>
-            <table className="block w-full table-fixed border-collapse text-left text-[12px] leading-relaxed min-[701px]:table">
+            <table className="block w-full table-fixed border-collapse text-left text-body leading-relaxed min-[1101px]:table">
               <caption className="sr-only">Enrolled and pending students, with an empty row to add a student</caption>
-              <thead className="sr-only min-[701px]:not-sr-only min-[701px]:table-header-group">
-                <tr className="bg-[#f3efff] text-[#4e388f]">{['First Name', 'Last Name', 'Email', 'Status', 'Invite code', 'Actions'].map((label, index) => <th key={label} scope="col" className="px-3 py-2 font-semibold" style={{ width: [15, 15, 24, 12, 18, 16][index] + '%' }}>{label}</th>)}</tr>
+              <thead className="sr-only min-[1101px]:not-sr-only min-[1101px]:table-header-group">
+                <tr className="bg-[#f3efff] text-[#4e388f]">{['First Name', 'Last Name', 'Email', 'Status', 'Invite code', 'Actions'].map((label, index) => <th key={label} scope="col" className="px-control-x py-control-y text-label font-semibold wrap-anywhere" style={{ width: [15, 15, 24, 12, 18, 16][index] + '%' }}>{label}</th>)}</tr>
               </thead>
-              <tbody className="block min-[701px]:table-row-group">
-                {state.roster.map((entry) => <tr key={entry.user_id} className="mb-3 grid min-w-0 grid-cols-2 gap-3 rounded-lg border border-[#e5e1ed] p-3 min-[701px]:mb-0 min-[701px]:table-row min-[701px]:border-0 min-[701px]:p-0">
+              <tbody className="block min-[1101px]:table-row-group">
+                {state.roster.map((entry) => <tr key={entry.user_id} className="mb-field grid min-w-0 grid-cols-1 gap-field rounded-lg border border-[#e5e1ed] p-card min-[640px]:grid-cols-2 min-[1101px]:mb-0 min-[1101px]:table-row min-[1101px]:border-0 min-[1101px]:p-0">
                   <RosterCell label="First Name"><span className="whitespace-pre-wrap wrap-anywhere">{entry.first_name}</span></RosterCell>
                   <RosterCell label="Last Name"><span className="whitespace-pre-wrap wrap-anywhere">{entry.last_name || '—'}</span></RosterCell>
-                  <RosterCell label="Email" className="col-span-2"><span className="wrap-anywhere">{entry.email}</span></RosterCell>
-                  <RosterCell label="Status"><span className={entry.is_enrolled ? 'text-green-800' : 'text-amber-800'}>{entry.is_enrolled ? 'Enrolled' : 'Pending'}</span></RosterCell>
-                  <RosterCell label="Invite code"><span className="block font-mono wrap-anywhere text-[#6047b7]">{entry.invite_code}</span><button type="button" disabled={busy} aria-label={`Regenerate invite code for ${entry.first_name} ${entry.last_name ?? ''}`} onClick={() => openAction({ type: 'regenerate', student: entry })} className={`${compactButtonClass} mt-2 w-full`}>Regenerate</button></RosterCell>
-                  <RosterCell label="Actions" className="col-span-2"><button type="button" disabled={busy} aria-label={`Delete student ${entry.first_name} ${entry.last_name ?? ''}`} onClick={() => openAction({ type: 'remove', student: entry })} className={`${controlClass} border-red-200 bg-white px-3 py-1.5 text-[12px] text-red-700 hover:bg-red-50 focus-visible:outline-red-700`}>Delete</button></RosterCell>
+                  <RosterCell label="Email" className="col-span-full"><span className="wrap-anywhere">{entry.email}</span></RosterCell>
+                  <RosterCell label="Status"><span className={entry.is_enrolled ? 'text-secondary text-green-800' : 'text-secondary text-amber-800'}>{entry.is_enrolled ? 'Enrolled' : 'Pending'}</span></RosterCell>
+                  <RosterCell label="Invite code"><span className="block font-mono wrap-anywhere text-[#6047b7]">{entry.invite_code}</span><button type="button" disabled={busy} aria-label={`Regenerate invite code for ${entry.first_name} ${entry.last_name ?? ''}`} onClick={() => openAction({ type: 'regenerate', student: entry })} className={`${compactButtonClass} mt-content w-full`}>Regenerate</button></RosterCell>
+                  <RosterCell label="Actions" className="col-span-full"><button type="button" disabled={busy} aria-label={`Delete student ${entry.first_name} ${entry.last_name ?? ''}`} onClick={() => openAction({ type: 'remove', student: entry })} className={`${controlClass} border-red-200 bg-white px-control-x py-control-y text-label text-red-700 hover:bg-red-50 focus-visible:outline-red-700`}>Delete</button></RosterCell>
                 </tr>)}
-                <tr className="grid min-w-0 grid-cols-2 gap-3 rounded-lg border border-[#d3cbea] bg-[#faf8ff] p-3 min-[701px]:table-row min-[701px]:border-0 min-[701px]:p-0">
-                  {['first_name', 'last_name', 'email'].map((field, index) => <RosterCell key={field} label={['First Name', 'Last Name', 'Email'][index]} className={field === 'email' ? 'col-span-2' : ''}>
+                <tr className="grid min-w-0 grid-cols-1 gap-field rounded-lg border border-[#d3cbea] bg-[#faf8ff] p-card min-[640px]:grid-cols-2 min-[1101px]:table-row min-[1101px]:border-0 min-[1101px]:p-0">
+                  {['first_name', 'last_name', 'email'].map((field, index) => <RosterCell key={field} label={['First Name', 'Last Name', 'Email'][index]} className={field === 'email' ? 'col-span-full' : ''}>
                     <label htmlFor={`${formId}-${field}`} className="sr-only">New student {['first name', 'last name', 'email'][index]}</label>
                     <input id={`${formId}-${field}`} name={field} type={field === 'email' ? 'email' : 'text'} required={field !== 'last_name'} maxLength={field === 'email' ? 254 : 50} value={student[field]} disabled={busy}
                       placeholder={['First name', 'Last name', 'Email address'][index]} aria-invalid={Boolean(studentErrors[field])} aria-describedby={studentErrors[field] ? `${formId}-${field}-error` : undefined} className={inputClass}
                       onChange={(event) => { setStudent((previous) => ({ ...previous, [field]: event.target.value })); setStudentErrors((previous) => ({ ...previous, [field]: undefined })); setActionError(null) }} />
-                    {studentErrors[field] && <p id={`${formId}-${field}-error`} className="mt-1 text-[11px] leading-relaxed wrap-anywhere text-red-800">{studentErrors[field]}</p>}
+                    {studentErrors[field] && <p id={`${formId}-${field}-error`} className="mt-3 text-secondary leading-relaxed wrap-anywhere text-red-800">{studentErrors[field]}</p>}
                   </RosterCell>)}
-                  <td colSpan={3} className="col-span-2 px-0 pt-1 text-[11px] text-[#777] min-[701px]:border-t min-[701px]:border-[#e5e1ed] min-[701px]:px-3 min-[701px]:py-3">An invite code will be sent after you add the student.</td>
+                  <td colSpan={3} className="col-span-full px-0 pt-content text-secondary text-[#777] min-[1101px]:border-t min-[1101px]:border-[#e5e1ed] min-[1101px]:px-control-x min-[1101px]:py-field">An invite code will be sent after you add the student.</td>
                 </tr>
               </tbody>
             </table>
-            <div className="mt-4 flex justify-end"><button type="submit" disabled={busy} className={primaryClass}>{busy && !action ? 'Adding…' : 'Add student'}</button></div>
+            <div className="mt-section flex flex-wrap justify-end"><button type="submit" disabled={busy} className={primaryClass}>{busy && !action ? 'Adding…' : 'Add student'}</button></div>
           </form>
         </section>
 
-        <section aria-labelledby="course-danger-heading" className="rounded-xl border border-red-200 bg-red-50/40 p-4 min-[701px]:p-5">
-          <h2 id="course-danger-heading" className="m-0 text-[18px] leading-snug font-bold tracking-normal text-red-800">Danger Zone</h2>
-          <p className="mt-2 mb-4 text-[13px] leading-relaxed text-[#666]">Deleting this course permanently removes its discussion board. This action cannot be undone.</p>
+        <section aria-labelledby="course-danger-heading" className="rounded-xl border border-red-200 bg-red-50/40 p-card">
+          <h2 id="course-danger-heading" className="m-0 text-section leading-snug font-bold tracking-normal text-red-800">Danger Zone</h2>
+          <p className="mt-content mb-field text-secondary leading-relaxed text-[#666]">Deleting this course permanently removes its discussion board. This action cannot be undone.</p>
           <button type="button" disabled={busy} onClick={() => openAction({ type: 'deleteCourse' })} className={dangerClass}>Delete course</button>
         </section>
       </div>}

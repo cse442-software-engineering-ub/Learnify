@@ -76,33 +76,33 @@ function StudyGroups({ isAuthenticated, onLogout }) {
       onLogout={onLogout}
       className="study-groups-page"
     >
-      <section className="mb-6">
-        <p className="m-0 mb-2 text-[10px] font-bold text-[#6246c5]">
+      <section className="mb-section">
+        <p className="m-0 mb-2 text-secondary font-bold text-[#6246c5]">
           STUDY TOGETHER
         </p>
 
-        <h1 className="m-0 text-[26px] font-bold">
+        <h1 className="m-0 text-page font-bold">
           Study Groups
         </h1>
 
-        <p className="mt-2 text-[12px] text-[#777]">
+        <p className="mt-3 mb-0 text-body text-[#777]">
           Create a group and study with classmates.
         </p>
       </section>
 
       <form
         onSubmit={handleSubmit}
-        className="mb-8 rounded-[10px] border border-[#ddd] bg-white p-5"
+        className="@container/study-form mb-section rounded-[10px] border border-[#ddd] bg-white p-card"
       >
-        <h2 className="mt-0 mb-5 text-[18px]">
+        <h2 className="mt-0 mb-content text-section">
           Create a Study Group
         </h2>
 
-        <div className="grid gap-4 min-[701px]:grid-cols-2">
-          <div>
+        <div className="grid grid-cols-1 gap-field @min-[640px]/study-form:grid-cols-2">
+          <div className="min-w-0">
             <label
               htmlFor="group_name"
-              className="mb-1 block text-[12px] font-semibold"
+              className="mb-2 block text-label font-semibold"
             >
               Group name
             </label>
@@ -112,22 +112,23 @@ function StudyGroups({ isAuthenticated, onLogout }) {
               name="group_name"
               value={form.group_name}
               onChange={updateField}
+              disabled={submitting}
               maxLength={100}
               placeholder="e.g., Algorithms Study Crew"
-              className="w-full rounded-[6px] border border-[#bbb] px-3 py-2 text-[13px]"
+              className="min-h-[40px] w-full min-w-0 rounded-[6px] border border-[#bbb] px-control-x py-control-y text-body"
             />
 
             {errors.group_name && (
-              <p className="mt-1 text-[11px] text-red-700">
+              <p className="mt-2 text-secondary text-red-700">
                 {errors.group_name}
               </p>
             )}
           </div>
 
-          <div>
+          <div className="min-w-0">
             <label
               htmlFor="group_size"
-              className="mb-1 block text-[12px] font-semibold"
+              className="mb-2 block text-label font-semibold"
             >
               Maximum members
             </label>
@@ -140,20 +141,21 @@ function StudyGroups({ isAuthenticated, onLogout }) {
               max="100"
               value={form.group_size}
               onChange={updateField}
-              className="w-full rounded-[6px] border border-[#bbb] px-3 py-2 text-[13px]"
+              disabled={submitting}
+              className="min-h-[40px] w-full min-w-0 rounded-[6px] border border-[#bbb] px-control-x py-control-y text-body"
             />
 
             {errors.group_size && (
-              <p className="mt-1 text-[11px] text-red-700">
+              <p className="mt-2 text-secondary text-red-700">
                 {errors.group_size}
               </p>
             )}
           </div>
 
-          <div>
+          <div className="col-span-full min-w-0">
             <label
               htmlFor="description"
-              className="mb-1 block text-[12px] font-semibold"
+              className="mb-2 block text-label font-semibold"
             >
               Description
             </label>
@@ -163,14 +165,15 @@ function StudyGroups({ isAuthenticated, onLogout }) {
               name="description"
               value={form.description}
               onChange={updateField}
+              disabled={submitting}
               maxLength={150}
-              rows="3"
+              rows="4"
               placeholder="What will your group study?"
-              className="w-full rounded-[6px] border border-[#bbb] px-3 py-2 text-[13px]"
+              className="min-h-[40px] w-full min-w-0 rounded-[6px] border border-[#bbb] px-control-x py-control-y text-body"
             />
 
             {errors.description && (
-              <p className="mt-1 text-[11px] text-red-700">
+              <p className="mt-2 text-secondary text-red-700">
                 {errors.description}
               </p>
             )}
@@ -180,17 +183,17 @@ function StudyGroups({ isAuthenticated, onLogout }) {
         {requestError && (
           <p
             role="alert"
-            className="mt-4 rounded-[6px] bg-red-50 p-3 text-[12px] text-red-700"
+            className="mt-content rounded-[6px] bg-red-50 p-content text-secondary text-red-700"
           >
             {requestError}
           </p>
         )}
 
-        <div className="mt-5 flex justify-end">
+        <div className="mt-field flex flex-wrap justify-end gap-4">
           <button
             type="submit"
             disabled={submitting}
-            className="rounded-[6px] border-0 bg-[#6246c5] px-5 py-2 text-[13px] font-semibold text-white disabled:opacity-60"
+            className="rounded-[6px] border-0 bg-[#6246c5] min-h-[40px] px-control-x py-control-y text-label font-semibold text-white disabled:opacity-60"
           >
             {submitting ? 'Creating…' : 'Create group'}
           </button>
@@ -198,34 +201,34 @@ function StudyGroups({ isAuthenticated, onLogout }) {
       </form>
 
       <section>
-        <h2 className="mb-3 text-[16px]">
+        <h2 className="mt-0 mb-content text-section">
           Your newly created groups
         </h2>
 
         {createdGroups.length === 0 ? (
-          <div className="rounded-[8px] border border-[#ddd] bg-white p-6 text-center">
-            <p className="m-0 text-[12px] text-[#777]">
+          <div className="rounded-[8px] border border-[#ddd] bg-white p-card text-center">
+            <p className="m-0 text-secondary text-[#777]">
               No study groups created during this session yet.
             </p>
           </div>
         ) : (
-          <div className="grid gap-3 min-[701px]:grid-cols-2">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-content">
             {createdGroups.map((group) => (
               <article
                 key={group.group_id}
-                className="rounded-[8px] border border-[#ddd] bg-white p-4"
+                className="min-w-0 rounded-[8px] border border-[#ddd] bg-white p-card"
               >
-                <h3 className="mt-3 mb-1 text-[15px]">
+                <h3 className="mt-0 mb-3 text-body font-semibold wrap-anywhere">
                   {group.group_name}
                 </h3>
 
                 {group.description && (
-                  <p className="my-2 text-[11px] text-[#666]">
+                  <p className="my-content text-body text-[#666]">
                     {group.description}
                   </p>
                 )}
 
-                <p className="m-0 text-[10px] text-[#777]">
+                <p className="m-0 text-secondary text-[#777]">
                   Maximum members: {group.group_size}
                 </p>
               </article>

@@ -10,7 +10,7 @@ import {
 } from './discussion-list-api'
 
 const baseUrl = import.meta.env.BASE_URL
-const controlClass = 'inline-flex min-h-[38px] shrink-0 cursor-pointer items-center justify-center rounded-md border px-3 py-2 text-[12px] no-underline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6246c5]'
+const controlClass = 'inline-flex min-h-[40px] max-w-full text-center cursor-pointer items-center justify-center rounded-md border px-control-x py-control-y text-label no-underline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6246c5]'
 const buttonClass = `${controlClass} border-[#ddd8fa] bg-white text-[#6246c5] hover:bg-[#eeeaff]`
 const newPostClass = `${controlClass} border-[#6246c5] bg-[#6246c5] text-white hover:bg-[#5037ad]`
 const initialState = { courseInfo: null, posts: [], failedCount: 0, error: null, postsError: null, postsAvailable: false, isLoading: true }
@@ -31,6 +31,7 @@ export default function DiscussionList() {
   const registrationSuccesses = Array.isArray(courseCreation?.successes) ? courseCreation.successes : []
   const registrationFailures = Array.isArray(courseCreation?.failures) ? courseCreation.failures : []
   const registeredCount = Number.isSafeInteger(courseCreation?.registeredCount) && courseCreation.registeredCount >= 0 ? courseCreation.registeredCount : 0
+  const postCreated = Number(location.state?.postCreation?.courseId) === Number(courseId)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -39,7 +40,7 @@ export default function DiscussionList() {
 
     async function fetchDiscussion() {
       try {
-        const result = await loadDiscussionList({ courseId, baseUrl, signal: controller.signal, loadPosts: false })
+        const result = await loadDiscussionList({ courseId, baseUrl, signal: controller.signal })
         if (!controller.signal.aborted) setState({ ...result, isLoading: false })
       } catch (error) {
         if (controller.signal.aborted) return
@@ -81,16 +82,17 @@ export default function DiscussionList() {
 
   return (
     <PageLayout className="discussion-page">
-      <Link to="/discussion" className={`${buttonClass} mb-5 gap-2`}>
+      <Link to="/discussion" className={`${buttonClass} mb-section gap-2`}>
         <span aria-hidden="true">←</span>
         Back to Discussion Boards
       </Link>
+      {postCreated && <p role="status" className="mb-section rounded-lg bg-[#eeeaff] p-content text-secondary text-[#5037ad]">Post created successfully.</p>}
       {courseCreation && (
-        <div className="mb-5 rounded-lg bg-[#6047b7] p-4 text-[13px] leading-relaxed text-white shadow-sm">
+        <div className="mb-section rounded-lg bg-[#6047b7] p-card text-secondary leading-relaxed text-white shadow-sm">
           <p role="status" className="m-0 font-semibold">Course created successfully.</p>
-          {registeredCount > 0 && <p className="mt-1">{registeredCount} {registeredCount === 1 ? 'student was' : 'students were'} registered successfully.</p>}
+          {registeredCount > 0 && <p className="mt-3">{registeredCount} {registeredCount === 1 ? 'student was' : 'students were'} registered successfully.</p>}
           {registrationSuccesses.length > 0 && (
-            <ul aria-label="Successfully registered students" className="mt-2 list-disc space-y-1 pl-5">
+            <ul aria-label="Successfully registered students" className="mt-content list-disc space-y-3 pl-6">
               {registrationSuccesses.map((student, index) => (
                 <li key={`${student.email}-${index}`} className="wrap-anywhere">
                   {student.name || student.email || 'Student'}{student.name && student.email ? ` (${student.email})` : ''}
@@ -99,9 +101,9 @@ export default function DiscussionList() {
             </ul>
           )}
           {registrationFailures.length > 0 && (
-            <div role="alert" className="mt-3 rounded-md border border-red-200 bg-red-50 p-3 text-red-800">
+            <div role="alert" className="mt-content rounded-md border border-red-200 bg-red-50 p-content text-red-800">
               <p className="m-0 font-semibold">{registrationFailures.length} {registrationFailures.length === 1 ? 'student could' : 'students could'} not be registered:</p>
-              <ul className="mt-2 list-disc space-y-1 pl-5">
+              <ul className="mt-content list-disc space-y-3 pl-6">
                 {registrationFailures.map((failure, index) => (
                   <li key={`${failure.email}-${index}`} className="wrap-anywhere">
                     {failure.name || failure.email || 'Student'}{failure.name && failure.email ? ` (${failure.email})` : ''}: {failure.error || 'Registration failed.'}
@@ -112,56 +114,60 @@ export default function DiscussionList() {
           )}
         </div>
       )}
-      {(state.error || actionError) && <p role="alert" className="mb-5 rounded-md bg-red-50 p-3 text-[13px] text-red-800">{state.error || actionError}</p>}
-      {state.postsError && <p role="alert" className="mb-5 rounded-md bg-red-50 p-3 text-[13px] text-red-800">{state.postsError}</p>}
-      {state.failedCount > 0 && <p role="alert" className="mb-5 rounded-md bg-red-50 p-3 text-[13px] text-red-800">Error: {state.failedCount} {state.failedCount === 1 ? 'post' : 'posts'} failed to load</p>}
+      {(state.error || actionError || location.state?.discussionPostError) && (
+        <p role="alert" className="mb-section rounded-md bg-red-50 p-content text-secondary text-red-800">
+          {state.error || actionError || location.state?.discussionPostError}
+        </p>
+      )}
+      {state.postsError && <p role="alert" className="mb-section rounded-md bg-red-50 p-content text-secondary text-red-800">{state.postsError}</p>}
+      {state.failedCount > 0 && <p role="alert" className="mb-section rounded-md bg-red-50 p-content text-secondary text-red-800">Error: {state.failedCount} {state.failedCount === 1 ? 'post' : 'posts'} failed to load</p>}
 
-      <header className="mb-6 flex min-w-0 flex-wrap items-start justify-between gap-4">
+      <header className="mb-section flex min-w-0 flex-wrap items-start justify-between gap-field">
         {state.courseInfo && (
           <div className="min-w-0 flex-[1_1_260px]">
-            <h1 className="m-0 text-[24px] leading-snug font-bold tracking-normal wrap-anywhere text-[#111]">
+            <h1 className="m-0 text-page leading-snug font-bold tracking-normal wrap-anywhere text-[#111]">
               {state.courseInfo.code} — {state.courseInfo.name}
             </h1>
-            {state.courseInfo.description.trim() && <p className="mt-2 text-[13px] leading-relaxed wrap-anywhere text-[#666]">{state.courseInfo.description}</p>}
+            {state.courseInfo.description.trim() && <p className="mt-content text-body leading-relaxed wrap-anywhere text-[#666]">{state.courseInfo.description}</p>}
           </div>
         )}
-        <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-content">
           {isStaff && <Link to={`/discussion_pages/${courseId}/settings.html`} className={buttonClass}>Settings</Link>}
-          <div className="flex items-center gap-[20px]">
+          <div className="flex flex-wrap items-center gap-content">
             <button type="button" className={buttonClass}>Leave Course</button>
-            {state.courseInfo && !state.error && state.postsAvailable && <a href={`${baseUrl}discussion_pages/${courseId}/create_post.html`} className={newPostClass}>New Post</a>}
+            {state.courseInfo && !state.error && <Link to={`/discussion_pages/${courseId}/create_post.html`} className={newPostClass}>New Post</Link>}
           </div>
         </div>
       </header>
 
       {state.isLoading ? (
-        <p role="status" className="text-[13px] text-[#666]">Loading course details…</p>
+        <p role="status" className="text-secondary text-[#666]">Loading course details…</p>
       ) : !state.error && !state.postsError && !state.postsAvailable ? (
-        <p className="rounded-lg border border-[#ddd] bg-[#faf9ff] px-4 py-10 text-center text-[13px] leading-relaxed text-[#666]">Discussion posts are coming soon.</p>
+        <p className="rounded-lg border border-[#ddd] bg-[#faf9ff] px-card py-section text-center text-secondary leading-relaxed text-[#666]">{DISCUSSION_EMPTY_MESSAGE}</p>
       ) : !state.error && !state.postsError ? (
         <section aria-label="Discussion posts">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <p className="m-0 text-[14px] font-semibold">{state.posts.length} {state.posts.length === 1 ? 'post' : 'posts'}</p>
+          <div className="mb-field flex flex-wrap items-center justify-between gap-content">
+            <p className="m-0 text-secondary font-semibold">{state.posts.length} {state.posts.length === 1 ? 'post' : 'posts'}</p>
           </div>
           {state.posts.length === 0 && state.failedCount === 0 ? (
-            <p className="rounded-lg border border-[#ddd] bg-[#faf9ff] px-4 py-10 text-center text-[13px] leading-relaxed text-[#666]">{DISCUSSION_EMPTY_MESSAGE}</p>
+            <p className="rounded-lg border border-[#ddd] bg-[#faf9ff] px-card py-section text-center text-secondary leading-relaxed text-[#666]">{DISCUSSION_EMPTY_MESSAGE}</p>
           ) : (
-            <div className="grid gap-3">
+            <div className="grid gap-field">
               {state.posts.map((post) => (
-                <article key={post.post_id} className="flex min-w-0 flex-wrap items-start justify-between gap-3 rounded-lg border border-[#ddd] bg-white p-4">
-                  <div className="min-w-0 flex-[1_1_200px]">
-                    <Link to={`/discussion_pages/${courseId}/post/${post.post_id}`} className="text-[15px] leading-relaxed font-medium wrap-anywhere text-[#6246c5] no-underline hover:underline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6246c5]">{post.title}</Link>
-                    <p className="mt-2 text-[12px] leading-relaxed wrap-anywhere text-[#666]">
+                <article key={post.post_id} className="relative flex min-w-0 flex-wrap items-start justify-between gap-content rounded-lg border border-[#ddd] bg-white p-card transition-colors hover:border-[#c4b5fd] hover:bg-[#faf9ff] focus-within:border-[#6246c5]">
+                  <Link to={`/discussion_posts/${courseId}/${post.post_id}`} className="min-w-0 flex-[1_1_200px] text-inherit no-underline after:absolute after:inset-0 after:rounded-lg focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6246c5]">
+                    <h2 className="m-0 text-body leading-relaxed font-semibold tracking-normal wrap-anywhere text-[#6246c5]">{post.title}</h2>
+                    <p className="mt-content text-secondary leading-relaxed wrap-anywhere text-[#666]">
                       By {post.authorName} | Date posted: {formatDiscussionDate(post.created_at)} | Replies: {post.no_replies}
                     </p>
-                  </div>
-                  {(isStaff || Number(user?.user_id) === Number(post.user_id)) && (
+                  </Link>
+                  {(user?.user_id != null && Number(user.user_id) === Number(post.user_id)) && (
                     <button
                       type="button"
                       aria-label={`Delete post: ${post.title}`}
                       disabled={deletingPostId !== null}
                       onClick={() => void handleDelete(post.post_id)}
-                      className="min-h-[34px] shrink-0 cursor-pointer rounded-md border border-red-200 px-3 py-1 text-[12px] text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-red-700 disabled:cursor-wait disabled:opacity-60"
+                      className="relative z-10 min-h-[40px] max-w-full cursor-pointer rounded-md border border-red-200 px-control-x py-control-y text-label text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-red-700 disabled:cursor-wait disabled:opacity-60"
                     >
                       {deletingPostId === post.post_id ? 'Deleting…' : 'Delete'}
                     </button>
