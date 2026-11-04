@@ -26,7 +26,7 @@ export async function createQuiz(payload, { baseUrl = import.meta.env?.BASE_URL 
   const prefix = baseUrl === '' || baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
   let response;
   try {
-    response = await fetch(`${prefix}api/post_quiz.php`, {
+    response = await fetch(`${prefix}api/create_quiz.php`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',

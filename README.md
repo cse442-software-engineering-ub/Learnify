@@ -63,7 +63,7 @@ The sidebar's **Quizzes** tab opens the quiz list. Home's **Create quiz** shortc
 and the quiz list's **Create Quiz** button open `/create-quiz`. Students can
 enter quiz details, add or remove questions and choices, and select multiple
 correct answers. **Create Quiz** validates and submits the data to
-`api/post_quiz.php`. After the API confirms creation, it redirects to
+`api/create_quiz.php`. After the API confirms creation, it redirects to
 `/#/take-quiz/<quiz_id>`. Quiz taking, submission, history, and list endpoints
 are present in `api/` and require a configured PHP/database environment.
 
