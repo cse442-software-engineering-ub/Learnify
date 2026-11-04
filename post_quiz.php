@@ -1,9 +1,61 @@
 <?php
+/*
+API Input Example:
+{
+  "title": "<title>",
+  "description": "<desc>",
+  "course": "<course name>",
+  "questions": [
+    {
+      "question_body": "<question_body>",
+      "answers": [
+        {
+          "body": "<answer_body>",
+          "is_correct": true
+        },
+        {
+          "body": "<answer_body>",
+          "is_correct": true
+        },
+        {
+          "body": "<answer_body>",
+          "is_correct": false
+        },
+        {
+          "body": "<answer_body>",
+          "is_correct": false
+        }
+      ]
+    },
+
+    {
+      "question_body": "<question_2_body>",
+      "answers": [
+        {
+          "body": "<answer_body>",
+          "is_correct": true
+        },
+        {
+          "body": "<answer_body>",
+          "is_correct": true
+        },
+        {
+          "body": "<answer_body>",
+          "is_correct": false
+        },
+        {
+          "body": "<answer_body>",
+          "is_correct": false
+        }
+      ]
+    }
+  ]
+}
+*/
 
 // -----------------------------------------------------------------------------
 // 1. SECURITY HEADERS
 // -----------------------------------------------------------------------------
-
 require_once("Quiz.php");
 
 $quiz = new Quiz();
