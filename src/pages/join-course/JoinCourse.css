@@ -1,69 +1,112 @@
-.course-invite-layout {
-  display: flex;
-  min-height: 100svh;
-  flex-direction: column;
-  background: #fff;
-  color: #111;
-  font-family: Arial, Helvetica, sans-serif;
-  color-scheme: light;
-}
 
-.course-invite-main {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-page-block) var(--spacing-page-gutter);
-}
-
-.course-invite-card {
+.join-course-page {
   width: min(640px, 100%);
-  min-width: 0;
-  padding: var(--spacing-section);
-  border: 1px solid #dedede;
-  border-radius: 12px;
-  box-shadow: 0 3px 10px rgb(0 0 0 / 8%);
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-
-.course-invite-card h1 {
-  margin: 0 0 var(--spacing-field);
-  font-size: var(--text-page);
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-.course-invite-card p {
-  margin: 0;
   font-size: var(--text-body);
   line-height: 1.5;
+  overflow-wrap: anywhere;
+  margin: 0 auto;
+}
+
+.join-course-page h1 {
+  font-size: var(--text-page);
+  font-weight: 700;
+  margin: 0 0 var(--spacing-content);
+}
+
+.join-course-page p {
+  margin: 0 0 var(--spacing-section);
   color: #555;
 }
 
-.course-invite-actions {
+.join-course-form {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--spacing-content);
-  margin-top: var(--spacing-section);
+  flex-direction: column;
+  gap: 8px;
 }
 
-.course-invite-actions button {
-  flex: 1 1 180px;
-  max-width: 280px;
-  min-height: 44px;
+.join-course-form label {
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.join-course-form input {
+  min-height: 40px;
+  min-width: 0;
+  padding: var(--spacing-control-y) var(--spacing-control-x);
+  margin-bottom: var(--spacing-content);
+  border: 1px solid #aaa;
+  border-radius: 6px;
+  font-size: var(--text-body);
+}
+
+.join-course-form button {
+  font-size: var(--text-label);
+  background-color: #6246c5;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  min-height: 40px;
+  padding: var(--spacing-control-y) var(--spacing-control-x);
+  margin-top: var(--spacing-content);
+  cursor: pointer;
+}
+
+.join-course-form button:hover {
+  background-color: #5037ad;
+}
+.join-course-error {
+  color: #c62828;
+  font-size: var(--text-secondary);
+  margin: 0;
+}
+.join-course-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.join-course-page .join-course-error {
+  color: #c62828;
+  margin: 0;
+}
+
+.join-course-success-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-page-gutter);
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.join-course-success-dialog {
+  width: 100%;
+  max-width: 480px;
+  padding: var(--spacing-card);
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+}
+
+.join-course-success-dialog h2 {
+  margin: 0 0 var(--spacing-content);
+  font-size: var(--text-section);
+  font-weight: 700;
+}
+
+.join-course-page .join-course-success-dialog p {
+  margin-bottom: var(--spacing-field);
+}
+
+.join-course-success-dialog button {
+  max-width: 100%;
+  font-size: var(--text-label);
+  min-height: 40px;
   padding: var(--spacing-control-y) var(--spacing-control-x);
   border: 0;
   border-radius: 6px;
   background: #6246c5;
-  color: #fff;
-  font-size: var(--text-label);
-  font-weight: 600;
+  color: white;
   cursor: pointer;
 }
-
-.course-invite-actions button:enabled:hover { background: #5037ad; }
-.course-invite-actions button:focus-visible { outline: 2px solid #6246c5; outline-offset: 3px; }
-.course-invite-actions button:disabled { opacity: 0.55; cursor: not-allowed; }
-.course-invite-card .course-invite-error { margin-top: var(--spacing-field); color: #b91c1c; }

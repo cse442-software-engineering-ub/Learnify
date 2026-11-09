@@ -10,7 +10,6 @@ function Navbar({
   onLogout,
   homeHref,
   loginHref = '/login',
-  logoutHref = loginHref,
   signupHref = '/signup',
   settingsHref = '/settings',
 }) {
@@ -40,7 +39,7 @@ function Navbar({
       const logout = onLogout ?? auth?.logout
       if (!logout) throw new Error('Logout is not available yet.')
       await logout()
-      if (mountedRef.current) navigate(logoutHref, { replace: true })
+      if (mountedRef.current) navigate(loginHref, { replace: true })
     } catch (error) {
       if (mountedRef.current && error?.name !== 'AbortError') setLogoutError(error.message || 'Could not log out. Please try again.')
     } finally {

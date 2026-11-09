@@ -2,7 +2,7 @@ export const INVITE_RETRIEVAL_ERROR = 'Error: Failed to retrieve code. Please ch
 export const INVITE_GENERATION_ERROR = 'Error: Failed to generate code. Please check your internet connection.';
 export const INVITE_REGENERATION_ERROR = 'Error: Failed to regenerate code. Please check your internet connection.';
 
-async function requestInviteSharing({ courseId, baseUrl = '/', signal, method, errorMessage }) {
+async function requestInvite({ courseId, baseUrl = '/', signal, method, errorMessage }) {
   if (!/^\d+$/.test(String(courseId)) || !Number.isSafeInteger(Number(courseId))
     || Number(courseId) <= 0 || Number(courseId) > 2147483647) throw new Error(errorMessage);
 
@@ -42,17 +42,15 @@ async function requestInviteSharing({ courseId, baseUrl = '/', signal, method, e
 }
 
 export function loadSharedCourseInvite(options) {
-  return requestInviteSharing({ ...options, method: 'GET', errorMessage: INVITE_RETRIEVAL_ERROR });
+  return requestInvite({ ...options, method: 'GET', errorMessage: INVITE_RETRIEVAL_ERROR });
 }
 
 export function regenerateSharedCourseInvite({ isInitial = false, ...options } = {}) {
-  return requestInviteSharing({ ...options, method: 'PATCH', errorMessage: isInitial ? INVITE_GENERATION_ERROR : INVITE_REGENERATION_ERROR });
+  return requestInvite({ ...options, method: 'PATCH', errorMessage: isInitial ? INVITE_GENERATION_ERROR : INVITE_REGENERATION_ERROR });
 }
 
 export function getSharedCourseInviteUrl(code, pageUrl = window.location.href) {
-  const url = new URL(pageUrl);
-  url.pathname = import.meta.env.BASE_URL;
-  url.search = '';
-  url.hash = `/join-course?${new URLSearchParams({ shared_invite_code: code })}`;
+  const url = new URL('/join-course', pageUrl);
+  url.searchParams.set('shared_invite_code', code);
   return url.href;
 }

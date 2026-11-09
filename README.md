@@ -43,7 +43,7 @@ links use paths such as `/home`.
 | `/discussion_pages/:courseId` | Course discussion screen. |
 | `/discussion_pages/:courseId/create_post.html` | Create a discussion post, then return to the course board. |
 | `/discussion_pages/:courseId/settings.html` | Course settings, subject to role and ownership checks. |
-| `/join-course?shared_invite_code=...` | Public course invitation with login/signup handoff. Without a code, displays No Invite Code. |
+| `/join-course` | Join a course with its registration code. |
 | `/quizzes` | Quiz list with sharing, deletion, and links to take a quiz. |
 | `/create-quiz` | Quiz creation form. |
 | `/take-quiz/:quizId` | Take a quiz and view the submitted score. |
@@ -53,10 +53,8 @@ links use paths such as `/home`.
 | `/study-groups/:groupId/discussion` | Coming Soon for study group discussions. |
 
 
-Dashboard, study group, settings, discussion, numeric course registration, quiz, and Coming
+Dashboard, study group, settings, discussion, course joining, quiz, and Coming
 Soon pages require login through the same shared authentication guard.
-Shared course invitation pages are public and show only account navigation.
-Numeric registration remains available through **Discussion → Join a Course**.
 Discussion routes also accept `/discussion_posts/:courseId` and the corresponding
 `/settings.html` and `/create_post.html` aliases. Developer screens remain at
 `/test` and `/test2`.
@@ -98,9 +96,6 @@ current contracts and integration gaps.
 | `npm run lint` | Check JavaScript and JSX with Oxlint. |
 | `npm run build` | Build the frontend into `dist/`. |
 | `npm run preview` | Serve the production build locally. |
-
-See the [API contracts](docs/api-contracts.md#accept-a-shared-course-invitation-story-180--task-189)
-for the course invitation request and response formats.
 
 ## Shared responsive typography
 

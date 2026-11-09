@@ -68,7 +68,7 @@ function App() {
           <Route path="/edit-quiz/:quizId" element={<RequireAuth><EditQuiz /></RequireAuth>} />
           <Route path="/take-quiz/:quizId" element={<RequireAuth><TakeQuiz /></RequireAuth>} />
           <Route path="/quiz-history" element={<RequireAuth><QuizHistory /></RequireAuth>} />
-          <Route path="/join-course" element={<JoinCourse />} />
+          <Route path="/join-course" element={<RequireAuth><PageLayout><JoinCourse /></PageLayout></RequireAuth>} />
           {comingSoonPaths.map((path) => (
             <Route key={path} path={path} element={<RequireAuth><ComingSoon /></RequireAuth>} />
           ))}

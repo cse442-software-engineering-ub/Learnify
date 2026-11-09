@@ -3,16 +3,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import { registerCourse } from '../../join-course/registerCourse'
 import {
-  checkSharedInvite,
-  clearPendingSharedInvite,
-  getPendingSharedInvite,
-  getSavedInviteError,
-  INVALID_INVITE_ERROR,
-  JOINING_COURSE_MESSAGE,
-  joinSharedInvite,
-  saveInviteError,
-} from '../../join-course/course-invite-acceptance'
-import {
   DISCUSSION_PAGES_EMPTY_MESSAGE,
   DISCUSSION_PAGES_LOAD_ERROR,
   INITIAL_DISCUSSION_PAGE_COUNT,
@@ -167,9 +157,6 @@ export function DiscussionPagesSection({
   courses = [],
   isLoading = false,
   error = null,
-  isJoining = false,
-  inviteError = null,
-  onRetryInvite,
   isExpanded = false,
   onExpand,
   fullPage = false,
@@ -216,9 +203,9 @@ export function DiscussionPagesSection({
       </div>
       <p className={fullPage ? 'mt-content mb-section text-secondary leading-relaxed text-[#777]' : 'm-0 mt-content mb-field text-secondary text-[#777]'}>{fullPage ? 'Choose a course to open its discussion board.' : 'Your courses, close at hand.'}</p>
 
-      {isJoining ? (
-        <p role="status" className="text-secondary text-[#666]">{JOINING_COURSE_MESSAGE}</p>
-      ) : isLoading ? (
+      {error && <p role="alert" className="mb-content text-secondary text-red-700">{error}</p>}
+
+      {isLoading ? (
         <p role="status" className="text-secondary text-[#666]">Loading discussion pages…</p>
       ) : courses.length === 0 ? (
         <p className="text-secondary leading-relaxed text-[#666]">{canCreate ? 'No discussion pages are available yet.' : DISCUSSION_PAGES_EMPTY_MESSAGE}</p>
@@ -245,66 +232,24 @@ export function DiscussionPagesSection({
           )}
         </>
       )}
-      {error && <p role="alert" className="mt-content text-secondary text-red-700">{error}</p>}
-      {inviteError && (
-        <div className="mt-content text-secondary text-red-700">
-          <p role="alert">{inviteError}</p>
-          {onRetryInvite && <button type="button" onClick={onRetryInvite} className="mt-content min-h-[40px] cursor-pointer rounded-md border border-red-300 px-control-x py-control-y text-label underline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-red-700">Try Again</button>}
-        </div>
-      )}
       {fullPage && canJoin && isJoinOpen && <JoinCourseDialog id={joinDialogId} onClose={() => setIsJoinOpen(false)} />}
     </section>
   )
 }
 
 function DiscussionPages({ apiUrl = defaultApiUrl, fullPage = false }) {
-  const [state, setState] = useState(() => ({ courses: [], isLoading: true, error: null, isExpanded: false, isJoining: Boolean(getPendingSharedInvite()), inviteError: null }))
-  const [attempt, setAttempt] = useState(0)
-  const auth = useAuth()
-  const expireSession = auth?.expireSession
-  const userId = auth?.user?.user_id
+  const [state, setState] = useState({ courses: [], isLoading: true, error: null, isExpanded: false })
+  const expireSession = useAuth()?.expireSession
 
   useEffect(() => {
-    if (!userId) return
     const controller = new AbortController()
-    const code = getPendingSharedInvite()
-    let inviteError = code ? null : getSavedInviteError(userId)
-    let validationFailed = false
-    setState({ courses: [], isLoading: true, error: null, isExpanded: false, isJoining: Boolean(code), inviteError })
+    setState({ courses: [], isLoading: true, error: null, isExpanded: false })
 
     async function fetchCourses() {
-      if (code) {
-        saveInviteError(userId, null)
-        try {
-          const course = await checkSharedInvite({ code, signal: controller.signal })
-          if (controller.signal.aborted) return
-          if (!course) {
-            validationFailed = true
-            throw new Error(INVALID_INVITE_ERROR)
-          }
-          await joinSharedInvite({ code, signal: controller.signal })
-          if (controller.signal.aborted) return
-          clearPendingSharedInvite(code)
-        } catch (error) {
-          if (controller.signal.aborted) return
-          if (error.status === 401) {
-            expireSession?.()
-            return
-          }
-          inviteError = error.message
-          // Invalid codes are consumed; connection failures can be retried.
-          if (inviteError === INVALID_INVITE_ERROR || error.status === 403) {
-            clearPendingSharedInvite(code)
-            saveInviteError(userId, inviteError)
-          }
-        }
-        setState((previous) => ({ ...previous, isJoining: false, inviteError: validationFailed ? 'Invite code is invalid' : inviteError }))
-      }
-
       try {
         const result = await loadDiscussionPages({ apiUrl, signal: controller.signal })
         if (!controller.signal.aborted) {
-          setState({ ...result, isLoading: false, isExpanded: false, isJoining: false, inviteError })
+          setState({ ...result, isLoading: false, isExpanded: false })
         }
       } catch (error) {
         if (!controller.signal.aborted) {
@@ -312,23 +257,16 @@ function DiscussionPages({ apiUrl = defaultApiUrl, fullPage = false }) {
             expireSession()
             return
           }
-          setState({ courses: [], isLoading: false, error: DISCUSSION_PAGES_LOAD_ERROR, isExpanded: false, isJoining: false, inviteError })
+          setState({ courses: [], isLoading: false, error: DISCUSSION_PAGES_LOAD_ERROR, isExpanded: false })
         }
       }
     }
 
-    const retry = () => {
-      if (getPendingSharedInvite()) setAttempt((value) => value + 1)
-    }
-    window.addEventListener('online', retry)
     void fetchCourses()
-    return () => {
-      controller.abort()
-      window.removeEventListener('online', retry)
-    }
-  }, [apiUrl, expireSession, userId, attempt])
+    return () => controller.abort()
+  }, [apiUrl, expireSession])
 
-  return <DiscussionPagesSection {...state} fullPage={fullPage} onRetryInvite={state.inviteError && getPendingSharedInvite() ? () => setAttempt((value) => value + 1) : undefined} onExpand={() => setState((previous) => ({ ...previous, isExpanded: true }))} />
+  return <DiscussionPagesSection {...state} fullPage={fullPage} onExpand={() => setState((previous) => ({ ...previous, isExpanded: true }))} />
 }
 
 export default DiscussionPages
