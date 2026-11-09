@@ -309,8 +309,6 @@ PHP handlers are unchanged.
 | --- | --- | --- |
 | Public invitation lookup | GET `check_invite_code.php?shared_invite_code=<code>` | `{ "is_valid": true, "professor_first": "Mariah", "professor_last": "El", "course_code": "CSE 200", "course_name": "Intro to Computer Science" }` |
 | Invalid invitation | Same GET | `{ "is_valid": false }` |
-| Invite code too long | Same GET | `{ "error": "Invite code too long" }` displays **Invalid Invite Link** with length-specific guidance. |
-| Missing invite code | No request when the URL has no code; same GET if the service reports it | `{ "error": "Invite code not provided" }` displays **No Invite Code** with missing-code guidance. |
 | Accept invitation after authentication | POST `join_discussion_shared_invite.php`, JSON `{ "shared_invite_code": "<code>" }` | `{ "message": "Joined course successfully" }` or `{ "message": "User already member of course" }` |
 | Invalidated invitation during acceptance | Same POST | `{ "error": "Invite code is invalid" }` |
 | Refresh accepted enrollments | GET `get_enrolled_courses.php` after acceptance settles | Existing `course_enrollment` array contract |
@@ -319,9 +317,6 @@ Lookup and join include cookies, bypass cached responses, and time out after
 8 seconds each. Both application errors in HTTP 200 override fixtures and HTTP
 failures are handled. HTTP 401 returns the user to login while retaining the
 pending invitation; HTTP 403 displays an account-permission error.
-Validation errors are handled with either HTTP 200 override fixtures or HTTP
-error responses. Missing codes use the story's **No Invite Code** message;
-task test 11 repeats the too-long message and is treated as a test-copy error.
 
 Viewing an invitation does not enroll or store its code. **Yes** or **No, Create
 Account** saves a seven-day `shared_invite_code` cookie, replacing any previously
