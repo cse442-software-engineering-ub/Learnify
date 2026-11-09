@@ -248,6 +248,39 @@ An empty object roster keeps the add-student controls. The local
 roster as `"enrolled_students": []`, which the frontend rejects. This needs
 alignment before empty-roster behavior works with that handler.
 
+### Shared course invite (story 177)
+
+The settings header offers **Share Invite** after course ownership is verified.
+The modal retrieves the shared code when opened, generates it only on the
+specified missing-code response, and offers **Regenerate** and **Copy**.
+The read-only link selects completely on click. Copy uses the Clipboard API
+with the same selected-text fallback as note sharing. Pending requests disable
+the actions; errors allow retry. Close, Escape, and backdrop dismissal abort
+pending requests, and reopening retrieves the current code again.
+
+| Operation | Request | Expected response |
+| --- | --- | --- |
+| Retrieve shared invite | GET `get_invite_code.php?course_id=1781` | `{ "shared_invite_code": "<64 hexadecimal characters>" }` |
+| No shared invite yet | Same GET | HTTP 404 with `{ "error": "No invite code found" }`; automatically PATCH to generate |
+| Generate or regenerate | PATCH `patch_invite_code.php?course_id=1781`, no body | `{ "shared_invite_code": "<64 hexadecimal characters>" }` |
+
+Both requests include the authentication cookie and bypass cached codes. Each
+request times out after 9 seconds. Other HTTP failures, invalid JSON, and invalid
+codes display errors. HTTP 401 expires the shared session; HTTP 403 returns to
+the board. Generation and regeneration display distinct success messages.
+The copy success message replaces any prior feedback.
+
+The copied URL follows the supplied story-177 contract:
+`https://<current-host>/join-course?shared_invite_code=<code>`, including on
+the cattle and aptitude hosts. Story 177 specifies purple **Copy** and lighter
+purple **Regenerate**; the supplied story-178 task tests reverse those colors.
+
+These two PHP endpoints are **absent from this checkout**. Backend generation,
+persistence, and the host-root shared-link join destination require backend
+integration. The existing nested hash-route Join Course form accepts numeric
+student-specific codes and does not consume this shared-link format. This
+frontend change does not alter that registration flow or PHP handlers.
+
 ### Mutation requests and current gaps
 
 These are the frontend's current request shapes:
