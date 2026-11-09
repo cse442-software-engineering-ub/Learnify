@@ -264,6 +264,20 @@ pending requests, and reopening retrieves the current code again.
 | No shared invite yet | Same GET | HTTP 404 with `{ "error": "No invite code found" }`; automatically PATCH to generate |
 | Generate or regenerate | PATCH `patch_invite_code.php?course_id=1781`, no body | `{ "shared_invite_code": "<64 hexadecimal characters>" }` |
 
+For manual task tests using Chrome Local Overrides, the exact GET payload
+`{ "error": "No invite code found" }` also triggers automatic generation with
+HTTP 200, since content overrides serve the replacement body with that status.
+The real API's HTTP 404 response remains supported. Other error payloads and
+HTTP failures still display retrieval errors. Capture the GET by opening the
+dialog and the PATCH by clicking Regenerate once the initial request finishes;
+configure both overrides, refresh, then reopen Share Invite to test generation.
+
+Initial generation disables Regenerate until it finishes. Task test 3 must wait
+for **Invite code generated successfully!** before clicking Regenerate to start
+the separate regeneration check. An already loaded code does not keep showing
+**Generating invite code...**; remove that expectation from task test 5. Brief
+loading states may require network throttling to inspect manually.
+
 Both requests include the authentication cookie and bypass cached codes. Each
 request times out after 9 seconds. Other HTTP failures, invalid JSON, and invalid
 codes display errors. HTTP 401 expires the shared session; HTTP 403 returns to
