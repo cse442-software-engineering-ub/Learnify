@@ -272,8 +272,10 @@ The copy success message replaces any prior feedback.
 
 The copied URL follows the supplied story-177 contract:
 `https://<current-host>/join-course?shared_invite_code=<code>`, including on
-the cattle and aptitude hosts. Story 177 specifies purple **Copy** and lighter
-purple **Regenerate**; the supplied story-178 task tests reverse those colors.
+the cattle and aptitude hosts. Styling follows the task tests and UI feedback:
+**Regenerate** uses the same purple as **Share Invite**, and **Copy** uses a
+lighter purple with white text. Copy keeps its purple appearance while disabled;
+Regenerate turns gray while disabled. Hover colors apply only to enabled actions.
 
 These two PHP endpoints are **absent from this checkout**. Backend generation,
 persistence, and the host-root shared-link join destination require backend

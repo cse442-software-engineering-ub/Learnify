@@ -5,7 +5,7 @@ import { copyLink } from '../../../utils/clipboard'
 import { getSharedCourseInviteUrl, loadSharedCourseInvite, regenerateSharedCourseInvite } from './shared-course-invite'
 
 const initialState = { link: '', message: 'Generating invite code...', error: '', busy: true }
-const buttonClass = 'min-h-[40px] cursor-pointer rounded-md px-control-x py-control-y text-label font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6047b7] disabled:cursor-not-allowed disabled:bg-[#aaa]'
+const buttonClass = 'min-h-[40px] cursor-pointer rounded-md px-control-x py-control-y text-label font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6047b7] disabled:cursor-not-allowed'
 
 export default function ShareCourseInviteDialog({ courseId, onClose }) {
   const id = useId()
@@ -120,8 +120,8 @@ export default function ShareCourseInviteDialog({ courseId, onClose }) {
         {state.error && <p role="alert" className="text-red-700">{state.error}</p>}
       </div>
       <div className="mt-field flex flex-wrap justify-end gap-content">
-        <button type="button" onClick={regenerate} disabled={state.busy || copying} aria-busy={state.busy} className={`${buttonClass} bg-[#8770c7] hover:bg-[#745bb8]`}>Regenerate</button>
-        <button type="button" onClick={copy} disabled={state.busy || copying || !state.link} aria-busy={copying} className={`${buttonClass} bg-[#6047b7] hover:bg-[#5037ad]`}>Copy</button>
+        <button type="button" onClick={regenerate} disabled={state.busy || copying} aria-busy={state.busy} className={`${buttonClass} bg-[#6047b7] enabled:hover:bg-[#5037ad] disabled:bg-[#aaa]`}>Regenerate</button>
+        <button type="button" onClick={copy} disabled={state.busy || copying || !state.link} aria-busy={copying} className={`${buttonClass} bg-[#8770c7] enabled:hover:bg-[#745bb8]`}>Copy</button>
       </div>
     </dialog>
   )
