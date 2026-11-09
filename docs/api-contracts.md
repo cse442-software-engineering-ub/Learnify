@@ -267,15 +267,19 @@ pending requests, and reopening retrieves the current code again.
 Both requests include the authentication cookie and bypass cached codes. Each
 request times out after 9 seconds. Other HTTP failures, invalid JSON, and invalid
 codes display errors. HTTP 401 expires the shared session; HTTP 403 returns to
-the board. Generation and regeneration display distinct success messages.
-The copy success message replaces any prior feedback.
+the board. Generation displays **Invite code generated successfully!** and normal
+regeneration displays **Invite code regenerated successfully!**. A successful
+regeneration retry after the specified network error uses **Invite code generated
+successfully!** to match task test 5. The copy success message replaces any prior
+feedback.
 
 The copied URL follows the supplied story-177 contract:
 `https://<current-host>/join-course?shared_invite_code=<code>`, including on
 the cattle and aptitude hosts. Styling follows the task tests and UI feedback:
 **Regenerate** uses the same purple as **Share Invite**, and **Copy** uses a
 lighter purple with white text. Copy keeps its purple appearance while disabled;
-Regenerate turns gray while disabled. Hover colors apply only to enabled actions.
+Regenerate turns gray during **Regenerating...** and keeps its purple appearance
+during initial generation. Hover colors apply only to enabled actions.
 
 These two PHP endpoints are **absent from this checkout**. Backend generation,
 persistence, and the host-root shared-link join destination require backend

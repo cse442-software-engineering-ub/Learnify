@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import { copyLink } from '../../../utils/clipboard'
-import { getSharedCourseInviteUrl, loadSharedCourseInvite, regenerateSharedCourseInvite } from './shared-course-invite'
+import { getSharedCourseInviteUrl, INVITE_REGENERATION_ERROR, loadSharedCourseInvite, regenerateSharedCourseInvite } from './shared-course-invite'
 
 const initialState = { link: '', message: 'Generating invite code...', error: '', busy: true }
 const buttonClass = 'min-h-[40px] cursor-pointer rounded-md px-control-x py-control-y text-label font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6047b7] disabled:cursor-not-allowed'
@@ -68,12 +68,19 @@ export default function ShareCourseInviteDialog({ courseId, onClose }) {
 
   async function regenerate() {
     if (requestRef.current || copyPendingRef.current) return
+    const retryingRegeneration = state.error === INVITE_REGENERATION_ERROR
     const controller = new AbortController()
     requestRef.current = controller
     setState((current) => ({ ...current, busy: true, message: 'Regenerating...', error: '' }))
     try {
       const code = await regenerateSharedCourseInvite({ courseId, baseUrl: import.meta.env.BASE_URL, signal: controller.signal })
-      if (!controller.signal.aborted) setState({ link: getSharedCourseInviteUrl(code), message: 'Invite code regenerated successfully!', error: '', busy: false })
+      if (!controller.signal.aborted) setState({
+        link: getSharedCourseInviteUrl(code),
+        // Task test 5 specifies "generated" after a successful regeneration retry.
+        message: retryingRegeneration ? 'Invite code generated successfully!' : 'Invite code regenerated successfully!',
+        error: '',
+        busy: false,
+      })
     } catch (error) {
       if (!controller.signal.aborted) handleError(error)
     } finally {
@@ -120,7 +127,7 @@ export default function ShareCourseInviteDialog({ courseId, onClose }) {
         {state.error && <p role="alert" className="text-red-700">{state.error}</p>}
       </div>
       <div className="mt-field flex flex-wrap justify-end gap-content">
-        <button type="button" onClick={regenerate} disabled={state.busy || copying} aria-busy={state.busy} className={`${buttonClass} bg-[#6047b7] enabled:hover:bg-[#5037ad] disabled:bg-[#aaa]`}>Regenerate</button>
+        <button type="button" onClick={regenerate} disabled={state.busy || copying} aria-busy={state.busy} className={`${buttonClass} bg-[#6047b7] enabled:hover:bg-[#5037ad] ${state.message === 'Regenerating...' ? 'disabled:bg-[#aaa]' : ''}`}>Regenerate</button>
         <button type="button" onClick={copy} disabled={state.busy || copying || !state.link} aria-busy={copying} className={`${buttonClass} bg-[#8770c7] enabled:hover:bg-[#745bb8]`}>Copy</button>
       </div>
     </dialog>
