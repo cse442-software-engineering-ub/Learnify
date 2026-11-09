@@ -3,6 +3,14 @@ export const INVALID_INVITE_ERROR = 'Error: Invite code is invalid. Please conta
 export const CHECK_INVITE_ERROR = 'Error: Failed to check invite code. Please check your network connection!'
 export const JOIN_INVITE_ERROR = 'Error: Failed to join course. Please check your network connection!'
 
+export class InviteCodeError extends Error {
+  constructor(reason) {
+    super(INVALID_INVITE_ERROR)
+    this.name = 'InviteCodeError'
+    this.reason = reason
+  }
+}
+
 const cookieName = 'shared_invite_code'
 const defaultBaseUrl = import.meta.env?.BASE_URL ?? '/'
 const errorKey = (userId) => `learnify.course-invite-error.${userId}`
@@ -66,10 +74,12 @@ async function requestInviteAcceptance({ endpoint, code, method = 'GET', baseUrl
     const data = await response.json()
     // Local Overrides return application errors with a successful HTTP status.
     if (data?.is_valid === false || data?.error === 'Invite code is invalid') return null
+    if (data?.error === 'Invite code too long') throw new InviteCodeError('tooLong')
+    if (data?.error === 'Invite code not provided') throw new InviteCodeError('missing')
     if (!response.ok || !data || typeof data !== 'object' || Array.isArray(data) || data.error) throw new Error(fallback)
     return data
   } catch (error) {
-    if (signal?.aborted || error?.status) throw error
+    if (signal?.aborted || error?.status || error instanceof InviteCodeError) throw error
     throw new Error(fallback)
   } finally {
     clearTimeout(timeout)

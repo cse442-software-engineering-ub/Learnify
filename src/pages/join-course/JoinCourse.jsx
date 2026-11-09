@@ -3,11 +3,12 @@ import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../AuthContext'
 import Navbar from '../../components/layout/navbar/Navbar'
-import { checkSharedInvite, rememberSharedInvite } from './course-invite-acceptance'
+import { checkSharedInvite, InviteCodeError, rememberSharedInvite } from './course-invite-acceptance'
 
 const messages = {
   missing: ['No Invite Code', "Sorry, this invite link doesn't have an invited code. Please contact your professor to get a new invite link."],
   invalid: ['Invalid Invite Link', 'Sorry, this invite link is invalid. Please contact your professor to get a new invite link.'],
+  tooLong: ['Invalid Invite Link', 'Sorry, the provided invite code is too long. Please re-enter the link or contact your professor to get a new invite link.'],
   error: ['Failed to retrieve course information', "Sorry, we're unable to retrieve this course's information. Please check your network connection and try again."],
 }
 
@@ -31,8 +32,8 @@ export default function JoinCourse() {
       try {
         const course = await checkSharedInvite({ code, signal: controller.signal })
         if (!controller.signal.aborted) setState({ code, status: course ? 'ready' : 'invalid', course })
-      } catch {
-        if (!controller.signal.aborted) setState({ code, status: 'error' })
+      } catch (error) {
+        if (!controller.signal.aborted) setState({ code, status: error instanceof InviteCodeError ? error.reason : 'error' })
       }
     }
 
