@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import PageLayout from '../../../components/layout/PageLayout'
+import ShareCourseInviteDialog from './ShareCourseInviteDialog'
 import {
   addCourseStudent,
   deleteDiscussionPage,
@@ -111,6 +112,7 @@ export default function DiscussionSettings() {
   const [actionError, setActionError] = useState(null)
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
+  const [sharingInvite, setSharingInvite] = useState(false)
   const actionRequestRef = useRef(null)
   const formId = useId()
   const userId = user?.user_id
@@ -146,6 +148,7 @@ export default function DiscussionSettings() {
     setActionError(null)
     setNotice('')
     setBusy(false)
+    setSharingInvite(false)
     setStudent(emptyStudent)
     setStudentErrors({})
     return () => actionRequestRef.current?.abort()
@@ -220,9 +223,18 @@ export default function DiscussionSettings() {
   return (
     <PageLayout className="discussion-settings-page">
       <Link to={postListPath} className={`${buttonClass} mb-section gap-3`}><span aria-hidden="true">←</span>Back to discussion posts</Link>
-      <header className="mb-section min-w-0">
-        <h1 className="m-0 text-page leading-snug font-bold tracking-normal text-inherit">Course Settings</h1>
-        {course && <p className="mt-content text-secondary leading-relaxed wrap-anywhere text-[#666]">{course.code} — {course.name}</p>}
+      <header className="mb-section flex min-w-0 flex-wrap items-start justify-between gap-field">
+        <div className="min-w-0">
+          <h1 className="m-0 text-page leading-snug font-bold tracking-normal text-inherit">Course Settings</h1>
+          {course && <p className="mt-content text-secondary leading-relaxed wrap-anywhere text-[#666]">{course.code} — {course.name}</p>}
+        </div>
+        {course && <button type="button" onClick={() => setSharingInvite(true)} disabled={busy} aria-haspopup="dialog" className={`${primaryClass} ml-auto shrink-0 gap-content`}>
+          Share Invite
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="m8.5 10.5 7-4m-7 7 7 4" />
+            <circle cx="6" cy="12" r="3" /><circle cx="18" cy="5" r="3" /><circle cx="18" cy="19" r="3" />
+          </svg>
+        </button>}
       </header>
       {notice && <p role="status" className="mb-field rounded-md bg-[#f3efff] p-content text-secondary text-[#5037ad]">{notice}</p>}
       {(state.error || (actionError && !action)) && <p role="alert" className="mb-field rounded-md bg-red-50 p-content text-secondary text-red-800">{state.error || actionError}</p>}
@@ -288,6 +300,7 @@ export default function DiscussionSettings() {
         </section>
       </div>}
       {action && <SettingsDialog key={`${action.type}-${action.field ?? action.student?.user_id ?? ''}`} action={action} busy={busy} error={actionError} onClose={() => { setAction(null); setActionError(null) }} onConfirm={confirmAction} />}
+      {course && sharingInvite && <ShareCourseInviteDialog key={courseId} courseId={courseId} onClose={() => setSharingInvite(false)} />}
     </PageLayout>
   )
 }
