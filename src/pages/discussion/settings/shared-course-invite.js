@@ -25,8 +25,10 @@ async function requestInvite({ courseId, baseUrl = '/', signal, method, errorMes
       throw error;
     }
     const data = await response.json();
-    // Other 404s (including an undeployed endpoint) must remain retrieval errors.
-    if (method === 'GET' && response.status === 404 && data?.error === 'No invite code found') return null;
+    // Chrome content overrides serve the missing-code fixture with HTTP 200.
+    // Only this exact GET response means missing; other failures remain errors.
+    if (method === 'GET' && (response.status === 200 || response.status === 404)
+      && data?.error === 'No invite code found') return null;
     if (!response.ok || data?.error || typeof data?.shared_invite_code !== 'string'
       || !/^[a-f0-9]{64}$/i.test(data.shared_invite_code)) throw new Error(errorMessage);
     return data.shared_invite_code;
