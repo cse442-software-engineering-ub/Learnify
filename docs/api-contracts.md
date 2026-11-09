@@ -287,19 +287,53 @@ regeneration retry after the specified network error uses **Invite code generate
 successfully!** to match task test 5. The copy success message replaces any prior
 feedback.
 
-The copied URL follows the supplied story-177 contract:
-`https://<current-host>/join-course?shared_invite_code=<code>`, including on
-the cattle and aptitude hosts. Styling follows the task tests and UI feedback:
+The copied URL uses the current origin and the application's configured base:
+`https://<current-host>/CSE442/2026-Fall/cse-442t/#/join-course?shared_invite_code=<code>`.
+In local development the base is `/`. Direct `/join-course?shared_invite_code=...`
+URLs under the configured application base are also normalized into hash routes.
+Styling follows the task tests and UI feedback:
 **Regenerate** uses the same purple as **Share Invite**, and **Copy** uses a
 lighter purple with white text. Copy keeps its purple appearance while disabled;
 Regenerate turns gray during **Regenerating...** and keeps its purple appearance
 during initial generation. Hover colors apply only to enabled actions.
 
-These two PHP endpoints are **absent from this checkout**. Backend generation,
-persistence, and the host-root shared-link join destination require backend
-integration. The existing nested hash-route Join Course form accepts numeric
-student-specific codes and does not consume this shared-link format. This
-frontend change does not alter that registration flow or PHP handlers.
+These two PHP endpoints are **absent from this checkout**. Backend generation
+and persistence require backend integration. The public shared-link destination
+and its enrollment handoff are implemented in the frontend. Numeric
+student-specific registration remains available in the Discussion page dialog.
+PHP handlers are unchanged.
+
+### Accept a shared course invitation (story 180 / task 189)
+
+| Operation | Frontend request | Expected response |
+| --- | --- | --- |
+| Public invitation lookup | GET `check_invite_code.php?shared_invite_code=<code>` | `{ "is_valid": true, "professor_first": "Mariah", "professor_last": "El", "course_code": "CSE 200", "course_name": "Intro to Computer Science" }` |
+| Invalid invitation | Same GET | `{ "is_valid": false }` |
+| Accept invitation after authentication | POST `join_discussion_shared_invite.php`, JSON `{ "shared_invite_code": "<code>" }` | `{ "message": "Joined course successfully" }` or `{ "message": "User already member of course" }` |
+| Invalidated invitation during acceptance | Same POST | `{ "error": "Invite code is invalid" }` |
+| Refresh accepted enrollments | GET `get_enrolled_courses.php` after acceptance settles | Existing `course_enrollment` array contract |
+
+Lookup and join include cookies, bypass cached responses, and time out after
+8 seconds each. Both application errors in HTTP 200 override fixtures and HTTP
+failures are handled. HTTP 401 returns the user to login while retaining the
+pending invitation; HTTP 403 displays an account-permission error.
+
+Viewing an invitation does not enroll or store its code. **Yes** or **No, Create
+Account** saves a seven-day `shared_invite_code` cookie, replacing any previously
+accepted invitation. It survives login, signup, refresh, and tab closure.
+Account creation with a pending invitation signs in and continues to Home;
+ordinary signup retains its existing success-and-login flow.
+
+Home checks the cookie only after the session user is available. While checking
+and joining it displays **One moment, please. Joining course...** instead of the
+empty-course text. Success and existing membership clear the cookie and reload
+courses. Invalid codes are cleared, with the specified red error retained in
+session storage per user so it survives refresh. Network errors retain the
+cookie for **Try Again**, reload, or automatic retry on the browser's `online`
+event. Existing enrolled courses remain available after a failed invitation.
+
+`check_invite_code.php` and `join_discussion_shared_invite.php` are **absent from
+this checkout** and must be provided by the backend for connected use.
 
 ### Mutation requests and current gaps
 
