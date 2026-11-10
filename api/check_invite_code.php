@@ -75,28 +75,34 @@ try {
     exit();
 }
 
-// Test 2 - Invite code not associated with course
-$getCourse = $pdo->prepare("SELECT * FROM course WHERE shared_invite_code = :invite_code");
-$getCourse->execute([":invite_code" => $rawInviteCode]);
-$course = $getCourse->fetch();
+try {
+    // Test 2 - Invite code not associated with course
+    $getCourse = $pdo->prepare("SELECT * FROM course WHERE shared_invite_code = :invite_code");
+    $getCourse->execute([":invite_code" => $rawInviteCode]);
+    $course = $getCourse->fetch();
 
-if (!$getCourse) {
+    if (!$getCourse) {
+        http_response_code(200);
+        echo json_encode(["is_valid" => false]);
+    }
+
+    // Test 4 - SQL Injection test (is covered by PDO statements)
+
+    // Invite code is valid. Get course and professor info for response
+    $getProfessor = $pdo->prepare("SELECT * FROM `user_info` WHERE user_id = :professor_id");
+    $getProfessor->execute([":professor_id" => $course['professor_id']]);
+    $professor = $getProfessor->fetch();
+
     http_response_code(200);
-    echo json_encode(["is_valid" => false]);
+    echo json_encode([
+        "is_valid" => true,
+        "professor_first" => $professor['first_name'],
+        "professor_last" => $professor['last_name'],
+        "course_code" => $course['code'],
+        "course_name" => $course['name']
+    ]);
 }
 
-// Test 4 - SQL Injection test (is covered by PDO statements)
-
-// Invite code is valid. Get course and professor info for response
-$getProfessor = $pdo->prepare("SELECT * FROM professor WHERE professor_id = :professor_id");
-$getProfessor->execute([":professor_id" => $course['professor_id']]);
-$professor = $getProfessor->fetch();
-
-http_response_code(200);
-echo json_encode([
-    "is_valid" => true,
-    "professor_first" => $professor['first_name'],
-    "professor_last" => $professor['last_name'],
-    "course_code" => $course['code'],
-    "course_name" => $course['name']
-]);
+catch (exception $e){
+    echo $e;
+}
