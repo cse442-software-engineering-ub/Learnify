@@ -86,6 +86,7 @@ try {
 
     $getCourseInfo =$pdo->prepare("SELECT * FROM course WHERE course_id = :course_id");
     $getCourseInfo->execute([":course_id" => $rawCourseID]);
+
     $courseInfo = $getCourseInfo->fetch();
 
     // Test 8 - Course ID not associated with course
@@ -105,7 +106,7 @@ try {
 
     // Regenerate shared_invite_code
 
-    $newInviteCode = hash(rand(), 'sha256');
+    $newInviteCode = hash('sha256', strval(rand()));
     $patchInviteCode = $pdo->prepare("UPDATE course SET shared_invite_code = :new_invite_code WHERE course_id = :course_id");
     $patchInviteCode->execute([":new_invite_code" => $newInviteCode, ":course_id" => $rawCourseID]);
 
@@ -118,7 +119,6 @@ try {
     echo json_encode(["shared_invite_code" => $courseInfo['shared_invite_code']]);
 
     exit();
-
 
 } catch (PDOException $e) {
     http_response_code(500);
