@@ -78,7 +78,7 @@ try {
     $getUser->execute([":auth_token" => $authToken]);
     $user = $getUser->fetch();
 
-    if (!$getUser) {
+    if (!$user) {
         http_response_code(400);
         echo json_encode(["error" => "Auth token not associated with user"]);
         exit();
