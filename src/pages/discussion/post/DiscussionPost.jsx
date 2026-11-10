@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import PageLayout from '../../../components/layout/PageLayout'
-import { formatPostDate, loadDiscussionPost } from './discussion-post-api'
+import { REPLY_BODY_LIMIT, createDiscussionReply, formatPostDate, loadDiscussionPost } from './discussion-post-api'
 import { deleteDiscussionPost } from '../board/discussion-list-api'
 
 const baseUrl = import.meta.env.BASE_URL
@@ -15,34 +15,85 @@ function PostDate({ value, now }) {
   return <time dateTime={value.replace(' ', 'T')}>{formatPostDate(value, now)}</time>
 }
 
-function CommentBox({ user }) {
+function ReplyBox({ user, postId, onPosted, onUnauthenticated, onPostMissing }) {
   const id = useId()
-  const [comment, setComment] = useState('')
+  const [reply, setReply] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [error, setError] = useState(null)
+  const [status, setStatus] = useState(null)
   const name = [user?.first_name, user?.last_name]
     .filter((part) => typeof part === 'string' && part.trim())
     .map((part) => part.trim()).join(' ') || 'you'
+  const isBlank = !reply.trim()
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    if (isSubmitting) return
+    if (isBlank) {
+      setStatus(null)
+      setError('Error: Reply cannot be empty')
+      return
+    }
+
+    setIsSubmitting(true)
+    setError(null)
+    setStatus(null)
+    try {
+      await createDiscussionReply({ postId, body: reply, baseUrl })
+      setReply('')
+      const refreshed = await onPosted()
+      setStatus(refreshed ? 'Reply posted.' : 'Reply posted, but the replies could not be refreshed. Reload the page to see it.')
+    } catch (submitError) {
+      if (submitError.status === 401) {
+        onUnauthenticated()
+        return
+      }
+      if (submitError.status === 404 && submitError.message === 'Error: Post not found') {
+        onPostMissing()
+        return
+      }
+      setError(submitError.message || 'Error: Reply could not be posted. Please try again.')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
 
   return (
-    <section className={`${cardClass} mt-section`} aria-labelledby={`${id}-label`}>
-      <label id={`${id}-label`} htmlFor={`${id}-comment`} className="mb-content block text-label leading-relaxed font-semibold text-[#111]">
-        Add a comment as {name}
+    <form className={`${cardClass} mt-section`} aria-labelledby={`${id}-label`} onSubmit={(event) => void handleSubmit(event)} noValidate>
+      <label id={`${id}-label`} htmlFor={`${id}-reply`} className="mb-content block text-label leading-relaxed font-semibold text-[#111]">
+        Reply as {name}
       </label>
       <textarea
-        id={`${id}-comment`}
-        value={comment}
-        onChange={(event) => setComment(event.target.value)}
-        placeholder="Write a comment..."
+        id={`${id}-reply`}
+        value={reply}
+        onChange={(event) => {
+          setReply(event.target.value)
+          if (error) setError(null)
+          if (status) setStatus(null)
+        }}
+        placeholder="Write a reply..."
         rows={4}
-        aria-describedby={`${id}-availability`}
-        className="block min-h-[160px] w-full resize-y rounded-md border border-[#d3cbea] bg-white px-control-x py-control-y text-body leading-relaxed text-[#111] placeholder:text-[#777] focus:border-[#6246c5] focus:outline-2 focus:outline-offset-2 focus:outline-[#6246c5]"
+        maxLength={REPLY_BODY_LIMIT}
+        disabled={isSubmitting}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={`${id}-hint${error ? ` ${id}-error` : ''}`}
+        className="block min-h-[160px] w-full resize-y rounded-md border border-[#d3cbea] bg-white px-control-x py-control-y text-body leading-relaxed text-[#111] placeholder:text-[#777] focus:border-[#6246c5] focus:outline-2 focus:outline-offset-2 focus:outline-[#6246c5] disabled:opacity-70"
       />
+      {error && <p id={`${id}-error`} role="alert" className={`${errorClass} mt-field`}>{error}</p>}
+      {status && <p role="status" className="mt-field text-secondary leading-relaxed text-green-800">{status}</p>}
       <div className="mt-field flex flex-wrap items-center justify-between gap-content">
-        <p id={`${id}-availability`} className="text-secondary leading-relaxed text-[#666]">Posting comments is coming soon.</p>
-        <button type="button" disabled className="min-h-[40px] cursor-not-allowed rounded-md border border-transparent bg-[#6246c5] px-control-x py-control-y text-label font-semibold text-white opacity-50">
-          Comment
+        <p id={`${id}-hint`} className="text-secondary leading-relaxed text-[#666]">
+          {[...reply].length}/{REPLY_BODY_LIMIT} characters
+        </p>
+        <button
+          type="submit"
+          disabled={isSubmitting || isBlank}
+          className="min-h-[40px] rounded-md border border-transparent bg-[#6246c5] px-control-x py-control-y text-label font-semibold text-white hover:bg-[#5236b5] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6246c5] disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {isSubmitting ? 'Posting…' : 'Reply'}
         </button>
       </div>
-    </section>
+    </form>
   )
 }
 
@@ -96,6 +147,38 @@ export default function DiscussionPost() {
     void load()
     return () => controller.abort()
   }, [courseId, postId, resourceKey, expireSession, navigate, reloadVersion])
+
+  function handleUnauthenticated() {
+    expireSession?.()
+    navigate('/login', { replace: true })
+  }
+
+  function handlePostMissing() {
+    navigate(`/discussion_pages/${courseId}`, {
+      replace: true,
+      state: { discussionPostError: 'Error: Post not found' },
+    })
+  }
+
+  // Re-read the post and replies from the server after a reply is saved so the
+  // page shows what was persisted, without replacing the page with a spinner.
+  async function refreshAfterReply() {
+    try {
+      const result = await loadDiscussionPost({ courseId, postId, baseUrl })
+      setNow(Date.now())
+      setState((current) => (current.resourceKey === resourceKey
+        ? { ...result, resourceKey, error: null, isLoading: false }
+        : current))
+      return !result.repliesError
+    } catch (error) {
+      if (error.status === 401) {
+        handleUnauthenticated()
+      } else if (error.status === 404 && error.message === 'Error: Post not found') {
+        handlePostMissing()
+      }
+      return false
+    }
+  }
 
   async function handleDelete() {
     if (isDeleting || !visible.post) return
@@ -182,7 +265,14 @@ export default function DiscussionPost() {
             </div>
           </section>
 
-          <CommentBox key={resourceKey} user={user} />
+          <ReplyBox
+            key={resourceKey}
+            user={user}
+            postId={visible.post.postId}
+            onPosted={refreshAfterReply}
+            onUnauthenticated={handleUnauthenticated}
+            onPostMissing={handlePostMissing}
+          />
         </>
       ) : null}
     </PageLayout>

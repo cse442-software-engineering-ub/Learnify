@@ -200,3 +200,47 @@ export async function loadDiscussionPost({ courseId, postId, baseUrl = '/', sign
   const replies = withAuthors.filter(Boolean);
   return { post, replies, failedReplyCount: parsed.failedReplyCount + withAuthors.length - replies.length, repliesError: null };
 }
+
+export const REPLY_BODY_LIMIT = 3000;
+const REPLY_ERROR = 'Error: Reply could not be posted. Please try again.';
+
+// POST api/post_discussion_reply.php as form fields (post_id, body), matching
+// post_discussion_post.php. The auth cookie identifies the author.
+export async function createDiscussionReply({ postId, body, baseUrl = '/', signal } = {}) {
+  const id = positiveInteger(postId);
+  if (id === null) throw requestError('Error: Invalid post ID', 400);
+  if (typeof body !== 'string' || !body.trim()) throw requestError('Error: Reply cannot be empty', 400);
+  if ([...body].length > REPLY_BODY_LIMIT) {
+    throw requestError(`Error: Reply must be ${REPLY_BODY_LIMIT} characters or fewer`, 400);
+  }
+  checkAbort(signal);
+  const prefix = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+  let response;
+  let raw;
+  try {
+    response = await fetch(`${prefix}api/post_discussion_reply.php`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body: new URLSearchParams({ post_id: String(id), body }).toString(),
+      signal,
+    });
+    raw = await response.text();
+  } catch (error) {
+    checkAbort(signal);
+    if (error?.name === 'AbortError') throw error;
+    throw requestError(REPLY_ERROR);
+  }
+  let data = null;
+  try {
+    data = raw.trim() ? JSON.parse(raw) : null;
+  } catch {
+    throw responseError(null, response.status, REPLY_ERROR);
+  }
+  if (!response.ok || !isRecord(data) || data.error || data.success === false) {
+    const error = responseError(data, response.status, REPLY_ERROR);
+    if (error.status === 403) error.message = 'Error: You are not allowed to reply to this post';
+    throw error;
+  }
+  return data;
+}

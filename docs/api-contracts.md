@@ -173,6 +173,32 @@ An empty `posts` object or empty array displays the empty-board message. Populat
 arrays and malformed records remain invalid. The deletion adapter sends DELETE
 JSON `{ "post_id": 12 }` to `delete_post.php`, which is absent locally.
 
+### Discussion post replies
+
+Source: [discussion/post/](../src/pages/discussion/post/). Test plan:
+[reply-discussion-post-test-plan.md](reply-discussion-post-test-plan.md) (user story 61).
+
+`POST api/post_discussion_reply.php` uses
+`Content-Type: application/x-www-form-urlencoded;charset=UTF-8`, with fields
+`post_id` and `body`, matching `post_discussion_post.php`. The auth cookie
+identifies the author; the frontend does not send a user ID. The body must
+contain non-space text and is limited to 3000 Unicode code points (the
+`discussion_replies.body` column). The frontend sends the text as typed.
+
+**This handler is absent locally.** The backend should check the same course
+membership as `get_discussion_replies.php` (enrolled student, the course's
+professor, or admin), insert into `discussion_replies` with `created_at = NOW()`,
+and return HTTP 200/201 JSON such as
+`{ "message": "Reply created", "reply_id": 101, "post_id": 12, "created_at": "..." }`.
+Errors use `{ "error": "..." }`: 400 for a missing/blank/too-long body, 401
+`User not authenticated`, 403 when the user is not in the course, and 404
+`Post not found` for a missing post.
+
+The frontend treats any non-error JSON object as success, then reloads the post
+and replies instead of trusting the response body. HTTP 401 expires the session
+and redirects to Login; 404 `Post not found` returns to the course board with
+that message; other failures keep the typed reply and show an error.
+
 ### Discussion post creation
 
 Source: [discussion/post-creation/](../src/pages/discussion/post-creation/).
