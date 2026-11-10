@@ -81,7 +81,7 @@ try {
     $getCourse->execute([":invite_code" => $rawInviteCode]);
     $course = $getCourse->fetch();
 
-    if (!$getCourse) {
+    if (!$course) {
         http_response_code(200);
         echo json_encode(["is_valid" => false]);
     }
