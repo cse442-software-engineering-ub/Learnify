@@ -42,7 +42,7 @@ $inputData = json_decode($rawInput, true);
 
 if (!is_array($inputData) || !isset($inputData['invite_code']) || trim($inputData['invite_code']) === '') {
     http_response_code(400);
-    echo json_encode(["error" => "Invalid Study Group Code"]);
+    echo json_encode(["error" => "Invalid Study Group Link"]);
     exit();
 }
 
@@ -51,7 +51,7 @@ $inviteCode = trim($inputData['invite_code']);
 // Enforce strict 6-character length and format required for global study group invite codes
 if (mb_strlen($inviteCode) !== 6) {
     http_response_code(400);
-    echo json_encode(["error" => "Invalid Study Group Code"]);
+    echo json_encode(["error" => "Invalid Study Group Link"]);
     exit();
 }
 
@@ -98,7 +98,7 @@ try {
 
     if (!$group) {
         http_response_code(400);
-        echo json_encode(["error" => "Invalid Study Group Code"]);
+        echo json_encode(["error" => "Invalid Study Group Link"]);
         exit();
     }
 
@@ -118,7 +118,7 @@ try {
     ]);
 
     if (!$memberCheck->fetch()) {
-        // Optional: Check current member count against max_members capacity
+        // Check current member count against max_members capacity
         $countStmt = $pdo->prepare("SELECT COUNT(*) as current_count FROM `study_group_membership` WHERE group_id = :group_id");
         $countStmt->execute([':group_id' => $groupId]);
         $countResult = $countStmt->fetch();
@@ -131,8 +131,8 @@ try {
             exit();
         }
 
-        // Insert membership record linking user to study group
-        $insertStmt = $pdo->prepare("INSERT INTO `study_group_membership` (group_id, user_id, is_member) VALUES (:group_id, :user_id, 1)");
+        // Insert membership record linking user to study group (is_member = 1, is_admin = 0 for regular join)
+        $insertStmt = $pdo->prepare("INSERT INTO `study_group_membership` (group_id, user_id, is_member, is_admin) VALUES (:group_id, :user_id, 1, 0)");
         $insertStmt->execute([
             ':group_id' => $groupId,
             ':user_id'  => $userId
