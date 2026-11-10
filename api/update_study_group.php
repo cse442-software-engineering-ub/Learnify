@@ -56,7 +56,7 @@ if ($groupId <= 0 || $maxMembers <= 0) {
 }
 
 // -----------------------------------------------------------------------------
-// 5. DATABASE CONNECTION & ADMIN AUTHENTICATION VERIFICATION
+// 5. DATABASE CONNECTION & GROUP ADMIN VERIFICATION
 // -----------------------------------------------------------------------------
 $configFile = __DIR__ . '/db_config.php';
 if (file_exists($configFile)) {
@@ -76,8 +76,8 @@ try {
         PDO::ATTR_EMULATE_PREPARES   => false
     ]);
 
-    // Verify user authentication via auth_token and check Admin role
-    $userStmt = $pdo->prepare("SELECT user_id, role FROM `user` WHERE auth_token = :token LIMIT 1");
+    // Verify user authentication via auth_token
+    $userStmt = $pdo->prepare("SELECT user_id FROM `user` WHERE auth_token = :token LIMIT 1");
     $userStmt->execute([':token' => $authToken]);
     $user = $userStmt->fetch();
 
@@ -87,16 +87,16 @@ try {
         exit();
     }
 
-    if ($user['role'] !== 'Admin') {
-        http_response_code(403);
-        echo json_encode(["error" => "Forbidden: Admin privileges required"]);
-        exit();
-    }
-
     $userId = (int)$user['user_id'];
 
-    // Verify that the admin is associated with the study group via membership
-    $membershipStmt = $pdo->prepare("SELECT 1 FROM `study_group_membership` WHERE group_id = :group_id AND user_id = :user_id LIMIT 1");
+    // Verify that the user is specifically an ADMIN for this study group
+    $membershipStmt = $pdo->prepare("
+        SELECT 1 FROM `study_group_membership` 
+        WHERE group_id = :group_id 
+          AND user_id = :user_id 
+          AND is_admin = 1 
+        LIMIT 1
+    ");
     $membershipStmt->execute([
         ':group_id' => $groupId,
         ':user_id'  => $userId
@@ -104,7 +104,7 @@ try {
 
     if (!$membershipStmt->fetch()) {
         http_response_code(403);
-        echo json_encode(["error" => "Forbidden: You are not a member or admin of this study group"]);
+        echo json_encode(["error" => "Forbidden: You must be an administrator of this study group"]);
         exit();
     }
 
