@@ -359,10 +359,10 @@ mutations refetch settings, and successful course deletion returns to Home.
 Removal, invite regeneration, and course deletion require confirmation.
 
 Settings validation limits course code/name/description to 10/45/100 Unicode
-code points, names to 50, and email to 254 characters. Existing PHP length
-checks use UTF-8 bytes, so non-ASCII input may encounter stricter server limits.
-The add-roster handler does not convert the `null` surname sentinel to SQL NULL
-for matching accounts. An SMTP failure can append text to its JSON response;
+code points, names to 50, and email to 254 characters. The add-roster PHP handler
+also counts Unicode characters; other existing handlers may still use UTF-8 bytes.
+The add-roster handler treats the `null` surname sentinel as a missing surname
+when matching accounts. An SMTP failure can append text to its JSON response;
 the frontend reports such malformed responses as failures.
 
 ## Discussion board creation
@@ -370,10 +370,14 @@ the frontend reports such malformed responses as failures.
 Source: [discussion/creation/](../src/pages/discussion/creation/).
 
 `/discussion/create` uses the shared profile and allows only a `Professor` to
-submit. Course Name and Course Number are required; description and roster are
-optional. The creation adapter enforces 45/10/100 UTF-8 bytes respectively,
-matching PHP's `strlen` checks. Student names use 50-byte first/surname limits,
-emails use 254 bytes, and duplicate roster emails are rejected case-insensitively.
+submit. Course name and course code are required; description and roster are
+optional. Course fields have live character counters and cap input at 45/10/100
+characters respectively. Separate first and last name fields each allow 50
+characters; email allows 254. First name and email are required for every added
+student; last name is optional. Invalid emails show inline errors while editing,
+and duplicate roster emails are rejected case-insensitively. The creation and
+roster PHP endpoints count Unicode characters, matching the form and the
+database's `varchar` limits rather than rejecting shorter non-ASCII text by byte length.
 
 `post_discussion_page.php` receives POST query parameters `name`, `code`,
 `professor_id`, and `description`. The professor ID comes from the authenticated
@@ -381,17 +385,19 @@ profile; blank description sends the literal string `null`. Success requires
 `{ "message": "Course created", "course_id": 442 }` with a positive valid ID.
 
 The adapter then registers each student through `post_roster.php` using the new
-course ID. Full names split at the first whitespace into a first name and the
-remaining surname; a single name sends `last_name=null`. This assumes a
-single-word first name. Registration success requires
+course ID. First and last names are sent separately, preserving compound names;
+a blank last name sends the existing `last_name=null` sentinel. Registration success requires
 `{ "message": "User added to course roster", "course_id": 442, ... }`.
 
 Creation redirects to the board with success and per-student registration
 results. Registration failures never repeat course creation. Controls lock while
 processing. A lost or invalid creation response can follow a successful database
 insert; the UI directs the user to check their courses before trying again and
-provides a board link when the course ID is available. The roster surname/SMTP
-limitations described above also apply here.
+provides a board link when the course ID is available. The roster SMTP
+limitation described above also applies here.
+
+Run the creation validation and request-contract regression tests with
+`node --test src/pages/discussion/creation/discussion-creation-api.test.js`.
 
 ## Quiz creation
 
