@@ -14,9 +14,9 @@ if (session_status() === PHP_SESSION_NONE) {
     ]);
 }
 
-if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+if ($_SERVER['REQUEST_METHOD'] !== 'PATCH') {
     http_response_code(405);
-    echo json_encode(["error" => "Method not allowed. Only GET requests are accepted."]);
+    echo json_encode(["error" => "Method not allowed. Only PATCH requests are accepted."]);
     exit();
 }
 
