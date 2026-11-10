@@ -84,6 +84,7 @@ try {
     if (!$course) {
         http_response_code(200);
         echo json_encode(["is_valid" => false]);
+        exit();
     }
 
     // Test 4 - SQL Injection test (is covered by PDO statements)
