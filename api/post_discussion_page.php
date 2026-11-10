@@ -216,7 +216,7 @@ if ($assignedProfessor['user_id'] != $user['user_id'] && $user['role'] != 'Admin
 // -----------------------------------------------------------------------------
 //$stmt = $pdo->prepare("SELECT user_id, role FROM `user` WHERE user_id = :professor_id");
 
-$stmt = $pdo->prepare("INSERT INTO course VALUES (0, :course_name, :course_code, :professor_id);");
+$stmt = $pdo->prepare("INSERT INTO course VALUES (0, :course_name, :course_code, :professor_id, NULL);");
 $inserted = $stmt->execute([
     ':course_name' => $rawCourseName,
     ':course_code' => $rawCode,
