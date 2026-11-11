@@ -295,7 +295,8 @@ Styling follows the task tests and UI feedback:
 **Regenerate** uses a lighter purple with white text, and **Copy** uses the same
 purple as **Share Invite**. Both buttons keep their purple appearance while
 disabled (including during **Regenerating...** and initial generation); they are
-only made non-clickable. Hover colors apply only to enabled actions.
+only made non-clickable. While a code is being generated or regenerated, Regenerate
+shows a spinning indicator beside its label so the disabled state is clear. Hover colors apply only to enabled actions.
 
 These two PHP endpoints are **absent from this checkout**. Backend generation
 and persistence require backend integration. The public shared-link destination
