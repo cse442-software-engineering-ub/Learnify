@@ -110,7 +110,7 @@ try {
     $user = $getUser->fetch();
 
     if (!$user) {
-        http_response_code(400);
+        http_response_code(401);
         echo json_encode(["error" => "Auth token not associated with user of Learnify"]);
         exit();
     }
