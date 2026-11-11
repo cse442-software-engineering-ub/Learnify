@@ -28,7 +28,22 @@ export function validateGroup(form) {
   return errors
 }
 
-export async function createStudyGroup(form) {
+async function readGroupResponse(response, fallback) {
+  let data
+  try {
+    data = await response.json()
+  } catch {
+    throw Object.assign(new Error(fallback), { status: response.status })
+  }
+  if (!response.ok || !data || typeof data !== 'object' || Array.isArray(data) || Object.hasOwn(data, 'error')) {
+    throw Object.assign(new Error(
+      typeof data?.error === 'string' && data.error.trim() ? data.error : fallback
+    ), { status: response.status })
+  }
+  return data
+}
+
+export async function createStudyGroup(form, { signal, baseUrl = import.meta.env.BASE_URL } = {}) {
   const validationErrors = validateGroup(form)
 
   if (Object.keys(validationErrors).length > 0) {
@@ -46,12 +61,14 @@ export async function createStudyGroup(form) {
   let response
 
   try {
-    const apiBase = import.meta.env.BASE_URL.replace(/\/$/, '')
+    const apiBase = baseUrl.replace(/\/$/, '')
     response = await fetch(`${apiBase}/api/post_study_group.php?${params.toString()}`, {
       method: 'POST',
       credentials: 'include',
+      signal,
     })
-  } catch {
+  } catch (error) {
+    if (signal?.aborted || error?.name === 'AbortError') throw error
     throw new Error('Could not connect to the study group service.')
   }
 
@@ -61,24 +78,15 @@ export async function createStudyGroup(form) {
     throw error
   }
 
-  let data
+  const data = await readGroupResponse(response, 'Study group creation failed. Please try again.')
 
-  try {
-    data = await response.json()
-  } catch {
-    throw new Error('The study group service returned an invalid response.')
-  }
-
-  if (!response.ok) {
-    throw new Error(data.error || 'Study group creation failed.')
-  }
-
-  if (!data.group_id) {
+  const groupId = Number(data?.group_id)
+  if (!/^[0-9]+$/.test(String(data?.group_id)) || !Number.isSafeInteger(groupId) || groupId <= 0) {
     throw new Error('The server did not confirm study group creation.')
   }
 
   return {
-    group_id: data.group_id,
+    group_id: groupId,
     group_name: form.group_name.trim(),
     group_size: Number(form.group_size),
     description: form.description.trim(),
