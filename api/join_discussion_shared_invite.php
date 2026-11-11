@@ -113,7 +113,7 @@ try {
 
     // Test 3 - Invite code not in DB
     $getCourse = $pdo->prepare("SELECT * FROM course WHERE shared_invite_code = :invite_code");
-    $getCourse->execute([":invite_code" => $rawInviteCode]);
+    $getCourse->execute([":invite_code" => $inviteCode]);
     $course = $getCourse->fetch();
 
     if (!$course) {
