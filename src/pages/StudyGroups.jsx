@@ -4,7 +4,6 @@ import { useAuth } from '../AuthContext'
 import PageLayout from '../components/layout/PageLayout'
 import {
   EMPTY_GROUP,
-  acceptStudyGroupInvitation,
   createStudyGroup,
   validateGroup,
 } from '../study-groups'
@@ -16,8 +15,6 @@ function StudyGroups({ isAuthenticated, onLogout }) {
   const [errors, setErrors] = useState({})
   const [requestError, setRequestError] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [createdGroup, setCreatedGroup] = useState(null)
-  const createdGroupRef = useRef(null)
   const requestRef = useRef(null)
 
   useEffect(() => () => requestRef.current?.abort(), [])
@@ -43,7 +40,7 @@ function StudyGroups({ isAuthenticated, onLogout }) {
 
     if (requestRef.current) return
 
-    const validationErrors = createdGroupRef.current ? {} : validateGroup(form)
+    const validationErrors = validateGroup(form)
     setErrors(validationErrors)
 
     if (Object.keys(validationErrors).length > 0) {
@@ -57,17 +54,7 @@ function StudyGroups({ isAuthenticated, onLogout }) {
     setRequestError('')
 
     try {
-      let newGroup = createdGroupRef.current
-      if (!newGroup) {
-        newGroup = await createStudyGroup(form, { signal: controller.signal })
-        if (controller.signal.aborted) return
-        createdGroupRef.current = newGroup
-        setCreatedGroup(newGroup)
-      }
-
-      // The existing creation endpoint saves a pending membership. Accept it
-      // through the existing join endpoint before opening the protected page.
-      await acceptStudyGroupInvitation(newGroup.group_id, { signal: controller.signal })
+      const newGroup = await createStudyGroup(form, { signal: controller.signal })
       if (controller.signal.aborted) return
 
       navigate(`/study-groups/${newGroup.group_id}`, {
@@ -135,7 +122,7 @@ function StudyGroups({ isAuthenticated, onLogout }) {
               name="group_name"
               value={form.group_name}
               onChange={updateField}
-              disabled={submitting || Boolean(createdGroup)}
+              disabled={submitting}
               aria-invalid={Boolean(errors.group_name)}
               aria-describedby={errors.group_name ? 'group-name-error' : undefined}
               maxLength={100}
@@ -168,7 +155,7 @@ function StudyGroups({ isAuthenticated, onLogout }) {
                 step="1"
                 value={form.group_size}
                 onChange={updateField}
-                disabled={submitting || Boolean(createdGroup)}
+                disabled={submitting}
                 aria-invalid={Boolean(errors.group_size)}
                 aria-describedby={errors.group_size ? 'group-size-error' : undefined}
                 className="min-h-[40px] w-full min-w-0 rounded-[6px] border border-[#bbb] px-control-x py-control-y text-body"
@@ -176,7 +163,7 @@ function StudyGroups({ isAuthenticated, onLogout }) {
               <button
                 type="button"
                 aria-controls="group_size"
-                disabled={submitting || Boolean(createdGroup)}
+                disabled={submitting}
                 onClick={() => updateField({ target: { name: 'group_size', value: '100' } })}
                 className="min-h-[40px] shrink-0 cursor-pointer rounded-md border border-[#6246c5] px-control-x py-control-y text-label font-semibold text-[#6246c5] disabled:opacity-60"
               >
@@ -204,7 +191,7 @@ function StudyGroups({ isAuthenticated, onLogout }) {
               name="description"
               value={form.description}
               onChange={updateField}
-              disabled={submitting || Boolean(createdGroup)}
+              disabled={submitting}
               aria-invalid={Boolean(errors.description)}
               aria-describedby={errors.description ? 'group-description-error' : undefined}
               maxLength={150}
@@ -221,14 +208,6 @@ function StudyGroups({ isAuthenticated, onLogout }) {
           </div>
         </div>
 
-        {createdGroup && (
-          <p role="status" className="mt-content rounded-[6px] bg-[#faf9ff] p-content text-secondary text-[#5037ad] wrap-anywhere">
-            {submitting
-              ? `Your group “${createdGroup.group_name}” was created. Opening it…`
-              : `Your group “${createdGroup.group_name}” was created. Retry opening it without creating another group.`}
-          </p>
-        )}
-
         {requestError && (
           <p
             role="alert"
@@ -244,7 +223,7 @@ function StudyGroups({ isAuthenticated, onLogout }) {
             disabled={submitting}
             className="rounded-[6px] border-0 bg-[#6246c5] min-h-[40px] px-control-x py-control-y text-label font-semibold text-white disabled:opacity-60"
           >
-            {submitting ? (createdGroup ? 'Opening…' : 'Creating…') : (createdGroup ? 'Retry Opening Group' : 'Create Group')}
+            {submitting ? 'Creating…' : 'Create Group'}
           </button>
         </div>
       </form>

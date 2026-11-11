@@ -43,32 +43,6 @@ async function readGroupResponse(response, fallback) {
   return data
 }
 
-export async function acceptStudyGroupInvitation(groupId, { signal, baseUrl = import.meta.env.BASE_URL } = {}) {
-  const id = Number(groupId)
-  if (!/^[0-9]+$/.test(String(groupId)) || !Number.isSafeInteger(id) || id <= 0) {
-    throw new Error('Invalid study group ID.')
-  }
-  const fallback = 'Unable to open the study group. Please try again.'
-  let response
-  try {
-    const apiBase = baseUrl.replace(/\/$/, '')
-    const params = new URLSearchParams({ group_id: String(id) })
-    response = await fetch(`${apiBase}/api/join_study_group.php?${params}`, {
-      method: 'POST',
-      credentials: 'include',
-      signal,
-    })
-  } catch (error) {
-    if (signal?.aborted || error?.name === 'AbortError') throw error
-    throw new Error(fallback)
-  }
-  const data = await readGroupResponse(response, fallback)
-  if (data.is_member !== true || Number(data.group_id) !== id) {
-    throw new Error('The server did not confirm study group membership. Please try again.')
-  }
-  return data
-}
-
 export async function createStudyGroup(form, { signal, baseUrl = import.meta.env.BASE_URL } = {}) {
   const validationErrors = validateGroup(form)
 

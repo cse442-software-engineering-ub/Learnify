@@ -102,16 +102,15 @@ Admin controls use each member's group-specific `is_admin` flag returned by
 roster to identify administrators and display Admin badges. Missing or false
 admin flags keep invitation controls hidden.
 
-The checked-in `post_study_group.php` creates a pending membership. After a
-confirmed creation response, the frontend calls the existing
-`join_study_group.php?group_id=...` endpoint to accept that membership before
-opening the group. If acceptance fails, Retry Opening Group retries that step
-without creating a duplicate group. Admin rights still require `is_admin = 1`
-in the backend; accepting membership does not grant those rights. The creation
-endpoint also rejects blank descriptions, despite the frontend's optional
-description field. Those two backend behaviors prevent the complete new-group
-admin and blank-description acceptance scenarios from passing with frontend-only
-changes. No PHP or schema changes are included in this adjustment.
+Creation now redirects directly to the returned group ID after the server
+confirms success. It requires the updated creation endpoint from task 121,
+which saves the creator as a confirmed member and administrator in the same
+transaction, permits optional descriptions and repeated group names, and leaves
+invite codes NULL until generation. The older checked-in endpoint on this
+frontend branch must be updated or merged with that backend fix before serving
+the application locally. Deploy the backend fix before this frontend cleanup.
+The group page and list fetch membership and administrator status from the
+server; creation no longer sends an additional join request.
 
 ## Commands
 
