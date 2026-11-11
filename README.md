@@ -97,17 +97,21 @@ The frontend supports confirmed generation/regeneration, copying six-digit codes
 joining by code, inline errors, success navigation, and refreshed membership.
 The creation form includes a Max button that sets the member limit to 100.
 
-Admin controls require group-specific `is_admin` metadata, which the checked-in
-read endpoints do not currently expose. Returning each member's `is_admin` flag
-from `get_study_group_members.php` is sufficient for the current frontend to
-identify the administrator and display Admin badges. Without that metadata,
-invitation controls remain hidden.
+Admin controls use each member's group-specific `is_admin` flag returned by
+`get_study_group_members.php`. The frontend matches the current user's ID to the
+roster to identify administrators and display Admin badges. Missing or false
+admin flags keep invitation controls hidden.
 
-The checked-in `post_study_group.php` also creates the creator's membership with
-`is_member = 0` and does not set `is_admin`. Creation must establish both
-`is_member = 1` and `is_admin = 1` so the creator can open the group and generate
-invitations immediately. Existing owner memberships require separate correction.
-These backend dependencies remain unchanged in this frontend implementation.
+The checked-in `post_study_group.php` creates a pending membership. After a
+confirmed creation response, the frontend calls the existing
+`join_study_group.php?group_id=...` endpoint to accept that membership before
+opening the group. If acceptance fails, Retry Opening Group retries that step
+without creating a duplicate group. Admin rights still require `is_admin = 1`
+in the backend; accepting membership does not grant those rights. The creation
+endpoint also rejects blank descriptions, despite the frontend's optional
+description field. Those two backend behaviors prevent the complete new-group
+admin and blank-description acceptance scenarios from passing with frontend-only
+changes. No PHP or schema changes are included in this adjustment.
 
 ## Commands
 

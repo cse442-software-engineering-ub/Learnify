@@ -17,7 +17,7 @@ const backLinkClass = 'mb-section inline-flex min-h-[40px] max-w-full items-cent
 const errorClass = 'rounded-md bg-red-50 p-content text-secondary text-red-800 wrap-anywhere'
 
 function StudyGroupDetails({ groupId }) {
-  const { user } = useAuth()
+  const { user, expireSession } = useAuth()
   const location = useLocation()
 
   function handlePostDeleted(postId) {
@@ -46,6 +46,10 @@ function StudyGroupDetails({ groupId }) {
         }
       } catch (error) {
         if (!controller.signal.aborted) {
+          if (error.status === 401) {
+            expireSession?.()
+            return
+          }
           setState((current) => ({ ...current, [section]: { ...current[section], loading: false, error: error.message } }))
         }
       }
@@ -55,7 +59,7 @@ function StudyGroupDetails({ groupId }) {
     void loadSection('members', loadStudyGroupMembers)
     void loadSection('posts', loadStudyGroupPosts)
     return () => controller.abort()
-  }, [groupId])
+  }, [groupId, expireSession])
 
   const group = state.info.data
   const admin = isGroupAdmin(group, state.members.data, user?.user_id)
