@@ -115,7 +115,8 @@ try {
         exit();
     }
 
-    if ($role === 'student') {
+    $role = $user['role'];
+    if ($role == 'Student') {
         $memberCheck = $pdo->prepare("SELECT 1 FROM `course_enrollment` WHERE course_id = :course_id AND user_id = :user_id");
         $memberCheck->execute([':course_id' => $courseId, ':user_id' => $userId]);
         $member = $memberCheck->fetch();
@@ -136,7 +137,7 @@ try {
 
     }
 
-    if ($role === 'professor') {
+    if ($role === 'Professor') {
         $profCheck = $pdo->prepare("SELECT 1 FROM `course` WHERE course_id = :course_id AND professor_id = :user_id");
         $profCheck->execute([':course_id' => $courseId, ':user_id' => $userId]);
 
