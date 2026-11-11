@@ -42,7 +42,16 @@ const buttonBase = `inline-flex cursor-pointer items-center justify-center gap-2
 const secondaryButtonClass = `${buttonBase} border border-[#ccc] bg-white px-4 py-2 text-[#111] hover:bg-[#f3f0ff] disabled:hover:bg-white`
 const primaryButtonClass = `${buttonBase} bg-[#6246c5] px-5 py-3 text-white hover:bg-[#5037ad] disabled:hover:bg-[#6246c5]`
 const outlineButtonClass = `${buttonBase} border border-[#6246c5] bg-white px-5 py-3 text-[#6246c5] hover:bg-[#f3f0ff] disabled:hover:bg-white`
-const removeButtonClass = `${buttonBase} border border-red-300 bg-white px-4 py-2 text-red-700 hover:border-red-700 hover:bg-red-50 focus-visible:ring-red-700/30 disabled:hover:border-red-300 disabled:hover:bg-white`
+const removeButtonClass = `${buttonBase} size-[44px] shrink-0 border border-red-300 bg-white text-red-700 hover:border-red-700 hover:bg-red-50 focus-visible:ring-red-700/30 disabled:hover:border-red-300 disabled:hover:bg-white`
+
+// Same trash icon as the quiz and discussion creation pages.
+function TrashIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" />
+    </svg>
+  )
+}
 
 export default function CreateFlashcardSet() {
   const navigate = useNavigate()
@@ -192,9 +201,9 @@ export default function CreateFlashcardSet() {
                   className={removeButtonClass}
                   disabled={submitting || cards.length === 1}
                   aria-label={`Remove card ${index + 1}`}
-                  title={cards.length === 1 ? 'A flashcard set needs at least one card' : undefined}
+                  title={cards.length === 1 ? 'A flashcard set needs at least one card' : `Remove card ${index + 1}`}
                 >
-                  Remove card
+                  <TrashIcon />
                 </button>
               </div>
 
