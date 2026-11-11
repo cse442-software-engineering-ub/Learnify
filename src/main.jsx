@@ -10,7 +10,7 @@ const baseUrl = import.meta.env.BASE_URL
 const directPath = window.location.pathname.startsWith(baseUrl)
   ? window.location.pathname.slice(baseUrl.length)
   : ''
-if (!window.location.hash && /^(forgot-password|reset-password)\/?$/.test(directPath)) {
+if (!window.location.hash && /^(forgot-password|reset-password|join-course)\/?$/.test(directPath)) {
   window.history.replaceState(null, '', `${baseUrl}#/${directPath.replace(/\/$/, '')}${window.location.search}`)
 } else if (!window.location.hash && /^discussion_(pages|posts)\/\d+(?:\/(?:(?:settings|create_post)\.html|\d+|post\/\d+))?\/?$/.test(directPath)) {
   window.history.replaceState(null, '', `${baseUrl}${window.location.search}#/${directPath}`)

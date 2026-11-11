@@ -50,7 +50,9 @@ export function regenerateSharedCourseInvite({ isInitial = false, ...options } =
 }
 
 export function getSharedCourseInviteUrl(code, pageUrl = window.location.href) {
-  const url = new URL('/join-course', pageUrl);
-  url.searchParams.set('shared_invite_code', code);
+  const url = new URL(pageUrl);
+  url.pathname = import.meta.env.BASE_URL;
+  url.search = '';
+  url.hash = `/join-course?${new URLSearchParams({ shared_invite_code: code })}`;
   return url.href;
 }
