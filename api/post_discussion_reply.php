@@ -120,6 +120,12 @@ try {
     $getPost->execute([":post_id" => $rawPostID]);
     $post = $getPost->fetch();
 
+    if (!$post) {
+        http_response_code(404);
+        echo json_encode(["error" => "Discussion post does not exist"]);
+        exit();
+    }
+    
     $courseId = $post['course_id'];
 
     $role = $user['role'];
@@ -156,13 +162,6 @@ try {
             echo json_encode(["error" => "User is not professor of course"]);
             exit();
         }
-    }
-
-    // Test 9: Reject a reply to a nonexistent discussion post
-    if (!$post) {
-        http_response_code(404);
-        echo json_encode(["error" => "Discussion post does not exist"]);
-        exit();
     }
 
     // Test 1: Successfully create a reply as a student
