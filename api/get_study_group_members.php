@@ -119,7 +119,7 @@ try {
     // 6. FETCH CONFIRMED MEMBERS & FORMAT RESPONSE
     // -----------------------------------------------------------------------------
     $membersStmt = $pdo->prepare("
-        SELECT m.user_id, ui.first_name, ui.last_name
+        SELECT m.user_id, m.is_admin, ui.first_name, ui.last_name
         FROM `study_group_membership` m
         LEFT JOIN `user_info` ui ON m.user_id = ui.user_id
         WHERE m.group_id = :group_id AND m.is_member = 1
@@ -133,7 +133,8 @@ try {
         $memberUserId = (string)$row['user_id'];
         $members[$memberUserId] = [
             "first_name" => (string)($row['first_name'] ?? ''),
-            "last_name"  => (string)($row['last_name'] ?? '')
+            "last_name"  => (string)($row['last_name'] ?? ''),
+            "is_admin"   => (int)$row['is_admin'] === 1
         ];
     }
 
