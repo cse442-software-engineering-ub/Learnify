@@ -4,6 +4,14 @@ import PageLayout from '../../components/layout/PageLayout'
 import { useAuth } from '../../AuthContext'
 import { getFlashcardSets } from './flashcard-list-api'
 
+function formatCreatedAt(value) {
+  if (typeof value !== 'string' || !value) return ''
+  // Backend sends "YYYY-MM-DD HH:MM:SS"; add the "T" so every browser parses it.
+  const date = new Date(value.replace(' ', 'T'))
+  if (Number.isNaN(date.getTime())) return ''
+  return date.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })
+}
+
 function FlashcardList() {
   const expireSession = useAuth()?.expireSession
   const location = useLocation()
@@ -92,9 +100,10 @@ function FlashcardList() {
         {!isLoading && !error && flashcardSets.length > 0 && (
           <div className="grid gap-4">
             {flashcardSets.map((set) => (
-              <article
+              <Link
                 key={set.set_id}
-                className="rounded-lg border border-[#ddd] bg-white p-5"
+                to={`/flashcards/${encodeURIComponent(set.set_id)}`}
+                className="block rounded-lg border border-[#ddd] bg-white p-5 text-inherit no-underline transition-colors hover:border-[#6246c5] hover:bg-[#faf9ff] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6246c5]/40"
               >
                 <h2 className="text-section font-semibold wrap-break-word">
                   {set.title}
@@ -105,7 +114,16 @@ function FlashcardList() {
                     {set.description}
                   </p>
                 )}
-              </article>
+
+                {formatCreatedAt(set.created_at) && (
+                  <p className="mt-2 text-sm text-[#888]">
+                    Created{' '}
+                    <time dateTime={set.created_at.replace(' ', 'T')}>
+                      {formatCreatedAt(set.created_at)}
+                    </time>
+                  </p>
+                )}
+              </Link>
             ))}
           </div>
         )}
