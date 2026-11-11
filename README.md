@@ -37,6 +37,8 @@ links use paths such as `/home`.
 | `/home` | Dashboard with profile information, recent notes, and discussion boards. |
 | `/study-group-list` | Browse and join study groups. |
 | `/study-groups`, `/study-groups/create` | Study group creation form. |
+| `/study-groups/join` | Join a study group with a six-digit invitation code. |
+| `/study-groups/:groupId` | Study group details, members, posts, and invitations for confirmed group admins. |
 | `/settings` | Account settings. |
 | `/discussion` | Enrolled discussion boards and courses owned by professors. |
 | `/discussion/create` | Professor-only course and discussion board creation. |
@@ -89,6 +91,23 @@ PHP files for logout, roster loading, and invite regeneration already exist in
 `api/`. Local file availability does not verify live deployment or compatibility
 with every frontend request. The [API reference](docs/api-contracts.md) records
 current contracts and integration gaps.
+
+Study group invitations use the existing generation and code-joining endpoints.
+The frontend supports confirmed generation/regeneration, copying six-digit codes,
+joining by code, inline errors, success navigation, and refreshed membership.
+The creation form includes a Max button that sets the member limit to 100.
+
+Admin controls require group-specific `is_admin` metadata, which the checked-in
+read endpoints do not currently expose. Returning each member's `is_admin` flag
+from `get_study_group_members.php` is sufficient for the current frontend to
+identify the administrator and display Admin badges. Without that metadata,
+invitation controls remain hidden.
+
+The checked-in `post_study_group.php` also creates the creator's membership with
+`is_member = 0` and does not set `is_admin`. Creation must establish both
+`is_member = 1` and `is_admin = 1` so the creator can open the group and generate
+invitations immediately. Existing owner memberships require separate correction.
+These backend dependencies remain unchanged in this frontend implementation.
 
 ## Commands
 

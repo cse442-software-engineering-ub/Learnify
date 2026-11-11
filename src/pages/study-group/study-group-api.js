@@ -92,7 +92,7 @@ export async function loadStudyGroupMembers({ groupId, baseUrl = '/', signal } =
       throw requestError(MEMBERS_ERROR);
     }
     seen.add(userId);
-    return { user_id: userId, name: getMemberName(member, userId) };
+    return { user_id: userId, name: getMemberName(member, userId), is_admin: member.is_admin };
   });
 }
 

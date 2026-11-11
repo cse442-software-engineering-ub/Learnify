@@ -69,16 +69,17 @@ export async function createStudyGroup(form) {
     throw new Error('The study group service returned an invalid response.')
   }
 
-  if (!response.ok) {
-    throw new Error(data.error || 'Study group creation failed.')
+  if (!response.ok || data?.error) {
+    throw new Error(data?.error || 'Study group creation failed.')
   }
 
-  if (!data.group_id) {
+  const groupId = Number(data?.group_id)
+  if (!/^[0-9]+$/.test(String(data?.group_id)) || !Number.isSafeInteger(groupId) || groupId <= 0) {
     throw new Error('The server did not confirm study group creation.')
   }
 
   return {
-    group_id: data.group_id,
+    group_id: groupId,
     group_name: form.group_name.trim(),
     group_size: Number(form.group_size),
     description: form.description.trim(),

@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../../AuthContext'
 import DeleteStudyGroupPostButton from '../study-group-posts/DeleteStudyGroupPostButton'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import PageLayout from '../../components/layout/PageLayout'
+import StudyGroupInvite from './StudyGroupInvite'
+import { isGroupAdmin } from './study-group-invite-api'
 import { formatDiscussionDate } from '../discussion/board/discussion-list-api'
 import {
   loadStudyGroupInfo,
@@ -16,6 +18,7 @@ const errorClass = 'rounded-md bg-red-50 p-content text-secondary text-red-800 w
 
 function StudyGroupDetails({ groupId }) {
   const { user } = useAuth()
+  const location = useLocation()
 
   function handlePostDeleted(postId) {
     setState((current) => ({
@@ -55,6 +58,8 @@ function StudyGroupDetails({ groupId }) {
   }, [groupId])
 
   const group = state.info.data
+  const admin = isGroupAdmin(group, state.members.data, user?.user_id)
+  const successMessage = location.state?.studyGroupMessage
 
   return (
     <PageLayout className="study-group-page">
@@ -62,6 +67,10 @@ function StudyGroupDetails({ groupId }) {
         <span aria-hidden="true">←</span>
         Back to Study Groups
       </Link>
+
+      {successMessage && (
+        <p role="status" className="mb-section rounded-md border border-[#ddd8fa] bg-[#faf9ff] p-content text-secondary text-[#5037ad]">{successMessage}</p>
+      )}
 
       {state.info.loading ? (
         <p role="status" className="text-secondary text-[#666]">Loading study group…</p>
@@ -77,11 +86,14 @@ function StudyGroupDetails({ groupId }) {
                 <p className="mt-content text-body leading-relaxed text-[#666] wrap-anywhere">{group.description}</p>
               )}
             </div>
-            {!state.members.loading && !state.members.error && (
-              <p className="max-w-full rounded-md border border-[#ddd8fa] bg-[#faf9ff] px-control-x py-control-y text-secondary font-semibold text-[#6246c5]">
-                {state.members.data.length}{group.max_members !== null ? `/${group.max_members}` : ''} {group.max_members === null && state.members.data.length === 1 ? 'member' : 'members'}
-              </p>
-            )}
+            <div className="flex max-w-full flex-wrap items-center gap-content">
+              {admin && <StudyGroupInvite groupId={groupId} groupName={group.name} />}
+              {!state.members.loading && !state.members.error && (
+                <p className="max-w-full rounded-md border border-[#ddd8fa] bg-[#faf9ff] px-control-x py-control-y text-secondary font-semibold text-[#6246c5]">
+                  {state.members.data.length}{group.max_members !== null ? `/${group.max_members}` : ''} {group.max_members === null && state.members.data.length === 1 ? 'member' : 'members'}
+                </p>
+              )}
+            </div>
           </header>
 
           <section aria-labelledby="study-group-members" className="mb-section min-w-0">
@@ -97,6 +109,10 @@ function StudyGroupDetails({ groupId }) {
                 {state.members.data.map((member) => (
                   <li key={member.user_id} className="min-w-0 max-w-full rounded-md border border-[#ddd8fa] bg-[#faf9ff] px-control-x py-control-y text-secondary text-[#5037ad] wrap-anywhere">
                     {member.name}
+                    {(member.is_admin === true || member.is_admin === 1 || member.is_admin === '1'
+                      || (admin && Number(member.user_id) === Number(user?.user_id))) && (
+                      <span className="ml-2 inline-block rounded bg-[#6246c5] px-2 py-0.5 text-secondary font-semibold text-white">Admin</span>
+                    )}
                   </li>
                 ))}
               </ul>
