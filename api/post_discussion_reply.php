@@ -77,9 +77,9 @@ if (!$rawPostID) {
 }
 
 // Test 13 - Body too long (> 3000 chars)
-if (strlen($rawCourseID) > 19) {
+if (strlen($rawBody) > 3000) {
     http_response_code(400);
-    echo json_encode(["error" => "Course ID too large"]);
+    echo json_encode(["error" => "Reply too long"]);
     exit();
 }
 
