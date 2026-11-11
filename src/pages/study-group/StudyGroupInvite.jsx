@@ -4,6 +4,7 @@ import { copyLink } from '../../utils/clipboard'
 import { generateStudyGroupInvite, GENERATE_SUCCESS } from './study-group-invite-api'
 
 const buttonClass = 'min-h-[40px] max-w-full cursor-pointer rounded-md border border-[#6246c5] px-control-x py-control-y text-label font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6246c5] disabled:cursor-wait disabled:opacity-60'
+const CONFIRM_DELAY_SECONDS = 3
 
 export default function StudyGroupInvite({ groupId, groupName }) {
   const [open, setOpen] = useState(false)
@@ -13,6 +14,7 @@ export default function StudyGroupInvite({ groupId, groupName }) {
   const [copying, setCopying] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  const [lockSeconds, setLockSeconds] = useState(0)
   const dialogRef = useRef(null)
   const inputRef = useRef(null)
   const requestRef = useRef(null)
@@ -40,6 +42,20 @@ export default function StudyGroupInvite({ groupId, groupName }) {
     if (open) dialogRef.current.querySelector('[data-initial-focus]')?.focus()
   }, [open, confirming])
 
+  // Keep Confirm Generation disabled briefly so the warning is read first.
+  useEffect(() => {
+    if (!confirming || lockSeconds <= 0) return
+    const timer = setTimeout(() => setLockSeconds((seconds) => seconds - 1), 1000)
+    return () => clearTimeout(timer)
+  }, [confirming, lockSeconds])
+
+  function startConfirming() {
+    setConfirming(true)
+    setLockSeconds(CONFIRM_DELAY_SECONDS)
+    setError('')
+    setMessage('')
+  }
+
   function close() {
     if (requestRef.current || copyPendingRef.current) return
     setOpen(false)
@@ -49,7 +65,7 @@ export default function StudyGroupInvite({ groupId, groupName }) {
   }
 
   async function generate() {
-    if (requestRef.current || copyPendingRef.current) return
+    if (lockSeconds > 0 || requestRef.current || copyPendingRef.current) return
     const controller = new AbortController()
     requestRef.current = controller
     setBusy(true)
@@ -106,10 +122,10 @@ export default function StudyGroupInvite({ groupId, groupName }) {
         <dialog ref={dialogRef} aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`} aria-busy={busy}
           className="m-auto max-h-[calc(100svh_-_32px)] w-[440px] max-w-[calc(100%_-_32px)] overflow-y-auto rounded-xl border border-[#ddd8fa] bg-white p-card text-[#111] shadow-xl backdrop:bg-black/40"
           onCancel={(event) => { event.preventDefault(); close() }}>
-          <h2 id={`${id}-title`} className="m-0 text-section font-semibold">{confirming ? 'Generate Invite' : code ? 'Invite Code' : 'Invite classmates'}</h2>
-          <p id={`${id}-description`} className="mt-content text-secondary leading-relaxed text-[#666] wrap-anywhere">
+          <h2 id={`${id}-title`} className={`m-0 text-section ${confirming ? 'font-bold text-red-900' : 'font-semibold'}`}>{confirming ? 'Generate Invite' : code ? 'Invite Code' : 'Invite classmates'}</h2>
+          <p id={`${id}-description`} className={`mt-content text-secondary leading-relaxed wrap-anywhere ${confirming ? 'text-red-700' : 'text-[#666]'}`}>
             {confirming
-              ? 'Generate a new six-digit invitation code? Any previous code will stop working.'
+              ? <>Generate a new six-digit invitation code? <strong className="font-bold underline">Any previous code will stop working.</strong></>
               : `Share a six-digit code so classmates can join ${groupName}.`}
           </p>
           {!confirming && code && (
@@ -124,10 +140,12 @@ export default function StudyGroupInvite({ groupId, groupName }) {
           <div className="mt-field flex flex-wrap justify-end gap-content">
             <button type="button" data-initial-focus onClick={close} disabled={busy || copying} className={`${buttonClass} bg-white text-[#6246c5]`}>{confirming ? 'Cancel' : 'Close'}</button>
             {confirming ? (
-              <button type="button" onClick={generate} disabled={busy || copying} className={`${buttonClass} bg-[#6246c5] text-white`}>{busy ? 'Generating…' : 'Confirm Generation'}</button>
+              <button type="button" onClick={generate} disabled={busy || copying || lockSeconds > 0} className={`${buttonClass} bg-[#6246c5] text-white ${lockSeconds > 0 ? 'disabled:cursor-not-allowed' : ''}`}>
+                {busy ? 'Generating…' : lockSeconds > 0 ? `Confirm Generation (${lockSeconds})` : 'Confirm Generation'}
+              </button>
             ) : (
               <>
-                <button type="button" onClick={() => { setConfirming(true); setError(''); setMessage('') }} disabled={copying} className={`${buttonClass} bg-[#6246c5] text-white`}>Generate Invite</button>
+                <button type="button" onClick={startConfirming} disabled={copying} className={`${buttonClass} bg-[#6246c5] text-white`}>Generate Invite</button>
                 {code && <button type="button" onClick={copy} disabled={copying} className={`${buttonClass} bg-[#6246c5] text-white`}>{copying ? 'Copying…' : 'Copy'}</button>}
               </>
             )}

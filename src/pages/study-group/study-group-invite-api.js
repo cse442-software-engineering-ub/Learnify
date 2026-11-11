@@ -60,6 +60,25 @@ export async function generateStudyGroupInvite(groupId, options) {
   return data.invite_code
 }
 
+export const UPDATE_SUCCESS = 'Study group updated successfully'
+export const MIN_GROUP_SIZE = 2
+export const MAX_GROUP_SIZE = 100
+
+export async function updateStudyGroupSize(groupId, maxMembers, options) {
+  const id = groupIdNumber(groupId)
+  if (id === null) throw new Error('Invalid study group ID.')
+  const size = groupIdNumber(maxMembers)
+  if (size === null || size < MIN_GROUP_SIZE || size > MAX_GROUP_SIZE) {
+    throw new Error(`Maximum members must be a whole number from ${MIN_GROUP_SIZE} to ${MAX_GROUP_SIZE}.`)
+  }
+  const data = await postInvite('update_study_group.php', { group_id: id, max_members: size }, options,
+    'Unable to update the study group. Please try again.')
+  if (groupIdNumber(data.group_id) !== id || groupIdNumber(data.max_members) !== size || data.message !== UPDATE_SUCCESS) {
+    throw new Error('The server did not confirm the new group size. Please try again.')
+  }
+  return size
+}
+
 export async function joinStudyGroupByCode(inviteCode, options) {
   if (!isInviteCode(inviteCode)) throw new Error(INVALID_CODE)
   const data = await postInvite('join_study_group_code.php', { invite_code: inviteCode }, options, JOIN_ERROR)
