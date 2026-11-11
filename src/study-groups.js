@@ -1,5 +1,6 @@
-// Sent to the API when a user picks "Max": the 64-bit signed integer limit.
-// Kept as a string because JavaScript numbers cannot represent it exactly.
+// Sent to the API when a user picks "Max": the 64-bit signed integer limit
+// (MySQL BIGINT max). Kept as a string because JavaScript numbers cannot
+// represent it exactly.
 export const UNLIMITED_MEMBERS = '9223372036854775807'
 export const MAX_MEMBERS_LABEL = 'MAX'
 
@@ -68,7 +69,9 @@ export async function createStudyGroup(form, { signal, baseUrl = import.meta.env
     throw error
   }
 
-  const params = new URLSearchParams({
+  // max_members is a string so 9223372036854775807 survives JSON encoding;
+  // the endpoint decodes with JSON_BIGINT_AS_STRING and validates it as digits.
+  const body = JSON.stringify({
     name: form.group_name.trim(),
     max_members: isUnlimitedMembers(form.group_size) ? UNLIMITED_MEMBERS : String(Number(form.group_size)),
     description: form.description.trim(),
@@ -78,9 +81,11 @@ export async function createStudyGroup(form, { signal, baseUrl = import.meta.env
 
   try {
     const apiBase = baseUrl.replace(/\/$/, '')
-    response = await fetch(`${apiBase}/api/post_study_group.php?${params.toString()}`, {
+    response = await fetch(`${apiBase}/api/post_study_group.php`, {
       method: 'POST',
       credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body,
       signal,
     })
   } catch (error) {

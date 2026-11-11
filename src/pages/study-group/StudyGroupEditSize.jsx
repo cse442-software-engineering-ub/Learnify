@@ -47,7 +47,15 @@ export default function StudyGroupEditSize({ groupId, maxMembers, memberCount, o
     const trimmed = value.trim()
     const unlimited = isUnlimitedMembers(trimmed)
     const size = unlimited ? MAX_MEMBERS_LABEL : /^\d+$/.test(trimmed) ? Number(trimmed) : NaN
-    if (!unlimited && (!Number.isSafeInteger(size) || size < minimum || size > MAX_GROUP_SIZE)) {
+    if (!unlimited && Number.isSafeInteger(size) && size < MIN_GROUP_SIZE) {
+      setError(`A study group must allow at least ${MIN_GROUP_SIZE} members.`)
+      return
+    }
+    if (!unlimited && Number.isSafeInteger(size) && size < minimum) {
+      setError(`Maximum members cannot be lower than the group's current ${minimum} members.`)
+      return
+    }
+    if (!unlimited && (!Number.isSafeInteger(size) || size > MAX_GROUP_SIZE)) {
       setError(`Maximum members must be a whole number from ${minimum} to ${MAX_GROUP_SIZE}, or MAX.`)
       return
     }
@@ -89,15 +97,12 @@ export default function StudyGroupEditSize({ groupId, maxMembers, memberCount, o
             <div className="flex gap-content">
               <input ref={inputRef} id={`${id}-size`} type="text" inputMode="numeric"
                 value={value} onChange={(event) => { setValue(event.target.value); setError('') }} disabled={busy}
-                aria-invalid={Boolean(error)} aria-describedby={`${id}-help${error ? ` ${id}-error` : ''}`}
+                aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined}
                 className="min-h-[44px] w-full min-w-0 rounded-md border border-[#bbb] px-control-x py-control-y text-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6246c5] aria-invalid:border-red-700" />
               <button type="button" aria-controls={`${id}-size`} disabled={busy}
                 onClick={() => { setValue(MAX_MEMBERS_LABEL); setError('') }}
                 className={`${buttonClass} shrink-0 bg-white text-[#6246c5] hover:bg-[#eeeaff]`}>Max</button>
             </div>
-            <p id={`${id}-help`} className="mt-content text-secondary text-[#666]">
-              Between {minimum} and {MAX_GROUP_SIZE}, or MAX for no limit. The group currently has {memberCount ?? 0} {memberCount === 1 ? 'member' : 'members'}.
-            </p>
             {error && <p id={`${id}-error`} role="alert" className="mt-content text-secondary text-red-800 wrap-anywhere">{error}</p>}
             <div className="mt-field flex flex-wrap justify-end gap-content">
               <button type="button" onClick={close} disabled={busy} className={`${buttonClass} bg-white text-[#6246c5]`}>Cancel</button>

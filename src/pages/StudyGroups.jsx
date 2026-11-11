@@ -143,7 +143,7 @@ function StudyGroups({ isAuthenticated, onLogout }) {
               htmlFor="group_size"
               className="mb-2 block text-label font-semibold"
             >
-              Maximum members (2–100, or MAX for no limit)
+              Maximum members
             </label>
 
             <div className="flex gap-content">
