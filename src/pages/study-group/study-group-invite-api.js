@@ -1,6 +1,9 @@
+import { UNLIMITED_MEMBERS, isUnlimitedMembers } from '../../study-groups'
+
 export const JOIN_SUCCESS = 'Successfully Joined a Study Group'
 export const JOIN_ERROR = 'Unable to join the study group. Please try again.'
 export const INVALID_CODE = 'Invalid Study Group Link'
+export const GENERATE_SUCCESS = 'Invite code generated successfully'
 const GENERATE_ERROR = 'Unable to generate an invite code. Please try again.'
 
 export function isInviteCode(value) {
@@ -15,9 +18,11 @@ function groupIdNumber(value) {
 
 // Only group-specific metadata can grant invitation controls. Account roles
 // do not describe a user's permissions within a particular study group.
-export function isGroupAdmin(group, members, userId) {
-  const currentMember = members.find((member) => Number(member.user_id) === Number(userId))
-  const flag = group?.is_admin ?? currentMember?.is_admin
+export function isGroupAdmin(members, userId) {
+  const id = groupIdNumber(userId)
+  if (id === null || !Array.isArray(members)) return false
+  const currentMember = members.find((member) => groupIdNumber(member?.user_id) === id)
+  const flag = currentMember?.is_admin
   return flag === true || flag === 1 || flag === '1'
 }
 
@@ -50,10 +55,32 @@ export async function generateStudyGroupInvite(groupId, options) {
   const id = groupIdNumber(groupId)
   if (id === null) throw new Error('Invalid study group ID.')
   const data = await postInvite('generate_invite_code.php', { group_id: id }, options, GENERATE_ERROR)
-  if (groupIdNumber(data.group_id) !== id || !isInviteCode(data.invite_code)) {
+  if (groupIdNumber(data.group_id) !== id || !isInviteCode(data.invite_code)
+    || data.message !== GENERATE_SUCCESS) {
     throw new Error('The response does not contain a valid six-digit code for this study group.')
   }
   return data.invite_code
+}
+
+export const UPDATE_SUCCESS = 'Study group updated successfully'
+export const MIN_GROUP_SIZE = 2
+export const MAX_GROUP_SIZE = 100
+
+export async function updateStudyGroupSize(groupId, maxMembers, options) {
+  const id = groupIdNumber(groupId)
+  if (id === null) throw new Error('Invalid study group ID.')
+  const unlimited = isUnlimitedMembers(maxMembers)
+  const size = unlimited ? UNLIMITED_MEMBERS : groupIdNumber(maxMembers)
+  if (!unlimited && (size === null || size < MIN_GROUP_SIZE || size > MAX_GROUP_SIZE)) {
+    throw new Error(`Maximum members must be a whole number from ${MIN_GROUP_SIZE} to ${MAX_GROUP_SIZE}.`)
+  }
+  const data = await postInvite('update_study_group.php', { group_id: id, max_members: size }, options,
+    'Unable to update the study group. Please try again.')
+  const confirmed = unlimited ? isUnlimitedMembers(data.max_members) : groupIdNumber(data.max_members) === size
+  if (groupIdNumber(data.group_id) !== id || !confirmed || data.message !== UPDATE_SUCCESS) {
+    throw new Error('The server did not confirm the new group size. Please try again.')
+  }
+  return size
 }
 
 export async function joinStudyGroupByCode(inviteCode, options) {

@@ -318,10 +318,11 @@ The copied URL uses the current origin and the application's configured base:
 In local development the base is `/`. Direct `/join-course?shared_invite_code=...`
 URLs under the configured application base are also normalized into hash routes.
 Styling follows the task tests and UI feedback:
-**Regenerate** uses the same purple as **Share Invite**, and **Copy** uses a
-lighter purple with white text. Copy keeps its purple appearance while disabled;
-Regenerate turns gray during **Regenerating...** and keeps its purple appearance
-during initial generation. Hover colors apply only to enabled actions.
+**Regenerate** uses a lighter purple with white text, and **Copy** uses the same
+purple as **Share Invite**. Both buttons keep their purple appearance while
+disabled (including during **Regenerating...** and initial generation); they are
+only made non-clickable. While a code is being generated or regenerated, Regenerate
+shows a spinning indicator beside its label so the disabled state is clear. Hover colors apply only to enabled actions.
 
 These two PHP endpoints are **absent from this checkout**. Backend generation
 and persistence require backend integration. The public shared-link destination
@@ -666,12 +667,12 @@ also pass through `upcomingProps`. A normal schedule-link click invokes
 Source: [post_study_group.php](../api/post_study_group.php) and
 [study-groups.js](../src/study-groups.js).
 
-Send a credentialed POST to `post_study_group.php` with query parameters:
+Send a credentialed POST to `post_study_group.php` with a JSON body:
 
 | Parameter | Validation |
 | --- | --- |
 | `name` | Required nonblank string, at most 100 bytes after trimming. Names may be reused by the same user or other users. |
-| `max_members` | Required whole number from 2 to 100. |
+| `max_members` | Required whole number (string of digits) of at least 2. The frontend allows 2 to 100, or sends `"9223372036854775807"` (the MySQL `BIGINT` maximum) when the user picks MAX. |
 | `description` | Optional string, at most 150 bytes after trimming. Missing, empty, and whitespace-only descriptions are stored as an empty string. |
 
 Success returns HTTP 200 with

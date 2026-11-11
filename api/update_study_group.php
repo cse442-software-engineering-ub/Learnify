@@ -109,32 +109,50 @@ try {
     }
 
     // -----------------------------------------------------------------------------
-    // 6. UPDATE STUDY GROUP MAX MEMBERS
+    // 6. CHECK CURRENT MEMBER COUNT AGAINST NEW MAX MEMBERS LIMIT
     // -----------------------------------------------------------------------------
     $pdo->beginTransaction();
 
+    // Verify group exists and check current active member count
+    $countStmt = $pdo->prepare("
+        SELECT COUNT(m.user_id) as current_count 
+        FROM `study_group` g 
+        LEFT JOIN `study_group_membership` m ON g.group_id = m.group_id 
+        WHERE g.group_id = :group_id
+    ");
+    $countStmt->execute([':group_id' => $groupId]);
+    $result = $countStmt->fetch();
+
+    if (!$result) {
+        $pdo->rollBack();
+        http_response_code(404);
+        echo json_encode(["error" => "Study group not found"]);
+        exit();
+    }
+
+    $currentCount = (int)$result['current_count'];
+
+    // Prevent lowering max_members below the number of currently enrolled members
+    if ($maxMembers < $currentCount) {
+        $pdo->rollBack();
+        http_response_code(400);
+        echo json_encode(["error" => "Cannot set max members lower than current member count"]);
+        exit();
+    }
+
+    // -----------------------------------------------------------------------------
+    // 7. UPDATE STUDY GROUP MAX MEMBERS
+    // -----------------------------------------------------------------------------
     $updateStmt = $pdo->prepare("UPDATE `study_group` SET `max_members` = :max_members WHERE `group_id` = :group_id");
     $updateStmt->execute([
         ':max_members' => $maxMembers,
         ':group_id'    => $groupId
     ]);
 
-    if ($updateStmt->rowCount() === 0) {
-        // Double-check if the study group actually exists
-        $checkGroup = $pdo->prepare("SELECT 1 FROM `study_group` WHERE `group_id` = :group_id LIMIT 1");
-        $checkGroup->execute([':group_id' => $groupId]);
-        if (!$checkGroup->fetch()) {
-            $pdo->rollBack();
-            http_response_code(404);
-            echo json_encode(["error" => "Study group not found"]);
-            exit();
-        }
-    }
-
     $pdo->commit();
 
     // -----------------------------------------------------------------------------
-    // 7. SUCCESS RESPONSE
+    // 8. SUCCESS RESPONSE
     // -----------------------------------------------------------------------------
     http_response_code(200);
     echo json_encode([
@@ -151,7 +169,7 @@ try {
     http_response_code(500);
     echo json_encode([
         "error" => "Database error encountered.",
-        "debug" => $e->getMessage()
+//        "debug" => $e->getMessage()
     ]);
     exit();
 }
