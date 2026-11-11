@@ -1,3 +1,5 @@
+import { UNLIMITED_MEMBERS, isUnlimitedMembers } from '../../study-groups'
+
 export const JOIN_SUCCESS = 'Successfully Joined a Study Group'
 export const JOIN_ERROR = 'Unable to join the study group. Please try again.'
 export const INVALID_CODE = 'Invalid Study Group Link'
@@ -67,13 +69,15 @@ export const MAX_GROUP_SIZE = 100
 export async function updateStudyGroupSize(groupId, maxMembers, options) {
   const id = groupIdNumber(groupId)
   if (id === null) throw new Error('Invalid study group ID.')
-  const size = groupIdNumber(maxMembers)
-  if (size === null || size < MIN_GROUP_SIZE || size > MAX_GROUP_SIZE) {
+  const unlimited = isUnlimitedMembers(maxMembers)
+  const size = unlimited ? UNLIMITED_MEMBERS : groupIdNumber(maxMembers)
+  if (!unlimited && (size === null || size < MIN_GROUP_SIZE || size > MAX_GROUP_SIZE)) {
     throw new Error(`Maximum members must be a whole number from ${MIN_GROUP_SIZE} to ${MAX_GROUP_SIZE}.`)
   }
   const data = await postInvite('update_study_group.php', { group_id: id, max_members: size }, options,
     'Unable to update the study group. Please try again.')
-  if (groupIdNumber(data.group_id) !== id || groupIdNumber(data.max_members) !== size || data.message !== UPDATE_SUCCESS) {
+  const confirmed = unlimited ? isUnlimitedMembers(data.max_members) : groupIdNumber(data.max_members) === size
+  if (groupIdNumber(data.group_id) !== id || !confirmed || data.message !== UPDATE_SUCCESS) {
     throw new Error('The server did not confirm the new group size. Please try again.')
   }
   return size

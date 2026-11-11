@@ -6,6 +6,7 @@ import PageLayout from '../../components/layout/PageLayout'
 import StudyGroupInvite from './StudyGroupInvite'
 import StudyGroupEditSize from './StudyGroupEditSize'
 import { isGroupAdmin } from './study-group-invite-api'
+import { formatMaxMembers } from '../../study-groups'
 import { formatDiscussionDate } from '../discussion/board/discussion-list-api'
 import {
   loadStudyGroupInfo,
@@ -96,7 +97,7 @@ function StudyGroupDetails({ groupId }) {
           <header className="mb-section flex min-w-0 flex-wrap items-start justify-between gap-field">
             <div className="min-w-0 flex-[1_1_260px]">
               <h1 className="m-0 text-page leading-snug font-bold tracking-normal text-[#111] wrap-anywhere">{group.name}</h1>
-              <p className="mt-content text-secondary text-[#666]">Maximum members: {group.max_members ?? 'Not specified'}</p>
+              <p className="mt-content text-secondary text-[#666]">Maximum members: {group.max_members == null ? 'Not specified' : formatMaxMembers(group.max_members)}</p>
               {group.description.trim() && (
                 <p className="mt-content text-body leading-relaxed text-[#666] wrap-anywhere">{group.description}</p>
               )}
@@ -109,7 +110,7 @@ function StudyGroupDetails({ groupId }) {
               )}
               {!state.members.loading && !state.members.error && (
                 <p className="max-w-full rounded-md border border-[#ddd8fa] bg-[#faf9ff] px-control-x py-control-y text-secondary font-semibold text-[#6246c5]">
-                  {state.members.data.length}{group.max_members !== null ? `/${group.max_members}` : ''} {group.max_members === null && state.members.data.length === 1 ? 'member' : 'members'}
+                  {state.members.data.length}{group.max_members !== null ? `/${formatMaxMembers(group.max_members)}` : ''} {group.max_members === null && state.members.data.length === 1 ? 'member' : 'members'}
                 </p>
               )}
             </div>

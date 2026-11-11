@@ -4,6 +4,7 @@ import { useAuth } from '../AuthContext'
 import PageLayout from '../components/layout/PageLayout'
 import {
   EMPTY_GROUP,
+  MAX_MEMBERS_LABEL,
   createStudyGroup,
   validateGroup,
 } from '../study-groups'
@@ -142,17 +143,15 @@ function StudyGroups({ isAuthenticated, onLogout }) {
               htmlFor="group_size"
               className="mb-2 block text-label font-semibold"
             >
-              Maximum members (max possible members: 100)
+              Maximum members
             </label>
 
             <div className="flex gap-content">
               <input
                 id="group_size"
                 name="group_size"
-                type="number"
-                min="2"
-                max="100"
-                step="1"
+                type="text"
+                inputMode="numeric"
                 value={form.group_size}
                 onChange={updateField}
                 disabled={submitting}
@@ -164,7 +163,7 @@ function StudyGroups({ isAuthenticated, onLogout }) {
                 type="button"
                 aria-controls="group_size"
                 disabled={submitting}
-                onClick={() => updateField({ target: { name: 'group_size', value: '100' } })}
+                onClick={() => updateField({ target: { name: 'group_size', value: MAX_MEMBERS_LABEL } })}
                 className="min-h-[40px] shrink-0 cursor-pointer rounded-md border border-[#6246c5] px-control-x py-control-y text-label font-semibold text-[#6246c5] disabled:opacity-60"
               >
                 Max

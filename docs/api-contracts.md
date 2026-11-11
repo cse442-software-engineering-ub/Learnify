@@ -641,12 +641,12 @@ also pass through `upcomingProps`. A normal schedule-link click invokes
 Source: [post_study_group.php](../api/post_study_group.php) and
 [study-groups.js](../src/study-groups.js).
 
-Send a credentialed POST to `post_study_group.php` with query parameters:
+Send a credentialed POST to `post_study_group.php` with a JSON body:
 
 | Parameter | Validation |
 | --- | --- |
 | `name` | Required nonblank string, at most 100 bytes after trimming. Names may be reused by the same user or other users. |
-| `max_members` | Required whole number from 2 to 100. |
+| `max_members` | Required whole number (string of digits) of at least 2. The frontend allows 2 to 100, or sends `"9223372036854775807"` (the MySQL `BIGINT` maximum) when the user picks MAX. |
 | `description` | Optional string, at most 150 bytes after trimming. Missing, empty, and whitespace-only descriptions are stored as an empty string. |
 
 Success returns HTTP 200 with
