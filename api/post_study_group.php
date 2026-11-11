@@ -40,7 +40,7 @@ $input = $_GET;
 
 $rawGroupName = $input['name'] ?? null;
 $rawMaxMembers = $input['max_members'] ?? null;
-$rawDescription = $input['description'] ?? null;
+$rawDescription = $input['description'] ?? '';
 
 // $xsrfToken = $_SERVER['HTTP_X_XSRF_TOKEN'] ?? $input['csrf_token'] ?? null;
 
@@ -59,41 +59,45 @@ $rawDescription = $input['description'] ?? null;
 // -----------------------------------------------------------------------------
 
 // Missing params
-if ($rawGroupName == null) {
+if ($rawGroupName === null || $rawGroupName === '') {
     http_response_code(400);
     echo json_encode(["error" => "Group name not provided"]);
     exit();
 }
 
-if ($rawMaxMembers == null) {
+if ($rawMaxMembers === null || $rawMaxMembers === '') {
     http_response_code(400);
     echo json_encode(["error" => "Max members not provided"]);
     exit();
 }
 
-if ($rawDescription == null) {
+if (!is_string($rawDescription)) {
     http_response_code(400);
-    echo json_encode(["error" => "Description not provided"]);
+    echo json_encode(["error" => "Description is invalid"]);
     exit();
 }
 
 // Invalid params
-if ($rawGroupName == "null") {
+if (!is_string($rawGroupName) || trim($rawGroupName) === '' || $rawGroupName === "null") {
     http_response_code(400);
     echo json_encode(["error" => "Group name is required"]);
     exit();
 }
 
-if ($rawMaxMembers == "null") {
+if ($rawMaxMembers === "null") {
     http_response_code(400);
     echo json_encode(["error" => "Max members is required"]);
     exit();
 }
 
-if (!ctype_digit($rawMaxMembers)) {
+if (!is_string($rawMaxMembers) || !ctype_digit($rawMaxMembers)) {
     http_response_code(400);
     echo json_encode(["error" => "Max members is invalid"]);
+    exit();
 }
+
+$rawGroupName = trim($rawGroupName);
+$rawDescription = trim($rawDescription);
 
 // -----------------------------------------------------------------------------
 // 5. LENGTH CHECKS
@@ -121,6 +125,20 @@ if (strlen($rawDescription) > 150) {
     exit();
 }
 
+$maxMembers = (int)$rawMaxMembers;
+if ($maxMembers < 2 || $maxMembers > 100) {
+    http_response_code(400);
+    echo json_encode(["error" => "Group size must be a whole number between 2 and 100."]);
+    exit();
+}
+
+$auth_token = $_COOKIE["auth_token"] ?? null;
+if (!is_string($auth_token) || trim($auth_token) === '' || strlen($auth_token) > 64) {
+    http_response_code(401);
+    echo json_encode(["error" => "User not authenticated"]);
+    exit();
+}
+
 // -----------------------------------------------------------------------------
 // 6. DATABASE CONNECTION
 // -----------------------------------------------------------------------------
@@ -143,7 +161,6 @@ try {
     ]);
     $pdo->setAttribute(PDO::ATTR_STRINGIFY_FETCHES, true); // Need to stringify integer results to receive them as values
 } catch (PDOException $e) {
-    echo $e;
     http_response_code(500);
     echo json_encode(["error" => htmlspecialchars("Database connection error.", ENT_QUOTES, 'UTF-8')]);
     exit();
@@ -153,60 +170,41 @@ try {
 // 7. VERIFY AUTHENTICATION & AUTHORIZATION
 // -----------------------------------------------------------------------------
 
-// Test 5: No auth token
-$auth_token = $_COOKIE["auth_token"];
-$stmt =$pdo->prepare("SELECT * FROM `user` WHERE auth_token = :auth_token");
+try {
+    $stmt = $pdo->prepare("SELECT user_id FROM `user` WHERE auth_token = :auth_token");
+    $stmt->execute([':auth_token' => $auth_token]);
+    $user = $stmt->fetch();
 
-$found = $stmt->execute([':auth_token' =>$auth_token]);
-$user = $stmt->fetch();
+    if (!$user) {
+        http_response_code(401);
+        echo json_encode(["error" => "User not authenticated"]);
+        exit();
+    }
 
-if ($user == null) { // User not authenticated
-    http_response_code(401);
-    echo json_encode(["error" => "User not authenticated"]);
-    exit();
+    // Names are display labels; different groups may use the same name.
+    // Save the group and creator together so a failure cannot leave an empty group.
+    $pdo->beginTransaction();
+    $stmt = $pdo->prepare("INSERT INTO `study_group` (`name`, `description`, `max_members`) VALUES (:group_name, :descript, :max_members)");
+    $stmt->execute([':group_name' => $rawGroupName, ':descript' => $rawDescription, ':max_members' => $maxMembers]);
+    $newGroupID = (int)$pdo->lastInsertId();
+
+    // The creator is already a member and admin. Invite codes stay NULL until
+    // the admin generates a shared code through generate_invite_code.php.
+    $stmt = $pdo->prepare("INSERT INTO `study_group_membership` (`group_id`, `user_id`, `is_member`, `is_admin`, `invite_code`) VALUES (:group_id, :user_id, 1, 1, NULL)");
+    $stmt->execute([':group_id' => $newGroupID, ':user_id' => $user['user_id']]);
+    $pdo->commit();
+
+    http_response_code(200);
+    echo json_encode([
+        "message" => "Study group created",
+        "group_id" => $newGroupID,
+    ]);
+} catch (PDOException $e) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    error_log('Study group creation failed: ' . $e->getMessage());
+    http_response_code(500);
+    echo json_encode(["error" => "Study group creation failed. Please try again."]);
 }
-
-$rawUserID = $user['user_id'];
-
-// -----------------------------------------------------------------------------
-// 7. CREATE STUDY GROUP
-// -----------------------------------------------------------------------------
-
-// Test 3 - Verify user is not a member of a group with this name
-
-//echo "USER ID: " . $rawUserID . "\n";
-//echo "GROUP NAME: " . $rawGroupName . "\n";
-$stmt = $pdo->prepare("SELECT study_group_membership.user_id FROM study_group JOIN study_group_membership ON study_group.name= :group_name AND study_group_membership.user_id= :user_id;");
-$found = $stmt->execute([':user_id' => $rawUserID, ':group_name' => $rawGroupName]);
-$firstUser = $stmt->fetch();
-
-if ($firstUser != null) {
-    http_response_code(400);
-    echo json_encode(["error" => "User already member of group with this name"]);
-    exit();
-}
-
-// Test 1 - Create study group
-$stmt = $pdo->prepare("INSERT INTO `study_group` (`group_id`, `name`, `description`, `max_members`) VALUES (NULL, :group_name, :descript, :max_members);");
-$created = $stmt->execute([':group_name' => $rawGroupName, ':descript' => $rawDescription, ':max_members' => $rawMaxMembers]);
-
-// Get the new group ID
-$stmt = $pdo->prepare("SELECT MAX(group_id) FROM study_group WHERE `name` = :group_name;");
-$found = $stmt->execute([':group_name' => $rawGroupName]);
-$newGroup = $stmt->fetch();
-$newGroupID = $newGroup['MAX(group_id)'];
-//var_dump($newGroup);
-
-// Register the creator as an accepted member and administrator of this group.
-$invite_code = rand(0, 2147483647);
-
-$stmt = $pdo->prepare("INSERT INTO `study_group_membership` (`group_id`, `user_id`, `is_member`, `is_admin`, `invite_code`) VALUES (:group_id, :user_id, 1, 1, :invite_code);");
-$created = $stmt->execute([':group_id' => $newGroupID, ':user_id' => $rawUserID, ':invite_code' => $invite_code]);
-
-http_response_code(200);
-echo json_encode([
-    "message" => "Study group created",
-    "group_id" => intval($newGroupID),
-]);
-
 ?>
