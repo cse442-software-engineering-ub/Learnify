@@ -62,7 +62,7 @@ function StudyGroupDetails({ groupId }) {
   }, [groupId, expireSession])
 
   const group = state.info.data
-  const admin = isGroupAdmin(group, state.members.data, user?.user_id)
+  const admin = isGroupAdmin(state.members.data, user?.user_id)
   const successMessage = location.state?.studyGroupMessage
 
   return (

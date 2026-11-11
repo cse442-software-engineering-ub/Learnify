@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useAuth } from '../../AuthContext'
 import { copyLink } from '../../utils/clipboard'
-import { generateStudyGroupInvite } from './study-group-invite-api'
+import { generateStudyGroupInvite, GENERATE_SUCCESS } from './study-group-invite-api'
 
 const buttonClass = 'min-h-[40px] max-w-full cursor-pointer rounded-md border border-[#6246c5] px-control-x py-control-y text-label font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6246c5] disabled:cursor-wait disabled:opacity-60'
 
@@ -64,7 +64,7 @@ export default function StudyGroupInvite({ groupId, groupName }) {
       })
       if (!controller.signal.aborted) {
         setCode(nextCode)
-        setMessage('Invite code generated successfully')
+        setMessage(GENERATE_SUCCESS)
       }
     } catch (requestError) {
       if (controller.signal.aborted) return

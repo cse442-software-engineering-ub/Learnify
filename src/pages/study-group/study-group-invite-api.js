@@ -1,6 +1,7 @@
 export const JOIN_SUCCESS = 'Successfully Joined a Study Group'
 export const JOIN_ERROR = 'Unable to join the study group. Please try again.'
 export const INVALID_CODE = 'Invalid Study Group Link'
+export const GENERATE_SUCCESS = 'Invite code generated successfully'
 const GENERATE_ERROR = 'Unable to generate an invite code. Please try again.'
 
 export function isInviteCode(value) {
@@ -15,9 +16,11 @@ function groupIdNumber(value) {
 
 // Only group-specific metadata can grant invitation controls. Account roles
 // do not describe a user's permissions within a particular study group.
-export function isGroupAdmin(group, members, userId) {
-  const currentMember = members.find((member) => Number(member.user_id) === Number(userId))
-  const flag = group?.is_admin ?? currentMember?.is_admin
+export function isGroupAdmin(members, userId) {
+  const id = groupIdNumber(userId)
+  if (id === null || !Array.isArray(members)) return false
+  const currentMember = members.find((member) => groupIdNumber(member?.user_id) === id)
+  const flag = currentMember?.is_admin
   return flag === true || flag === 1 || flag === '1'
 }
 
@@ -50,7 +53,8 @@ export async function generateStudyGroupInvite(groupId, options) {
   const id = groupIdNumber(groupId)
   if (id === null) throw new Error('Invalid study group ID.')
   const data = await postInvite('generate_invite_code.php', { group_id: id }, options, GENERATE_ERROR)
-  if (groupIdNumber(data.group_id) !== id || !isInviteCode(data.invite_code)) {
+  if (groupIdNumber(data.group_id) !== id || !isInviteCode(data.invite_code)
+    || data.message !== GENERATE_SUCCESS) {
     throw new Error('The response does not contain a valid six-digit code for this study group.')
   }
   return data.invite_code
