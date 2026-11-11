@@ -34,8 +34,24 @@ function validate(title, cards) {
   return errors
 }
 
-const inputClass = 'mt-2 block w-full rounded-md border border-[#aaa] bg-white px-3 py-3 text-[#111] focus:border-[#6246c5] focus:outline-none'
+// Shared with ViewFlashcardSet so buttons look and respond the same on both pages.
+const focusRing = 'focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6246c5]/40'
+const inputClass = `mt-2 block w-full rounded-md border border-[#aaa] bg-white px-3 py-3 text-[#111] transition-colors hover:border-[#6246c5] focus:border-[#6246c5] ${focusRing} aria-invalid:border-red-700 disabled:cursor-not-allowed disabled:bg-[#f5f5f5]`
 const labelClass = 'block font-semibold text-[#111]'
+const buttonBase = `inline-flex cursor-pointer items-center justify-center gap-2 rounded-md font-semibold no-underline transition-colors ${focusRing} disabled:cursor-not-allowed disabled:opacity-50`
+const secondaryButtonClass = `${buttonBase} border border-[#ccc] bg-white px-4 py-2 text-[#111] hover:bg-[#f3f0ff] disabled:hover:bg-white`
+const primaryButtonClass = `${buttonBase} bg-[#6246c5] px-5 py-3 text-white hover:bg-[#5037ad] disabled:hover:bg-[#6246c5]`
+const outlineButtonClass = `${buttonBase} border border-[#6246c5] bg-white px-5 py-3 text-[#6246c5] hover:bg-[#f3f0ff] disabled:hover:bg-white`
+const removeButtonClass = `${buttonBase} size-[44px] shrink-0 border border-red-300 bg-white text-red-700 hover:border-red-700 hover:bg-red-50 focus-visible:ring-red-700/30 disabled:hover:border-red-300 disabled:hover:bg-white`
+
+// Same trash icon as the quiz and discussion creation pages.
+function TrashIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" />
+    </svg>
+  )
+}
 
 export default function CreateFlashcardSet() {
   const navigate = useNavigate()
@@ -125,7 +141,8 @@ export default function CreateFlashcardSet() {
   return (
     <PageLayout>
       <div className="mx-auto max-w-[900px]">
-        <Link to="/flashcards" className="text-[#6246c5] underline">
+        <Link to="/flashcards" className={secondaryButtonClass}>
+          <span aria-hidden="true">←</span>
           Back to flashcards
         </Link>
 
@@ -140,7 +157,7 @@ export default function CreateFlashcardSet() {
 
           <div className="mb-5 rounded-lg border border-[#ddd] bg-white p-5">
             <label htmlFor="flashcard-title" className={labelClass}>
-              TITLE
+              Title
             </label>
             <input
               id="flashcard-title"
@@ -181,10 +198,12 @@ export default function CreateFlashcardSet() {
                 <button
                   type="button"
                   onClick={() => removeCard(card.id)}
-                  className="text-red-700 underline"
-                  disabled={submitting}
+                  className={removeButtonClass}
+                  disabled={submitting || cards.length === 1}
+                  aria-label={`Remove card ${index + 1}`}
+                  title={cards.length === 1 ? 'A flashcard set needs at least one card' : `Remove card ${index + 1}`}
                 >
-                  Remove Card
+                  <TrashIcon />
                 </button>
               </div>
 
@@ -231,15 +250,16 @@ export default function CreateFlashcardSet() {
               type="button"
               onClick={addCard}
               disabled={submitting || cards.length >= MAX_CARDS}
-              className="rounded-md border border-[#6246c5] bg-white px-5 py-3 font-semibold text-[#6246c5] disabled:opacity-50"
+              className={outlineButtonClass}
             >
+              <span aria-hidden="true">+</span>
               Add Card
             </button>
 
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-md bg-[#6246c5] px-5 py-3 font-semibold text-white hover:bg-[#5037ad] disabled:opacity-50"
+              className={primaryButtonClass}
             >
               {submitting ? 'Creating...' : 'Create Flashcard Set'}
             </button>
