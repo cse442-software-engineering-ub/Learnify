@@ -33,7 +33,7 @@ $inviteCode = $_COOKIE["shared_invite_code"];
 // -----------------------------------------------------------------------------
 
 // Test 6 - No invite code provided
-if ($inviteCode) {
+if (!$inviteCode) {
     http_response_code(400);
     echo json_encode(["error" => "No invite code provided"]);
     exit();
@@ -112,6 +112,7 @@ try {
     $rawUserID = $user['user_id'];
 
     // Test 3 - Invite code not in DB
+
     $getCourse = $pdo->prepare("SELECT * FROM course WHERE shared_invite_code = :invite_code");
     $getCourse->execute([":invite_code" => $inviteCode]);
     $course = $getCourse->fetch();
@@ -136,7 +137,7 @@ try {
 
     if (!$courseEnrollment) {
         // Generate random invite code because of old join method
-        $inviteCode = hash("sha256", rand());
+        $inviteCode = strval(rand());
 
         $joinCourse = $pdo->prepare("INSERT INTO course_enrollment VALUES (:course_id, :user_id, :is_enrolled, :invite_code);");
         $joinCourse->execute([
