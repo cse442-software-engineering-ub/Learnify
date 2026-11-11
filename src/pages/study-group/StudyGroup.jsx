@@ -113,8 +113,7 @@ function StudyGroupDetails({ groupId }) {
                 {state.members.data.map((member) => (
                   <li key={member.user_id} className="min-w-0 max-w-full rounded-md border border-[#ddd8fa] bg-[#faf9ff] px-control-x py-control-y text-secondary text-[#5037ad] wrap-anywhere">
                     {member.name}
-                    {(member.is_admin === true || member.is_admin === 1 || member.is_admin === '1'
-                      || (admin && Number(member.user_id) === Number(user?.user_id))) && (
+                    {member.is_admin && (
                       <span className="ml-2 inline-block rounded bg-[#6246c5] px-2 py-0.5 text-secondary font-semibold text-white">Admin</span>
                     )}
                   </li>

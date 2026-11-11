@@ -47,6 +47,7 @@ function StudyGroups({ isAuthenticated, onLogout }) {
     setErrors(validationErrors)
 
     if (Object.keys(validationErrors).length > 0) {
+      event.currentTarget.elements.namedItem(Object.keys(validationErrors)[0])?.focus()
       return
     }
 
@@ -112,6 +113,8 @@ function StudyGroups({ isAuthenticated, onLogout }) {
 
       <form
         onSubmit={handleSubmit}
+        noValidate
+        aria-busy={submitting}
         className="@container/study-form mb-section rounded-[10px] border border-[#ddd] bg-white p-card"
       >
         <h2 className="mt-0 mb-content text-section">
@@ -133,13 +136,15 @@ function StudyGroups({ isAuthenticated, onLogout }) {
               value={form.group_name}
               onChange={updateField}
               disabled={submitting || Boolean(createdGroup)}
+              aria-invalid={Boolean(errors.group_name)}
+              aria-describedby={errors.group_name ? 'group-name-error' : undefined}
               maxLength={100}
               placeholder="e.g., Algorithms Study Crew"
               className="min-h-[40px] w-full min-w-0 rounded-[6px] border border-[#bbb] px-control-x py-control-y text-body"
             />
 
             {errors.group_name && (
-              <p className="mt-2 text-secondary text-red-700">
+              <p id="group-name-error" role="alert" className="mt-2 text-secondary text-red-700">
                 {errors.group_name}
               </p>
             )}
@@ -160,13 +165,17 @@ function StudyGroups({ isAuthenticated, onLogout }) {
                 type="number"
                 min="2"
                 max="100"
+                step="1"
                 value={form.group_size}
                 onChange={updateField}
                 disabled={submitting || Boolean(createdGroup)}
+                aria-invalid={Boolean(errors.group_size)}
+                aria-describedby={errors.group_size ? 'group-size-error' : undefined}
                 className="min-h-[40px] w-full min-w-0 rounded-[6px] border border-[#bbb] px-control-x py-control-y text-body"
               />
               <button
                 type="button"
+                aria-controls="group_size"
                 disabled={submitting || Boolean(createdGroup)}
                 onClick={() => updateField({ target: { name: 'group_size', value: '100' } })}
                 className="min-h-[40px] shrink-0 cursor-pointer rounded-md border border-[#6246c5] px-control-x py-control-y text-label font-semibold text-[#6246c5] disabled:opacity-60"
@@ -176,7 +185,7 @@ function StudyGroups({ isAuthenticated, onLogout }) {
             </div>
 
             {errors.group_size && (
-              <p className="mt-2 text-secondary text-red-700">
+              <p id="group-size-error" role="alert" className="mt-2 text-secondary text-red-700">
                 {errors.group_size}
               </p>
             )}
@@ -196,6 +205,8 @@ function StudyGroups({ isAuthenticated, onLogout }) {
               value={form.description}
               onChange={updateField}
               disabled={submitting || Boolean(createdGroup)}
+              aria-invalid={Boolean(errors.description)}
+              aria-describedby={errors.description ? 'group-description-error' : undefined}
               maxLength={150}
               rows="4"
               placeholder="What will your group study?"
@@ -203,7 +214,7 @@ function StudyGroups({ isAuthenticated, onLogout }) {
             />
 
             {errors.description && (
-              <p className="mt-2 text-secondary text-red-700">
+              <p id="group-description-error" role="alert" className="mt-2 text-secondary text-red-700">
                 {errors.description}
               </p>
             )}
