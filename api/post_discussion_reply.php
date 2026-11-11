@@ -83,7 +83,6 @@ if (strlen($rawBody) > 3000) {
     exit();
 }
 
-
 // -----------------------------------------------------------------------------
 // 3. DATABASE CONNECTION
 // -----------------------------------------------------------------------------
@@ -137,7 +136,6 @@ try {
 
     }
 
-    
     if ($role === 'professor') {
         $profCheck = $pdo->prepare("SELECT 1 FROM `course` WHERE course_id = :course_id AND professor_id = :user_id");
         $profCheck->execute([':course_id' => $courseId, ':user_id' => $userId]);
@@ -163,9 +161,8 @@ try {
 
     // Test 1: Successfully create a reply as a student
     // Test 2: Successfully create a reply as a professor
-
     $createdAt = date('Y-m-d H:i:s');
-    $createReply = $pdo->prepare("INSERT INTO discussion_replies VALUES (NULL, :post_id, :user_id, :created_at, :body");
+    $createReply = $pdo->prepare("INSERT INTO discussion_replies VALUES (NULL, :post_id, :user_id, :created_at, :body)");
     $createReply->execute([
         ":post_id" => $rawPostID,
         ":user_id" => $user['user_id'],
@@ -178,7 +175,7 @@ try {
     echo json_encode(["message" => "Reply created successfully"]);
 
     exit();
-} catch (error $e) {
+} catch (Exception $e) {
     http_response_code(500);
     echo json_encode(["error" => $e->getMessage()]);
 }
