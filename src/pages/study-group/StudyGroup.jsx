@@ -4,6 +4,7 @@ import DeleteStudyGroupPostButton from '../study-group-posts/DeleteStudyGroupPos
 import { Link, useLocation, useParams } from 'react-router-dom'
 import PageLayout from '../../components/layout/PageLayout'
 import StudyGroupInvite from './StudyGroupInvite'
+import StudyGroupEditSize from './StudyGroupEditSize'
 import { isGroupAdmin } from './study-group-invite-api'
 import { formatDiscussionDate } from '../discussion/board/discussion-list-api'
 import {
@@ -29,6 +30,16 @@ function StudyGroupDetails({ groupId }) {
       },
     }))
   }
+  const [updateMessage, setUpdateMessage] = useState('')
+
+  function handleSizeUpdated(maxMembers, message) {
+    setState((current) => ({
+      ...current,
+      info: { ...current.info, data: { ...current.info.data, max_members: maxMembers } },
+    }))
+    setUpdateMessage(message)
+  }
+
   const [state, setState] = useState({
     info: { data: null, loading: true, error: null },
     members: { data: [], loading: true, error: null },
@@ -62,8 +73,8 @@ function StudyGroupDetails({ groupId }) {
   }, [groupId, expireSession])
 
   const group = state.info.data
-  const admin = isGroupAdmin(group, state.members.data, user?.user_id)
-  const successMessage = location.state?.studyGroupMessage
+  const admin = isGroupAdmin(state.members.data, user?.user_id)
+  const successMessage = updateMessage || location.state?.studyGroupMessage
 
   return (
     <PageLayout className="study-group-page">
@@ -92,6 +103,10 @@ function StudyGroupDetails({ groupId }) {
             </div>
             <div className="flex max-w-full flex-wrap items-center gap-content">
               {admin && <StudyGroupInvite groupId={groupId} groupName={group.name} />}
+              {admin && (
+                <StudyGroupEditSize groupId={groupId} maxMembers={group.max_members}
+                  memberCount={state.members.data.length} onUpdated={handleSizeUpdated} />
+              )}
               {!state.members.loading && !state.members.error && (
                 <p className="max-w-full rounded-md border border-[#ddd8fa] bg-[#faf9ff] px-control-x py-control-y text-secondary font-semibold text-[#6246c5]">
                   {state.members.data.length}{group.max_members !== null ? `/${group.max_members}` : ''} {group.max_members === null && state.members.data.length === 1 ? 'member' : 'members'}
