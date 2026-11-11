@@ -53,8 +53,9 @@ $className = $inputData['class_name'] ?? null; // Optional class name if provide
 // -----------------------------------------------------------------------------
 // 5. SANITIZE TITLE & CHECK FIELD LENGTH CONSTRAINTS (Overload Prevention)
 // -----------------------------------------------------------------------------
-$cleanTitle = trim(preg_replace('/[#*_`~>\[\]()-]/', '', $rawTitle));
-$cleanTitle = preg_replace('/\s+/', ' ', $cleanTitle); // Normalize whitespace
+// Relax the strict regex strip to only trim excessive whitespace or unwanted control characters
+$cleanTitle = trim($rawTitle);
+$cleanTitle = preg_replace('/\s+/', ' ', $cleanTitle); // Normalize spaces
 
 if ($cleanTitle === '') {
     http_response_code(400);
