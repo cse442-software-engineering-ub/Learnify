@@ -5,6 +5,7 @@ import { useAuth } from '../../AuthContext'
 import { createFlashcardSet } from './flashcard-create-api'
 
 const MAX_CARDS = 200
+const LIMITS = { title: 100, description: 300, question: 150, answer: 150 }
 const VALIDATION_MESSAGE = 'Fix the highlighted fields before creating the flashcard set.'
 
 function emptyCard() {
@@ -36,13 +37,27 @@ function validate(title, cards) {
 
 // Shared with ViewFlashcardSet so buttons look and respond the same on both pages.
 const focusRing = 'focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6246c5]/40'
-const inputClass = `mt-2 block w-full rounded-md border border-[#aaa] bg-white px-3 py-3 text-[#111] transition-colors hover:border-[#6246c5] focus:border-[#6246c5] ${focusRing} aria-invalid:border-red-700 disabled:cursor-not-allowed disabled:bg-[#f5f5f5]`
+const inputClass = `mt-2 block w-full resize-none rounded-md border border-[#aaa] bg-white px-3 py-3 text-[#111] transition-colors hover:border-[#6246c5] focus:border-[#6246c5] ${focusRing} aria-invalid:border-red-700 disabled:cursor-not-allowed disabled:bg-[#f5f5f5]`
 const labelClass = 'block font-semibold text-[#111]'
 const buttonBase = `inline-flex cursor-pointer items-center justify-center gap-2 rounded-md font-semibold no-underline transition-colors ${focusRing} disabled:cursor-not-allowed disabled:opacity-50`
 const secondaryButtonClass = `${buttonBase} border border-[#ccc] bg-white px-4 py-2 text-[#111] hover:bg-[#f3f0ff] disabled:hover:bg-white`
 const primaryButtonClass = `${buttonBase} bg-[#6246c5] px-5 py-3 text-white hover:bg-[#5037ad] disabled:hover:bg-[#6246c5]`
 const outlineButtonClass = `${buttonBase} border border-[#6246c5] bg-white px-5 py-3 text-[#6246c5] hover:bg-[#f3f0ff] disabled:hover:bg-white`
 const removeButtonClass = `${buttonBase} size-[44px] shrink-0 border border-red-300 bg-white text-red-700 hover:border-red-700 hover:bg-red-50 focus-visible:ring-red-700/30 disabled:hover:border-red-300 disabled:hover:bg-white`
+
+// Field error on the left, live "typed/limit" count on the right.
+function FieldFooter({ id, error, length, limit }) {
+  const atLimit = length >= limit
+  return (
+    <div className="mt-2 flex items-start justify-between gap-3">
+      {error ? <p className="text-red-700">{error}</p> : <span />}
+      <p id={id} className={`shrink-0 text-sm tabular-nums ${atLimit ? 'font-semibold text-red-700' : 'text-[#666]'}`}>
+        {length}/{limit}
+        <span className="sr-only"> characters</span>
+      </p>
+    </div>
+  )
+}
 
 // Same trash icon as the quiz and discussion creation pages.
 function TrashIcon() {
@@ -163,15 +178,16 @@ export default function CreateFlashcardSet() {
               id="flashcard-title"
               className={inputClass}
               value={title}
-              maxLength={100}
+              maxLength={LIMITS.title}
               onChange={(event) => {
                 setTitle(event.target.value)
                 clearRequestErrors()
               }}
               aria-invalid={Boolean(errors.title)}
+              aria-describedby="flashcard-title-count"
               placeholder="Enter flashcard set title"
             />
-            {errors.title && <p className="mt-2 text-red-700">{errors.title}</p>}
+            <FieldFooter id="flashcard-title-count" error={errors.title} length={title.length} limit={LIMITS.title} />
 
             <label htmlFor="flashcard-description" className={`${labelClass} mt-5`}>
               Description (optional)
@@ -180,15 +196,16 @@ export default function CreateFlashcardSet() {
               id="flashcard-description"
               className={inputClass}
               value={description}
-              maxLength={300}
+              maxLength={LIMITS.description}
               rows={3}
               onChange={(event) => {
                 setDescription(event.target.value)
                 clearRequestErrors()
               }}
+              aria-describedby="flashcard-description-count"
               placeholder="Enter a description"
             />
-            {errors.description && <p className="mt-2 text-red-700">{errors.description}</p>}
+            <FieldFooter id="flashcard-description-count" error={errors.description} length={description.length} limit={LIMITS.description} />
           </div>
 
           {cards.map((card, index) => (
@@ -214,15 +231,19 @@ export default function CreateFlashcardSet() {
                 id={`question-${card.id}`}
                 className={inputClass}
                 value={card.question}
-                maxLength={150}
+                maxLength={LIMITS.question}
                 rows={2}
                 onChange={(event) => updateCard(card.id, 'question', event.target.value)}
                 aria-invalid={Boolean(errors[`cards.${index}.question`])}
+                aria-describedby={`question-${card.id}-count`}
                 placeholder="Enter a question"
               />
-              {errors[`cards.${index}.question`] && (
-                <p className="mt-2 text-red-700">{errors[`cards.${index}.question`]}</p>
-              )}
+              <FieldFooter
+                id={`question-${card.id}-count`}
+                error={errors[`cards.${index}.question`]}
+                length={card.question.length}
+                limit={LIMITS.question}
+              />
 
               <label htmlFor={`answer-${card.id}`} className={`${labelClass} mt-5`}>
                 Answer
@@ -231,15 +252,19 @@ export default function CreateFlashcardSet() {
                 id={`answer-${card.id}`}
                 className={inputClass}
                 value={card.answer}
-                maxLength={150}
+                maxLength={LIMITS.answer}
                 rows={2}
                 onChange={(event) => updateCard(card.id, 'answer', event.target.value)}
                 aria-invalid={Boolean(errors[`cards.${index}.answer`])}
+                aria-describedby={`answer-${card.id}-count`}
                 placeholder="Enter an answer"
               />
-              {errors[`cards.${index}.answer`] && (
-                <p className="mt-2 text-red-700">{errors[`cards.${index}.answer`]}</p>
-              )}
+              <FieldFooter
+                id={`answer-${card.id}-count`}
+                error={errors[`cards.${index}.answer`]}
+                length={card.answer.length}
+                limit={LIMITS.answer}
+              />
             </section>
           ))}
 
