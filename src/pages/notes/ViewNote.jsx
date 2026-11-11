@@ -14,6 +14,7 @@ function ViewNote() {
   const [note, setNote] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
+  const [deleteMessage, setDeleteMessage] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -88,12 +89,30 @@ function ViewNote() {
             </>
           )}
 
-          <Link
-            to="/home"
-            className="inline-block rounded-md bg-[#6246c5] px-5 py-3 text-white no-underline"
-          >
-            Back to Home
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              to="/home"
+              className="inline-block rounded-md bg-[#6246c5] px-5 py-3 text-white no-underline"
+            >
+              Back to Home
+            </Link>
+
+            {!isLoading && note && (
+              <button
+                type="button"
+                onClick={() => setDeleteMessage(true)}
+                className="rounded-md border border-[#ddd] bg-white px-5 py-3 text-red-700"
+              >
+                Delete
+              </button>
+            )}
+          </div>
+
+          {deleteMessage && (
+            <p role="status" className="mt-4 text-sm text-[#666]">
+              Delete notes is not available yet.
+            </p>
+          )}
         </section>
       </div>
     </PageLayout>
