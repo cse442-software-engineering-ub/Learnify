@@ -1,11 +1,20 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import PageLayout from '../../components/layout/PageLayout'
 import { useAuth } from '../../AuthContext'
 import { getFlashcardSets } from './flashcard-list-api'
 
 function FlashcardList() {
   const expireSession = useAuth()?.expireSession
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [successMessage] = useState(() => location.state?.flashcardSuccess || '')
+
+  useEffect(() => {
+    if (location.state?.flashcardSuccess) {
+      navigate(location.pathname, { replace: true, state: null })
+    }
+  }, [location.pathname, location.state, navigate])
   const [flashcardSets, setFlashcardSets] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
@@ -57,6 +66,12 @@ function FlashcardList() {
             Create Flashcard Set
           </Link>
         </div>
+
+        {successMessage && (
+          <p role="status" className="mb-4 rounded-md border border-green-300 bg-green-50 p-4 text-green-800">
+            {successMessage}
+          </p>
+        )}
 
         {isLoading && (
           <p role="status">Loading flashcard sets...</p>
