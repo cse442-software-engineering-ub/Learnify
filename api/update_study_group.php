@@ -49,8 +49,8 @@ if (!is_array($inputData) || !isset($inputData['group_id']) || !isset($inputData
 $groupId = (int)$inputData['group_id'];
 $rawMaxMembers = trim((string)$inputData['max_members']);
 
-// Validate group_id and ensure max_members is strictly numeric digits
-if ($groupId <=  0 || !preg_match('/^\d+$/,', $rawMaxMembers)) {
+// FIXED: Removed the trailing comma inside the regex string
+if ($groupId <= 0 || !preg_match('/^\d+$/', $rawMaxMembers)) {
     http_response_code(400);
     echo json_encode(["error" => "Invalid values provided for group_id or max_members"]);
     exit();
@@ -154,7 +154,7 @@ try {
 
     // -----------------------------------------------------------------------------
     // 7. UPDATE STUDY GROUP MAX MEMBERS
-    // ------------------------------------------------###
+    // -----------------------------------------------------------------------------
     $updateStmt = $pdo->prepare("UPDATE `study_group` SET `max_members` = :max_members WHERE `group_id` = :group_id");
     $updateStmt->execute([
         ':max_members' => $maxMembers,
