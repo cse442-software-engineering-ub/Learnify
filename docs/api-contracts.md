@@ -660,3 +660,36 @@ items show the placeholder; `isLoading` shows loading text; `error` is a
 user-facing string. Optional `emptyMessage`, `scheduleHref`, and `onNavigate`
 also pass through `upcomingProps`. A normal schedule-link click invokes
 `onNavigate('schedule', scheduleHref)` when that callback is supplied.
+
+## Study group creation
+
+Source: [post_study_group.php](../api/post_study_group.php) and
+[study-groups.js](../src/study-groups.js).
+
+Send a credentialed POST to `post_study_group.php` with query parameters:
+
+| Parameter | Validation |
+| --- | --- |
+| `name` | Required nonblank string, at most 100 bytes after trimming. Names may be reused by the same user or other users. |
+| `max_members` | Required whole number from 2 to 100. |
+| `description` | Optional string, at most 150 bytes after trimming. Missing, empty, and whitespace-only descriptions are stored as an empty string. |
+
+Success returns HTTP 200 with
+`{ "message": "Study group created", "group_id": 123 }`.
+The ID comes from the inserted row, so same-name groups remain distinct.
+The creator is saved with `is_member = 1` and `is_admin = 1`.
+The existing frontend membership-acceptance request is compatible with a creator
+who is already a member.
+
+Both invite-code columns start as NULL. The current live schema supports
+nullable `varchar(6)` invite codes in `study_group` and
+`study_group_membership`; the older schema dump's required integer membership
+code does not describe this deployment. Creation does not generate a membership
+invite code. `generate_invite_code.php` generates the group's shared six-digit
+code when an administrator requests one.
+
+The group and creator membership are inserted in one transaction. A membership
+insert failure rolls back the new group and returns a JSON error with HTTP 500.
+Invalid parameters return JSON errors with HTTP 400, and missing or invalid
+authentication returns HTTP 401. Database exceptions are not included in the
+response body.
