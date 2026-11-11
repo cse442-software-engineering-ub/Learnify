@@ -49,7 +49,7 @@ $rawBody = $_GET['body'] ?? null;
 $rawPostID = $_GET['post_id'] ?? null;
 
 // Test 3: Reject an empty reply
-if ($rawBody == "") {
+if ($rawBody === "") {
     http_response_code(400);
     echo json_encode(["error" => "Reply cannot be empty"]);
     exit();
@@ -125,7 +125,7 @@ try {
         echo json_encode(["error" => "Discussion post does not exist"]);
         exit();
     }
-    
+
     $courseId = $post['course_id'];
 
     $role = $user['role'];
