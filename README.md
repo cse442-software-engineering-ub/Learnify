@@ -37,6 +37,8 @@ links use paths such as `/home`.
 | `/home` | Dashboard with profile information, recent notes, and discussion boards. |
 | `/study-group-list` | Browse and join study groups. |
 | `/study-groups`, `/study-groups/create` | Study group creation form. |
+| `/study-groups/join` | Join a study group with a six-digit invitation code. |
+| `/study-groups/:groupId` | Study group details, members, posts, and invitations for confirmed group admins. |
 | `/settings` | Account settings. |
 | `/discussion` | Enrolled discussion boards and courses owned by professors. |
 | `/discussion/create` | Professor-only course and discussion board creation. |
@@ -89,6 +91,27 @@ PHP files for logout, roster loading, and invite regeneration already exist in
 `api/`. Local file availability does not verify live deployment or compatibility
 with every frontend request. The [API reference](docs/api-contracts.md) records
 current contracts and integration gaps.
+
+Study group invitations use the existing generation and code-joining endpoints.
+The frontend supports confirmed generation/regeneration, copying six-digit codes,
+joining by code, inline errors, success navigation, and refreshed membership.
+The creation form includes a Max button that sets the member limit to 100.
+
+Admin controls use each member's group-specific `is_admin` flag returned by
+`get_study_group_members.php`. The frontend matches the current user's ID to the
+roster to identify administrators and display Admin badges. Missing or false
+admin flags keep invitation controls hidden.
+
+The checked-in `post_study_group.php` creates a pending membership. After a
+confirmed creation response, the frontend calls the existing
+`join_study_group.php?group_id=...` endpoint to accept that membership before
+opening the group. If acceptance fails, Retry Opening Group retries that step
+without creating a duplicate group. Admin rights still require `is_admin = 1`
+in the backend; accepting membership does not grant those rights. The creation
+endpoint also rejects blank descriptions, despite the frontend's optional
+description field. Those two backend behaviors prevent the complete new-group
+admin and blank-description acceptance scenarios from passing with frontend-only
+changes. No PHP or schema changes are included in this adjustment.
 
 ## Commands
 
