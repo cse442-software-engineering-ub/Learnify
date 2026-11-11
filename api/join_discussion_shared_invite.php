@@ -156,7 +156,7 @@ try {
 
     http_response_code(200);
     echo json_encode([
-        "message" => "Study group joined successfully",
+        "message" => "Joined course successfully",
     ]);
 
 } catch (exception $e) { // Need this because Postman doesn't print error messages normally. Yay :-)
