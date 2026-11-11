@@ -115,9 +115,18 @@ try {
         exit();
     }
 
+    // Test 9: Reject a reply to a nonexistent discussion post
+    $getPost = $pdo->prepare("SELECT * FROM discussion_post WHERE post_id = :post_id");
+    $getPost->execute([":post_id" => $rawPostID]);
+    $post = $getPost->fetch();
+
+    $courseId = $post['course_id'];
+
     $role = $user['role'];
+    $userId = $user['user_id'];
     if ($role == 'Student') {
-        $memberCheck = $pdo->prepare("SELECT 1 FROM `course_enrollment` WHERE course_id = :course_id AND user_id = :user_id");
+
+        $memberCheck = $pdo->prepare("SELECT * FROM `course_enrollment` WHERE course_id = :course_id AND user_id = :user_id");
         $memberCheck->execute([':course_id' => $courseId, ':user_id' => $userId]);
         $member = $memberCheck->fetch();
 
@@ -150,10 +159,6 @@ try {
     }
 
     // Test 9: Reject a reply to a nonexistent discussion post
-    $getPost = $pdo->prepare("SELECT * FROM discussion_post WHERE post_id = :post_id");
-    $getPost->execute([":post_id" => $rawPostID]);
-    $post = $getPost->fetch();
-
     if (!$post) {
         http_response_code(404);
         echo json_encode(["error" => "Discussion post does not exist"]);
