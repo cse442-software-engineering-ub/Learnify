@@ -197,10 +197,10 @@ $newGroup = $stmt->fetch();
 $newGroupID = $newGroup['MAX(group_id)'];
 //var_dump($newGroup);
 
-// Insert first user into study group membership table
+// Register the creator as an accepted member and administrator of this group.
 $invite_code = rand(0, 2147483647);
 
-$stmt = $pdo->prepare("INSERT INTO `study_group_membership` (`group_id`, `user_id`, `is_member`, `invite_code`) VALUES (:group_id, :user_id, 0, :invite_code);");
+$stmt = $pdo->prepare("INSERT INTO `study_group_membership` (`group_id`, `user_id`, `is_member`, `is_admin`, `invite_code`) VALUES (:group_id, :user_id, 1, 1, :invite_code);");
 $created = $stmt->execute([':group_id' => $newGroupID, ':user_id' => $rawUserID, ':invite_code' => $invite_code]);
 
 http_response_code(200);
