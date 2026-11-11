@@ -98,7 +98,7 @@ try {
     // Test 5 - No auth token provided
     if (!$auth_token) {
         http_response_code(401);
-        echo json_encode(["error" => "User not authenticated"]);
+        echo json_encode(["error" => "No auth token provided"]);
         exit();
     }
 
