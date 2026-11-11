@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import PageLayout from '../../../components/layout/PageLayout'
-import { REPLY_BODY_LIMIT, createDiscussionReply, formatPostDate, loadDiscussionPost } from './discussion-post-api'
+import { REPLY_BODY_LIMIT, createDiscussionReply, formatPostDate, loadDiscussionPost, replyByteLength } from './discussion-post-api'
 import { deleteDiscussionPost } from '../board/discussion-list-api'
 
 const baseUrl = import.meta.env.BASE_URL
@@ -25,6 +25,8 @@ function ReplyBox({ user, postId, onPosted, onUnauthenticated, onPostMissing }) 
     .filter((part) => typeof part === 'string' && part.trim())
     .map((part) => part.trim()).join(' ') || 'you'
   const isBlank = !reply.trim()
+  const replyLength = replyByteLength(reply)
+  const isTooLong = replyLength > REPLY_BODY_LIMIT
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -83,11 +85,11 @@ function ReplyBox({ user, postId, onPosted, onUnauthenticated, onPostMissing }) 
       {status && <p role="status" className="mt-field text-secondary leading-relaxed text-green-800">{status}</p>}
       <div className="mt-field flex flex-wrap items-center justify-between gap-content">
         <p id={`${id}-hint`} className="text-secondary leading-relaxed text-[#666]">
-          {[...reply].length}/{REPLY_BODY_LIMIT} characters
+          <span className={isTooLong ? 'text-red-800' : undefined}>{replyLength}/{REPLY_BODY_LIMIT} characters</span>
         </p>
         <button
           type="submit"
-          disabled={isSubmitting || isBlank}
+          disabled={isSubmitting || isBlank || isTooLong}
           className="min-h-[40px] rounded-md border border-transparent bg-[#6246c5] px-control-x py-control-y text-label font-semibold text-white hover:bg-[#5236b5] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6246c5] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isSubmitting ? 'Posting…' : 'Reply'}
