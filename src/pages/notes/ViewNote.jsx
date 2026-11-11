@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
+import remarkBreaks from 'remark-breaks'
 
 import PageLayout from '../../components/layout/PageLayout'
 import { useAuth } from '../../AuthContext'
@@ -84,7 +85,7 @@ function ViewNote() {
               </h2>
 
               <div className="notes-markdown mb-6">
-                <ReactMarkdown>{note.body}</ReactMarkdown>
+                <ReactMarkdown remarkPlugins={[remarkBreaks]}>{note.body}</ReactMarkdown>
               </div>
             </>
           )}
