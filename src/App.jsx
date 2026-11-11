@@ -32,6 +32,7 @@ import JoinCourse from './pages/join-course/JoinCourse'
 import Notes from './pages/notes/Notes'
 import ViewNote from './pages/notes/ViewNote'
 import FlashcardList from './pages/flashcards/FlashcardList'
+import CreateFlashcardSet from './pages/flashcards/CreateFlashcardSet'
 import ComingSoon from './pages/coming-soon/ComingSoon'
 import { comingSoonPaths } from './pages/coming-soon/coming-soon-routes'
 
@@ -75,6 +76,7 @@ function App() {
           <Route path="/quiz-history" element={<RequireAuth><QuizHistory /></RequireAuth>} />
           <Route path="/join-course" element={<JoinCourse />} />
           <Route path="/flashcards" element={<RequireAuth><FlashcardList /></RequireAuth>} />
+          <Route path="/flashcards/create" element={<RequireAuth><CreateFlashcardSet /></RequireAuth>} />
           <Route path="/notes" element={<RequireAuth><Notes /></RequireAuth>} />
           <Route path="/view-notes/:id" element={<RequireAuth><ViewNote /></RequireAuth>} />
           {comingSoonPaths.map((path) => (
