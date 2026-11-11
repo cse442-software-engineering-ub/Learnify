@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import ReactMarkdown from 'react-markdown'
+import remarkBreaks from 'remark-breaks'
 import './Notes.css'
 import PageLayout from '../../components/layout/PageLayout'
 import { createNote } from './create-note-api'
@@ -69,7 +70,7 @@ function Notes() {
             </h2>
 
             <div className="notes-markdown mb-6 wrap-break-word">
-              <ReactMarkdown>{savedNote.body}</ReactMarkdown>
+              <ReactMarkdown remarkPlugins={[remarkBreaks]}>{savedNote.body}</ReactMarkdown>
             </div>
 
             <button
@@ -123,7 +124,7 @@ function Notes() {
                 <div className="mt-5 rounded-md border border-[#ddd] bg-[#fafafa] p-4">
                   <h3 className="mb-3 font-semibold">Preview</h3>
                   <div className="notes-markdown">
-                    <ReactMarkdown>{body}</ReactMarkdown>
+                    <ReactMarkdown remarkPlugins={[remarkBreaks]}>{body}</ReactMarkdown>
                   </div>
                 </div>
               </div>
