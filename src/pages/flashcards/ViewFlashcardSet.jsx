@@ -13,7 +13,7 @@ function FlashcardReviewer({ cards, index, isFlipped, onFlip, onPrevious, onNext
   const text = isFlipped ? card.answer : card.question
 
   return (
-    <div className={focused ? 'flex min-h-0 flex-1 flex-col' : ''}>
+    <div className={focused ? 'flex min-h-0 flex-col' : ''}>
       <button
         type="button"
         onClick={onFlip}
@@ -24,7 +24,7 @@ function FlashcardReviewer({ cards, index, isFlipped, onFlip, onPrevious, onNext
           isFlipped
             ? 'border-[#ddd] bg-white text-[#111] hover:border-[#6246c5]'
             : 'border-[#6246c5] bg-[#6246c5] text-white hover:bg-[#5037ad]',
-          focused ? 'min-h-0 flex-1' : 'min-h-[220px] sm:min-h-[260px]',
+          focused ? 'h-[min(65vh,520px)] min-h-[240px]' : 'min-h-[220px] sm:min-h-[260px]',
         ].join(' ')}
       >
         <span
@@ -39,7 +39,7 @@ function FlashcardReviewer({ cards, index, isFlipped, onFlip, onPrevious, onNext
           <span
             className={[
               'whitespace-pre-wrap wrap-break-word',
-              focused ? 'text-2xl sm:text-4xl' : 'text-xl sm:text-2xl',
+              focused ? 'text-xl sm:text-3xl' : 'text-xl sm:text-2xl',
             ].join(' ')}
           >
             {text}
@@ -50,18 +50,23 @@ function FlashcardReviewer({ cards, index, isFlipped, onFlip, onPrevious, onNext
         </span>
       </button>
 
-      <div className="mt-4 flex items-center justify-between gap-3">
-        <button type="button" onClick={onPrevious} disabled={index === 0} className={navButtonClass}>
+      <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+        <button
+          type="button"
+          onClick={onPrevious}
+          disabled={index === 0}
+          className={`${navButtonClass} justify-self-start`}
+        >
           Previous
         </button>
-        <span className="font-semibold text-[#333]" aria-live="polite">
+        <span className="text-center font-semibold text-[#333]" aria-live="polite">
           {index + 1} of {cards.length}
         </span>
         <button
           type="button"
           onClick={onNext}
           disabled={index === cards.length - 1}
-          className={navButtonClass}
+          className={`${navButtonClass} justify-self-end`}
         >
           Next
         </button>
@@ -173,8 +178,15 @@ function ViewFlashcardSet() {
         aria-label={`Focused review: ${flashcardSet.title}`}
         className="fixed inset-0 z-50 flex flex-col bg-[#f7f7fb] px-4 py-4 sm:px-8 sm:py-6"
       >
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h1 className="min-w-0 truncate text-lg font-bold sm:text-xl">{flashcardSet.title}</h1>
+        <div className="mx-auto mb-4 flex w-full max-w-[960px] items-center justify-between gap-3">
+          <div className="min-w-0 text-left">
+            <p className="m-0 text-xs font-semibold uppercase tracking-wide text-[#6246c5]">
+              Focused review
+            </p>
+            <h1 className="m-0 line-clamp-2 text-xl font-bold leading-tight text-[#111] wrap-break-word sm:text-2xl">
+              {flashcardSet.title}
+            </h1>
+          </div>
           <button
             type="button"
             onClick={() => setIsFocused(false)}
@@ -184,7 +196,7 @@ function ViewFlashcardSet() {
           </button>
         </div>
 
-        <div className="mx-auto flex min-h-0 w-full max-w-[1100px] flex-1 flex-col">
+        <div className="mx-auto flex min-h-0 w-full max-w-[960px] flex-1 flex-col justify-center">
           <FlashcardReviewer {...reviewerProps} focused />
         </div>
       </div>
@@ -193,7 +205,7 @@ function ViewFlashcardSet() {
 
   return (
     <PageLayout>
-      <div className="mx-auto max-w-[900px]">
+      <div className="mx-auto max-w-[960px]">
         <Link
           to="/flashcards"
           className="inline-flex items-center gap-2 rounded-md border border-[#ccc] bg-white px-4 py-2 font-semibold text-[#111] no-underline hover:bg-[#f3f0ff] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6246c5]/40"
