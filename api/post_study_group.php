@@ -181,7 +181,7 @@ try {
     $stmt->execute([
         ':group_name'  => $rawGroupName,
         ':descript'    => $rawDescription,
-        ':max_members' => $maxMembersStr // Pass as numeric string for safe MySQL bigint handling
+        ':max_members' => $rawMaxMembersStr // Pass as numeric string for safe MySQL bigint handling
     ]);
 
     $newGroupID = (int)$pdo->lastInsertId();
