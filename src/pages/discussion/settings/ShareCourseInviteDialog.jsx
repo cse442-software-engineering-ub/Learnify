@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import { copyLink } from '../../../utils/clipboard'
-import { getSharedCourseInviteUrl, INVITE_REGENERATION_ERROR, loadSharedCourseInvite, regenerateSharedCourseInvite } from './course-invite-sharing'
+import { getSharedCourseInviteUrl, INVITE_REGENERATION_ERROR, loadSharedCourseInvite, regenerateSharedCourseInvite } from './shared-course-invite'
 
 const initialState = { link: '', message: 'Generating invite code...', error: '', busy: true }
 const buttonClass = 'min-h-[40px] cursor-pointer rounded-md px-control-x py-control-y text-label font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6047b7] disabled:cursor-not-allowed'

@@ -324,11 +324,10 @@ disabled (including during **Regenerating...** and initial generation); they are
 only made non-clickable. While a code is being generated or regenerated, Regenerate
 shows a spinning indicator beside its label so the disabled state is clear. Hover colors apply only to enabled actions.
 
-These two PHP endpoints are **absent from this checkout**. Backend generation
-and persistence require backend integration. The public shared-link destination
-and its enrollment handoff are implemented in the frontend. Numeric
+Both PHP endpoints are present in this checkout. Their deployment and database
+configuration still need to be verified for connected use. The public shared-link
+destination and its enrollment handoff are implemented in the frontend. Numeric
 student-specific registration remains available in the Discussion page dialog.
-PHP handlers are unchanged.
 
 ### Accept a shared course invitation (story 180 / task 189)
 
@@ -364,8 +363,9 @@ session storage per user so it survives refresh. Network errors retain the
 cookie for **Try Again**, reload, or automatic retry on the browser's `online`
 event. Existing enrolled courses remain available after a failed invitation.
 
-`check_invite_code.php` and `join_discussion_shared_invite.php` are **absent from
-this checkout** and must be provided by the backend for connected use.
+`check_invite_code.php` and `join_discussion_shared_invite.php` are both present
+in this checkout. Their deployment and database configuration still need to be
+verified for connected use.
 
 ### Mutation requests and current gaps
 
