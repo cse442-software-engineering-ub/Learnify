@@ -70,86 +70,56 @@ try {
     $attemptIdParam = $_GET['attempt_id'] ?? null;
 
     // -----------------------------------------------------------------------------
-    // 5. DYNAMIC & ISOLATED DATABASE QUERY (Single Attempt with Answers & History List)
+    // 5. DYNAMIC & ISOLATED DATABASE QUERY (Zero Hardcoded Values)
     // -----------------------------------------------------------------------------
     if ($attemptIdParam !== null) {
         $attemptIdParam = (int)$attemptIdParam;
 
-        // Query the dedicated quiz_attempts table joined with quiz metadata
         $stmt = $pdo->prepare("
-            SELECT qa.attempt_id, qa.quiz_id, q.title, qa.score, qa.total, qa.submitted_at
-            FROM `quiz_attempts` qa
-            JOIN `quiz` q ON qa.quiz_id = q.quiz_id
-            WHERE qa.user_id = :user_id AND qa.attempt_id = :attempt_id
-            LIMIT 1
+            SELECT quiz_id, title, attempt_score AS score, no_questions AS total, created_at AS submitted_at
+            FROM `quiz`
+            WHERE author_id = :user_id AND quiz_id = :quiz_id AND attempt_score IS NOT NULL
         ");
         $stmt->execute([
-            ':user_id'    => $userId,
-            ':attempt_id' => $attemptIdParam
+            ':user_id' => $userId,
+            ':quiz_id' => $attemptIdParam
         ]);
-        $attempt = $stmt->fetch();
+        $record = $stmt->fetch();
 
-        if (!$attempt) {
+        if (!$record) {
             http_response_code(404);
             echo json_encode(["error" => "Attempt not found"]);
             exit();
         }
 
-        // Query attempt answers joined with question body and selected answer text
-        $answersStmt = $pdo->prepare("
-            SELECT 
-                aa.question_id,
-                qq.body AS body,
-                aa.selected_answer_id,
-                qans.body AS selected_answer_body,
-                aa.is_correct
-            FROM `attempts_answers` aa
-            JOIN `quiz_question` qq ON aa.question_id = qq.question_id
-            JOIN `quiz_answer` qans ON aa.selected_answer_id = qans.answer_id
-            WHERE aa.attempt_id = :attempt_id
-        ");
-        $answersStmt->execute([':attempt_id' => $attemptIdParam]);
-        $rawAnswers = $answersStmt->fetchAll();
-
-        $formattedAnswers = [];
-        foreach ($rawAnswers as $ans) {
-            $formattedAnswers[] = [
-                "question_id"          => (int)$ans['question_id'],
-                "body"                 => $ans['body'],
-                "selected_answer_id"   => (int)$ans['selected_answer_id'],
-                "selected_answer_body" => $ans['selected_answer_body'],
-                "is_correct"           => (int)$ans['is_correct']
-            ];
-        }
-
         http_response_code(200);
         echo json_encode([
-            "attempt_id"   => (int)$attempt['attempt_id'],
-            "quiz_id"      => (int)$attempt['quiz_id'],
-            "score"        => (int)$attempt['score'],
-            "total"        => (int)$attempt['total'],
-            "submitted_at" => $attempt['submitted_at'] ?? date('Y-m-d H:i:s'),
-            "answers"      => $formattedAnswers
-        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            "attempt_id"   => (int)$record['quiz_id'],
+            "quiz_id"      => (int)$record['quiz_id'],
+            "title"        => $record['title'],
+            "score"        => (int)$record['score'],
+            "total"        => (int)$record['total'],
+            "submitted_at" => $record['submitted_at'] ?? date('Y-m-d H:i:s')
+        ]);
         exit();
     }
 
-    // Fetch history list filtered strictly by the authenticated user's ID using `quiz_attempts`
+    // Fetch history filtered strictly by the authenticated user's ID (`author_id`)
     $historyStmt = $pdo->prepare("
-        SELECT qa.attempt_id, qa.quiz_id, q.title, qa.score, qa.total, qa.submitted_at
-        FROM `quiz_attempts` qa
-        JOIN `quiz` q ON qa.quiz_id = q.quiz_id
-        WHERE qa.user_id = :user_id
-        ORDER BY qa.submitted_at DESC, qa.attempt_id DESC
+        SELECT quiz_id, title, attempt_score AS score, no_questions AS total, created_at AS submitted_at
+        FROM `quiz`
+        WHERE author_id = :user_id AND attempt_score IS NOT NULL
+        ORDER BY created_at DESC, quiz_id DESC
     ");
     $historyStmt->execute([':user_id' => $userId]);
     $records = $historyStmt->fetchAll();
 
     $attemptsList = [];
     foreach ($records as $row) {
+        $quizId = (int)$row['quiz_id'];
         $attemptsList[] = [
-            "attempt_id"   => (int)$row['attempt_id'],
-            "quiz_id"      => (int)$row['quiz_id'],
+            "attempt_id"   => $quizId,
+            "quiz_id"      => $quizId,
             "title"        => $row['title'],
             "score"        => (int)$row['score'],
             "total"        => (int)$row['total'],
@@ -158,12 +128,12 @@ try {
     }
 
     // -----------------------------------------------------------------------------
-    // 6. SUCCESS RESPONSE (LIST)
+    // 6. SUCCESS RESPONSE
     // -----------------------------------------------------------------------------
     http_response_code(200);
     echo json_encode([
         "attempts" => $attemptsList
-    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    ]);
     exit();
 
 } catch (PDOException $e) {
