@@ -12,6 +12,7 @@ function NoteCard({ note, onViewNote, onEditNote, onMoreActions }) {
   const navigate = useNavigate()
   const shareDialogId = useId()
   const [isShareOpen, setIsShareOpen] = useState(false)
+  const [deleteMessage, setDeleteMessage] = useState(false)
   const hasMoreOverride = typeof onMoreActions === 'function'
 
   return (
@@ -51,6 +52,13 @@ function NoteCard({ note, onViewNote, onEditNote, onMoreActions }) {
           </button>
           <button
             type="button"
+            className={noteButtonClass}
+            onClick={() => setDeleteMessage(true)}
+          >
+            Delete
+          </button>
+          <button
+            type="button"
             aria-label={`More actions for ${note.title}`}
             aria-haspopup={hasMoreOverride ? undefined : 'dialog'}
             aria-expanded={hasMoreOverride ? undefined : isShareOpen}
@@ -64,6 +72,11 @@ function NoteCard({ note, onViewNote, onEditNote, onMoreActions }) {
             •••
           </button>
         </div>
+        {deleteMessage && (
+          <p role="status" className="m-0 text-sm text-[#666]">
+            Delete notes is not available yet.
+          </p>
+        )}
       </article>
       {isShareOpen && <NoteShareDialog id={shareDialogId} note={note} onClose={() => setIsShareOpen(false)} />}
     </>
