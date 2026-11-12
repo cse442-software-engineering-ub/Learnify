@@ -363,9 +363,9 @@ session storage per user so it survives refresh. Network errors retain the
 cookie for **Try Again**, reload, or automatic retry on the browser's `online`
 event. Existing enrolled courses remain available after a failed invitation.
 
-`check_invite_code.php` is present in this checkout.
-`join_discussion_shared_invite.php` is still absent locally and must be provided
-by the backend for connected use.
+`check_invite_code.php` and `join_discussion_shared_invite.php` are both present
+in this checkout. Their deployment and database configuration still need to be
+verified for connected use.
 
 ### Mutation requests and current gaps
 
