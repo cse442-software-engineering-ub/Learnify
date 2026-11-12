@@ -66,7 +66,7 @@ function responseError(data, status, fallback) {
   if (status === 403 || /not authorized|not member|not enrolled|access denied|forbidden/i.test(message)) {
     return requestError('Error: User not authorized to view post', 403);
   }
-  if (status === 404 && /post not found/i.test(message)) {
+  if (status === 404 && /post not found|post does not exist/i.test(message)) {
     return requestError('Error: Post not found', 404);
   }
 
@@ -199,4 +199,58 @@ export async function loadDiscussionPost({ courseId, postId, baseUrl = '/', sign
   checkAbort(signal);
   const replies = withAuthors.filter(Boolean);
   return { post, replies, failedReplyCount: parsed.failedReplyCount + withAuthors.length - replies.length, repliesError: null };
+}
+
+export const REPLY_BODY_LIMIT = 3000;
+const REPLY_ERROR = 'Error: Reply could not be posted. Please try again.';
+
+// post_discussion_reply.php accepts only POST but reads post_id and body from
+// the query string ($_GET), so they go in the URL. The same fields are also sent
+// as a form body so the request keeps working if the endpoint later reads $_POST.
+// The auth cookie identifies the author.
+// The endpoint's length check uses PHP strlen (UTF-8 bytes), so count bytes too.
+export function replyByteLength(body) {
+  return new TextEncoder().encode(body).length;
+}
+
+export async function createDiscussionReply({ postId, body, baseUrl = '/', signal } = {}) {
+  const id = positiveInteger(postId);
+  if (id === null) throw requestError('Error: Invalid post ID', 400);
+  if (typeof body !== 'string' || !body.trim()) throw requestError('Error: Reply cannot be empty', 400);
+  if ([...body].length > REPLY_BODY_LIMIT || replyByteLength(body) > REPLY_BODY_LIMIT) {
+    throw requestError(`Error: Reply is too long (limit ${REPLY_BODY_LIMIT} characters; emoji and accented letters count as more than one)`, 400);
+  }
+  checkAbort(signal);
+  const prefix = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+  let response;
+  let raw;
+  const fields = new URLSearchParams({ post_id: String(id), body }).toString();
+  try {
+    response = await fetch(`${prefix}api/post_discussion_reply.php?${fields}`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body: fields,
+      signal,
+    });
+    raw = await response.text();
+  } catch (error) {
+    checkAbort(signal);
+    if (error?.name === 'AbortError') throw error;
+    throw requestError(REPLY_ERROR);
+  }
+  let data = null;
+  try {
+    data = raw.trim() ? JSON.parse(raw) : null;
+  } catch {
+    throw responseError(null, response.status, REPLY_ERROR);
+  }
+  if (!response.ok || !isRecord(data) || data.error || data.success === false) {
+    const error = responseError(data, response.status, REPLY_ERROR);
+    if (error.status === 403) error.message = 'Error: You are not allowed to reply to this post';
+    // Validation errors (empty, only spaces, too long) are safe to show as-is.
+    else if (error.status === 400 && typeof data?.error === 'string' && data.error.trim()) error.message = `Error: ${data.error}`;
+    throw error;
+  }
+  return data;
 }

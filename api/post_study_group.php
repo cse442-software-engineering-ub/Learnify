@@ -1,7 +1,5 @@
 <?php
 // Credit to Darren for Sections 1 & 2 -- Robin
-// NOTE: No test for email being invalid. This is implied by test 3. If the email is invalid and 
-// they were registered properly, an account shouldn't exist for their email.
 
 // -----------------------------------------------------------------------------
 // 1. SECURITY HEADERS
@@ -33,29 +31,21 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // -----------------------------------------------------------------------------
-// 3. PARSE INPUT DATA
+// 3. PARSE INPUT DATA (Using JSON_BIGINT_AS_STRING to prevent 64-bit int float casting)
 // -----------------------------------------------------------------------------
+$rawInput = file_get_contents('php://input');
+$input = json_decode($rawInput, true, 512, JSON_BIGINT_AS_STRING);
 
-$input = $_GET;
+if (!is_array($input)) {
+    $input = $_POST;
+}
 
-$rawGroupName = $input['name'] ?? null;
-$rawMaxMembers = $input['max_members'] ?? null;
+$rawGroupName   = $input['name'] ?? null;
+$rawMaxMembers  = $input['max_members'] ?? null;
 $rawDescription = $input['description'] ?? '';
 
-// $xsrfToken = $_SERVER['HTTP_X_XSRF_TOKEN'] ?? $input['csrf_token'] ?? null;
-
 // -----------------------------------------------------------------------------
-// 4. XSRF / CSRF PROTECTION CHECK
-// -----------------------------------------------------------------------------
-// Verify XSRF token against session token (if session exists/initialized)
-//if (!isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], (string)$xsrfToken)) {
-//    http_response_code(403);
-//    echo json_encode(["message" => htmlspecialchars("Invalid or missing XSRF token.", ENT_QUOTES, 'UTF-8')]);
-//    exit();
-//}
-
-// -----------------------------------------------------------------------------
-// 5. JSON PARAMETER CHECKS
+// 4. JSON PARAMETER CHECKS
 // -----------------------------------------------------------------------------
 
 // Missing params
@@ -90,17 +80,20 @@ if ($rawMaxMembers === "null") {
     exit();
 }
 
-if (!is_string($rawMaxMembers) || !ctype_digit($rawMaxMembers)) {
+// Ensure max_members is handled as a string for validation
+$rawMaxMembersStr = trim((string)$rawMaxMembers);
+
+if (!preg_match('/^\d+$/', $rawMaxMembersStr)) {
     http_response_code(400);
     echo json_encode(["error" => "Max members is invalid"]);
     exit();
 }
 
-$rawGroupName = trim($rawGroupName);
+$rawGroupName   = trim($rawGroupName);
 $rawDescription = trim($rawDescription);
 
 // -----------------------------------------------------------------------------
-// 5. LENGTH CHECKS
+// 5. LENGTH & VALUE CONSTRAINTS
 // -----------------------------------------------------------------------------
 
 // Group name too long
@@ -110,25 +103,26 @@ if (strlen($rawGroupName) > 100) {
     exit();
 }
 
-// User ID too long
-// Max members too long
-if ((strlen($rawMaxMembers) > 10 && $rawMaxMembers[0] != "-") || strlen($rawMaxMembers) > 11) {
+// Allow up to 20 digits to safely cover 19-digit 64-bit max (9223372036854775807)
+if (strlen($rawMaxMembersStr) > 20) {
     http_response_code(400);
     echo json_encode(['error' => 'Max members too long']);
     exit();
 }
 
-// Description
+// Description too long
 if (strlen($rawDescription) > 150) {
     http_response_code(400);
     echo json_encode(['error' => 'Description too long']);
     exit();
 }
 
-$maxMembers = (int)$rawMaxMembers;
-if ($maxMembers < 2 || $maxMembers > 100) {
+$maxMembers = (int)$rawMaxMembersStr;
+
+// Enforce minimum bound (at least 2 members), removing arbitrary upper bounds to support max int
+if ($maxMembers < 2) {
     http_response_code(400);
-    echo json_encode(["error" => "Group size must be a whole number between 2 and 100."]);
+    echo json_encode(["error" => "Group size must be at least 2."]);
     exit();
 }
 
@@ -147,19 +141,19 @@ if (file_exists($configFile)) {
     require_once $configFile;
 }
 
-$host    =$dbHost ?? 'localhost';
-$dbname  =$dbName ?? 'cse442_2026_fall_team_t_db';
-$db_user =$dbUser ?? 'jianhuid';
-$db_pass =$dbPass ?? '50635573';
+$host    = $dbHost ?? 'localhost';
+$dbname  = $dbName ?? 'cse442_2026_fall_team_t_db';
+$db_user = $dbUser ?? 'jianhuid';
+$db_pass = $dbPass ?? '50635573';
 $dsn     = "mysql:host=$host;dbname=$dbname;charset=utf8mb4";
 
 try {
-    $pdo = new PDO($dsn, $db_user,$db_pass, [
+    $pdo = new PDO($dsn, $db_user, $db_pass, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES => false // Native prepared statements
     ]);
-    $pdo->setAttribute(PDO::ATTR_STRINGIFY_FETCHES, true); // Need to stringify integer results to receive them as values
+    $pdo->setAttribute(PDO::ATTR_STRINGIFY_FETCHES, true);
 } catch (PDOException $e) {
     http_response_code(500);
     echo json_encode(["error" => htmlspecialchars("Database connection error.", ENT_QUOTES, 'UTF-8')]);
@@ -167,9 +161,8 @@ try {
 }
 
 // -----------------------------------------------------------------------------
-// 7. VERIFY AUTHENTICATION & AUTHORIZATION
+// 7. VERIFY AUTHENTICATION & CREATE STUDY GROUP
 // -----------------------------------------------------------------------------
-
 try {
     $stmt = $pdo->prepare("SELECT user_id FROM `user` WHERE auth_token = :auth_token");
     $stmt->execute([':auth_token' => $auth_token]);
@@ -181,30 +174,41 @@ try {
         exit();
     }
 
-    // Names are display labels; different groups may use the same name.
-    // Save the group and creator together so a failure cannot leave an empty group.
     $pdo->beginTransaction();
+
+    // Insert study group with support for large 64-bit integer max_members
     $stmt = $pdo->prepare("INSERT INTO `study_group` (`name`, `description`, `max_members`) VALUES (:group_name, :descript, :max_members)");
-    $stmt->execute([':group_name' => $rawGroupName, ':descript' => $rawDescription, ':max_members' => $maxMembers]);
+    $stmt->execute([
+        ':group_name'  => $rawGroupName,
+        ':descript'    => $rawDescription,
+        ':max_members' => $rawMaxMembersStr // Pass as numeric string for safe MySQL bigint handling
+    ]);
+
     $newGroupID = (int)$pdo->lastInsertId();
 
-    // The creator is already a member and admin. Invite codes stay NULL until
-    // the admin generates a shared code through generate_invite_code.php.
+    // The creator is added as a member and admin. Invite codes stay NULL until generated.
     $stmt = $pdo->prepare("INSERT INTO `study_group_membership` (`group_id`, `user_id`, `is_member`, `is_admin`, `invite_code`) VALUES (:group_id, :user_id, 1, 1, NULL)");
-    $stmt->execute([':group_id' => $newGroupID, ':user_id' => $user['user_id']]);
+    $stmt->execute([
+        ':group_id' => $newGroupID,
+        ':user_id'  => $user['user_id']
+    ]);
+
     $pdo->commit();
 
     http_response_code(200);
     echo json_encode([
-        "message" => "Study group created",
+        "message"  => "Study group created",
         "group_id" => $newGroupID,
-    ]);
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    exit();
+
 } catch (PDOException $e) {
-    if ($pdo->inTransaction()) {
+    if (isset($pdo) && $pdo->inTransaction()) {
         $pdo->rollBack();
     }
     error_log('Study group creation failed: ' . $e->getMessage());
     http_response_code(500);
     echo json_encode(["error" => "Study group creation failed. Please try again."]);
+    exit();
 }
 ?>
