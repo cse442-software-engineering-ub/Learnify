@@ -127,8 +127,8 @@ export default function ShareCourseInviteDialog({ courseId, onClose }) {
         {state.error && <p role="alert" className="text-red-700">{state.error}</p>}
       </div>
       <div className="mt-field flex flex-wrap justify-end gap-content">
-        <button type="button" onClick={regenerate} disabled={state.busy || copying} aria-busy={state.busy} className={`${buttonClass} bg-[#8770c7] enabled:hover:bg-[#745bb8] disabled:opacity-60`}>Regenerate</button>
-        <button type="button" onClick={copy} disabled={state.busy || copying || !state.link} aria-busy={copying} className={`${buttonClass} bg-[#6047b7] enabled:hover:bg-[#5037ad]`}>Copy</button>
+        <button type="button" onClick={regenerate} disabled={state.busy || copying} aria-busy={state.busy} className={`${buttonClass} bg-[#6047b7] enabled:hover:bg-[#5037ad] ${state.message === 'Regenerating...' ? 'disabled:bg-[#aaa]' : ''}`}>Regenerate</button>
+        <button type="button" onClick={copy} disabled={state.busy || copying || !state.link} aria-busy={copying} className={`${buttonClass} bg-[#8770c7] enabled:hover:bg-[#745bb8]`}>Copy</button>
       </div>
     </dialog>
   )

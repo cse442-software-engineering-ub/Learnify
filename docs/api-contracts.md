@@ -292,10 +292,10 @@ The copied URL uses the current origin and the application's configured base:
 In local development the base is `/`. Direct `/join-course?shared_invite_code=...`
 URLs under the configured application base are also normalized into hash routes.
 Styling follows the task tests and UI feedback:
-**Regenerate** uses a lighter purple with white text, and **Copy** uses the same
-purple as **Share Invite**. Disabled Regenerate fades to 60% opacity, retaining
-its purple tint during **Regenerating...** and initial generation. Copy keeps its
-purple appearance while disabled. Hover colors apply only to enabled actions.
+**Regenerate** uses the same purple as **Share Invite**, and **Copy** uses a
+lighter purple with white text. Copy keeps its purple appearance while disabled;
+Regenerate turns gray during **Regenerating...** and keeps its purple appearance
+during initial generation. Hover colors apply only to enabled actions.
 
 These two PHP endpoints are **absent from this checkout**. Backend generation
 and persistence require backend integration. The public shared-link destination
