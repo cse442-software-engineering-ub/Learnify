@@ -1,4 +1,5 @@
 import { getStudyGroupPostAuthor } from '../study-group-posts/study-group-post-api';
+import { UNLIMITED_MEMBERS, isUnlimitedMembers } from '../../study-groups';
 
 const GROUP_ERROR = 'Error: Failed to load study group';
 const MEMBERS_ERROR = 'Error: Failed to load study group members';
@@ -67,10 +68,11 @@ export async function loadStudyGroupInfo({ groupId, baseUrl = '/', signal } = {}
     groupId: id, baseUrl, signal, endpoint: 'get_study_group_info.php',
     fallback: GROUP_ERROR, preserveError: true,
   });
-  const maxMembers = data.max_members == null ? null : Number(data.max_members);
+  const maxMembers = data.max_members == null ? null
+    : isUnlimitedMembers(data.max_members) ? UNLIMITED_MEMBERS : Number(data.max_members);
   if (positiveInteger(data.group_id) !== id || typeof data.name !== 'string' || !data.name.trim()
     || (data.description != null && typeof data.description !== 'string')
-    || (maxMembers !== null && (!Number.isSafeInteger(maxMembers) || maxMembers < 0))) {
+    || (maxMembers !== null && maxMembers !== UNLIMITED_MEMBERS && (!Number.isSafeInteger(maxMembers) || maxMembers < 0))) {
     throw requestError(GROUP_ERROR);
   }
   return { ...data, group_id: id, description: data.description ?? '', max_members: maxMembers };
@@ -92,7 +94,11 @@ export async function loadStudyGroupMembers({ groupId, baseUrl = '/', signal } =
       throw requestError(MEMBERS_ERROR);
     }
     seen.add(userId);
-    return { user_id: userId, name: getMemberName(member, userId) };
+    return {
+      user_id: userId,
+      name: getMemberName(member, userId),
+      is_admin: member.is_admin === true || member.is_admin === 1 || member.is_admin === '1',
+    };
   });
 }
 

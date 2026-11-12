@@ -173,6 +173,32 @@ An empty `posts` object or empty array displays the empty-board message. Populat
 arrays and malformed records remain invalid. The deletion adapter sends DELETE
 JSON `{ "post_id": 12 }` to `delete_post.php`, which is absent locally.
 
+### Discussion post replies
+
+Source: [discussion/post/](../src/pages/discussion/post/). Test plan:
+[reply-discussion-post-test-plan.md](reply-discussion-post-test-plan.md) (user story 61).
+
+`POST api/post_discussion_reply.php` uses
+`Content-Type: application/x-www-form-urlencoded;charset=UTF-8`, with fields
+`post_id` and `body`, matching `post_discussion_post.php`. The auth cookie
+identifies the author; the frontend does not send a user ID. The body must
+contain non-space text and is limited to 3000 Unicode code points (the
+`discussion_replies.body` column). The frontend sends the text as typed.
+
+**This handler is absent locally.** The backend should check the same course
+membership as `get_discussion_replies.php` (enrolled student, the course's
+professor, or admin), insert into `discussion_replies` with `created_at = NOW()`,
+and return HTTP 200/201 JSON such as
+`{ "message": "Reply created", "reply_id": 101, "post_id": 12, "created_at": "..." }`.
+Errors use `{ "error": "..." }`: 400 for a missing/blank/too-long body, 401
+`User not authenticated`, 403 when the user is not in the course, and 404
+`Post not found` for a missing post.
+
+The frontend treats any non-error JSON object as success, then reloads the post
+and replies instead of trusting the response body. HTTP 401 expires the session
+and redirects to Login; 404 `Post not found` returns to the course board with
+that message; other failures keep the typed reply and show an error.
+
 ### Discussion post creation
 
 Source: [discussion/post-creation/](../src/pages/discussion/post-creation/).
@@ -292,10 +318,11 @@ The copied URL uses the current origin and the application's configured base:
 In local development the base is `/`. Direct `/join-course?shared_invite_code=...`
 URLs under the configured application base are also normalized into hash routes.
 Styling follows the task tests and UI feedback:
-**Regenerate** uses the same purple as **Share Invite**, and **Copy** uses a
-lighter purple with white text. Copy keeps its purple appearance while disabled;
-Regenerate turns gray during **Regenerating...** and keeps its purple appearance
-during initial generation. Hover colors apply only to enabled actions.
+**Regenerate** uses a lighter purple with white text, and **Copy** uses the same
+purple as **Share Invite**. Both buttons keep their purple appearance while
+disabled (including during **Regenerating...** and initial generation); they are
+only made non-clickable. While a code is being generated or regenerated, Regenerate
+shows a spinning indicator beside its label so the disabled state is clear. Hover colors apply only to enabled actions.
 
 These two PHP endpoints are **absent from this checkout**. Backend generation
 and persistence require backend integration. The public shared-link destination
@@ -359,10 +386,10 @@ mutations refetch settings, and successful course deletion returns to Home.
 Removal, invite regeneration, and course deletion require confirmation.
 
 Settings validation limits course code/name/description to 10/45/100 Unicode
-code points, names to 50, and email to 254 characters. Existing PHP length
-checks use UTF-8 bytes, so non-ASCII input may encounter stricter server limits.
-The add-roster handler does not convert the `null` surname sentinel to SQL NULL
-for matching accounts. An SMTP failure can append text to its JSON response;
+code points, names to 50, and email to 254 characters. The add-roster PHP handler
+also counts Unicode characters; other existing handlers may still use UTF-8 bytes.
+The add-roster handler treats the `null` surname sentinel as a missing surname
+when matching accounts. An SMTP failure can append text to its JSON response;
 the frontend reports such malformed responses as failures.
 
 ## Discussion board creation
@@ -370,10 +397,14 @@ the frontend reports such malformed responses as failures.
 Source: [discussion/creation/](../src/pages/discussion/creation/).
 
 `/discussion/create` uses the shared profile and allows only a `Professor` to
-submit. Course Name and Course Number are required; description and roster are
-optional. The creation adapter enforces 45/10/100 UTF-8 bytes respectively,
-matching PHP's `strlen` checks. Student names use 50-byte first/surname limits,
-emails use 254 bytes, and duplicate roster emails are rejected case-insensitively.
+submit. Course name and course code are required; description and roster are
+optional. Course fields have live character counters and cap input at 45/10/100
+characters respectively. Separate first and last name fields each allow 50
+characters; email allows 254. First name and email are required for every added
+student; last name is optional. Invalid emails show inline errors while editing,
+and duplicate roster emails are rejected case-insensitively. The creation and
+roster PHP endpoints count Unicode characters, matching the form and the
+database's `varchar` limits rather than rejecting shorter non-ASCII text by byte length.
 
 `post_discussion_page.php` receives POST query parameters `name`, `code`,
 `professor_id`, and `description`. The professor ID comes from the authenticated
@@ -381,17 +412,19 @@ profile; blank description sends the literal string `null`. Success requires
 `{ "message": "Course created", "course_id": 442 }` with a positive valid ID.
 
 The adapter then registers each student through `post_roster.php` using the new
-course ID. Full names split at the first whitespace into a first name and the
-remaining surname; a single name sends `last_name=null`. This assumes a
-single-word first name. Registration success requires
+course ID. First and last names are sent separately, preserving compound names;
+a blank last name sends the existing `last_name=null` sentinel. Registration success requires
 `{ "message": "User added to course roster", "course_id": 442, ... }`.
 
 Creation redirects to the board with success and per-student registration
 results. Registration failures never repeat course creation. Controls lock while
 processing. A lost or invalid creation response can follow a successful database
 insert; the UI directs the user to check their courses before trying again and
-provides a board link when the course ID is available. The roster surname/SMTP
-limitations described above also apply here.
+provides a board link when the course ID is available. The roster SMTP
+limitation described above also applies here.
+
+Run the creation validation and request-contract regression tests with
+`node --test src/pages/discussion/creation/discussion-creation-api.test.js`.
 
 ## Quiz creation
 
@@ -628,3 +661,36 @@ items show the placeholder; `isLoading` shows loading text; `error` is a
 user-facing string. Optional `emptyMessage`, `scheduleHref`, and `onNavigate`
 also pass through `upcomingProps`. A normal schedule-link click invokes
 `onNavigate('schedule', scheduleHref)` when that callback is supplied.
+
+## Study group creation
+
+Source: [post_study_group.php](../api/post_study_group.php) and
+[study-groups.js](../src/study-groups.js).
+
+Send a credentialed POST to `post_study_group.php` with a JSON body:
+
+| Parameter | Validation |
+| --- | --- |
+| `name` | Required nonblank string, at most 100 bytes after trimming. Names may be reused by the same user or other users. |
+| `max_members` | Required whole number (string of digits) of at least 2. The frontend allows 2 to 100, or sends `"9223372036854775807"` (the MySQL `BIGINT` maximum) when the user picks MAX. |
+| `description` | Optional string, at most 150 bytes after trimming. Missing, empty, and whitespace-only descriptions are stored as an empty string. |
+
+Success returns HTTP 200 with
+`{ "message": "Study group created", "group_id": 123 }`.
+The ID comes from the inserted row, so same-name groups remain distinct.
+The creator is saved with `is_member = 1` and `is_admin = 1`.
+The existing frontend membership-acceptance request is compatible with a creator
+who is already a member.
+
+Both invite-code columns start as NULL. The current live schema supports
+nullable `varchar(6)` invite codes in `study_group` and
+`study_group_membership`; the older schema dump's required integer membership
+code does not describe this deployment. Creation does not generate a membership
+invite code. `generate_invite_code.php` generates the group's shared six-digit
+code when an administrator requests one.
+
+The group and creator membership are inserted in one transaction. A membership
+insert failure rolls back the new group and returns a JSON error with HTTP 500.
+Invalid parameters return JSON errors with HTTP 400, and missing or invalid
+authentication returns HTTP 401. Database exceptions are not included in the
+response body.
