@@ -6,6 +6,7 @@ import LandingPage from './pages/landing-page/LandingPage'
 import StudyGroups from './pages/StudyGroups'
 import StudyGroupList from './pages/StudyGroupList'
 import StudyGroup from './pages/study-group/StudyGroup'
+import JoinStudyGroup from './pages/study-group/JoinStudyGroup'
 import StudyGroupPost from './pages/study-group-posts/StudyGroupPost'
 import EditStudyGroupPost from './pages/study-group-posts/EditStudyGroupPost'
 import CreateStudyGroupPost from './pages/study-group-posts/CreateStudyGroupPost'
@@ -32,6 +33,7 @@ import Notes from './pages/notes/Notes'
 import ViewNote from './pages/notes/ViewNote'
 import FlashcardList from './pages/flashcards/FlashcardList'
 import CreateFlashcardSet from './pages/flashcards/CreateFlashcardSet'
+import ViewFlashcardSet from './pages/flashcards/ViewFlashcardSet'
 import ComingSoon from './pages/coming-soon/ComingSoon'
 import { comingSoonPaths } from './pages/coming-soon/coming-soon-routes'
 
@@ -49,6 +51,7 @@ function App() {
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/study-groups" element={<RequireAuth><StudyGroups /></RequireAuth>} />
           <Route path="/study-group-list" element={<RequireAuth><StudyGroupList /></RequireAuth>} />
+          <Route path="/study-groups/join" element={<RequireAuth><JoinStudyGroup /></RequireAuth>} />
           <Route path="/study-groups/:groupId" element={<RequireAuth><StudyGroup /></RequireAuth>} />
           <Route path="/study-groups/:groupId/create-post" element={<RequireAuth><CreateStudyGroupPost /></RequireAuth>} />
           <Route path="/study_group_posts/:groupId/:postId/edit" element={<RequireAuth><EditStudyGroupPost /></RequireAuth>} />
@@ -75,6 +78,7 @@ function App() {
           <Route path="/join-course" element={<JoinCourse />} />
           <Route path="/flashcards" element={<RequireAuth><FlashcardList /></RequireAuth>} />
           <Route path="/flashcards/create" element={<RequireAuth><CreateFlashcardSet /></RequireAuth>} />
+          <Route path="/flashcards/:setId" element={<RequireAuth><ViewFlashcardSet /></RequireAuth>} />
           <Route path="/notes" element={<RequireAuth><Notes /></RequireAuth>} />
           <Route path="/view-notes/:id" element={<RequireAuth><ViewNote /></RequireAuth>} />
           {comingSoonPaths.map((path) => (
