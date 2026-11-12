@@ -127,8 +127,16 @@ export default function ShareCourseInviteDialog({ courseId, onClose }) {
         {state.error && <p role="alert" className="text-red-700">{state.error}</p>}
       </div>
       <div className="mt-field flex flex-wrap justify-end gap-content">
-        <button type="button" onClick={regenerate} disabled={state.busy || copying} aria-busy={state.busy} className={`${buttonClass} bg-[#6047b7] enabled:hover:bg-[#5037ad] ${state.message === 'Regenerating...' ? 'disabled:bg-[#aaa]' : ''}`}>Regenerate</button>
-        <button type="button" onClick={copy} disabled={state.busy || copying || !state.link} aria-busy={copying} className={`${buttonClass} bg-[#8770c7] enabled:hover:bg-[#745bb8]`}>Copy</button>
+        <button type="button" onClick={regenerate} disabled={state.busy || copying} aria-busy={state.busy} className={`${buttonClass} inline-flex items-center justify-center gap-2 bg-[#8770c7] enabled:hover:bg-[#745bb8]`}>
+          {state.busy && (
+            <svg aria-hidden="true" className="size-4 shrink-0 animate-spin motion-reduce:animate-none" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.35" strokeWidth="3" />
+              <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+            </svg>
+          )}
+          Regenerate
+        </button>
+        <button type="button" onClick={copy} disabled={state.busy || copying || !state.link} aria-busy={copying} className={`${buttonClass} bg-[#6047b7] enabled:hover:bg-[#5037ad]`}>Copy</button>
       </div>
     </dialog>
   )

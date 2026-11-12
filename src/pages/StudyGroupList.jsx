@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import PageLayout from '../components/layout/PageLayout'
+import { formatMaxMembers } from '../study-groups'
 
 const apiBase = import.meta.env.BASE_URL.replace(/\/$/, '')
 
@@ -351,7 +352,7 @@ function StudyGroupList() {
                 </p>
 
                 <p className="text-secondary text-[#6b6375]">
-                  {group.member_count}/{group.max_members} members
+                  {group.member_count}/{formatMaxMembers(group.max_members)} members
                 </p>
 
                 <div className="mt-4 flex flex-wrap gap-3">
