@@ -95,21 +95,21 @@ if ($field == "description" && strlen($newInfo) > 100) {
 }
 
 // Test 4 - Empty course code
-if ($field == "code" && (!$newInfo || strlen(trim($newInfo)) == 0)) {
+if ($field == "code" && ($newInfo === null || strlen(trim($newInfo)) == 0)) {
     http_response_code(400);
     echo json_encode(["error" => "Course code cannot be empty"]);
     exit();
 }
 
 // Test 5 - Empty course name
-if ($field == "name" && (!$newInfo || strlen(trim($newInfo) == 0))) {
+if ($field == "name" && ($newInfo === null || strlen(trim($newInfo) == 0))) {
     http_response_code(400);
     echo json_encode(["error" => "Course name cannot be empty"]);
     exit();
 }
 
 // Test 6 - Empty course description
-if ($field == "description" && (!$newInfo || strlen(trim($newInfo) == 0))) {
+if ($field == "description" && ($newInfo === null || strlen(trim($newInfo) == 0))) {
     $newInfo = null;    
 }
 
@@ -197,7 +197,7 @@ try {
     if ($field == "code") {
         $newCode = $newInfo;
         $modifyCode = $pdo->prepare("UPDATE course SET code = :newCode WHERE course_id = :courseID;");
-        $modifyCode->execute([":newCode" => $newCode, ":course_id" => $courseID]);
+        $modifyCode->execute([":newCode" => $newCode, ":courseID" => $courseID]);
 
         http_response_code(200);
         echo json_encode([
@@ -212,7 +212,7 @@ try {
     elseif ($field == "name") {
         $newName = $newInfo;
         $modifyName = $pdo->prepare("UPDATE course SET `name` = :new_name WHERE course_id = :courseID;");
-        $modifyName->execute([":new_name" => $newName, ":course_id" => $courseID]);
+        $modifyName->execute([":new_name" => $newName, ":courseID" => $courseID]);
 
         http_response_code(200);
         echo json_encode([
@@ -227,8 +227,8 @@ try {
     elseif ($field == "description") {
         $newDescription = $newInfo;
         $newCode = $newInfo;
-        $modifyCode = $pdo->prepare("UPDATE discussion_board SET `description` = :newDescription WHERE course_id = :courseID;");
-        $modifyCode->execute([":newDescription" => $newDescription, ":course_id" => $courseID]);
+        $modifyDescription = $pdo->prepare("UPDATE discussion_board SET `description` = :newDescription WHERE course_id = :courseID;");
+        $modifyDescription->execute([":newDescription" => $newDescription, ":courseID" => $courseID]);
 
         http_response_code(200);
         echo json_encode([
@@ -250,4 +250,6 @@ try {
 
 } catch (Exception $e) {
     echo $e;
+    http_response_code(500);
+    exit();
 }
