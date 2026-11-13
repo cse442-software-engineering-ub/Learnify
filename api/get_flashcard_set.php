@@ -9,10 +9,12 @@
  *
  * Response: {"set_id":1,"title":"...","description":null,
  *            "created_at":"YYYY-MM-DD HH:MM:SS",
+ *            "author":{"user_id":1,"username":"..."},
  *            "cards":[{"card_id":1,"question":"...","answer":"..."}]}
  *
  * Requires the updated flash_card_set (set_id, author_id, title, description,
- * created_at) and flash_card (card_id, set_id, created_at, question, answer).
+ * created_at), flash_card (card_id, set_id, created_at, question, answer) and
+ * user (user_id, username) for the creator's public identity.
  */
 
 declare(strict_types=1);
@@ -117,12 +119,17 @@ try {
     }
 
     // -------------------------------------------------------------------------
-    // 7. FETCH SET METADATA
+    // 7. FETCH SET METADATA & AUTHOR INFO
     // -------------------------------------------------------------------------
     // No author_id filter: any authenticated student can view an existing set.
+    // Only the author's user_id and username are selected; no email, token,
+    // password or profile fields are exposed.
     $setStmt = $pdo->prepare(
-        'SELECT set_id, title, description, created_at '
-        . 'FROM `flash_card_set` WHERE set_id = :set_id LIMIT 1'
+        'SELECT s.set_id, s.title, s.description, s.created_at, '
+        . 's.author_id, u.username AS author_username '
+        . 'FROM `flash_card_set` s '
+        . 'INNER JOIN `user` u ON u.user_id = s.author_id '
+        . 'WHERE s.set_id = :set_id LIMIT 1'
     );
     $setStmt->bindValue(':set_id', $setId, PDO::PARAM_INT);
     $setStmt->execute();
@@ -159,6 +166,10 @@ try {
         'title' => (string)$set['title'],
         'description' => $set['description'] === null ? null : (string)$set['description'],
         'created_at' => (string)$set['created_at'],
+        'author' => [
+            'user_id' => (int)$set['author_id'],
+            'username' => (string)$set['author_username']
+        ],
         'cards' => $cards
     ]);
 } catch (Throwable $e) {
