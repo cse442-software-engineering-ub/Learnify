@@ -20,9 +20,13 @@ export async function getTrashedNotes(signal) {
     throw error
   }
 
-  if (!Array.isArray(data.notes)) {
+  if (!Array.isArray(data)) {
     throw new Error('Invalid trash list data.')
   }
 
-  return data.notes
+  return data.map((note) => ({
+    note_id: note.id,
+    title: note.title,
+    body: note.content,
+  }))
 }
