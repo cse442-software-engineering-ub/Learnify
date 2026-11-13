@@ -139,7 +139,9 @@ try {
 
     $submittedQIds = [];
     foreach ($submittedAnswers as $sub) {
-        if (!isset($sub['question_id']) || !isset($sub['answer_id'])) {
+        // Support both 'answer_id' and 'selected_answer_id' keys for compatibility
+        $answerKey = isset($sub['selected_answer_id']) ? 'selected_answer_id' : 'answer_id';
+        if (!isset($sub['question_id']) || !isset($sub[$answerKey])) {
             http_response_code(400);
             echo json_encode(["error" => "Invalid answer structure"]);
             exit();
@@ -164,10 +166,11 @@ try {
     }
 
     $score = 0;
+    $evaluatedAnswers = [];
 
     foreach ($submittedAnswers as $sub) {
         $qId = (int)$sub['question_id'];
-        $aId = (int)$sub['answer_id'];
+        $aId = (int)$sub[isset($sub['selected_answer_id']) ? 'selected_answer_id' : 'answer_id'];
 
         // Verify that the answer_id belongs to this question_id in the database
         $ansCheck = $pdo->prepare("SELECT answer_id, is_correct FROM `quiz_answer` WHERE answer_id = :answer_id AND question_id = :question_id");
@@ -180,35 +183,88 @@ try {
             exit();
         }
 
-        // Check if correct
-        if ((int)$answerRecord['is_correct'] === 1) {
+        $isCorrect = ((int)$answerRecord['is_correct'] === 1) ? 1 : 0;
+        if ($isCorrect === 1) {
             $score++;
         }
+
+        $evaluatedAnswers[] = [
+            'question_id'        => $qId,
+            'selected_answer_id' => $aId,
+            'is_correct'         => $isCorrect
+        ];
     }
 
     // -----------------------------------------------------------------------------
-    // 8. UPDATE QUIZ SCORE DIRECTLY IN QUIZ TABLE (Preserving author ownership)
+    // 8. TRANSACTION: PERSIST ATTEMPT & MAPPED ANSWERS (+ LEGACY SCORE UPDATE)
     // -----------------------------------------------------------------------------
-    $updateScore = $pdo->prepare("
-        UPDATE `quiz` 
-        SET attempt_score = :score 
-        WHERE quiz_id = :quiz_id
-    ");
-    $updateScore->execute([
-        ':score'   => $score,
-        ':quiz_id' => $quizId
-    ]);
+    $pdo->beginTransaction();
+
+    try {
+        // Insert into quiz_attempts
+        $attemptStmt = $pdo->prepare("
+            INSERT INTO `quiz_attempts` (`user_id`, `quiz_id`, `score`, `total`, `submitted_at`) 
+            VALUES (:user_id, :quiz_id, :score, :total, NOW())
+        ");
+        $attemptStmt->execute([
+            ':user_id' => $userId,
+            ':quiz_id' => $quizId,
+            ':score'   => $score,
+            ':total'   => $totalQuestions
+        ]);
+
+        $attemptId = (int)$pdo->lastInsertId();
+
+        // Insert each evaluated answer into attempts_answers
+        $answerInsertStmt = $pdo->prepare("
+            INSERT INTO `attempts_answers` (`attempt_id`, `question_id`, `selected_answer_id`, `is_correct`) 
+            VALUES (:attempt_id, `question_id`, :selected_answer_id, :is_correct)
+        ");
+
+        // Corrected parameter binding insert query
+        $answerInsertStmt = $pdo->prepare("
+            INSERT INTO `attempts_answers` (`attempt_id`, `question_id`, `selected_answer_id`, `is_correct`) 
+            VALUES (:attempt_id, :question_id, :selected_answer_id, :is_correct)
+        ");
+
+        foreach ($evaluatedAnswers as $ans) {
+            $answerInsertStmt->execute([
+                ':attempt_id'         => $attemptId,
+                ':question_id'        => $ans['question_id'],
+                ':selected_answer_id' => $ans['selected_answer_id'],
+                ':is_correct'         => $ans['is_correct']
+            ]);
+        }
+
+        // Update quiz score directly in legacy quiz table (preserving author ownership flow)
+        $updateScore = $pdo->prepare("
+            UPDATE `quiz` 
+            SET attempt_score = :score 
+            WHERE quiz_id = :quiz_id
+        ");
+        $updateScore->execute([
+            ':score'   => $score,
+            ':quiz_id' => $quizId
+        ]);
+
+        $pdo->commit();
+
+    } catch (Exception $txEx) {
+        $pdo->rollBack();
+        throw $txEx;
+    }
 
     // -----------------------------------------------------------------------------
     // 9. SUCCESS RESPONSE
     // -----------------------------------------------------------------------------
     http_response_code(200);
     echo json_encode([
-        "message"   => "Quiz submitted successfully",
-        "quiz_id"   => $quizId,
-        "user_id"   => $userId,
-        "score"     => $score,
-        "total"     => $totalQuestions
+        "message"    => "Quiz submitted successfully",
+        "attempt_id" => $attemptId,
+        "quiz_id"    => $quizId,
+        "user_id"    => $userId,
+        "score"      => $score,
+        "total"      => $totalQuestions
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     exit();
 
@@ -216,7 +272,7 @@ try {
     http_response_code(500);
     echo json_encode([
         "error" => "Database error encountered.",
-        "debug" => $e->getMessage()
+//        "debug" => $e->getMessage()
     ]);
     exit();
 }

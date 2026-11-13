@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import PageLayout from '../../../components/layout/PageLayout'
 import {
   DISCUSSION_EMPTY_MESSAGE,
   deleteDiscussionPost,
+  leaveCourse,
   formatDiscussionDate,
   loadDiscussionList,
 } from './discussion-list-api'
@@ -26,6 +27,22 @@ export default function DiscussionList() {
   const [reloadVersion, setReloadVersion] = useState(0)
   const [deletingPostId, setDeletingPostId] = useState(null)
   const [actionError, setActionError] = useState(null)
+  const [showLeaveDialog, setShowLeaveDialog] = useState(false)
+  const [isLeaving, setIsLeaving] = useState(false)
+  const [leaveError, setLeaveError] = useState(null)
+  const leaveDialogRef = useRef(null)
+
+  useLayoutEffect(() => {
+    if (!showLeaveDialog) return
+
+    const dialog = leaveDialogRef.current
+    dialog.showModal()
+    dialog.querySelector('[data-cancel]').focus()
+
+    return () => {
+      if (dialog.open) dialog.close()
+    }
+  }, [showLeaveDialog])
   const creation = location.state?.courseCreation
   const courseCreation = creation && Number(creation.courseId) === Number(courseId) ? creation : null
   const registrationSuccesses = Array.isArray(courseCreation?.successes) ? courseCreation.successes : []
@@ -60,6 +77,39 @@ export default function DiscussionList() {
   const isStaff = Boolean(!auth?.isCheckingAuth && user && state.courseInfo && (
     user.role === 'Admin' || Number(user.user_id) === Number(state.courseInfo.professorId)
   ))
+
+  const isCourseProfessor = Boolean(
+    user && state.courseInfo &&
+    Number(user.user_id) === Number(state.courseInfo.professorId)
+  )
+
+  async function handleLeaveCourse() {
+    if (isLeaving || isCourseProfessor) return
+
+    setIsLeaving(true)
+    setLeaveError(null)
+
+    try {
+      await leaveCourse({ courseId, baseUrl })
+      navigate('/discussion', {
+        replace: true,
+        state: { courseLeft: 'Course left successfully' },
+      })
+    } catch (error) {
+      if (error.status === 401) {
+        expireSession?.()
+        navigate('/login', { replace: true })
+      } else if (
+        /user is not (?:a )?(?:member of|enrolled in) (?:the )?course/i.test(error.message)
+      ) {
+        navigate('/discussion', { replace: true })
+      } else {
+        setLeaveError(error.message)
+      }
+    } finally {
+      setIsLeaving(false)
+    }
+  }
 
   async function handleDelete(postId) {
     if (deletingPostId !== null) return
@@ -134,11 +184,79 @@ export default function DiscussionList() {
         <div className="ml-auto flex flex-wrap items-center justify-end gap-content">
           {isStaff && <Link to={`/discussion_pages/${courseId}/settings.html`} className={buttonClass}>Settings</Link>}
           <div className="flex flex-wrap items-center gap-content">
-            <button type="button" className={buttonClass}>Leave Course</button>
+            {state.courseInfo && user && !isCourseProfessor && (
+              <button
+                type="button"
+                className={buttonClass}
+                onClick={() => {
+                    setLeaveError(null)
+                    setShowLeaveDialog(true)
+                  }}
+              >
+                Leave Course
+              </button>
+            )}
             {state.courseInfo && !state.error && <Link to={`/discussion_pages/${courseId}/create_post.html`} className={newPostClass}>New Post</Link>}
           </div>
         </div>
       </header>
+
+      {showLeaveDialog && (
+        <dialog
+          ref={leaveDialogRef}
+          aria-labelledby="leave-course-title"
+          aria-describedby="leave-course-description"
+          className="m-auto max-h-[calc(100svh_-_32px)] w-[480px] max-w-[calc(100%_-_32px)] overflow-y-auto rounded-xl border border-[#aaa] bg-white p-card text-[#111] shadow-xl backdrop:bg-black/40"
+          onCancel={(event) => {
+            event.preventDefault()
+            if (!isLeaving) setShowLeaveDialog(false)
+          }}
+        >
+          <h2
+            id="leave-course-title"
+            className="m-0 text-section leading-snug font-bold tracking-normal text-inherit"
+          >
+            Are you sure you want to leave this course?
+          </h2>
+
+          <p
+            id="leave-course-description"
+            className="mt-content text-secondary leading-relaxed wrap-anywhere text-[#666]"
+          >
+            If you change your mind, you can contact your professor for a new invite link.
+          </p>
+
+          {leaveError && (
+            <p role="alert" className="mt-content text-secondary leading-relaxed text-red-800">
+              {leaveError}
+            </p>
+          )}
+
+          <div className="mt-section flex flex-wrap justify-end gap-content">
+            <button
+              type="button"
+              data-cancel
+              disabled={isLeaving}
+              className={buttonClass}
+              onClick={() => {
+                setShowLeaveDialog(false)
+                setLeaveError(null)
+              }}
+            >
+              Cancel
+            </button>
+
+            <button
+              type="button"
+              disabled={isLeaving}
+              onClick={() => void handleLeaveCourse()}
+              className={`${controlClass} border-red-700 bg-red-700 text-white hover:bg-red-800 disabled:cursor-wait disabled:opacity-60`}
+            >
+              {isLeaving ? 'Leaving…' : 'Leave'}
+            </button>
+          </div>
+        </dialog>
+      )}
 
       {state.isLoading ? (
         <p role="status" className="text-secondary text-[#666]">Loading course details…</p>

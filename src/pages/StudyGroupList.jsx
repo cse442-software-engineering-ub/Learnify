@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import PageLayout from '../components/layout/PageLayout'
+import { formatMaxMembers } from '../study-groups'
 
 const apiBase = import.meta.env.BASE_URL.replace(/\/$/, '')
 
@@ -294,12 +295,18 @@ function StudyGroupList() {
         </p>
       </section>
 
-      <div className="mb-5">
+      <div className="mb-5 flex flex-wrap gap-content">
         <Link
           to="/study-groups/create"
           className="inline-block min-h-[40px] max-w-full rounded-md bg-[#6246c5] px-control-x py-control-y text-label font-semibold text-white no-underline"
         >
           Create Study Group
+        </Link>
+        <Link
+          to="/study-groups/join"
+          className="inline-block min-h-[40px] max-w-full rounded-md border border-[#6246c5] px-control-x py-control-y text-label font-semibold text-[#6246c5] no-underline hover:bg-[#faf9ff]"
+        >
+          Join Study Group
         </Link>
       </div>
 
@@ -319,7 +326,7 @@ function StudyGroupList() {
         <div className="grid grid-cols-1 gap-content min-[701px]:grid-cols-2">
           {groups.map((group) => {
             const joined = group.is_member === true
-            const full = group.member_count >= group.max_members
+            const full = Number(group.member_count) >= Number(group.max_members)
             const joining = joiningId === group.group_id
 
             return (
@@ -345,7 +352,7 @@ function StudyGroupList() {
                 </p>
 
                 <p className="text-secondary text-[#6b6375]">
-                  {group.member_count}/{group.max_members} members
+                  {group.member_count}/{formatMaxMembers(group.max_members)} members
                 </p>
 
                 <div className="mt-4 flex flex-wrap gap-3">

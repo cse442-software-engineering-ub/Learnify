@@ -62,7 +62,7 @@ function errorFromResponse(data, status, fallback) {
   return requestError(message ? `Error: ${message.replace(/^Error:\s*/i, '')}` : fallback, status >= 400 ? status : inferredStatus);
 }
 
-async function readResponse(url, options, fallback, allowEmpty = false, invalidJsonMessage = fallback) {
+async function readResponse(url, options, fallback, allowEmpty = false, invalidJsonMessage = fallback, networkErrorMessage = fallback) {
   let response;
   let raw;
   try {
@@ -70,7 +70,7 @@ async function readResponse(url, options, fallback, allowEmpty = false, invalidJ
     raw = await response.text();
   } catch (error) {
     if (error?.name === 'AbortError') throw error;
-    throw requestError(fallback);
+    throw requestError(networkErrorMessage);
   }
 
   let data;
@@ -86,7 +86,7 @@ async function readResponse(url, options, fallback, allowEmpty = false, invalidJ
 export function validateCourseField(field, value) {
   if (!Object.hasOwn(FIELD_LIMITS, field)) return 'Invalid course field';
   if (typeof value !== 'string') return `${FIELD_LABELS[field]} must be text`;
-  if (field !== 'description' && !value.trim()) return `${FIELD_LABELS[field]} is required`;
+  if (field !== 'description' && !value.trim()) return `${FIELD_LABELS[field]} cannot be empty`;
   if ([...value].length > FIELD_LIMITS[field]) return `${FIELD_LABELS[field]} must be ${FIELD_LIMITS[field]} characters or fewer`;
   return null;
 }
@@ -192,8 +192,16 @@ export async function updateCourseInfo({ courseId, field, value, baseUrl = '/', 
   const id = requireCourseId(courseId);
   const invalid = validateCourseField(field, value);
   if (invalid) throw requestError(`Error: ${invalid}`, 400);
-  // This endpoint is not present in this checkout; use its intended PATCH contract.
-  return readResponse(apiUrl(baseUrl, 'patch_discussion_page.php'), jsonOptions('PATCH', { course_id: id, [field]: value }, signal), 'Error: Failed to update course information', true);
+  return readResponse(
+    apiUrl(baseUrl, 'modify_course_info.php', {
+      course_id: id,
+      field,
+      new_info: field === 'description' && !value.trim() ? '' : value,
+    }),
+    { method: 'PATCH', credentials: 'include', signal },
+    'Error: Failed to update course information',
+    true
+  );
 }
 
 export async function addCourseStudent({ courseId, student, baseUrl = '/', signal } = {}) {
@@ -223,6 +231,14 @@ export async function regenerateCourseInvite({ courseId, userId, baseUrl = '/', 
 
 export async function deleteDiscussionPage({ courseId, baseUrl = '/', signal } = {}) {
   const id = requireCourseId(courseId);
-  return readResponse(apiUrl(baseUrl, 'delete_discussion_page.php'), jsonOptions('DELETE', { course_id: id }, signal), 'Error: Failed to delete course', true);
+  const fallback = 'Error: Failed to delete course';
+  return readResponse(
+    `${apiUrl(baseUrl, 'delete_course.php')}?course_id=${encodeURIComponent(id)}`,
+    jsonOptions('DELETE', { course_id: id }, signal),
+    fallback,
+    true,
+    fallback,
+    'Error: Failed to delete course. Please check your network connection'
+  );
 }
 

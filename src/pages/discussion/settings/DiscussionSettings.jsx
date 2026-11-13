@@ -23,7 +23,8 @@ const compactButtonClass = `${controlClass} border-[#d3cbea] bg-white px-control
 const inputClass = 'block min-h-[40px] w-full min-w-0 rounded-md border border-[#b8b4c4] bg-white px-control-x py-control-y text-body leading-snug text-[#111] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6047b7] aria-invalid:border-red-700 aria-invalid:bg-red-50'
 const emptyStudent = { first_name: '', last_name: '', email: '' }
 const initialState = { courseInfo: null, roster: [], rosterError: null, error: null, isLoading: true }
-const fieldLabels = { code: 'Course code', name: 'Course name', description: 'Discussion board description' }
+const fieldLabels = { code: 'Course code', name: 'Course name', description: 'Discussion board description (optional)' }
+const dialogFieldLabels = { ...fieldLabels, description: 'Discussion board description' }
 const fieldLimits = { code: 10, name: 45, description: 100 }
 
 function SettingsDialog({ action, busy, error, onClose, onConfirm }) {
@@ -60,7 +61,7 @@ function SettingsDialog({ action, busy, error, onClose, onConfirm }) {
         if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dismiss()
       }}>
       <h2 id={`${id}-title`} className="m-0 text-section leading-snug font-bold tracking-normal text-inherit">
-        {isEdit ? `Modify ${fieldLabels[action.field].toLowerCase()}` : messages[action.type]}
+        {isEdit ? `Modify ${dialogFieldLabels[action.field].toLowerCase()}` : messages[action.type]}
       </h2>
       {!isEdit && <p id={`${id}-description`} className="mt-content text-secondary leading-relaxed wrap-anywhere text-[#666]">
         {action.type === 'deleteCourse' ? 'This permanently deletes the course and its discussion board. This action cannot be undone.' : `${action.student.first_name} ${action.student.last_name ?? ''} · ${action.student.email}`}
@@ -72,16 +73,22 @@ function SettingsDialog({ action, busy, error, onClose, onConfirm }) {
         if (!nextError && !busy) onConfirm(value)
       }}>
         {isEdit && <div className="mt-field">
-          <label htmlFor={`${id}-value`} className="mb-3 block text-label font-semibold">{fieldLabels[action.field]}</label>
+          <label htmlFor={`${id}-value`} className="mb-3 block text-label font-semibold">{dialogFieldLabels[action.field]}</label>
           {action.field === 'description' ? (
             <textarea id={`${id}-value`} rows={4} maxLength={fieldLimits[action.field]} value={value} disabled={busy}
               onChange={(event) => { setValue(event.target.value); setValidationError(null) }} className={inputClass} aria-invalid={Boolean(validationError)} aria-describedby={validationError || error ? `${id}-error` : undefined} />
           ) : (
-            <input id={`${id}-value`} required maxLength={fieldLimits[action.field]} value={value} disabled={busy}
+            <input id={`${id}-value`} maxLength={fieldLimits[action.field]} value={value} disabled={busy}
               onChange={(event) => { setValue(event.target.value); setValidationError(null) }} className={inputClass} aria-invalid={Boolean(validationError)} aria-describedby={validationError || error ? `${id}-error` : undefined} />
           )}
         </div>}
-        {(validationError || error) && <p id={`${id}-error`} role="alert" className="mt-content text-secondary leading-relaxed text-red-800">{validationError || error}</p>}
+        {isEdit && (
+          <p className="mt-2 text-right text-secondary text-[#777]">
+            {[...value].length}/{fieldLimits[action.field]} characters
+          </p>
+        )}
+
+        {(validationError || error) && <p id={`${id}-error`} role="alert" className="mt-content text-secondary leading-relaxed text-red-800">{validationError ? `Error: ${validationError}` : error}</p>}
         <div className="mt-section flex flex-wrap justify-end gap-content">
           <button type="button" data-cancel onClick={dismiss} disabled={busy} className={buttonClass}>Cancel</button>
           <button type="submit" disabled={busy} className={action.type === 'deleteCourse' || action.type === 'remove' ? dangerClass : primaryClass}>
@@ -177,6 +184,11 @@ export default function DiscussionSettings() {
         setAction(null)
         setNotice('This student was already removed. The roster has been refreshed.')
         setReloadVersion((version) => version + 1)
+      } else if (
+        action?.type === 'deleteCourse' &&
+        /course does not exist/i.test(error.message)
+      ) {
+        navigate('/discussion', { replace: true })
       } else if (error.status === 403) navigate(postListPath, { replace: true })
       else {
         setActionError(error.message)
@@ -199,7 +211,13 @@ export default function DiscussionSettings() {
       if (action.type === 'regenerate') return regenerateCourseInvite({ ...options, userId: action.student.user_id, signal })
       return deleteDiscussionPage({ ...options, signal })
     }, () => {
-      if (action.type === 'deleteCourse') { navigate('/home', { replace: true }); return }
+      if (action.type === 'deleteCourse') {
+        navigate('/discussion', {
+          replace: true,
+          state: { courseDeletion: 'Course deleted successfully' },
+        })
+        return
+      }
       setNotice(action.type === 'edit' ? 'Course information updated.' : action.type === 'remove' ? 'Student removed from the roster.' : 'Invite code regenerated.')
       setAction(null)
       setReloadVersion((version) => version + 1)

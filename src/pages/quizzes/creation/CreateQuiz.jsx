@@ -3,9 +3,11 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import PageLayout from '../../../components/layout/PageLayout'
 import BackToQuizzes from '../BackToQuizzes'
+import CharacterCount, { describedBy } from '../CharacterCount'
 import { createQuiz, parseQuizCreationResponse } from './quiz-creation-api'
 import {
   MAX_OPTIONS,
+  MAX_QUESTIONS,
   MIN_OPTIONS,
   QUIZ_LIMITS,
   buildQuizPayload,
@@ -78,8 +80,9 @@ function QuestionCard({ question, number, errors, canDelete, onUpdate, onDelete 
       <div className="mt-field">
         <label htmlFor={`${baseId}-text`} className={fieldLabelClass}>Question</label>
         <div className={underlineClass}>
-          <input id={`${baseId}-text`} value={question.text} maxLength={QUIZ_LIMITS.question} placeholder="Enter Question" autoComplete="off" className={`${bareInputClass} py-control-y text-body`} onChange={(event) => onUpdate((current) => ({ ...current, text: event.target.value }))} aria-invalid={errors.text ? true : undefined} aria-describedby={errors.text ? `${baseId}-text-error` : undefined} />
+          <input id={`${baseId}-text`} value={question.text} maxLength={QUIZ_LIMITS.question} placeholder="Enter Question" autoComplete="off" className={`${bareInputClass} py-control-y text-body`} onChange={(event) => onUpdate((current) => ({ ...current, text: event.target.value }))} aria-invalid={errors.text ? true : undefined} aria-describedby={describedBy(`${baseId}-text-count`, errors.text && `${baseId}-text-error`)} />
         </div>
+        <CharacterCount id={`${baseId}-text-count`} value={question.text} limit={QUIZ_LIMITS.question} />
         <FieldError id={`${baseId}-text-error`}>{errors.text}</FieldError>
       </div>
 
@@ -88,10 +91,7 @@ function QuestionCard({ question, number, errors, canDelete, onUpdate, onDelete 
           <span id={`${baseId}-choices-label`} className="text-label leading-snug font-semibold text-[#111]">Answers</span>
           <span id={`${baseId}-choices-hint`} className="text-secondary leading-snug text-[#333]">Select all correct answers</span>
         </div>
-        <ul
-          className="m-0 mt-3 grid list-none grid-cols-1 gap-x-content gap-y-3 p-0 @min-[640px]/quiz-card:grid-flow-col @min-[640px]/quiz-card:grid-cols-2 @min-[640px]/quiz-card:[grid-template-rows:var(--option-rows)]"
-          style={{ '--option-rows': `repeat(${Math.ceil(question.options.length / 2)}, auto)` }}
-        >
+        <ul className="m-0 mt-3 grid list-none grid-cols-1 gap-y-3 p-0">
           {question.options.map((option, optionIndex) => {
             const letter = optionLetter(optionIndex)
             const optionError = errors.optionTexts?.[option.id]
@@ -119,9 +119,10 @@ function QuestionCard({ question, number, errors, canDelete, onUpdate, onDelete 
                     autoComplete="off"
                     onChange={(event) => updateOption(option.id, event.target.value)}
                     aria-invalid={isInvalid ? true : undefined}
-                    aria-describedby={optionError ? `${option.id}-error` : undefined}
+                    aria-describedby={describedBy(`${option.id}-count`, optionError && `${option.id}-error`)}
                     className="block min-h-[40px] w-full min-w-0 border-0 border-b border-transparent bg-transparent px-0 py-control-y text-body text-[#111] placeholder:text-[#333] outline-none hover:border-[#bbb] focus-visible:border-[#6948c9] aria-invalid:border-red-600"
                   />
+                  <CharacterCount id={`${option.id}-count`} value={option.text} limit={QUIZ_LIMITS.answer} />
                   <FieldError id={`${option.id}-error`}>{optionError}</FieldError>
                 </div>
                 <button type="button" onClick={() => removeOption(option.id)} disabled={question.options.length <= MIN_OPTIONS} aria-label={`Remove option ${letter}`} className={`flex size-[44px] shrink-0 cursor-pointer items-center justify-center rounded disabled:cursor-not-allowed disabled:opacity-35 ${deleteButtonClass}`}><TrashIcon size={12} /></button>
@@ -179,8 +180,9 @@ export default function CreateQuiz({ onCreate = createQuiz }) {
   }
 
   function addQuestion() {
+    if (questions.length >= MAX_QUESTIONS) return
     const question = createQuestion()
-    setQuestions((current) => [...current, question])
+    setQuestions((current) => current.length >= MAX_QUESTIONS ? current : [...current, question])
     clearSubmission()
     window.requestAnimationFrame(() => document.getElementById(`${question.id}-text`)?.focus())
   }
@@ -232,24 +234,27 @@ export default function CreateQuiz({ onCreate = createQuiz }) {
             <div className={`flex items-center gap-content ${underlineClass}`}>
               <div className="min-w-0 flex-1">
                 <label htmlFor="quiz-title" className="mb-2 block text-label leading-snug font-semibold text-[#111]">TITLE <span aria-hidden="true" className="text-red-600">*</span></label>
-                <input id="quiz-title" required value={quiz.title} maxLength={QUIZ_LIMITS.title} placeholder="Quiz title" autoComplete="off" className={`${bareInputClass} py-control-y text-body`} onChange={(event) => updateQuiz('title', event.target.value)} aria-invalid={detailErrors.title ? true : undefined} aria-describedby={detailErrors.title ? 'quiz-title-error' : undefined} />
+                <input id="quiz-title" required value={quiz.title} maxLength={QUIZ_LIMITS.title} placeholder="Quiz title" autoComplete="off" className={`${bareInputClass} py-control-y text-body`} onChange={(event) => updateQuiz('title', event.target.value)} aria-invalid={detailErrors.title ? true : undefined} aria-describedby={describedBy('quiz-title-count', detailErrors.title && 'quiz-title-error')} />
               </div>
             </div>
+            <CharacterCount id="quiz-title-count" value={quiz.title} limit={QUIZ_LIMITS.title} />
             <FieldError id="quiz-title-error">{detailErrors.title}</FieldError>
 
             <div className="mt-field">
               <label htmlFor="quiz-course" className="mb-2 block text-label leading-snug text-[#333] uppercase">Course <span aria-hidden="true" className="text-red-600">*</span></label>
               <div className={underlineClass}>
-                <input id="quiz-course" required value={quiz.course} maxLength={QUIZ_LIMITS.course} placeholder="Enter course" autoComplete="off" className={`${bareInputClass} py-control-y text-body`} onChange={(event) => updateQuiz('course', event.target.value)} aria-invalid={detailErrors.course ? true : undefined} aria-describedby={detailErrors.course ? 'quiz-course-error' : undefined} />
+                <input id="quiz-course" required value={quiz.course} maxLength={QUIZ_LIMITS.course} placeholder="Enter course" autoComplete="off" className={`${bareInputClass} py-control-y text-body`} onChange={(event) => updateQuiz('course', event.target.value)} aria-invalid={detailErrors.course ? true : undefined} aria-describedby={describedBy('quiz-course-count', detailErrors.course && 'quiz-course-error')} />
               </div>
+              <CharacterCount id="quiz-course-count" value={quiz.course} limit={QUIZ_LIMITS.course} />
               <FieldError id="quiz-course-error">{detailErrors.course}</FieldError>
             </div>
 
             <div className="mt-field">
               <label htmlFor="quiz-description" className="mb-2 block text-label leading-snug text-[#333] uppercase">Description</label>
               <div className={underlineClass}>
-                <input id="quiz-description" value={quiz.description} maxLength={QUIZ_LIMITS.description} placeholder="DESCRIPTION (Optional)" autoComplete="off" className={`${bareInputClass} py-control-y text-body`} onChange={(event) => updateQuiz('description', event.target.value)} aria-invalid={detailErrors.description ? true : undefined} aria-describedby={detailErrors.description ? 'quiz-description-error' : undefined} />
+                <input id="quiz-description" value={quiz.description} maxLength={QUIZ_LIMITS.description} placeholder="DESCRIPTION (Optional)" autoComplete="off" className={`${bareInputClass} py-control-y text-body`} onChange={(event) => updateQuiz('description', event.target.value)} aria-invalid={detailErrors.description ? true : undefined} aria-describedby={describedBy('quiz-description-count', detailErrors.description && 'quiz-description-error')} />
               </div>
+              <CharacterCount id="quiz-description-count" value={quiz.description} limit={QUIZ_LIMITS.description} />
               <FieldError id="quiz-description-error">{detailErrors.description}</FieldError>
             </div>
 
@@ -263,7 +268,9 @@ export default function CreateQuiz({ onCreate = createQuiz }) {
 
           <hr className="my-section border-0 border-t border-[#333]" />
 
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] gap-content">
+          <p id="question-count" className="m-0 mb-content text-label leading-snug font-semibold text-[#111]">Questions: {questions.length} / {MAX_QUESTIONS}</p>
+
+          <div className="grid grid-cols-1 gap-content">
             {questions.map((question, index) => (
               <QuestionCard
                 key={question.id}
@@ -277,10 +284,11 @@ export default function CreateQuiz({ onCreate = createQuiz }) {
             ))}
           </div>
 
-          <button ref={addQuestionRef} type="button" onClick={addQuestion} className={`mt-content flex min-h-[40px] w-full cursor-pointer items-center gap-4 rounded-[7px] px-control-x py-control-y text-left text-label leading-snug font-semibold ${secondaryButtonClass}`}>
+          <button ref={addQuestionRef} type="button" onClick={addQuestion} disabled={questions.length >= MAX_QUESTIONS} aria-describedby={describedBy('question-count', questions.length >= MAX_QUESTIONS && 'question-limit')} className={`mt-content flex min-h-[40px] w-full cursor-pointer items-center gap-4 rounded-[7px] px-control-x py-control-y text-left text-label leading-snug font-semibold disabled:cursor-not-allowed disabled:opacity-50 disabled:grayscale ${secondaryButtonClass}`}>
             <span aria-hidden="true" className="text-section leading-none font-normal">+</span>
             Add Question
           </button>
+          {questions.length >= MAX_QUESTIONS && <p id="question-limit" role="status" className="m-0 mt-2 text-secondary leading-snug font-semibold text-red-700">You can have up to {MAX_QUESTIONS} questions</p>}
         </fieldset>
       </form>
     </PageLayout>

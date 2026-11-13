@@ -1,3 +1,4 @@
+import { clearQuizResults } from '../history/quiz-results';
 import { clearProgress } from '../taking/take-quiz';
 import { toPositiveId } from '../taking/take-quiz-api';
 import { deleteQuiz } from './quiz-list-api';
@@ -24,6 +25,7 @@ export async function deleteQuizEverywhere(quizId) {
     alreadyDeleted = true;
   }
   clearProgress(quizId);
+  clearQuizResults(quizId);
   const channel = openChannel();
   channel?.postMessage({ quizId, from: tabId });
   channel?.close();
