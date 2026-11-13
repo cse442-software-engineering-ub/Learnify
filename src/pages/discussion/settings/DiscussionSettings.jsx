@@ -24,6 +24,7 @@ const inputClass = 'block min-h-[40px] w-full min-w-0 rounded-md border border-[
 const emptyStudent = { first_name: '', last_name: '', email: '' }
 const initialState = { courseInfo: null, roster: [], rosterError: null, error: null, isLoading: true }
 const fieldLabels = { code: 'Course code', name: 'Course name', description: 'Discussion board description (optional)' }
+const dialogFieldLabels = { ...fieldLabels, description: 'Discussion board description' }
 const fieldLimits = { code: 10, name: 45, description: 100 }
 
 function SettingsDialog({ action, busy, error, onClose, onConfirm }) {
@@ -60,7 +61,7 @@ function SettingsDialog({ action, busy, error, onClose, onConfirm }) {
         if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dismiss()
       }}>
       <h2 id={`${id}-title`} className="m-0 text-section leading-snug font-bold tracking-normal text-inherit">
-        {isEdit ? `Modify ${fieldLabels[action.field].toLowerCase()}` : messages[action.type]}
+        {isEdit ? `Modify ${dialogFieldLabels[action.field].toLowerCase()}` : messages[action.type]}
       </h2>
       {!isEdit && <p id={`${id}-description`} className="mt-content text-secondary leading-relaxed wrap-anywhere text-[#666]">
         {action.type === 'deleteCourse' ? 'This permanently deletes the course and its discussion board. This action cannot be undone.' : `${action.student.first_name} ${action.student.last_name ?? ''} · ${action.student.email}`}
@@ -72,7 +73,7 @@ function SettingsDialog({ action, busy, error, onClose, onConfirm }) {
         if (!nextError && !busy) onConfirm(value)
       }}>
         {isEdit && <div className="mt-field">
-          <label htmlFor={`${id}-value`} className="mb-3 block text-label font-semibold">{fieldLabels[action.field]}</label>
+          <label htmlFor={`${id}-value`} className="mb-3 block text-label font-semibold">{dialogFieldLabels[action.field]}</label>
           {action.field === 'description' ? (
             <textarea id={`${id}-value`} rows={4} maxLength={fieldLimits[action.field]} value={value} disabled={busy}
               onChange={(event) => { setValue(event.target.value); setValidationError(null) }} className={inputClass} aria-invalid={Boolean(validationError)} aria-describedby={validationError || error ? `${id}-error` : undefined} />
