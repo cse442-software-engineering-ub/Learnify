@@ -104,6 +104,12 @@ $getCourse = $pdo->prepare("SELECT * FROM course WHERE course_id = :course_id;")
 $getCourse->execute([":course_id" => $courseID]);
 $course = $getCourse->fetch();
 
+if (!$course) {
+    http_response_code(404);
+    echo json_encode(["error" => "Course does not exist"]);
+    exit();
+}
+
 // Test 8 - Auth token invalid
 $userStmt = $pdo->prepare("SELECT * FROM `user` WHERE auth_token = :token");
 $userStmt->execute([':token' => $authToken]);
