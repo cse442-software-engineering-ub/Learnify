@@ -31,7 +31,9 @@ import QuizResultDetails from './pages/quizzes/history/QuizResultDetails'
 import QuizList from './pages/quizzes/list/QuizList'
 import JoinCourse from './pages/join-course/JoinCourse'
 import Notes from './pages/notes/Notes'
+import CreateNote from './pages/notes/CreateNote'
 import ViewNote from './pages/notes/ViewNote'
+import Trash from './pages/notes/Trash'
 import FlashcardList from './pages/flashcards/FlashcardList'
 import CreateFlashcardSet from './pages/flashcards/CreateFlashcardSet'
 import ViewFlashcardSet from './pages/flashcards/ViewFlashcardSet'
@@ -84,6 +86,8 @@ function App() {
           <Route path="/flashcards/:setId" element={<RequireAuth><ViewFlashcardSet /></RequireAuth>} />
           <Route path="/flashcards/:setId/edit" element={<RequireAuth><EditFlashcardSet /></RequireAuth>} />
           <Route path="/notes" element={<RequireAuth><Notes /></RequireAuth>} />
+          <Route path="/notes/create" element={<RequireAuth><CreateNote /></RequireAuth>} />
+          <Route path="/notes/trash" element={<RequireAuth><Trash /></RequireAuth>} />
           <Route path="/view-notes/:id" element={<RequireAuth><ViewNote /></RequireAuth>} />
           {comingSoonPaths.map((path) => (
             <Route key={path} path={path} element={<RequireAuth><ComingSoon /></RequireAuth>} />

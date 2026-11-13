@@ -1,21 +1,38 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
 import remarkBreaks from 'remark-breaks'
 
 import PageLayout from '../../components/layout/PageLayout'
 import { useAuth } from '../../AuthContext'
 import { getNote } from './view-note-api'
+import { trashNote } from './trash-note-api'
 import './Notes.css'
 
 function ViewNote() {
   const { id } = useParams()
+  const navigate = useNavigate()
   const expireSession = useAuth()?.expireSession
 
   const [note, setNote] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
-  const [deleteMessage, setDeleteMessage] = useState(false)
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false)
+  const [countdown, setCountdown] = useState(5)
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
+
+  useEffect(() => {
+    if (!showDeleteDialog) return
+
+    setCountdown(5)
+
+    const timer = setInterval(() => {
+      setCountdown((seconds) => Math.max(0, seconds - 1))
+    }, 1000)
+
+    return () => clearInterval(timer)
+  }, [showDeleteDialog])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -62,6 +79,39 @@ function ViewNote() {
     return () => controller.abort()
   }, [id, expireSession])
 
+  function openDeleteDialog() {
+    setDeleteError('')
+    setShowDeleteDialog(true)
+  }
+
+  function closeDeleteDialog() {
+    if (isDeleting) return
+    setShowDeleteDialog(false)
+    setDeleteError('')
+  }
+
+  async function handleMoveToTrash() {
+    if (countdown > 0 || isDeleting) return
+
+    setIsDeleting(true)
+    setDeleteError('')
+
+    try {
+      await trashNote(id)
+      navigate('/notes', {
+        state: { successMessage: 'Note moved to trash.' },
+      })
+    } catch (err) {
+      if (err.status === 401 && expireSession) {
+        expireSession()
+        return
+      }
+      setDeleteError(err.message || 'Failed to move note to trash.')
+    } finally {
+      setIsDeleting(false)
+    }
+  }
+
   return (
     <PageLayout>
       <div className="mx-auto max-w-[800px]">
@@ -101,7 +151,7 @@ function ViewNote() {
             {!isLoading && note && (
               <button
                 type="button"
-                onClick={() => setDeleteMessage(true)}
+                onClick={openDeleteDialog}
                 className="rounded-md border border-[#ddd] bg-white px-5 py-3 text-red-700"
               >
                 Delete
@@ -109,11 +159,56 @@ function ViewNote() {
             )}
           </div>
 
-          {deleteMessage && (
-            <p role="status" className="mt-4 text-sm text-[#666]">
-              Delete notes is not available yet.
-            </p>
+          {showDeleteDialog && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="delete-note-title"
+                className="w-full max-w-[480px] rounded-xl border border-[#aaa] bg-white p-6 shadow-xl"
+              >
+                <h2
+                  id="delete-note-title"
+                  className="mb-4 text-section font-bold"
+                >
+                  Are you sure you want to move this note to trash?
+                </h2>
+
+                <p className="mb-6 text-[#666]" role="status">
+                  {countdown > 0
+                    ? `Please wait ${countdown} seconds before moving this note to trash.`
+                    : 'You can now move this note to trash.'}
+                </p>
+
+                {deleteError && (
+                  <p role="alert" className="mb-4 text-red-700">
+                    {deleteError}
+                  </p>
+                )}
+
+                <div className="flex flex-wrap justify-end gap-3">
+                  <button
+                    type="button"
+                    onClick={closeDeleteDialog}
+                    disabled={isDeleting}
+                    className="rounded-md border border-[#d3cbea] bg-white px-5 py-3 text-[#6047b7] hover:bg-[#f3efff]"
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleMoveToTrash}
+                    disabled={countdown > 0 || isDeleting}
+                    className="rounded-md bg-red-700 px-5 py-3 text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {isDeleting ? 'Moving...' : 'Move to Trash'}
+                  </button>
+                </div>
+              </div>
+            </div>
           )}
+
         </section>
       </div>
     </PageLayout>
