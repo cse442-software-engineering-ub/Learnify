@@ -99,52 +99,52 @@ try {
     exit();
 }
 
-// Test 2 - Course doesn't exist
-$getCourse = $pdo->prepare("SELECT * FROM course WHERE course_id = :course_id;");
-$getCourse->execute([":course_id" => $courseID]);
-$course = $getCourse->fetch();
+try {
+    // Test 2 - Course doesn't exist
+    $getCourse = $pdo->prepare("SELECT * FROM course WHERE course_id = :course_id;");
+    $getCourse->execute([":course_id" => $courseID]);
+    $course = $getCourse->fetch();
 
-if (!$course) {
-    http_response_code(404);
-    echo json_encode(["error" => "Course does not exist"]);
-    exit();
-}
+    if (!$course) {
+        http_response_code(404);
+        echo json_encode(["error" => "Course does not exist"]);
+        exit();
+    }
 
-// Test 7 - Auth token invalid
-$userStmt = $pdo->prepare("SELECT * FROM `user` WHERE auth_token = :token");
-$userStmt->execute([':token' => $authToken]);
-$user = $userStmt->fetch();
+    // Test 7 - Auth token invalid
+    $userStmt = $pdo->prepare("SELECT * FROM `user` WHERE auth_token = :token");
+    $userStmt->execute([':token' => $authToken]);
+    $user = $userStmt->fetch();
 
-if (!$user) {
-    http_response_code(401);
-    echo json_encode(["error" => "Auth token not associated with user of Learnify"]);
-    exit();
-}
+    if (!$user) {
+        http_response_code(401);
+        echo json_encode(["error" => "Auth token not associated with user of Learnify"]);
+        exit();
+    }
 
-$userID = (int) $user['user_id'];
+    $userID = (int) $user['user_id'];
 
-// Test 6 - User not professor of course
-$professorID = (int) $course['professor_id'];
+    // Test 6 - User not professor of course
+    $professorID = (int) $course['professor_id'];
 
-if ($userID != $professorID) {
-    http_response_code(403);
-    echo json_encode(["error" => "User not professor of course"]);
-    exit();
-}
+    if ($userID != $professorID) {
+        http_response_code(403);
+        echo json_encode(["error" => "User not professor of course"]);
+        exit();
+    }
 
-// -----------------------------------------------------------------------------
-// 6. DATABASE DELETION
-// -----------------------------------------------------------------------------
+    // -----------------------------------------------------------------------------
+    // 6. DATABASE DELETION
+    // -----------------------------------------------------------------------------
 
-// Test 1 - Delete course successfully
-$pdo->beginTransaction();
+    // Test 1 - Delete course successfully
 
     // Fetch all question IDs associated with this quiz
-    $qStmt = $pdo->prepare("SELECT post_id FROM `discussion_post` WHERE course_id = :course_id");
+    $qStmt = $pdo->prepare("SELECT * FROM `discussion_post` WHERE course_id = :course_id");
     $qStmt->execute([':course_id' => $courseID]);
     $posts = $qStmt->fetchAll();
 
-    if (!empty($questions)) {
+    if (!empty($posts)) {
         $postIds = array_column($posts, 'post_id');
 
         // Delete replies
@@ -155,11 +155,12 @@ $pdo->beginTransaction();
         // Delete posts
         $delPosts = $pdo->prepare("DELETE FROM discussion_post WHERE course_id = ?");
         $delPosts->execute([$courseID]);
-
-        // Delete course enrollments
-        $delEnrollments = $pdo->prepare("DELETE FROM course_enrollment WHERE course_id = ?");
-        $delEnrollments->execute([$courseID]);
     }
+
+    // Delete course enrollments
+    $delEnrollments = $pdo->prepare("DELETE FROM course_enrollment WHERE course_id = ?");
+    $delEnrollments->execute([$courseID]);
+
 
     // Delete board
     $delBoard = $pdo->prepare("DELETE FROM discussion_board WHERE course_id = ?");
@@ -169,12 +170,15 @@ $pdo->beginTransaction();
     $delCourse = $pdo->prepare("DELETE FROM course WHERE course_id = ?");
     $delCourse->execute([$courseID]);
 
-// -----------------------------------------------------------------------------
+    // -----------------------------------------------------------------------------
 // 7. SUCCESS RESPONSE
 // -----------------------------------------------------------------------------
 
-http_response_code(200);
-echo json_encode([
-    "message" => "Course deleted successfully",
-]);
-exit();
+    http_response_code(200);
+    echo json_encode([
+        "message" => "Course deleted successfully",
+    ]);
+    exit();
+} catch (Exception $e) {
+    echo $e;
+}
