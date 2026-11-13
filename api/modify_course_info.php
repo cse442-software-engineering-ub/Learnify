@@ -108,14 +108,14 @@ if ($field == "code" && ($newInfo === null || strlen(trim($newInfo)) == 0)) {
 }
 
 // Test 5 - Empty course name
-if ($field == "name" && ($newInfo === null || strlen(trim($newInfo) == 0))) {
+if ($field == "name" && ($newInfo === null || strlen(trim($newInfo)) == 0)) {
     http_response_code(400);
     echo json_encode(["error" => "Course name cannot be empty"]);
     exit();
 }
 
 // Test 6 - Empty course description
-if ($field == "description" && ($newInfo === null || strlen(trim($newInfo) == 0))) {
+if ($field == "description" && ($newInfo === null || strlen(trim($newInfo)) == 0)) {
     $newInfo = null;    
 }
 
