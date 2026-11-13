@@ -261,9 +261,10 @@ function DiscussionPages({ apiUrl = defaultApiUrl, fullPage = false }) {
   const location = useLocation()
   const navigate = useNavigate()
   const [deletionNotice] = useState(() => location.state?.courseDeletion || '')
+  const [leaveNotice] = useState(() => location.state?.courseLeft || '')
 
   useEffect(() => {
-    if (location.state?.courseDeletion) {
+    if (location.state?.courseDeletion || location.state?.courseLeft) {
       navigate(location.pathname, { replace: true, state: null })
     }
   }, [location.pathname, location.state, navigate])
@@ -340,9 +341,9 @@ function DiscussionPages({ apiUrl = defaultApiUrl, fullPage = false }) {
 
   return (
     <>
-      {fullPage && deletionNotice && (
+      {fullPage && (deletionNotice || leaveNotice) && (
         <p role="status" className="mb-field rounded-md bg-[#f3efff] p-content text-secondary text-[#5037ad]">
-          {deletionNotice}
+          {deletionNotice || leaveNotice}
         </p>
       )}
       <DiscussionPagesSection
