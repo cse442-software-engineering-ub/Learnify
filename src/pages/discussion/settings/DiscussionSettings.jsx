@@ -23,7 +23,7 @@ const compactButtonClass = `${controlClass} border-[#d3cbea] bg-white px-control
 const inputClass = 'block min-h-[40px] w-full min-w-0 rounded-md border border-[#b8b4c4] bg-white px-control-x py-control-y text-body leading-snug text-[#111] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6047b7] aria-invalid:border-red-700 aria-invalid:bg-red-50'
 const emptyStudent = { first_name: '', last_name: '', email: '' }
 const initialState = { courseInfo: null, roster: [], rosterError: null, error: null, isLoading: true }
-const fieldLabels = { code: 'Course code', name: 'Course name', description: 'Discussion board description' }
+const fieldLabels = { code: 'Course code', name: 'Course name', description: 'Discussion board description (optional)' }
 const fieldLimits = { code: 10, name: 45, description: 100 }
 
 function SettingsDialog({ action, busy, error, onClose, onConfirm }) {
