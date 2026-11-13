@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import PageLayout from '../../../components/layout/PageLayout'
 import BackToQuizzes from '../BackToQuizzes'
+import QuizResultBreakdown, { ScoreSummary } from '../history/QuizResultBreakdown'
+import { buildQuizResult, loadAnswerKey, saveQuizResult } from '../history/quiz-results'
 import DeleteQuizDialog from '../list/DeleteQuizDialog'
 import { deletedNotice, subscribeToQuizDeletions } from '../list/quiz-deletion'
 import { loadQuizList } from '../list/quiz-list-api'
@@ -22,7 +24,9 @@ const focusClass = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus
 const buttonClass = `inline-flex min-h-[40px] min-w-0 max-w-full cursor-pointer items-center justify-center gap-1.5 rounded-[7px] px-control-x py-control-y text-label leading-snug font-semibold no-underline transition-colors disabled:cursor-not-allowed ${focusClass}`
 const primaryButtonClass = `${buttonClass} border border-transparent bg-[#6246c5] text-white hover:bg-[#5037ad] disabled:opacity-60 disabled:hover:bg-[#6246c5]`
 const neutralButtonClass = `${buttonClass} border border-[#ccc] bg-white text-[#111] hover:bg-[#f5f3fa] disabled:border-[#e5e5e5] disabled:text-[#aaa] disabled:hover:bg-white`
+const editButtonClass = `${buttonClass} border border-[#d3cbea] bg-white text-[#6246c5] hover:bg-[#eeeaff] aria-disabled:pointer-events-none aria-disabled:opacity-60`
 const deleteButtonClass = `${buttonClass} border border-red-300 bg-white text-red-700 hover:bg-red-50 disabled:opacity-60 disabled:hover:bg-white`
+const quizIdClass = 'm-0 mt-2 text-secondary leading-snug text-[#555]'
 const cardClass = '@container/quiz-card min-w-0 rounded-[8px] border border-[#999] bg-white p-card shadow-[0_3px_6px_rgba(0,0,0,0.22)]'
 const eyebrowClass = 'm-0 text-secondary leading-snug font-bold tracking-wide text-[#6246c5] uppercase'
 const titleClass = 'm-0 mt-3 text-page leading-tight font-bold tracking-normal text-[#111] wrap-anywhere outline-none'
@@ -130,9 +134,8 @@ function ProgressPanel({ questions, answers, current, flagUnanswered, submitting
   )
 }
 
-function QuizResult({ quiz, result, onRetake }) {
+function QuizResult({ quiz, result, breakdown, onRetake }) {
   const headingRef = useRef(null)
-  const percent = result.total > 0 ? Math.round((result.score / result.total) * 100) : 0
 
   useEffect(() => { headingRef.current?.focus() }, [])
 
@@ -140,14 +143,16 @@ function QuizResult({ quiz, result, onRetake }) {
     <>
       <p className={eyebrowClass}>Quiz submitted</p>
       <h1 ref={headingRef} tabIndex={-1} className={titleClass}>{quiz.title}</h1>
-      <section aria-labelledby="quiz-score-heading" className={`${cardClass} mt-section text-center`}>
-        <h2 id="quiz-score-heading" className="m-0 text-section leading-snug font-semibold tracking-wide text-[#555] uppercase">Your score</h2>
-        <p className="m-0 mt-2 text-page leading-none font-bold text-[#6246c5]">{result.score} / {result.total}</p>
-        <p className="m-0 mt-3 text-body leading-relaxed text-[#333]">
-          You answered {result.score} of {result.total} {result.total === 1 ? 'question' : 'questions'} correctly ({percent}%).
-        </p>
-      </section>
-      <div className="mt-content flex flex-wrap justify-end gap-4">
+      <p className={quizIdClass}>Quiz ID: {quiz.id}</p>
+      <div className="mt-section">
+        <ScoreSummary score={result.score} total={result.total} />
+      </div>
+      {breakdown ? (
+        <QuizResultBreakdown result={breakdown} />
+      ) : (
+        <p className="m-0 mt-section rounded-[8px] border border-[#ddd] bg-[#f6f7f9] p-card text-body leading-relaxed text-[#333]">Your score was saved, but the question breakdown couldn't be loaded.</p>
+      )}
+      <div className="mt-section flex flex-wrap justify-end gap-4">
         <button type="button" onClick={onRetake} className={neutralButtonClass}>Retake quiz</button>
         <Link to="/quiz-history" className={primaryButtonClass}>View quiz history</Link>
       </div>
@@ -167,6 +172,7 @@ function QuizSession({ quizId }) {
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
   const [result, setResult] = useState(null)
+  const [breakdown, setBreakdown] = useState(null)
   const [confirmingExit, setConfirmingExit] = useState(false)
   const [isOwner, setIsOwner] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
@@ -177,6 +183,7 @@ function QuizSession({ quizId }) {
   const mountedRef = useRef(true)
   const quiz = load.quiz
   const titleRef = useRef('')
+  const deletedRef = useRef(false)
 
   useEffect(() => { titleRef.current = quiz?.title ?? '' }, [quiz])
 
@@ -219,7 +226,7 @@ function QuizSession({ quizId }) {
     }
     const unsubscribe = subscribeToQuizDeletions((deletedId) => { if (deletedId === quizId) leave() })
     function handleVisibility() {
-      if (document.visibilityState !== 'visible' || !titleRef.current) return
+      if (document.visibilityState !== 'visible' || !titleRef.current || deletedRef.current) return
       // get_quiz.php answers a missing quiz with HTTP 400 "Quiz not found"; the ID itself already loaded fine.
       loadQuiz(quizId).catch((error) => { if ((error?.status === 400 || error?.status === 404) && mountedRef.current) leave() })
     }
@@ -270,6 +277,16 @@ function QuizSession({ quizId }) {
       const outcome = await submitQuiz(quiz.id, buildSubmission(quiz.questions, answers))
       if (!mountedRef.current) return
       clearProgress(quiz.id)
+      // The score is already saved; the breakdown is extra, so a failure here only hides it.
+      let attempt = null
+      try {
+        attempt = buildQuizResult({ quiz, answers, answerKey: await loadAnswerKey(quiz.id), result: outcome })
+        saveQuizResult(auth?.user?.user_id, attempt)
+      } catch {
+        attempt = null
+      }
+      if (!mountedRef.current) return
+      setBreakdown(attempt)
       setResult(outcome)
     } catch (error) {
       if (!mountedRef.current) return
@@ -291,8 +308,13 @@ function QuizSession({ quizId }) {
     else exitQuiz()
   }
 
-  function handleDeleted(deleted, result) {
-    navigate('/quizzes', { replace: true, state: { notice: deletedNotice(deleted.title, result) } })
+  // The deletion dialog stays open on this page until the student chooses Back to quizzes.
+  function handleDeleted() {
+    deletedRef.current = true
+  }
+
+  function leaveAfterDelete() {
+    navigate('/quizzes', { replace: deletedRef.current })
   }
 
   function retake() {
@@ -301,6 +323,7 @@ function QuizSession({ quizId }) {
     setShowUnanswered(false)
     setSubmitError('')
     setResult(null)
+    setBreakdown(null)
   }
 
   if (load.isLoading) {
@@ -332,7 +355,7 @@ function QuizSession({ quizId }) {
     return (
       <PageLayout>
         <div className="mb-content"><BackToQuizzes /></div>
-        <QuizResult quiz={quiz} result={result} onRetake={retake} />
+        <QuizResult quiz={quiz} result={result} breakdown={breakdown} onRetake={retake} />
       </PageLayout>
     )
   }
@@ -347,10 +370,16 @@ function QuizSession({ quizId }) {
     <PageLayout>
       <div className="mb-content flex flex-wrap items-center justify-between gap-3">
         <BackToQuizzes onClick={requestExit} disabled={submitting} />
-        {isOwner && <button type="button" onClick={() => setConfirmingDelete(true)} disabled={submitting} className={deleteButtonClass}>Delete quiz</button>}
+        {isOwner && (
+          <div className="flex flex-wrap gap-3">
+            <Link to={`/edit-quiz/${quiz.id}`} aria-disabled={submitting || undefined} tabIndex={submitting ? -1 : undefined} className={editButtonClass}>Edit quiz</Link>
+            <button type="button" onClick={() => setConfirmingDelete(true)} disabled={submitting} className={deleteButtonClass}>Delete quiz</button>
+          </div>
+        )}
       </div>
       <p className={eyebrowClass}>Quiz in progress</p>
       <h1 className={titleClass}>{quiz.title}</h1>
+      <p className={quizIdClass}>Quiz ID: {quiz.id}</p>
 
       {total === 0 ? (
         <p className="m-0 mt-4 text-body text-[#333]">This quiz has no questions yet.</p>
@@ -428,7 +457,7 @@ function QuizSession({ quizId }) {
       )}
 
       {confirmingExit && <ExitDialog onStay={() => setConfirmingExit(false)} onExit={exitQuiz} />}
-      {confirmingDelete && <DeleteQuizDialog quiz={quiz} onCancel={() => setConfirmingDelete(false)} onDeleted={handleDeleted} />}
+      {confirmingDelete && <DeleteQuizDialog quiz={quiz} onCancel={() => setConfirmingDelete(false)} onDeleted={handleDeleted} onBack={leaveAfterDelete} />}
     </PageLayout>
   )
 }
