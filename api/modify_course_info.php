@@ -181,7 +181,7 @@ try {
     // Test 12 - User not professor of course
     $professorID = (int) $course['professor_id'];
 
-    if ($userID != $professorID) {
+    if ($userID != $professorID && $user['role' != 'Admin']) {
         http_response_code(403);
         echo json_encode(["error" => "User not professor of course"]);
         exit();
