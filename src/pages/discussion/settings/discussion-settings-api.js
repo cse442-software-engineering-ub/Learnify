@@ -225,7 +225,7 @@ export async function deleteDiscussionPage({ courseId, baseUrl = '/', signal } =
   const id = requireCourseId(courseId);
   const fallback = 'Error: Failed to delete course';
   return readResponse(
-    apiUrl(baseUrl, 'delete_course.php'),
+    `${apiUrl(baseUrl, 'delete_course.php')}?course_id=${encodeURIComponent(id)}`,
     jsonOptions('DELETE', { course_id: id }, signal),
     fallback,
     true,
