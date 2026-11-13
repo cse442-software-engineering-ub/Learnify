@@ -1,150 +1,59 @@
-import { useState } from 'react'
-import ReactMarkdown from 'react-markdown'
-import remarkBreaks from 'remark-breaks'
-import './Notes.css'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+
 import PageLayout from '../../components/layout/PageLayout'
-import { createNote } from './create-note-api'
+import NotesList from './NotesList'
+import './Notes.css'
 
 function Notes() {
-  const [title, setTitle] = useState('')
-  const [body, setBody] = useState('')
-  const [savedNote, setSavedNote] = useState(null)
-  const [error, setError] = useState('')
-  const [isSaving, setIsSaving] = useState(false)
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [successMessage] = useState(
+    () => location.state?.successMessage || ''
+  )
 
-  async function handleSave(event) {
-    event.preventDefault()
-
-    if (isSaving) return
-
-    setError('')
-
-    if (!title.trim()) {
-      setError('Please enter a note title.')
-      return
+  useEffect(() => {
+    if (location.state?.successMessage) {
+      navigate(location.pathname, {
+        replace: true,
+        state: null,
+      })
     }
-
-    if (title.trim().length > 100) {
-      setError('The title cannot exceed 100 characters.')
-      return
-    }
-
-    if (body.length > 4000) {
-      setError('The body cannot exceed 4000 characters.')
-      return
-    }
-
-    setIsSaving(true)
-    setSavedNote(null)
-
-    try {
-      const note = await createNote({ title, body })
-      setSavedNote(note)
-    } catch (err) {
-      setError(err.message || 'Failed to save note.')
-    } finally {
-      setIsSaving(false)
-    }
-  }
-
-  function handleCreateAnother() {
-    setTitle('')
-    setBody('')
-    setSavedNote(null)
-    setError('')
-  }
+  }, [location.pathname, location.state, navigate])
 
   return (
     <PageLayout>
       <div className="mx-auto max-w-[800px]">
-        <h1 className="mb-6 text-page font-bold">Notes</h1>
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-page font-bold">My Notes</h1>
 
-        {savedNote ? (
-          <section className="rounded-lg border border-[#ddd] bg-white p-6">
-            <p role="status" className="mb-4 text-green-700">
-              Note created successfully.
-            </p>
-
-            <h2 className="mb-4 text-section font-semibold">
-              {savedNote.title}
-            </h2>
-
-            <div className="notes-markdown mb-6 wrap-break-word">
-              <ReactMarkdown remarkPlugins={[remarkBreaks]}>{savedNote.body}</ReactMarkdown>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleCreateAnother}
-              className="rounded-md bg-[#6246c5] px-5 py-3 text-white"
+          <div className="flex flex-wrap gap-3">
+            <Link
+              to="/notes/create"
+              className="rounded-md bg-[#6246c5] px-5 py-3 text-white no-underline"
             >
-              Create Another Note
-            </button>
-          </section>
-        ) : (
-          <section className="rounded-lg border border-[#ddd] bg-white p-6">
-            <h2 className="mb-5 text-section font-semibold">
-              Create Notes
-            </h2>
+              + Create Note
+            </Link>
 
-            <form onSubmit={handleSave}>
-              <div className="mb-5">
-                <label htmlFor="note-title" className="mb-2 block font-semibold">
-                  Title
-                </label>
+            <Link
+              to="/notes/trash"
+              className="rounded-md border border-[#ddd] bg-white px-5 py-3 text-[#6047c3] no-underline"
+            >
+              Trash
+            </Link>
+          </div>
+        </div>
 
-                <input
-                  id="note-title"
-                  type="text"
-                  value={title}
-                  onChange={(event) => setTitle(event.target.value)}
-                  placeholder="Enter note title"
-                  className="w-full rounded-md border border-[#bbb] p-3"
-                />
-              </div>
-
-              <div className="mb-5">
-                <label htmlFor="note-body" className="mb-2 block font-semibold">
-                  Body
-                </label>
-
-                <textarea
-                  id="note-body"
-                  value={body}
-                  onChange={(event) => setBody(event.target.value)}
-                  placeholder="Write your notes here..."
-                  rows={12}
-                  className="w-full rounded-md border border-[#bbb] p-3"
-                />
-
-                <p className="mt-1 text-sm text-[#666]">
-                  {body.length}/4000 characters
-                </p>
-
-                <div className="mt-5 rounded-md border border-[#ddd] bg-[#fafafa] p-4">
-                  <h3 className="mb-3 font-semibold">Preview</h3>
-                  <div className="notes-markdown">
-                    <ReactMarkdown remarkPlugins={[remarkBreaks]}>{body}</ReactMarkdown>
-                  </div>
-                </div>
-              </div>
-
-              {error && (
-                <p role="alert" className="mb-4 text-red-700">
-                  {error}
-                </p>
-              )}
-
-              <button
-                type="submit"
-                disabled={isSaving}
-                className="rounded-md bg-[#6246c5] px-5 py-3 text-white disabled:opacity-50"
-              >
-                {isSaving ? 'Saving...' : 'Save Note'}
-              </button>
-            </form>
-          </section>
+        {successMessage && (
+          <p
+            role="status"
+            className="mb-4 rounded-md bg-[#f0ebff] p-3 text-[#6047b7]"
+          >
+            {successMessage}
+          </p>
         )}
+
+        <NotesList />
       </div>
     </PageLayout>
   )
