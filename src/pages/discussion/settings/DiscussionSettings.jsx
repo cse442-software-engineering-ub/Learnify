@@ -77,11 +77,17 @@ function SettingsDialog({ action, busy, error, onClose, onConfirm }) {
             <textarea id={`${id}-value`} rows={4} maxLength={fieldLimits[action.field]} value={value} disabled={busy}
               onChange={(event) => { setValue(event.target.value); setValidationError(null) }} className={inputClass} aria-invalid={Boolean(validationError)} aria-describedby={validationError || error ? `${id}-error` : undefined} />
           ) : (
-            <input id={`${id}-value`} required maxLength={fieldLimits[action.field]} value={value} disabled={busy}
+            <input id={`${id}-value`} maxLength={fieldLimits[action.field]} value={value} disabled={busy}
               onChange={(event) => { setValue(event.target.value); setValidationError(null) }} className={inputClass} aria-invalid={Boolean(validationError)} aria-describedby={validationError || error ? `${id}-error` : undefined} />
           )}
         </div>}
-        {(validationError || error) && <p id={`${id}-error`} role="alert" className="mt-content text-secondary leading-relaxed text-red-800">{validationError || error}</p>}
+        {isEdit && (
+          <p className="mt-2 text-right text-secondary text-[#777]">
+            {[...value].length}/{fieldLimits[action.field]} characters
+          </p>
+        )}
+
+        {(validationError || error) && <p id={`${id}-error`} role="alert" className="mt-content text-secondary leading-relaxed text-red-800">{validationError ? `Error: ${validationError}` : error}</p>}
         <div className="mt-section flex flex-wrap justify-end gap-content">
           <button type="button" data-cancel onClick={dismiss} disabled={busy} className={buttonClass}>Cancel</button>
           <button type="submit" disabled={busy} className={action.type === 'deleteCourse' || action.type === 'remove' ? dangerClass : primaryClass}>
