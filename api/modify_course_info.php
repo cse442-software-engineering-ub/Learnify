@@ -60,6 +60,12 @@ if ($field === null) {
     exit();
 }
 
+if ($newInfo === null && $field != "description") {
+    http_response_code(400);
+    echo json_encode(["error" => "New info not provided"]);
+    exit();
+}
+
 // Test 10 - Course ID too long
 if (strlen($courseID) > 10) {
     http_response_code(400);
@@ -229,6 +235,10 @@ try {
         $newCode = $newInfo;
         $modifyDescription = $pdo->prepare("UPDATE discussion_board SET `description` = :newDescription WHERE course_id = :courseID;");
         $modifyDescription->execute([":newDescription" => $newDescription, ":courseID" => $courseID]);
+
+        if ($newDescription == "") {
+            $newDescription = null;
+        }
 
         http_response_code(200);
         echo json_encode([
