@@ -86,7 +86,7 @@ async function readResponse(url, options, fallback, allowEmpty = false, invalidJ
 export function validateCourseField(field, value) {
   if (!Object.hasOwn(FIELD_LIMITS, field)) return 'Invalid course field';
   if (typeof value !== 'string') return `${FIELD_LABELS[field]} must be text`;
-  if (field !== 'description' && !value.trim()) return `${FIELD_LABELS[field]} is required`;
+  if (field !== 'description' && !value.trim()) return `${FIELD_LABELS[field]} cannot be empty`;
   if ([...value].length > FIELD_LIMITS[field]) return `${FIELD_LABELS[field]} must be ${FIELD_LIMITS[field]} characters or fewer`;
   return null;
 }
@@ -192,8 +192,16 @@ export async function updateCourseInfo({ courseId, field, value, baseUrl = '/', 
   const id = requireCourseId(courseId);
   const invalid = validateCourseField(field, value);
   if (invalid) throw requestError(`Error: ${invalid}`, 400);
-  // This endpoint is not present in this checkout; use its intended PATCH contract.
-  return readResponse(apiUrl(baseUrl, 'patch_discussion_page.php'), jsonOptions('PATCH', { course_id: id, [field]: value }, signal), 'Error: Failed to update course information', true);
+  return readResponse(
+    apiUrl(baseUrl, 'modify_course_info.php', {
+      course_id: id,
+      field,
+      new_info: field === 'description' && !value.trim() ? '' : value,
+    }),
+    { method: 'PATCH', credentials: 'include', signal },
+    'Error: Failed to update course information',
+    true
+  );
 }
 
 export async function addCourseStudent({ courseId, student, baseUrl = '/', signal } = {}) {
