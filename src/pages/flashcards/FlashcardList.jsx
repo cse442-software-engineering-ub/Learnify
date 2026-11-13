@@ -4,6 +4,13 @@ import PageLayout from '../../components/layout/PageLayout'
 import { useAuth } from '../../AuthContext'
 import { getFlashcardSets } from './flashcard-list-api'
 
+const DESCRIPTION_LIMIT = 50
+
+function truncateDescription(text) {
+  if (text.length <= DESCRIPTION_LIMIT) return text
+  return `${text.slice(0, DESCRIPTION_LIMIT).trimEnd()}...`
+}
+
 function FlashcardList() {
   const expireSession = useAuth()?.expireSession
   const [flashcardSets, setFlashcardSets] = useState([])
@@ -79,15 +86,15 @@ function FlashcardList() {
             {flashcardSets.map((set) => (
               <article
                 key={set.set_id}
-                className="rounded-lg border border-[#ddd] bg-white p-5"
+                className="min-w-0 rounded-lg border border-[#ddd] bg-white p-5"
               >
                 <h2 className="text-section font-semibold wrap-break-word">
                   {set.title}
                 </h2>
 
                 {set.description && (
-                  <p className="mt-2 text-[#666] wrap-break-word">
-                    {set.description}
+                  <p className="mt-2 text-[#666] wrap-break-word" title={set.description}>
+                    {truncateDescription(set.description)}
                   </p>
                 )}
               </article>
