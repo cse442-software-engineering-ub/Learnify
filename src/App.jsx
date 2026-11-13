@@ -27,6 +27,7 @@ import CreateQuiz from './pages/quizzes/creation/CreateQuiz'
 import EditQuiz from './pages/quizzes/editing/EditQuiz'
 import TakeQuiz from './pages/quizzes/taking/TakeQuiz'
 import QuizHistory from './pages/quizzes/history/QuizHistory'
+import QuizResultDetails from './pages/quizzes/history/QuizResultDetails'
 import QuizList from './pages/quizzes/list/QuizList'
 import JoinCourse from './pages/join-course/JoinCourse'
 import Notes from './pages/notes/Notes'
@@ -75,6 +76,7 @@ function App() {
           <Route path="/edit-quiz/:quizId" element={<RequireAuth><EditQuiz /></RequireAuth>} />
           <Route path="/take-quiz/:quizId" element={<RequireAuth><TakeQuiz /></RequireAuth>} />
           <Route path="/quiz-history" element={<RequireAuth><QuizHistory /></RequireAuth>} />
+          <Route path="/quiz-history/:quizId" element={<RequireAuth><QuizResultDetails /></RequireAuth>} />
           <Route path="/join-course" element={<JoinCourse />} />
           <Route path="/flashcards" element={<RequireAuth><FlashcardList /></RequireAuth>} />
           <Route path="/flashcards/create" element={<RequireAuth><CreateFlashcardSet /></RequireAuth>} />
