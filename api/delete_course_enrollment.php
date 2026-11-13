@@ -127,6 +127,12 @@ $userID = (int) $user['user_id'];
 $getCourseEnrollment = $pdo->prepare("SELECT * FROM course_enrollment WHERE course_id = :course_id AND user_id = :user_id;");
 $getCourseEnrollment->execute([":course_id" => $courseID, ":user_id" => $userID]);
 
+if (!$getCourseEnrollment) {
+    http_response_code(403);
+    echo json_encode(["error" => "User is not enrolled in course"]);
+    exit();
+}
+
 // Test 7 - User is professor of course
 $professorID = (int) $course['professor_id'];
 
