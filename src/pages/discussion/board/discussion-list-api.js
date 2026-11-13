@@ -252,3 +252,15 @@ export async function deleteDiscussionPost({ postId, baseUrl = '/', signal } = {
     signal,
   }, DELETE_ERROR, true);
 }
+
+
+export async function leaveCourse({ courseId, baseUrl = '/', signal } = {}) {
+  const id = positiveInteger(courseId);
+  if (id === null) throw requestError('Error: Invalid course ID', 400);
+
+  await readResponse(apiUrl(baseUrl, `delete_course_enrollment.php?course_id=${id}`), {
+    method: 'DELETE',
+    credentials: 'include',
+    signal,
+  }, 'Error: Failed to leave course', true);
+}
