@@ -37,6 +37,7 @@ import Trash from './pages/notes/Trash'
 import FlashcardList from './pages/flashcards/FlashcardList'
 import CreateFlashcardSet from './pages/flashcards/CreateFlashcardSet'
 import ViewFlashcardSet from './pages/flashcards/ViewFlashcardSet'
+import EditFlashcardSet from './pages/flashcards/EditFlashcardSet'
 import ComingSoon from './pages/coming-soon/ComingSoon'
 import { comingSoonPaths } from './pages/coming-soon/coming-soon-routes'
 
@@ -83,6 +84,7 @@ function App() {
           <Route path="/flashcards" element={<RequireAuth><FlashcardList /></RequireAuth>} />
           <Route path="/flashcards/create" element={<RequireAuth><CreateFlashcardSet /></RequireAuth>} />
           <Route path="/flashcards/:setId" element={<RequireAuth><ViewFlashcardSet /></RequireAuth>} />
+          <Route path="/flashcards/:setId/edit" element={<RequireAuth><EditFlashcardSet /></RequireAuth>} />
           <Route path="/notes" element={<RequireAuth><Notes /></RequireAuth>} />
           <Route path="/notes/create" element={<RequireAuth><CreateNote /></RequireAuth>} />
           <Route path="/notes/trash" element={<RequireAuth><Trash /></RequireAuth>} />

@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import PageLayout from '../../components/layout/PageLayout'
 import { useAuth } from '../../AuthContext'
 import { getFlashcardSet } from './flashcard-set-api'
+
+const SUCCESS_TOAST_MS = 10000
 
 const navButtonClass =
   'rounded-md border border-[#ccc] bg-white px-4 py-2 font-semibold text-[#111] hover:bg-[#f3f0ff] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white'
@@ -77,7 +79,14 @@ function FlashcardReviewer({ cards, index, isFlipped, onFlip, onPrevious, onNext
 
 function ViewFlashcardSet() {
   const { setId } = useParams()
-  const expireSession = useAuth()?.expireSession
+  const auth = useAuth()
+  const expireSession = auth?.expireSession
+  const currentUserId = auth?.user?.user_id
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [successMessage, setSuccessMessage] = useState(() =>
+    typeof location.state?.flashcardSuccess === 'string' ? location.state.flashcardSuccess : ''
+  )
 
   const [flashcardSet, setFlashcardSet] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -130,8 +139,26 @@ function ViewFlashcardSet() {
     return () => controller.abort()
   }, [setId, expireSession])
 
+  // Clear the passed message from history so a refresh doesn't show it again.
+  useEffect(() => {
+    if (location.state?.flashcardSuccess) {
+      navigate(location.pathname, { replace: true, state: null })
+    }
+  }, [location.pathname, location.state, navigate])
+
+  useEffect(() => {
+    if (!successMessage) return undefined
+    const timer = window.setTimeout(() => setSuccessMessage(''), SUCCESS_TOAST_MS)
+    return () => window.clearTimeout(timer)
+  }, [successMessage])
+
   const cards = flashcardSet?.cards ?? []
   const hasCards = cards.length > 0
+  // Ownership is decided by user ID, never by username.
+  const isOwner =
+    flashcardSet !== null &&
+    Number.isSafeInteger(currentUserId) &&
+    currentUserId === flashcardSet.author_id
 
   // Escape exits focused review; the page also stops scrolling behind the overlay.
   useEffect(() => {
@@ -227,7 +254,7 @@ function ViewFlashcardSet() {
         {!isLoading && flashcardSet && (
           <>
             <div className="mt-6 mb-6 flex flex-wrap items-start justify-between gap-4">
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-[1_1_100%] sm:flex-1">
                 <h1 className="text-page font-bold wrap-break-word">{flashcardSet.title}</h1>
                 {flashcardSet.author_username && (
                   <p className="mt-1 text-secondary text-[#666] wrap-break-word">
@@ -239,14 +266,26 @@ function ViewFlashcardSet() {
                 )}
               </div>
 
-              {hasCards && (
-                <button
-                  type="button"
-                  onClick={() => setIsFocused(true)}
-                  className="rounded-md bg-[#6246c5] px-5 py-3 font-semibold text-white hover:bg-[#5037ad]"
-                >
-                  Focus review
-                </button>
+              {(hasCards || isOwner) && (
+                <div className="flex flex-wrap gap-3">
+                  {isOwner && (
+                    <Link
+                      to={`/flashcards/${encodeURIComponent(setId)}/edit`}
+                      className="inline-flex items-center rounded-md border border-[#6246c5] bg-white px-5 py-3 font-semibold text-[#6246c5] no-underline hover:bg-[#f3f0ff] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6246c5]/40"
+                    >
+                      Edit
+                    </Link>
+                  )}
+                  {hasCards && (
+                    <button
+                      type="button"
+                      onClick={() => setIsFocused(true)}
+                      className="rounded-md bg-[#6246c5] px-5 py-3 font-semibold text-white hover:bg-[#5037ad]"
+                    >
+                      Focus review
+                    </button>
+                  )}
+                </div>
               )}
             </div>
 
@@ -296,6 +335,23 @@ function ViewFlashcardSet() {
           </>
         )}
       </div>
+
+      {successMessage && (
+        <div
+          role="status"
+          className="fixed inset-x-4 bottom-[calc(var(--bottom-nav-height,9rem)+0.75rem)] z-30 mx-auto flex max-w-[480px] items-center justify-between gap-3 rounded-lg border border-green-300 bg-green-50 py-3 pr-2 pl-4 text-green-800 shadow-lg min-[701px]:bottom-6"
+        >
+          <p className="m-0 font-semibold">{successMessage}</p>
+          <button
+            type="button"
+            onClick={() => setSuccessMessage('')}
+            aria-label="Dismiss notification"
+            className="inline-flex size-[36px] shrink-0 items-center justify-center rounded-md text-xl leading-none text-green-800 hover:bg-green-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-green-700/30"
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+      )}
     </PageLayout>
   )
 }
