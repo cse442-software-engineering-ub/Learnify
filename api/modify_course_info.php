@@ -196,6 +196,8 @@ try {
     // Test 1 - Modify course code successfully
     if ($field == "code") {
         $newCode = $newInfo;
+        $modifyCode = $pdo->prepare("UPDATE course SET code = :newCode WHERE course_id = :courseID;");
+        $modifyCode->execute([":newCode" => $newCode, ":course_id" => $courseID]);
 
         http_response_code(200);
         echo json_encode([
@@ -209,6 +211,8 @@ try {
     // Test 2 - Modify course name successfully
     elseif ($field == "name") {
         $newName = $newInfo;
+        $modifyName = $pdo->prepare("UPDATE course SET `name` = :new_name WHERE course_id = :courseID;");
+        $modifyName->execute([":new_name" => $newName, ":course_id" => $courseID]);
 
         http_response_code(200);
         echo json_encode([
@@ -222,6 +226,9 @@ try {
     // Test 3 - Modify course description successfully
     elseif ($field == "description") {
         $newDescription = $newInfo;
+        $newCode = $newInfo;
+        $modifyCode = $pdo->prepare("UPDATE discussion_board SET `description` = :newDescription WHERE course_id = :courseID;");
+        $modifyCode->execute([":newDescription" => $newDescription, ":course_id" => $courseID]);
 
         http_response_code(200);
         echo json_encode([
