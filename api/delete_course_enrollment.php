@@ -124,9 +124,9 @@ $getCourseEnrollment->execute([":course_id" => $courseID, ":user_id" => $userID]
 // Test 7 - User is professor of course
 $professorID = (int) $course['professor_id'];
 
-if ($userID != $professorID) {
+if ($userID == $professorID) {
     http_response_code(403);
-    echo json_encode(["error" => "User is not professor of course"]);
+    echo json_encode(["error" => "User is professor of course"]);
     exit();
 }
 
