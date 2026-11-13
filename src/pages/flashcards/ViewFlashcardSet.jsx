@@ -229,6 +229,11 @@ function ViewFlashcardSet() {
             <div className="mt-6 mb-6 flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0 flex-1">
                 <h1 className="text-page font-bold wrap-break-word">{flashcardSet.title}</h1>
+                {flashcardSet.author_username && (
+                  <p className="mt-1 text-secondary text-[#666] wrap-break-word">
+                    Created by <span className="font-semibold text-[#333]">{flashcardSet.author_username}</span>
+                  </p>
+                )}
                 {flashcardSet.description && (
                   <p className="mt-2 text-[#666] wrap-break-word">{flashcardSet.description}</p>
                 )}

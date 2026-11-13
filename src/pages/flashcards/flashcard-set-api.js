@@ -49,6 +49,8 @@ export async function getFlashcardSet(setId, signal) {
     set_id: data.set_id,
     title: data.title,
     description: data.description || '',
+    author_username:
+      typeof data.author?.username === 'string' ? data.author.username : '',
     cards: data.cards.map((card, index) => ({
       card_id: card.card_id ?? `card-${index}`,
       question: card.question,
