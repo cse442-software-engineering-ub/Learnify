@@ -126,8 +126,9 @@ $userID = (int) $user['user_id'];
 // Test 6 - User not member of course
 $getCourseEnrollment = $pdo->prepare("SELECT * FROM course_enrollment WHERE course_id = :course_id AND user_id = :user_id;");
 $getCourseEnrollment->execute([":course_id" => $courseID, ":user_id" => $userID]);
+$courseEnrollment = $getCourseEnrollment->fetch();
 
-if (!$getCourseEnrollment) {
+if (!$courseEnrollment) {
     http_response_code(403);
     echo json_encode(["error" => "User is not enrolled in course"]);
     exit();
