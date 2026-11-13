@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import { registerCourse } from '../../join-course/registerCourse'
 import {
@@ -258,6 +258,16 @@ export function DiscussionPagesSection({
 }
 
 function DiscussionPages({ apiUrl = defaultApiUrl, fullPage = false }) {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [deletionNotice] = useState(() => location.state?.courseDeletion || '')
+
+  useEffect(() => {
+    if (location.state?.courseDeletion) {
+      navigate(location.pathname, { replace: true, state: null })
+    }
+  }, [location.pathname, location.state, navigate])
+
   const [state, setState] = useState(() => ({ courses: [], isLoading: true, error: null, isExpanded: false, isJoining: Boolean(getPendingSharedInvite()), inviteError: null }))
   const [attempt, setAttempt] = useState(0)
   const auth = useAuth()
@@ -328,7 +338,21 @@ function DiscussionPages({ apiUrl = defaultApiUrl, fullPage = false }) {
     }
   }, [apiUrl, expireSession, userId, attempt])
 
-  return <DiscussionPagesSection {...state} fullPage={fullPage} onRetryInvite={state.inviteError && getPendingSharedInvite() ? () => setAttempt((value) => value + 1) : undefined} onExpand={() => setState((previous) => ({ ...previous, isExpanded: true }))} />
+  return (
+    <>
+      {fullPage && deletionNotice && (
+        <p role="status" className="mb-field rounded-md bg-[#f3efff] p-content text-secondary text-[#5037ad]">
+          {deletionNotice}
+        </p>
+      )}
+      <DiscussionPagesSection
+        {...state}
+        fullPage={fullPage}
+        onRetryInvite={state.inviteError && getPendingSharedInvite() ? () => setAttempt((value) => value + 1) : undefined}
+        onExpand={() => setState((previous) => ({ ...previous, isExpanded: true }))}
+      />
+    </>
+  )
 }
 
 export default DiscussionPages

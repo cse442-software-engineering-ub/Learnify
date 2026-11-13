@@ -177,6 +177,11 @@ export default function DiscussionSettings() {
         setAction(null)
         setNotice('This student was already removed. The roster has been refreshed.')
         setReloadVersion((version) => version + 1)
+      } else if (
+        action?.type === 'deleteCourse' &&
+        /course does not exist/i.test(error.message)
+      ) {
+        navigate('/discussion', { replace: true })
       } else if (error.status === 403) navigate(postListPath, { replace: true })
       else {
         setActionError(error.message)
@@ -199,7 +204,13 @@ export default function DiscussionSettings() {
       if (action.type === 'regenerate') return regenerateCourseInvite({ ...options, userId: action.student.user_id, signal })
       return deleteDiscussionPage({ ...options, signal })
     }, () => {
-      if (action.type === 'deleteCourse') { navigate('/home', { replace: true }); return }
+      if (action.type === 'deleteCourse') {
+        navigate('/discussion', {
+          replace: true,
+          state: { courseDeletion: 'Course deleted successfully' },
+        })
+        return
+      }
       setNotice(action.type === 'edit' ? 'Course information updated.' : action.type === 'remove' ? 'Student removed from the roster.' : 'Invite code regenerated.')
       setAction(null)
       setReloadVersion((version) => version + 1)

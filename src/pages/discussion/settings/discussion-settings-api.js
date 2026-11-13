@@ -62,7 +62,7 @@ function errorFromResponse(data, status, fallback) {
   return requestError(message ? `Error: ${message.replace(/^Error:\s*/i, '')}` : fallback, status >= 400 ? status : inferredStatus);
 }
 
-async function readResponse(url, options, fallback, allowEmpty = false, invalidJsonMessage = fallback) {
+async function readResponse(url, options, fallback, allowEmpty = false, invalidJsonMessage = fallback, networkErrorMessage = fallback) {
   let response;
   let raw;
   try {
@@ -70,7 +70,7 @@ async function readResponse(url, options, fallback, allowEmpty = false, invalidJ
     raw = await response.text();
   } catch (error) {
     if (error?.name === 'AbortError') throw error;
-    throw requestError(fallback);
+    throw requestError(networkErrorMessage);
   }
 
   let data;
@@ -223,6 +223,14 @@ export async function regenerateCourseInvite({ courseId, userId, baseUrl = '/', 
 
 export async function deleteDiscussionPage({ courseId, baseUrl = '/', signal } = {}) {
   const id = requireCourseId(courseId);
-  return readResponse(apiUrl(baseUrl, 'delete_discussion_page.php'), jsonOptions('DELETE', { course_id: id }, signal), 'Error: Failed to delete course', true);
+  const fallback = 'Error: Failed to delete course';
+  return readResponse(
+    apiUrl(baseUrl, 'delete_course.php'),
+    jsonOptions('DELETE', { course_id: id }, signal),
+    fallback,
+    true,
+    fallback,
+    'Error: Failed to delete course. Please check your network connection'
+  );
 }
 
