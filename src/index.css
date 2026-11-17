@@ -1,5 +1,70 @@
 @import "tailwindcss";
 
+/* Shared typography uses the application's fixed 16px root. Headings interpolate
+   through the 390px, 768px, and 1280px targets; body and secondary text stay constant.
+   Use semantic text utilities so every page shares the same readable scale. */
+@theme {
+  /* Compact shared spacing scales over the same 390–1280px viewport range. */
+  --spacing-page-gutter: clamp(16px, calc(10.741573px + 1.3483146vw), 28px);
+  --spacing-page-block: clamp(20px, calc(14.741573px + 1.3483146vw), 32px);
+  --spacing-section: clamp(20px, calc(16.494382px + 0.8988764vw), 28px);
+  --spacing-card: clamp(16px, calc(14.247191px + 0.4494382vw), 20px);
+  --spacing-content: clamp(8px, calc(6.247191px + 0.4494382vw), 12px);
+  --spacing-field: clamp(16px, calc(14.247191px + 0.4494382vw), 20px);
+  --spacing-control-x: 12px;
+  --spacing-control-y: 8px;
+
+  --text-page: clamp(1.625rem, calc(1.496031746rem + 0.529100529vw), 1.75rem);
+  --text-page--line-height: 1.2;
+  --text-welcome: clamp(1.5rem, calc(1.306547619rem + 0.793650794vw), 1.6875rem);
+  --text-welcome--line-height: 1.2;
+  --text-section: clamp(1.125rem, calc(1.060515873rem + 0.264550265vw), 1.1875rem);
+  --text-section--line-height: 1.3;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
+  --text-label: 0.9375rem;
+  --text-label--line-height: 1.4;
+  --text-secondary: 0.875rem;
+  --text-secondary--line-height: 1.5;
+  /* Bottom navigation has a separate compact scale to leave room between tabs. */
+  --text-nav: 0.625rem;
+  --text-nav--line-height: 1.2;
+}
+
+/* The two heading intervals have different slopes to meet the tablet targets.
+   Labels stay at their mobile size until 768px. */
+@media (min-width: 768px) {
+  :root {
+    --text-page: clamp(1.75rem, calc(1.375rem + 0.78125vw), 2rem);
+    --text-welcome: clamp(1.6875rem, calc(1.40625rem + 0.5859375vw), 1.875rem);
+    --text-section: clamp(1.1875rem, calc(1.09375rem + 0.1953125vw), 1.25rem);
+    --text-label: clamp(0.9375rem, calc(0.84375rem + 0.1953125vw), 1rem);
+  }
+}
+
+/* Explicit rem endpoints keep the complete desktop scale stable above 1280px. */
+@media (min-width: 1280px) {
+  :root {
+    --text-page: 2rem;
+    --text-welcome: 1.875rem;
+    --text-section: 1.25rem;
+    --text-label: 1rem;
+  }
+}
+
+/* Typed arithmetic keeps the whole fluid scale proportional to rem between
+   targets. The rules above provide the same targets in older browsers. */
+@supports (font-size: calc(1rem * (1px / 1px))) {
+  :root {
+    --type-mobile-progress: clamp(0, calc((100vw - 390px) / 378px), 1);
+    --type-desktop-progress: clamp(0, calc((100vw - 768px) / 512px), 1);
+    --text-page: calc(1.625rem + 0.125rem * var(--type-mobile-progress) + 0.25rem * var(--type-desktop-progress));
+    --text-welcome: calc(1.5rem + 0.1875rem * var(--type-mobile-progress) + 0.1875rem * var(--type-desktop-progress));
+    --text-section: calc(1.125rem + 0.0625rem * var(--type-mobile-progress) + 0.0625rem * var(--type-desktop-progress));
+    --text-label: calc(0.9375rem + 0.0625rem * var(--type-desktop-progress));
+  }
+}
+
 :root {
   --text: #6b6375;
   --text-h: #08060d;
@@ -17,7 +82,7 @@
   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
 
-  font: 18px/145% var(--sans);
+  font: 16px/1.5 var(--sans);
   letter-spacing: 0.18px;
   color-scheme: light dark;
   color: var(--text);
@@ -26,10 +91,6 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -69,33 +130,67 @@ body {
 }
 
 @layer base {
+  body {
+    font-size: var(--text-body);
+    line-height: 1.5;
+  }
+
   h1,
-  h2 {
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: var(--heading);
     font-weight: 500;
-    color: var(--text-h);
+    color: inherit;
   }
 
   h1 {
-    font-size: 56px;
-    letter-spacing: -1.68px;
-    margin: 32px 0;
-    @media (max-width: 1024px) {
-      font-size: 36px;
-      margin: 20px 0;
-    }
+    font-size: var(--text-page);
+    line-height: 1.2;
+    letter-spacing: -0.5px;
+    margin: 0 0 var(--spacing-content);
   }
-  h2 {
-    font-size: 24px;
-    line-height: 118%;
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-size: var(--text-section);
+    line-height: 1.3;
     letter-spacing: -0.24px;
-    margin: 0 0 8px;
-    @media (max-width: 1024px) {
-      font-size: 20px;
-    }
+    margin: 0 0 var(--spacing-content);
   }
   p {
     margin: 0;
+  }
+
+  input,
+  textarea,
+  select {
+    font-size: var(--text-body);
+    line-height: 1.5;
+  }
+
+  label,
+  legend,
+  button,
+  input[type='button'],
+  input[type='submit'],
+  input[type='reset'] {
+    font-size: var(--text-label);
+    line-height: 1.4;
+  }
+
+  small,
+  time {
+    font-size: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  :where(h1, h2, h3, h4, h5, h6, p, a, label, button, dd) {
+    overflow-wrap: anywhere;
   }
 }
 
@@ -108,7 +203,7 @@ code,
 }
 
 code {
-  font-size: 15px;
+  font-size: var(--text-secondary);
   line-height: 135%;
   padding: 4px 8px;
   background: var(--code-bg);

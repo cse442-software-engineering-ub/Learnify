@@ -143,9 +143,16 @@ if ((strlen($rawProfessorID) > 10 && $rawProfessorID[0] != "-") || strlen($rawPr
 // -----------------------------------------------------------------------------
 // 6. DATABASE CONNECTION
 // -----------------------------------------------------------------------------
-$dsn = "mysql:host=localhost:3306;dbname=cse442_2026_fall_team_t_db;charset=utf8mb4";
-$db_user = "db_username"; // NOTE: !!! CHANGE THIS WITH ENV VARIABLES !!!
-$db_pass = "db_password";
+$configFile = __DIR__ . '/db_config.php';
+if (file_exists($configFile)) {
+    require_once $configFile;
+}
+
+$host    =$dbHost ?? 'localhost';
+$dbname  =$dbName ?? 'cse442_2026_fall_team_t_db';
+$db_user =$dbUser ?? 'jianhuid';
+$db_pass =$dbPass ?? '50635573';
+$dsn     = "mysql:host=$host;dbname=$dbname;charset=utf8mb4";
 
 try {
     $pdo = new PDO($dsn, $db_user,$db_pass, [
@@ -209,7 +216,7 @@ if ($assignedProfessor['user_id'] != $user['user_id'] && $user['role'] != 'Admin
 // -----------------------------------------------------------------------------
 //$stmt = $pdo->prepare("SELECT user_id, role FROM `user` WHERE user_id = :professor_id");
 
-$stmt = $pdo->prepare("INSERT INTO course VALUES (0, :course_name, :course_code, :professor_id);");
+$stmt = $pdo->prepare("INSERT INTO course VALUES (0, :course_name, :course_code, :professor_id, NULL);");
 $inserted = $stmt->execute([
     ':course_name' => $rawCourseName,
     ':course_code' => $rawCode,

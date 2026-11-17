@@ -42,12 +42,13 @@ export function AuthProvider({ children, profileApiUrl = userInfoApiUrl, logoutA
     }
   }, [cancelProfileRequest])
 
-  const refreshSession = useCallback(async () => {
+  const refreshSession = useCallback(async ({ background = false } = {}) => {
     cancelProfileRequest()
     const version = sessionVersionRef.current
     const controller = new AbortController()
     profileRequestRef.current = controller
-    setSession((current) => ({ ...current, isCheckingAuth: true, sessionError: null }))
+    // Only foreground checks should replace the current page with session UI.
+    if (!background) setSession((current) => ({ ...current, isCheckingAuth: true, sessionError: null }))
 
     try {
       const user = await loadSessionUser({ apiUrl: profileApiUrl, signal: controller.signal })
@@ -57,7 +58,11 @@ export function AuthProvider({ children, profileApiUrl = userInfoApiUrl, logoutA
       return user
     } catch {
       if (mountedRef.current && !controller.signal.aborted && version === sessionVersionRef.current) {
-        setSession((current) => ({ ...current, isCheckingAuth: false, sessionError: 'Could not check your login session. Please try again.' }))
+        setSession((current) => {
+          if (background && !current.isCheckingAuth) return current
+          // A replacement background request must still resolve an initial check.
+          return { ...current, isCheckingAuth: false, sessionError: 'Could not check your login session. Please try again.' }
+        })
       }
       return undefined
     } finally {
@@ -77,30 +82,28 @@ export function AuthProvider({ children, profileApiUrl = userInfoApiUrl, logoutA
 
     const checkVisibleSession = () => {
       if (document.visibilityState === 'visible' && !authRequestPendingRef.current && !profileRequestRef.current) {
-        void refreshSession()
+        void refreshSession({ background: true })
       }
     }
     window.addEventListener('focus', checkVisibleSession)
     window.addEventListener('pageshow', checkVisibleSession)
     document.addEventListener('visibilitychange', checkVisibleSession)
-    const interval = window.setInterval(checkVisibleSession, 30_000)
 
     return () => {
       mountedRef.current = false
       window.removeEventListener('focus', checkVisibleSession)
       window.removeEventListener('pageshow', checkVisibleSession)
       document.removeEventListener('visibilitychange', checkVisibleSession)
-      window.clearInterval(interval)
       cancelProfileRequest()
       logoutRequestRef.current?.abort()
     }
   }, [cancelProfileRequest, refreshSession])
 
-  const login = useCallback(async ({ apiUrl = loginApiUrl, email, password, signal }) => {
+  const login = useCallback(async ({ apiUrl = loginApiUrl, email, password, rememberMe = false, signal }) => {
     if (authRequestPendingRef.current) throw new Error('Please wait for the current account request to finish.')
     authRequestPendingRef.current = true
     try {
-      await logIn({ apiUrl, email, password, signal })
+      await logIn({ apiUrl, email, password, rememberMe, signal })
       if (mountedRef.current && !signal?.aborted) {
         cancelProfileRequest()
         setSession({ user: null, isAuthenticated: true, isCheckingAuth: false, sessionError: null })
@@ -156,22 +159,33 @@ export function useAuth() {
   return useContext(AuthContext)
 }
 
-export function RequireAuth({ children }) {
-  const auth = useAuth()
-  if (auth?.isAuthenticated) return children
-
+function SessionCheck({ auth, children }) {
   if (auth?.isCheckingAuth) {
-    return <main className="flex min-h-screen items-center justify-center p-6"><p role="status">Checking session…</p></main>
+    return <main className="flex min-h-screen items-center justify-center p-6"><p role="status" className="text-secondary">Checking session…</p></main>
   }
 
   if (auth?.sessionError) {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
-        <p role="alert">{auth.sessionError}</p>
+        <p role="alert" className="text-secondary">{auth.sessionError}</p>
         <button type="button" onClick={() => void auth.refreshSession()} className="rounded-md bg-[#6246c5] px-5 py-2 font-semibold text-white hover:bg-[#5037ad] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6246c5]">Try again</button>
       </main>
     )
   }
 
-  return <Navigate to="/login" replace />
+  return children
+}
+
+export function RequireAuth({ children }) {
+  const auth = useAuth()
+  if (auth?.isAuthenticated) return children
+
+  return <SessionCheck auth={auth}><Navigate to="/login" replace /></SessionCheck>
+}
+
+export function RequireGuest({ children }) {
+  const auth = useAuth()
+  if (auth?.isAuthenticated) return <Navigate to="/home" replace />
+
+  return <SessionCheck auth={auth}>{children}</SessionCheck>
 }

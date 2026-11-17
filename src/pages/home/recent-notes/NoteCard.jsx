@@ -5,30 +5,31 @@ import { getEditNotePath, getViewNotePath } from './note-actions'
 import NoteShareDialog from './NoteShareDialog'
 
 const notesIcon = `${import.meta.env.BASE_URL}assets/Image (Notes).svg`
-const noteCardClass = 'min-w-0 rounded-[8px] border border-[#ddd] bg-white p-[12px] shadow-[0_2px_5px_rgba(0,0,0,0.04)] min-[701px]:min-h-[125px]'
-const noteButtonClass = 'min-h-[23px] cursor-pointer rounded-[5px] border border-[#ddd8fa] bg-white px-[9px] text-[8px] text-[#6245c4] hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6245c4]'
+const noteCardClass = 'flex min-w-0 flex-col gap-2 rounded-[8px] border border-[#ddd] bg-white p-3 shadow-[0_2px_5px_rgba(0,0,0,0.04)] min-[701px]:gap-content min-[701px]:p-card'
+const noteButtonClass = 'min-h-[36px] cursor-pointer rounded-[5px] border border-[#ddd8fa] bg-white px-control-x py-1.5 text-label text-[#6245c4] hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6245c4] min-[701px]:min-h-[40px] min-[701px]:py-control-y'
 
 function NoteCard({ note, onViewNote, onEditNote, onMoreActions }) {
   const navigate = useNavigate()
   const shareDialogId = useId()
   const [isShareOpen, setIsShareOpen] = useState(false)
+  const [deleteMessage, setDeleteMessage] = useState(false)
   const hasMoreOverride = typeof onMoreActions === 'function'
 
   return (
     <>
       <article className={noteCardClass}>
-        <div className="flex min-w-0 items-center gap-[9px]">
-          <div aria-hidden="true" className="flex size-[28px] shrink-0 items-center justify-center rounded-[6px] bg-[#eeeaff]">
+        <div className="flex min-w-0 items-center gap-2 min-[701px]:gap-content">
+          <div aria-hidden="true" className="flex size-[32px] shrink-0 items-center justify-center rounded-[6px] bg-[#eeeaff]">
             <img src={notesIcon} alt="" className="block size-[20px] object-contain" />
           </div>
-          <h3 className="m-0 min-w-0 wrap-break-word text-[11px]">{note.title}</h3>
+          <h3 className="m-0 min-w-0 wrap-break-word text-body font-semibold">{note.title}</h3>
         </div>
 
-        <p className="m-0 mt-[11px] mb-[9px] min-h-[24px] min-w-0 wrap-break-word text-[9px] leading-[1.35] text-[#666]">
+        <p className="m-0 min-w-0 wrap-break-word text-body leading-[1.5] text-[#666]">
           {formatNotePreview(note.body)}
         </p>
 
-        <div className="flex flex-wrap items-center gap-[6px]">
+        <div className="mt-auto flex flex-wrap items-center gap-2 min-[701px]:gap-content">
           <button
             type="button"
             className={noteButtonClass}
@@ -51,11 +52,18 @@ function NoteCard({ note, onViewNote, onEditNote, onMoreActions }) {
           </button>
           <button
             type="button"
+            className={noteButtonClass}
+            onClick={() => setDeleteMessage(true)}
+          >
+            Delete
+          </button>
+          <button
+            type="button"
             aria-label={`More actions for ${note.title}`}
             aria-haspopup={hasMoreOverride ? undefined : 'dialog'}
             aria-expanded={hasMoreOverride ? undefined : isShareOpen}
             aria-controls={isShareOpen ? shareDialogId : undefined}
-            className="min-h-[23px] cursor-pointer rounded-[5px] border-0 bg-white px-[9px] text-[12px] text-[#111] hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6245c4]"
+            className="min-h-[36px] cursor-pointer rounded-[5px] border-0 bg-white px-control-x py-1.5 text-label text-[#111] hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6245c4] min-[701px]:min-h-[40px] min-[701px]:py-control-y"
             onClick={() => {
               if (hasMoreOverride) onMoreActions(note.note_id)
               else setIsShareOpen(true)
@@ -64,6 +72,11 @@ function NoteCard({ note, onViewNote, onEditNote, onMoreActions }) {
             •••
           </button>
         </div>
+        {deleteMessage && (
+          <p role="status" className="m-0 text-sm text-[#666]">
+            Delete notes is not available yet.
+          </p>
+        )}
       </article>
       {isShareOpen && <NoteShareDialog id={shareDialogId} note={note} onClose={() => setIsShareOpen(false)} />}
     </>

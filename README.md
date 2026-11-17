@@ -1,315 +1,223 @@
 # Learnify
 
-Learnify is a study app built with React, Vite, and Tailwind CSS.
+Learnify is a study app built with React, Vite, and Tailwind CSS, with PHP APIs
+and a SQL database for connected features.
 
 ## Run locally
 
-### Requirements
-
-- Node.js 22.12 or newer and npm.
-- A local copy of this repository.
-
-### Start the development server
-
-From the project root (the folder containing `package.json`), install dependencies:
+Install Node.js 22.12 or newer and npm, then run these commands from the project
+root:
 
 ```sh
 npm ci
-```
-
-Start the development server:
-
-```sh
 npm run dev
 ```
 
-Open the local URL printed in the terminal, usually **http://localhost:5173/**.
-Vite uses another port if 5173 is already in use. Changes to the source files
-update the page while the server is running.
+Open the URL printed by Vite, usually **http://localhost:5173/**. Press
+**Ctrl+C** to stop the server.
 
-Press **Ctrl+C** in the terminal to stop the server.
+Vite serves the frontend only. It does not execute PHP, start a database, or
+proxy API requests by default. Login, protected pages, and connected features
+require PHP hosting alongside the frontend, or a configured local proxy, plus
+the database.
+Account confirmation and password reset emails also require SMTP.
 
-## What the development app currently displays
+## Pages and current features
 
-The app opens the **landing page** at `/`. The available routes are:
-
-- `/`: Landing page.
-- `/forgot-password`: Request a password reset email.
-- `/reset-password?reset-token=...`: Choose a new password using an emailed link.
-- `/home`: Home dashboard.
-- `/discussion`: All enrolled discussion boards, reached from the Discussion sidebar button.
-- `/discussion_pages/:courseId`: Discussion post list (also accepts `/discussion_posts/:courseId`).
-- `/discussion_pages/:courseId/settings.html`: Course settings (also accepts `/discussion_posts/:courseId/settings.html`).
-- `/test`: Existing test screen.
-- `/test2`: Second test screen with links to Home and the first test.
-
-Navigation uses React Router's `HashRouter` in `src/App.jsx`. Share URLs with the
-hash included, such as **http://localhost:5173/#/home**,
-**http://localhost:5173/#/test**, and **http://localhost:5173/#/test2**. Internal
-links use route paths such as `to="/home"`; the deployment directory is not a
-router `basename`. Sidebar selection follows `useLocation().pathname`.
-
-The landing page reuses the logo, schedule sample, study photo, and quiz image in
-`public/images`. It uses the existing shared Navbar. On desktop, feature text and
-images appear side by side. Below 701px, the features stack vertically.
-Its component and styles live in `src/pages/landing-page/`. Shared PageLayout,
-Navbar, and Sidebar code lives in `src/components/layout/`, with Navbar and
-Sidebar in their own subfolders.
-
-The **Home dashboard** at `/home` includes:
-
-- A black header with the Learnify logo and account links reflecting the shared
-  authentication state.
-- Navigation for Home, Notes, Quizzes, Discussion, Schedule, Flashcards,
-  Study Group, and Settings.
-- A welcome message using the user's first name and optional surname from
-  `api/get_user_info.php`, with **Welcome back!** as the fallback.
-- A lavender quick action bar with **+ New note**, **Create quiz**, and
-  **Add event / task** links. The links turn light lavender on hover.
-
-- Up to six recent notes fetched from `api/get_recent_notes.php`, with View note,
-  Edit, and more options buttons.
-- Upcoming tasks and events supplied through Home's props, with a View schedule button.
-- Discussion Boards fetched from `api/get_enrolled_courses.php`, with four course
-  codes initially and a View More button to reveal the remaining courses.
+The app uses hash routes. Open pages with URLs such as `/#/home`; internal
+links use paths such as `/home`.
 
 
-The dashboard code is grouped under `src/pages/home/`: `Home.jsx`,
-`upcoming/` for Upcoming and UpcomingCard, and `quick-actions/` for QuickActions.
+| Route | Purpose |
+| --- | --- |
+| `/` | Landing page for signed-out visitors; signed-in users redirect to Home. |
+| `/signup` | Account signup. |
+| `/login` | Login for signed-out visitors; signed-in users redirect to Home. |
+| `/forgot-password`, `/reset-password?reset-token=...` | Password recovery. |
+| `/home` | Dashboard with profile information, recent notes, and discussion boards. |
+| `/study-group-list` | Browse and join study groups. |
+| `/study-groups`, `/study-groups/create` | Study group creation form. |
+| `/study-groups/join` | Join a study group with a six-digit invitation code. |
+| `/study-groups/:groupId` | Study group details, members, posts, and invitations for confirmed group admins. |
+| `/settings` | Account settings. |
+| `/discussion` | Enrolled discussion boards and courses owned by professors. |
+| `/discussion/create` | Professor-only course and discussion board creation. |
+| `/discussion_pages/:courseId` | Course discussion screen. |
+| `/discussion_pages/:courseId/create_post.html` | Create a discussion post, then return to the course board. |
+| `/discussion_pages/:courseId/settings.html` | Course settings, subject to role and ownership checks. |
+| `/join-course?shared_invite_code=...` | Public course invitation with login/signup handoff. Without a code, displays No Invite Code. |
+| `/quizzes` | Quiz list with sharing, deletion, and links to take a quiz. |
+| `/create-quiz` | Quiz creation form. |
+| `/take-quiz/:quizId` | Take a quiz and view the submitted score. |
+| `/quiz-history` | Completed quiz attempts and retake links. |
+| `/notes`, `/schedule`, `/flashcards` | Coming Soon until these pages are implemented. |
+| `/view-notes/:id`, `/edit-notes/:id` | Coming Soon for note viewing, sharing links, and editing. |
+| `/study-groups/:groupId/discussion` | Coming Soon for study group discussions. |
 
-On desktop, navigation appears in a left sidebar and the dashboard uses columns.
-On smaller screens (below 701px), navigation moves to the bottom, dashboard
-sections stack, and all fetched recent notes remain visible.
 
-### Current functionality
+Dashboard, study group, settings, discussion, numeric course registration, quiz, and Coming
+Soon pages require login through the same shared authentication guard.
+Shared course invitation pages are public and show only account navigation.
+Numeric registration remains available through **Discussion → Join a Course**.
+Discussion routes also accept `/discussion_posts/:courseId` and the corresponding
+`/settings.html` and `/create_post.html` aliases. Developer screens remain at
+`/test` and `/test2`.
 
-The welcome message, recent notes, and discussion pages load from their APIs
-using the existing authentication cookie. The welcome request uses GET without
-a `user_id` parameter to retrieve the current user's profile. A missing or blank
-first name displays **Welcome back!**. Home uses the profile from the shared
-session instead of making a separate welcome request. An invalid or failed
-initial session check shows a retry screen; a failed background check retains
-the authenticated user and their previous profile.
-Upcoming receives its items from the caller through `upcomingProps` and displays
-its empty message when no items are supplied.
+The sidebar's **Quizzes** tab opens the quiz list. Home's **Create quiz** shortcut
+and the quiz list's **Create Quiz** button open `/create-quiz`. Students can
+enter quiz details, add or remove questions and choices, and select multiple
+correct answers. **Create Quiz** validates and submits the data to
+`api/create_quiz.php`. After the API confirms creation, it redirects to
+`/#/take-quiz/<quiz_id>`. Quiz taking, submission, history, and list endpoints
+are present in `api/` and require a configured PHP/database environment.
 
-`AuthContext.jsx` owns shared session state for Navbar, Login, and Home. It checks
-`get_user_info.php` with the existing cookie when the app starts. Login updates
-this same state. API requests send the HttpOnly authentication cookie with
-`credentials: 'include'`; the frontend does not retain a copy of the login token
-or send a custom authentication header. Navbar shows Account Settings and Logout for authenticated
-users, and the logo links to `/home`. Signed-out users see Login/Create Account
-and the logo links to the landing page. PageLayout, Home, and StudyGroups allow
-Navbar to read the context instead of forcing a default authentication value.
-Home and Study Group routes wait for the initial session check and redirect
-signed-out users to `/login`.
+Each Coming Soon page displays **Coming Soon**, **This feature is not available
+yet.**, and **Back to Home**. The button returns to `/home` without signing out.
+These explicit placeholder routes preserve access to implemented pages. See the
+[updated manual test plan](docs/coming-soon-test-plan.md) for navigation, direct
+link, refresh, and sign-in checks.
 
-The profile is checked when the app regains focus, becomes visible, and every
-30 seconds while visible. A profile HTTP 401 clears the shared session; other
-request failures retain an already authenticated session. These checks keep the
-Navbar account links and logo destination in sync with the session. HTTP 401
-from either Home data loader or Study Group creation also clears the shared
-session immediately, causing the protected route to redirect to Login.
+## Known gaps
 
-Logout sends a credentialed POST to `api/logout.php`, then checks that
-`get_user_info.php` returns 401 before clearing the shared state and redirecting
-to Login. The backend team still needs to provide `logout.php`; it must revoke
-the stored token and expire the HttpOnly `auth_token` cookie. Until then, Logout
-shows an error and keeps the current authentication state.
+- Notes browsing, viewing, and editing, Schedule, Flashcards, and study group
+  discussions currently display Coming Soon.
+- Posting comments on discussion posts remains unavailable.
+  Some course-setting operations still need backend integration; see the
+  [API reference](docs/api-contracts.md#discussion-settings).
+- Upcoming tasks and events need a data source. Home currently accepts them
+  through props.
 
-The Home implementation restored on this branch is documented in
-`HOME_PAGE_CHANGES.md`, including API contracts, local validation, remaining
-work, and the original restoration patch.
+PHP files for logout, roster loading, and invite regeneration already exist in
+`api/`. Local file availability does not verify live deployment or compatibility
+with every frontend request. The [API reference](docs/api-contracts.md) records
+current contracts and integration gaps.
 
-Quick actions link to `/notes`, `/quizzes`, and `/schedule`. Navigation and account
-links also have destination URLs. Notes, Quizzes, Schedule, and the other
-navigation destinations still need page components and routes. A link alone does
-not implement a destination page. Recent note actions navigate to
-`/view-notes/:note_id` and `/edit-notes/:note_id`; those destination pages still
-need routes and components.
+Study group invitations use the existing generation and code-joining endpoints.
+The frontend supports confirmed generation/regeneration, copying six-digit codes,
+joining by code, inline errors, success navigation, and refreshed membership.
+The creation form includes a Max button that sets the member limit to 100.
 
-`npm run dev` starts the React frontend only. It does not run the PHP endpoints in
-`api/` or start a database. Recent notes will show a load error until a local PHP
-API and database are available. Protected pages also require a working profile
-API to check the login session. Discussion pages show a load error until their
-API is available.
+Admin controls use each member's group-specific `is_admin` flag returned by
+`get_study_group_members.php`. The frontend matches the current user's ID to the
+roster to identify administrators and display Admin badges. Missing or false
+admin flags keep invitation controls hidden.
 
-### Password recovery
+Creation now redirects directly to the returned group ID after the server
+confirms success. It requires the updated creation endpoint from task 121,
+which saves the creator as a confirmed member and administrator in the same
+transaction, permits optional descriptions and repeated group names, and leaves
+invite codes NULL until generation. The older checked-in endpoint on this
+frontend branch must be updated or merged with that backend fix before serving
+the application locally. Deploy the backend fix before this frontend cleanup.
+The group page and list fetch membership and administrator status from the
+server; creation no longer sends an additional join request.
 
-Login's **Forgot password?** link opens `/#/forgot-password`. Recovery pages live
-in `src/pages/password-recovery/` and reuse the shared Navbar and account-page
-styles. `src/password-reset-api.js` connects them to the existing PHP endpoints:
-
-- `forgot_password.php`: POST with `email` in the query string.
-- `check_reset_token.php`: POST with `reset_token` in the query string.
-- `reset_password.php`: POST JSON with `reset_token` and `password`.
-
-Email validation runs on blur and submit. Invalid addresses display
-**Please enter a valid email address.** with a red input border, including while
-focused. Empty addresses display **Email address is required.** Valid edits clear
-the error and red styling. Invalid and empty addresses cannot submit a request.
-
-Emailed `reset-password?reset-token=...` links normalize to the corresponding hash
-route before React starts; plain links require the existing Apache fallback in
-`public/.htaccess`. The reset form checks the token, requires matching password
-confirmation, and returns to Login with a success notice. Vite serves the
-frontend only; real emails and password updates require the configured PHP API,
-database, and SMTP service.
-
-### Recent notes data
-
-RecentNotes and NoteCard live in `src/pages/home/recent-notes/`. The request to
-`get_recent_notes.php` uses `credentials: 'include'` to send the existing
-`auth_token` cookie. It expects a top-level singular `note` array containing
-records with `note_id`, `title`, and `body` fields.
-Only the first six response entries are considered. Invalid entries are skipped
-without filling their places from later entries.
-
-Blank bodies are valid. Bodies with 100 or more Unicode characters display the
-first 100 followed by the literal suffix ` ...`, including at exactly 100
-characters. Newline-containing bodies are rejected individually, so an otherwise
-valid response may display fewer notes. Malformed responses show the empty
-state plus **Error: Failed to load notes**.
-
-Each card has enabled View note, Edit, and three-dot buttons. View and Edit
-navigate using that card's note ID; all Edit links use `/edit-notes/:note_id`.
-The three-dot button opens a modal share popup with a read-only absolute URL
-ending in `#/view-notes/:note_id` and a Share button that copies it. Copy success
-and failure have visible feedback. Close, Escape, or clicking the backdrop
-dismisses the popup. Custom action callbacks can override these defaults.
-
-### Discussion pages data
-
-DiscussionPages lives in `src/pages/home/discussion-pages/`. Its GET request to
-`api/get_enrolled_courses.php` uses `credentials: 'include'`. It expects
-`{"course_enrollment": [{"course_id": 1131, "code": "CSE 300", "name": "Software Engineering", "professor_id": 3001}]}`.
-The API supplies accepted enrollments sorted by `course_id`; the component
-preserves that order. An empty `course_enrollment` array shows the empty state,
-and ordinary request failures show the load error. HTTP 401 clears the shared
-session and redirects protected Home to Login. A standalone component without
-an auth provider still shows the load error. The request has no body or user ID;
-the browser sends the existing `auth_token` cookie when its host, path, and
-security rules allow it.
-The earlier UI fixtures' `courses` array and flat `"courses[0].course_id"`,
-`"courses[0].code"`, and `"courses[0].name"` keys are also supported.
-
-Only course codes are displayed. Codes must be nonblank, single-line strings
-with at most 10 Unicode characters, matching the `course.code` database column.
-Course IDs must be unique positive integers. Invalid records are skipped with
-an error count; empty and failed responses display the invite-code guidance.
-View More expands the initial four links to include all valid courses.
-The sidebar's Discussion button opens `/discussion`, which reuses this list
-inside PageLayout and shows all enrolled course boards immediately.
-Join a Course opens a demo popup with a registration-code input. Register for
-Course displays a coming-soon message until the joining API is available.
-
-Links point to `/discussion_pages/:course_id` through HashRouter. The discussion
-list uses the shared responsive navigation and loads board information,
-posts, and author profiles. It rejects invalid or duplicate posts, hides board
-information when access is denied, and exposes moderation controls according to
-the signed-in user's role and ownership. PHP list/delete endpoints still need
-to be supplied. Settings opens the routed course settings page. The New Post
-link still targets its course's unimplemented `create_post.html` destination.
-
-### Discussion settings
-
-The settings page reuses the desktop sidebar and mobile bottom navigation.
-Only the course's professor or an Admin can view its controls. Students redirect
-to the course post list before the settings loader sends either API request.
-Other professors are checked against `professor_user_id` before the roster is
-requested. HTTP 401 expires the shared session; access-denied responses return
-to the post list. These UI checks accompany the authorization that each backend
-endpoint must enforce.
-
-`get_discussion_info.php?course_id=...` supplies course code, name, description,
-and professor names. `get_course_roster.php?course_id=...` supplies an
-`enrolled_students` object keyed by student ID, with `first_name`, `last_name`,
-`email`, `is_enrolled`, and `invite_code`. Empty rosters retain an input row and
-Add student control. Invalid roster records or malformed JSON clear the roster
-and display a load error while retaining course info. Names and descriptions
-render as literal text, including HTML-looking values. Course info can be edited
-with Modify controls, and roster removal, invite regeneration, and course
-deletion require confirmation. Successful mutations refetch settings; course
-deletion returns to Home. Failed additions highlight the relevant input fields.
-
-Both enrolled and pending students are displayed; `is_enrolled: "False"` displays
-Pending. Student records normally belong inside `enrolled_students`; numeric-ID
-records beside that object are also supported for the published test fixtures.
-
-Requests use cookie authentication, without storing a token or adding an
-`auth_token` header. `post_roster.php` uses POST query parameters: `course_id`,
-`first_name`, `last_name`, and `email`. Student removal sends DELETE JSON
-`{"course_id": 442, "user_id": 800}` to `delete_course_roster.php`. That PHP handler
-also accepts legacy POST query requests. Deploy the updated PHP handler together
-with the frontend so DELETE requests are accepted.
-
-The following endpoints are absent locally and need backend integration:
-
-- `get_course_roster.php`, using the response above.
-- `patch_discussion_page.php`: proposed PATCH JSON `{course_id, code}`, `{course_id, name}`, or `{course_id, description}`; this edit contract needs confirmation with the backend team.
-- `patch_course_roster.php`: PATCH JSON `{course_id, user_id}`.
-- `delete_discussion_page.php`: DELETE JSON `{course_id}`.
-
-The frontend shows request failures instead of pretending unavailable mutations
-succeeded. Existing PHP name-length checks count bytes, whereas frontend limits
-count characters. The current add-roster handler also cannot match accounts
-whose surname is SQL NULL; displaying those roster entries is supported.
-
-Professor/Admin views have a disabled **Create Discussion Page** button on the
-discussion overview. Course creation is outside this task. The course
-list API currently returns accepted enrollments only; the backend still needs
-to include courses a professor owns for the teacher overview to list them.
-
-### Connecting upcoming data later
-
-`Upcoming` and `UpcomingCard` live in `src/pages/home/upcoming/`.
-Keep fetching in the parent and pass its results through `Home`'s `upcomingProps`:
-
-```jsx
-<Home upcomingProps={{ items: upcomingItems, isLoading, error }} />
-```
-
-Normalize each task or event into `{ id, type, title, date, course, timeLabel }`.
-`id` must be stable and unique within its `type` (`task` or `event`). `date` can be
-a `YYYY-MM-DD` string or an ISO timestamp with an explicit timezone; timestamps
-display in the browser's timezone. Map an event's `start_at` or a task's `deadline`
-to `date` after normalizing the API's date format. Missing dates display **No date**.
-`course` and `timeLabel` are optional display text. Pass the items in the order
-they should appear; these components do not filter or sort them.
-
-An empty array shows the placeholder. `isLoading` shows a loading message, and
-`error` accepts a user-facing error string. `emptyMessage`, `scheduleHref`, and
-`onNavigate` can also be supplied through `upcomingProps`; `onNavigate` receives
-`('schedule', scheduleHref)` when the schedule link is clicked normally.
-
-## Other commands
+## Commands
 
 | Command | Purpose |
 | --- | --- |
-| `npm run build` | Create a production frontend build in `dist/`. |
-| `npm run preview` | Serve the production build locally after running `npm run build`. |
-| `npm run lint` | Check the JavaScript and JSX with Oxlint. |
+| `npm run dev` | Start the frontend development server. |
+| `npm run lint` | Check JavaScript and JSX with Oxlint. |
+| `npm run build` | Build the frontend into `dist/`. |
+| `npm run preview` | Serve the production build locally. |
+
+See the [API contracts](docs/api-contracts.md#accept-a-shared-course-invitation-story-180--task-189)
+for the course invitation request and response formats.
+
+## Shared responsive typography
+
+Typography is defined once in `src/index.css` using rem-relative sizes. Headings
+scale continuously through the 390px, 768px, and 1280px targets and stay at their
+minimum or maximum outside that range. CSS handles resizing without a refresh.
+The values below use the application's fixed 16px root and 100% browser zoom.
+
+| Tailwind utility | Use | At 390px or less | At 768px | At 1280px or more |
+| --- | --- | --- | --- | --- |
+| `text-page` | Main page title | 26px | 28px | 32px |
+| `text-welcome` | Home welcome heading | 24px | 27px | 30px |
+| `text-section` | Section headings | 18px | 19px | 20px |
+| `text-body` | Primary content, card titles, and entered field text | 16px | 16px | 16px |
+| `text-label` | Labels, buttons, navigation, and action links | 15px | 15px | 16px |
+| `text-secondary` | Authors, dates, helper text, and status messages | 14px | 14px | 14px |
+| `text-nav` | Compact bottom navigation captions | 10px | 10px | 10px |
+
+Labels and buttons stay at 15px through 768px, then grow smoothly to 16px at
+1280px. Body and secondary text stay constant during viewport resizing. The
+landing page retains its separate desktop and mobile text sizes. Its account
+navigation uses the shared label sizes.
+
+New pages inherit the body size. Semantic HTML headings, form controls, labels,
+buttons, `small`, and `time` also have shared defaults. Use the utilities for
+roles that differ from an element's default, such as a helper paragraph or an
+action link. Plain CSS can use the matching `var(--text-page)` through
+`var(--text-secondary)` tokens. Avoid fixed or breakpoint-specific font sizes
+for text; reserve fixed sizes for decorative icons. Use unitless line heights,
+wrapping layouts, and minimum heights so text can wrap freely. Card titles use
+`text-body font-semibold`; reserve `text-section` for actual section headings.
+
+The root stays fixed at 16px. Browser zoom enlarges the interface; changing the
+browser's default font size alone does not change these computed text sizes.
+
+Home's welcome title uses its own `text-welcome` size.
+Its quick-action banner places the copy on the left and compact buttons on the
+right once the banner has enough room; narrower banners stack the two groups.
+
+Shared spacing tokens in the same theme keep the layout compact and consistent:
+
+| Example utilities | Purpose | Responsive range |
+| --- | --- | --- |
+| `px-page-gutter`, `py-page-block` | Page edges | 16–28px horizontal, 20–32px vertical |
+| `mt-section`, `gap-section` | Separate major sections | 20–28px |
+| `p-card` | Space inside cards and forms | 16–20px |
+| `gap-content`, `mt-content` | Separate related content | 8–12px |
+| `gap-field`, `mt-field` | Separate form fields | 16–20px |
+| `px-control-x`, `py-control-y` | Space inside controls | 12px horizontal, 8px vertical |
+
+Use these tokens on future pages. Leave at least 8px between a label and its
+field, and let cards and form columns respond to their own available width.
+The shared page layout supports up to 1100px of content; automatic card grids
+and container queries keep columns comfortable on smaller screens.
+
+Mobile navigation shows all eight tabs in one row without horizontal scrolling.
+It uses 0.625rem captions, 1.25rem icons, a 3.5rem minimum tab height, and 4px
+gaps. All tabs have equal widths and heights, with centered icon frames and
+artwork sized to account for each SVG's internal padding. Captions share the
+same starting line and reserve room for two lines. Study Group uses two lines;
+other captions stay on one
+line and use shorter names only when the full name cannot fit that tab. Full
+names remain available to assistive technology and through hover titles, and
+return as soon as enough width is available.
+The content reserves the bar's measured height, including safe-area padding, so
+larger fonts do not obscure the last content. A height limit keeps navigation
+usable on exceptionally short screens. Desktop navigation continues to use
+`text-label` and 20px icons.
+Home uses 12px mobile card padding and 16px section gaps.
+Discussion Boards keeps its purple background on mobile; Upcoming stays unboxed.
+The desktop layout uses the shared card and section spacing above.
 
 ## Build and deployment
 
-After frontend changes, run `npm run lint` and `npm run build` from this directory.
-Development uses `/` as its asset base; production builds and previews use
-`/CSE442/2026-Fall/cse-442t/`. Use `import.meta.env.BASE_URL` for public image and
-icon paths, while keeping internal page destinations as route paths.
+Before deploying frontend changes, run:
 
-The production dashboard URL is
-**https://aptitude.cse.buffalo.edu/CSE442/2026-Fall/cse-442t/#/home**. A URL ending
-in `/home` without `#` depends on server fallback support.
+```sh
+npm run lint
+npm run build
+```
 
-For an authorized deployment, upload all contents of `dist/`, including
-`index.html`, `assets/`, and `images/`, directly into
-`/data/web/CSE442/2026-Fall/cse-442t/`. Do not nest another `dist/` directory.
-Hash routes need no per-page HTML files or Apache rewrite updates; `.htaccess`
-is optional for those links. Plain discussion URLs use the fallback in
-`public/.htaccess` and normalize to the corresponding hash route. The server
-must allow this Apache configuration for those direct URLs to work.
-To add a future page, create its component, add its `<Route>` in
-`src/App.jsx`, and add internal links.
+Production builds use `/CSE442/2026-Fall/cse-442t/` as their asset base. The Home
+URL is **https://aptitude.cse.buffalo.edu/CSE442/2026-Fall/cse-442t/#/home**.
 
-FileZilla and aptitude access remain read-only unless remote changes are
-explicitly authorized. Local changes and builds do not authorize uploads.
+For an authorized deployment, upload the **contents** of `dist/` directly into
+`/data/web/CSE442/2026-Fall/cse-442t/`, including assets and images. PHP files are
+separate from the Vite build and must be deployed to the server's `api/`
+directory. The existing `public/.htaccess` supports selected direct URLs when
+Apache permits its configuration; use hash URLs for shared links.
+
+Remote changes require explicit authorization. Local edits and builds do not
+authorize uploads.
+
+## Developer references
+
+- [API contracts and frontend integration](docs/api-contracts.md): authentication,
+  request and response formats, validation limits, and future integration examples.
+- [Database schema](research/Create_DB.sql).

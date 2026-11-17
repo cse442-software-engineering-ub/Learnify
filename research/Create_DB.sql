@@ -85,6 +85,7 @@ CREATE TABLE quiz (
   author_id integer,
   created_at datetime not null,
   title varchar(100) not null,
+  course varchar(45) not null,
   no_questions integer not null,
   `description` varchar(150),
   is_draft boolean not null,
@@ -145,6 +146,7 @@ CREATE TABLE study_group_post (
   created_at datetime not null, -- Order by time posted
   title varchar(100) not null,
   body varchar(3000),
+  is_edited boolean default(0),
   constraint user_creates_post foreign key (user_id) references `user` (user_id),
   constraint post_in_study_group foreign key (group_id) references study_group (group_id)
 );
