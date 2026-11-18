@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import PageLayout from '../components/layout/PageLayout'
 import { useAuth } from '../AuthContext'
 
@@ -13,9 +13,60 @@ const LIMITS = { first_name: 50, last_name: 50, username: 20, email: 254 }
 const LABELS = { first_name: 'First name', last_name: 'Last name', username: 'Username', email: 'Email' }
 
 const utf8 = new TextEncoder()
+const graphemes = typeof Intl !== 'undefined' && Intl.Segmenter
+  ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+  : null
 
 function fieldLength(field, value) {
   return field === 'email' ? utf8.encode(value).length : Array.from(value).length
+}
+
+// User-perceived characters, so a cut never splits an emoji or a letter from
+// its combining marks.
+function splitGraphemes(text) {
+  return graphemes ? Array.from(graphemes.segment(text), ({ segment }) => segment) : Array.from(text)
+}
+
+const isHighSurrogate = (code) => code >= 0xd800 && code <= 0xdbff
+const isLowSurrogate = (code) => code >= 0xdc00 && code <= 0xdfff
+
+// Keeps an edit within the field's limit by trimming only the newly inserted
+// text (typed or pasted), so the existing value and caret position survive.
+function limitEdit(field, previous, next) {
+  const limit = LIMITS[field]
+  if (fieldLength(field, next) <= limit) return { value: next, caret: null }
+
+  let start = 0
+  while (start < previous.length && start < next.length && previous[start] === next[start]) start++
+  if (start > 0 && isHighSurrogate(next.charCodeAt(start - 1))) start--
+
+  let end = 0
+  while (
+    end < previous.length - start &&
+    end < next.length - start &&
+    previous[previous.length - 1 - end] === next[next.length - 1 - end]
+  ) end++
+  while (end > 0 && isLowSurrogate(next.charCodeAt(next.length - end))) end--
+
+  const before = next.slice(0, start)
+  const after = next.slice(next.length - end)
+  let kept = ''
+  for (const grapheme of splitGraphemes(next.slice(start, next.length - end))) {
+    if (fieldLength(field, before + kept + grapheme + after) <= limit) {
+      kept += grapheme
+      continue
+    }
+    // The cluster that crosses the limit (e.g. a long run of combining vowel
+    // signs) is filled one code point at a time instead of being dropped.
+    for (const codePoint of grapheme) {
+      if (fieldLength(field, before + kept + codePoint + after) > limit) break
+      kept += codePoint
+    }
+    // Don't leave a dangling zero-width joiner from a cut emoji sequence.
+    kept = kept.replace(/‍+$/u, '')
+    break
+  }
+  return { value: before + kept + after, caret: before.length + kept.length }
 }
 
 function savedValues(user) {
@@ -26,6 +77,8 @@ function AccountSettings() {
   const { user, refreshSession, expireSession } = useAuth()
   const editedFieldsRef = useRef(new Map())
   const formUserIdRef = useRef(null)
+  const pendingCaretRef = useRef(null)
+  const compositionStartRef = useRef(null)
 
   const [form, setForm] = useState(() => savedValues(user))
   const [errors, setErrors] = useState({})
@@ -47,9 +100,42 @@ function AccountSettings() {
     ))
   }, [user])
 
+  // After a cut, put the caret right after the kept text instead of at the end.
+  useLayoutEffect(() => {
+    const pending = pendingCaretRef.current
+    if (!pending) return
+    pendingCaretRef.current = null
+    const input = document.getElementById(pending.field)
+    if (input === document.activeElement) input.setSelectionRange(pending.caret, pending.caret)
+  }, [form])
+
+  // Cutting text mid-composition breaks IME input (e.g. Chinese, Korean), so
+  // the limit is applied once the composed text is committed.
+  function startComposition(event) {
+    const { name } = event.target
+    compositionStartRef.current = { field: name, value: form[name] }
+  }
+
+  function endComposition(event) {
+    setFieldValue(event.target.name, event.target.value, true)
+  }
+
   function updateField(event) {
-    const { name, value } = event.target
+    setFieldValue(event.target.name, event.target.value, !event.nativeEvent.isComposing)
+  }
+
+  function setFieldValue(name, rawValue, applyLimit) {
+    let value = rawValue
     editedFieldsRef.current.set(name, Symbol())
+
+    if (applyLimit) {
+      const start = compositionStartRef.current
+      const previous = start?.field === name ? start.value : form[name]
+      compositionStartRef.current = null
+      const limited = limitEdit(name, previous, rawValue)
+      if (limited.value !== rawValue) pendingCaretRef.current = { field: name, caret: limited.caret }
+      value = limited.value
+    }
 
     setForm((current) => ({ ...current, [name]: value }))
     setErrors((current) => ({ ...current, [name]: undefined }))
@@ -166,7 +252,7 @@ function AccountSettings() {
     setRequestError('')
   }
 
-  function renderField(field, { label, placeholder, type = 'text', autoComplete, wide = false }) {
+  function renderField(field, { label, placeholder, inputMode, autoComplete, wide = false }) {
     const countId = `${field}-count`
     const length = fieldLength(field, form[field])
     return (
@@ -178,10 +264,13 @@ function AccountSettings() {
         <input
           id={field}
           name={field}
-          type={type}
+          type="text"
+          inputMode={inputMode}
           autoComplete={autoComplete}
           value={form[field]}
           onChange={updateField}
+          onCompositionStart={startComposition}
+          onCompositionEnd={endComposition}
           placeholder={placeholder}
           aria-invalid={Boolean(errors[field])}
           aria-describedby={countId}
@@ -240,7 +329,7 @@ function AccountSettings() {
           {renderField('first_name', { label: 'First Name', placeholder: 'First Name', autoComplete: 'given-name' })}
           {renderField('last_name', { label: 'Last Name', placeholder: 'Last Name', autoComplete: 'family-name' })}
           {renderField('username', { label: 'Username', placeholder: 'Username', autoComplete: 'username', wide: true })}
-          {renderField('email', { label: 'Email Address', placeholder: 'Email', type: 'email', autoComplete: 'email', wide: true })}
+          {renderField('email', { label: 'Email Address', placeholder: 'Email', inputMode: 'email', autoComplete: 'email', wide: true })}
         </div>
 
         <div className="mt-field rounded-[6px] bg-[#f7f5ff] p-content text-secondary text-[#6246c5]">
