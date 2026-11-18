@@ -44,7 +44,10 @@ import { comingSoonPaths } from './pages/coming-soon/coming-soon-routes'
 
 function App() {
   return (
-    <HashRouter>
+    // Apply navigations in the same render as auth changes, so a redirect made
+    // right after logout (e.g. Settings > Reset Password) is not overridden by
+    // RequireAuth sending the user to /login.
+    <HashRouter useTransitions={false}>
       <AuthProvider>
         <Routes>
           <Route path="/" element={<RequireGuest><LandingPage /></RequireGuest>} />
