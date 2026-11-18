@@ -18,6 +18,7 @@ export function RecentNotesSection({
   onViewNote,
   onEditNote,
   onMoreActions,
+  onDeleted,
 }) {
   return (
     <section aria-labelledby="recent-notes-heading" className="min-w-0">
@@ -41,6 +42,7 @@ export function RecentNotesSection({
               onViewNote={onViewNote}
               onEditNote={onEditNote}
               onMoreActions={onMoreActions}
+              onDeleted={onDeleted}
             />
           ))}
         </div>
@@ -78,7 +80,16 @@ function RecentNotes({ apiUrl = defaultApiUrl, ...sectionProps }) {
     return () => controller.abort()
   }, [apiUrl, expireSession])
 
-  return <RecentNotesSection {...sectionProps} {...state} />
+  function handleDeleted(noteId) {
+    setState((current) => ({
+      ...current,
+      notes: current.notes.filter(
+        (note) => String(note.note_id) !== String(noteId)
+      ),
+    }))
+  }
+
+  return <RecentNotesSection {...sectionProps} {...state} onDeleted={handleDeleted} />
 }
 
 export default RecentNotes

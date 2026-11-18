@@ -100,6 +100,11 @@ function NotesList({ refreshKey = 0 }) {
             <NoteCard
               key={note.note_id}
               note={note}
+              onDeleted={(noteId) => {
+                setNotes((current) =>
+                  current.filter((item) => String(item.note_id) !== String(noteId))
+                )
+              }}
               onViewNote={(noteId) =>
                 navigate(`/view-notes/${encodeURIComponent(noteId)}`, {
                   state: { from: 'notes' },
