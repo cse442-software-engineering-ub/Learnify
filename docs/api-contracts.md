@@ -61,9 +61,14 @@ name shows **Welcome back!**; an optional surname is appended when present.
 
 ### Account settings update
 
+Source: [AccountSettings.jsx](../src/pages/AccountSettings.jsx).
+
 [patch_user_info.php](../api/patch_user_info.php) replaces `patch_email.php`
-and `patch_personal_information.php`, which the account settings page still
-calls until its frontend follow-up switches to this endpoint.
+and `patch_personal_information.php`. The account settings page prefills first
+name, last name, username, and email from the shared profile, shows a live
+count against each field's limit, and sends only the trimmed fields that differ
+from the saved account. Per-field `errors` from 400 and 409 responses are shown
+under the matching inputs; a 401 expires the session.
 
 Send `PATCH` with `Content-Type: application/json` and a JSON object containing
 any of `first_name`, `last_name`, `email`, and `username`. The auth cookie always
