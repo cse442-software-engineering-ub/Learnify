@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import UpcomingCard from './UpcomingCard'
 
 // Fetch and normalize endpoint data in the caller, then pass the ordered items here.
@@ -7,8 +6,6 @@ function Upcoming({
   isLoading = false,
   error = null,
   emptyMessage = 'No upcoming tasks or events yet.',
-  scheduleHref = '/schedule',
-  onNavigate,
 }) {
   const messageClass = 'm-0 mt-2 text-secondary leading-[1.5] text-[#777] min-[701px]:mt-content'
 
@@ -31,19 +28,6 @@ function Upcoming({
           ))}
         </ul>
       )}
-
-      <Link
-        className="mt-2 flex min-h-[36px] w-full items-center justify-center rounded-[5px] border border-[#ddd8fa] bg-white px-control-x py-1.5 text-label text-center text-[#6245c4] no-underline hover:bg-[#ede9fe] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#684dc9] min-[701px]:mt-content min-[701px]:min-h-[40px] min-[701px]:py-control-y"
-        to={scheduleHref}
-        onClick={(event) => {
-          if (onNavigate && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-            event.preventDefault()
-            onNavigate('schedule', scheduleHref)
-          }
-        }}
-      >
-        View schedule →
-      </Link>
     </section>
   )
 }
