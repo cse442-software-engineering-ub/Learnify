@@ -46,8 +46,8 @@ export default function JoinStudyGroup() {
 
   return (
     <PageLayout>
-      <Link to="/study-group-list" className="inline-flex min-h-[40px] items-center text-label text-[#6246c5] underline-offset-4 hover:underline">← Back to Study Groups</Link>
-      <section className="mt-section max-w-xl">
+      <Link to="/study-group-list" className="mb-section inline-flex min-h-[40px] max-w-full items-center justify-center gap-2 rounded-md border border-[#ddd8fa] bg-white px-control-x py-control-y text-center text-label text-[#6246c5] no-underline hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6246c5]">← Back to Study Groups</Link>
+      <section className="max-w-xl">
         <h1 className="m-0 text-page font-bold">Join Study Group</h1>
         <p className="mt-content text-body text-[#666]">Enter the six-digit invitation code shared by your group administrator.</p>
         <form onSubmit={join} noValidate aria-busy={busy} className="mt-field rounded-lg border border-[#ddd8fa] bg-white p-card">

@@ -76,7 +76,7 @@ function NoteShareDialog({ id, note, onClose }) {
         {error && <p role="alert" className="mb-0 mt-content text-secondary text-red-700">{error}</p>}
 
         <div className="mt-content flex justify-end">
-          <button type="button" onClick={handleShare} disabled={isCopying} aria-busy={isCopying} className="min-h-[40px] rounded-md bg-[#6245c4] px-control-x py-control-y text-label font-semibold text-white hover:bg-[#5037ad] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6245c4] disabled:cursor-wait disabled:opacity-60">{isCopying ? 'Copying…' : 'Share'}</button>
+          <button type="button" onClick={handleShare} disabled={isCopying} aria-busy={isCopying} className="min-h-[40px] rounded-md bg-[#6245c4] px-control-x py-control-y text-label font-semibold text-white hover:bg-[#5037ad] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6245c4] disabled:cursor-wait disabled:opacity-60">{isCopying ? 'Copying…' : 'Copy Link'}</button>
         </div>
       </div>
     </dialog>

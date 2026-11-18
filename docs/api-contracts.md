@@ -31,7 +31,7 @@ Source: [AuthContext.jsx](../src/AuthContext.jsx),
 
 | Endpoint | Frontend request | Expected behavior |
 | --- | --- | --- |
-| `get_user_info.php` | GET, no body or `user_id` for the current session | JSON `{ "user_info": { "user_id": 1, ... } }`; `user_id` must be a positive safe integer. HTTP 401 means signed out. |
+| `get_user_info.php` | GET, no body or `user_id` for the current session | JSON `{ "user_info": { "user_id": 1, "role", "first_name", "last_name", "pronouns", "university", "username", "email" } }`; `user_id` must be a positive safe integer. Nullable profile text is returned as `""`. `email` is present only for the signed-in user's own account and is omitted (not null) for other users. HTTP 401 means signed out. |
 | `login.php` | POST JSON `{ "email": "student@example.com", "password": "...", "remember_me": false }` | Successful HTTP status and a JSON object without an error. Then refresh the shared profile. |
 | `logout.php` | POST with no body | Successful HTTP status or 401, followed by a profile request returning 401 before clearing local session state. |
 
@@ -58,6 +58,40 @@ on HTTP 401.
 
 Home uses the shared profile for its welcome message. A blank or missing first
 name shows **Welcome back!**; an optional surname is appended when present.
+
+### Account settings update
+
+Source: [AccountSettings.jsx](../src/pages/AccountSettings.jsx).
+
+[patch_user_info.php](../api/patch_user_info.php) replaces `patch_email.php`
+and `patch_personal_information.php`. The account settings page prefills first
+name, last name, username, and email from the shared profile, shows a live
+count against each field's limit, and sends only the trimmed fields that differ
+from the saved account. Per-field `errors` from 400 and 409 responses are shown
+under the matching inputs; a 401 expires the session.
+
+Send `PATCH` with `Content-Type: application/json` and a JSON object containing
+any of `first_name`, `last_name`, `email`, and `username`. The auth cookie always
+selects the account; query parameters are ignored. Omitted fields are kept, and
+`{}` or unchanged values succeed without changes. Values are trimmed and all
+supplied fields are saved together in one transaction or not at all.
+
+| Status | Body |
+| --- | --- |
+| 200 | `{ "message": "Account information updated successfully.", "user_info": { ...same shape as get_user_info for the signed-in user } }` |
+| 400 | `{ "message": "Fix the highlighted fields before saving changes.", "errors": { "<field>": "<message>" } }` with one entry per invalid field; `{ "message": "Unsupported account fields.", "errors": { ... } }` for any other key; `Invalid JSON request body.` or `Request body must be a JSON object.` |
+| 401 | `{ "message": "User not authenticated." }` |
+| 405 | Non-PATCH methods, with `Allow: PATCH` |
+| 409 | `{ "message": "Account information conflicts with another account.", "errors": { "email": "Email already in use.", "username": "Username already in use." } }` (only the conflicting fields) |
+| 415 | `{ "message": "Content-Type must be application/json." }` |
+| 500 | `{ "message": "Unable to update account information." }` |
+
+Rules: first name required, last name may be empty, each name at most 50
+characters; username required, at most 20 characters; email required, at most
+254 bytes, and accepted by PHP's `FILTER_VALIDATE_EMAIL` (the same check as
+login). Names and usernames reject C0/C1 control characters, U+200B, and Unicode
+bidirectional controls such as U+202E. Each field reports only its first failing
+check, in this order: type, controls, required/length, format.
 
 ### Password recovery
 

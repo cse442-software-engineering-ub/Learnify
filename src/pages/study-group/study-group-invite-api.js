@@ -5,6 +5,8 @@ export const JOIN_ERROR = 'Unable to join the study group. Please try again.'
 export const INVALID_CODE = 'Invalid Study Group Link'
 export const GENERATE_SUCCESS = 'Invite code generated successfully'
 const GENERATE_ERROR = 'Unable to generate an invite code. Please try again.'
+const FETCH_ERROR = 'Unable to load the invite code. Please try again.'
+const NO_INVITE_CODE = 'No invite code found'
 
 export function isInviteCode(value) {
   return typeof value === 'string' && /^[0-9]{6}$/.test(value)
@@ -26,18 +28,12 @@ export function isGroupAdmin(members, userId) {
   return flag === true || flag === 1 || flag === '1'
 }
 
-async function postInvite(endpoint, body, { baseUrl = '/', signal } = {}, fallback) {
+async function requestInvite(endpoint, init, { baseUrl = '/', signal } = {}, fallback) {
   let response
   let data
   try {
     const prefix = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`
-    response = await fetch(`${prefix}api/${endpoint}`, {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-      signal,
-    })
+    response = await fetch(`${prefix}api/${endpoint}`, { credentials: 'include', ...init, signal })
     data = await response.json()
   } catch (error) {
     if (signal?.aborted || error?.name === 'AbortError') throw error
@@ -49,6 +45,31 @@ async function postInvite(endpoint, body, { baseUrl = '/', signal } = {}, fallba
     ), { status: response.status })
   }
   return data
+}
+
+function postInvite(endpoint, body, options, fallback) {
+  return requestInvite(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }, options, fallback)
+}
+
+// Resolves to the group's current invite code, or null when none exists yet.
+export async function getStudyGroupInvite(groupId, options) {
+  const id = groupIdNumber(groupId)
+  if (id === null) throw new Error('Invalid study group ID.')
+  let data
+  try {
+    data = await requestInvite(`get_study_group_invite_code.php?group_id=${id}`, { method: 'GET' }, options, FETCH_ERROR)
+  } catch (error) {
+    if (error?.status === 404 && error.message === NO_INVITE_CODE) return null
+    throw error
+  }
+  if (groupIdNumber(data.group_id) !== id || !isInviteCode(data.invite_code)) {
+    throw new Error('The response does not contain a valid six-digit code for this study group.')
+  }
+  return data.invite_code
 }
 
 export async function generateStudyGroupInvite(groupId, options) {

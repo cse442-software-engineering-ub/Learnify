@@ -84,7 +84,7 @@ function StudyGroups({ isAuthenticated, onLogout }) {
       onLogout={onLogout}
       className="study-groups-page"
     >
-      <Link to="/study-group-list" className="mb-content inline-flex min-h-[40px] items-center text-label text-[#6246c5] underline-offset-4 hover:underline">← Back to Study Groups</Link>
+      <Link to="/study-group-list" className="mb-section inline-flex min-h-[40px] max-w-full items-center justify-center gap-2 rounded-md border border-[#ddd8fa] bg-white px-control-x py-control-y text-center text-label text-[#6246c5] no-underline hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6246c5]">← Back to Study Groups</Link>
       <section className="mb-section">
         <p className="m-0 mb-2 text-secondary font-bold text-[#6246c5]">
           STUDY TOGETHER
@@ -131,6 +131,9 @@ function StudyGroups({ isAuthenticated, onLogout }) {
               className="min-h-[40px] w-full min-w-0 rounded-[6px] border border-[#bbb] px-control-x py-control-y text-body"
             />
 
+            <p className="mt-1 text-right text-sm text-[#666]">
+              {form.group_name.length}/100 characters
+            </p>
             {errors.group_name && (
               <p id="group-name-error" role="alert" className="mt-2 text-secondary text-red-700">
                 {errors.group_name}
@@ -199,6 +202,9 @@ function StudyGroups({ isAuthenticated, onLogout }) {
               className="min-h-[40px] w-full min-w-0 rounded-[6px] border border-[#bbb] px-control-x py-control-y text-body"
             />
 
+            <p className="mt-1 text-right text-sm text-[#666]">
+              {form.description.length}/150 characters
+            </p>
             {errors.description && (
               <p id="group-description-error" role="alert" className="mt-2 text-secondary text-red-700">
                 {errors.description}

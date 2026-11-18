@@ -59,17 +59,17 @@ function NoteCard({ note, onViewNote, onEditNote, onMoreActions }) {
           </button>
           <button
             type="button"
-            aria-label={`More actions for ${note.title}`}
+            aria-label={`Share ${note.title}`}
             aria-haspopup={hasMoreOverride ? undefined : 'dialog'}
             aria-expanded={hasMoreOverride ? undefined : isShareOpen}
             aria-controls={isShareOpen ? shareDialogId : undefined}
-            className="min-h-[36px] cursor-pointer rounded-[5px] border-0 bg-white px-control-x py-1.5 text-label text-[#111] hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6245c4] min-[701px]:min-h-[40px] min-[701px]:py-control-y"
+            className={noteButtonClass}
             onClick={() => {
               if (hasMoreOverride) onMoreActions(note.note_id)
               else setIsShareOpen(true)
             }}
           >
-            •••
+            Share
           </button>
         </div>
         {deleteMessage && (
