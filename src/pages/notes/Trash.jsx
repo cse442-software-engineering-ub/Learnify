@@ -5,6 +5,7 @@ import PageLayout from '../../components/layout/PageLayout'
 import { useAuth } from '../../AuthContext'
 import { getTrashedNotes } from './trash-list-api'
 import { deleteNotePermanently } from './delete-note-api'
+import { recoverNote } from './recover-note-api'
 import './Notes.css'
 
 function Trash() {
@@ -17,6 +18,8 @@ function Trash() {
   const [isDeleting, setIsDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
+  const [restoringNoteId, setRestoringNoteId] = useState(null)
+  const [restoreError, setRestoreError] = useState('')
 
   const expireSession = useAuth()?.expireSession
 
@@ -66,6 +69,33 @@ function Trash() {
 
     return () => clearInterval(timer)
   }, [noteToDelete])
+
+  async function handleRestore(noteId) {
+    if (restoringNoteId !== null || isDeleting || noteToDelete) return
+
+    setRestoringNoteId(noteId)
+    setRestoreError('')
+    setSuccessMessage('')
+
+    try {
+      await recoverNote(noteId)
+
+      setNotes((current) =>
+        current.filter((note) => String(note.note_id) !== String(noteId))
+      )
+
+      setSuccessMessage('Note recovered successfully.')
+    } catch (err) {
+      if (err.status === 401 && expireSession) {
+        expireSession()
+        return
+      }
+
+      setRestoreError(err.message || 'Failed to restore note.')
+    } finally {
+      setRestoringNoteId(null)
+    }
+  }
 
   function openDeleteDialog(note) {
     setDeleteError('')
@@ -142,6 +172,12 @@ function Trash() {
             </p>
           )}
 
+          {restoreError && (
+            <p role="alert" className="mb-4 text-red-700">
+              {restoreError}
+            </p>
+          )}
+
           {isLoading && (
             <p role="status">Loading trashed notes...</p>
           )}
@@ -168,13 +204,27 @@ function Trash() {
                     </p>
                   )}
 
-                  <button
-                    type="button"
-                    onClick={() => openDeleteDialog(note)}
-                    className="mt-3 rounded-md border border-red-700 bg-white px-4 py-2 text-red-700 hover:bg-red-50"
-                  >
-                    Delete Permanently
-                  </button>
+                  <div className="mt-3 flex flex-wrap gap-3">
+                    <button
+                      type="button"
+                      onClick={() => handleRestore(note.note_id)}
+                      disabled={restoringNoteId !== null || isDeleting}
+                      className="rounded-md border border-[#6246c5] bg-white px-4 py-2 text-[#6246c5] hover:bg-[#f3efff] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {String(restoringNoteId) === String(note.note_id)
+                        ? 'Restoring...'
+                        : 'Restore'}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => openDeleteDialog(note)}
+                      disabled={restoringNoteId !== null || isDeleting}
+                      className="rounded-md border border-red-700 bg-white px-4 py-2 text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      Delete Permanently
+                    </button>
+                  </div>
                 </li>
               ))}
             </ul>
