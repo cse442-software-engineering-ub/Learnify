@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
 import remarkBreaks from 'remark-breaks'
 
@@ -12,6 +12,8 @@ import './Notes.css'
 function ViewNote() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const location = useLocation()
+  const fromNotes = location.state?.from === 'notes'
   const expireSession = useAuth()?.expireSession
 
   const [note, setNote] = useState(null)
@@ -142,10 +144,10 @@ function ViewNote() {
 
           <div className="flex flex-wrap items-center gap-3">
             <Link
-              to="/home"
+              to={fromNotes ? "/notes" : "/home"}
               className="inline-block rounded-md bg-[#6246c5] px-5 py-3 text-white no-underline"
             >
-              Back to Home
+              {fromNotes ? 'Back to Notes' : 'Back to Home'}
             </Link>
 
             {!isLoading && note && (
