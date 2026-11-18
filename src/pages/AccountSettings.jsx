@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import PageLayout from '../components/layout/PageLayout'
 import { useAuth } from '../AuthContext'
 
@@ -75,8 +74,7 @@ function savedValues(user) {
 }
 
 function AccountSettings() {
-  const { user, refreshSession, expireSession, logout, isLoggingOut } = useAuth()
-  const navigate = useNavigate()
+  const { user, refreshSession, expireSession } = useAuth()
   const editedFieldsRef = useRef(new Map())
   const formUserIdRef = useRef(null)
   const pendingCaretRef = useRef(null)
@@ -87,7 +85,6 @@ function AccountSettings() {
   const [message, setMessage] = useState('')
   const [requestError, setRequestError] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [resetError, setResetError] = useState('')
 
   useEffect(() => {
     if (!user) return
@@ -244,19 +241,6 @@ function AccountSettings() {
     }
   }
 
-  // Resetting while signed in logs the user out first, then sends them through
-  // the same email-based recovery flow a signed-out user would use.
-  async function handleResetPassword() {
-    if (isLoggingOut) return
-    setResetError('')
-    try {
-      await logout()
-      navigate('/forgot-password', { replace: true })
-    } catch (error) {
-      if (error?.name !== 'AbortError') setResetError(error.message || 'Could not log out. Please try again.')
-    }
-  }
-
   const saved = savedValues(user)
   const hasChanges = FIELDS.some((field) => form[field] !== saved[field])
 
@@ -400,25 +384,20 @@ function AccountSettings() {
             </h2>
 
             <p className="mt-3 mb-0 text-secondary text-[#777]">
-              Need to reset your password? You'll be logged out and can request a reset link by email.
+              Need to reset your password? Use the password recovery flow.
             </p>
           </div>
 
           <button
             type="button"
-            onClick={handleResetPassword}
-            disabled={isLoggingOut}
-            className="cursor-pointer rounded-[6px] bg-[#eeeaff] min-h-[40px] px-control-x py-control-y text-label font-semibold text-[#6246c5] disabled:cursor-wait disabled:opacity-60"
+            onClick={() => {
+              window.location.hash = '/forgot-password'
+            }}
+            className="cursor-pointer rounded-[6px] bg-[#eeeaff] min-h-[40px] px-control-x py-control-y text-label font-semibold text-[#6246c5]"
           >
-            {isLoggingOut ? 'Logging out…' : 'Reset Password'}
+            Reset Password
           </button>
         </div>
-
-        {resetError && (
-          <p role="alert" className="mt-content mb-0 rounded-[6px] bg-red-50 p-content text-secondary text-red-700">
-            {resetError}
-          </p>
-        )}
       </section>
     </PageLayout>
   )
