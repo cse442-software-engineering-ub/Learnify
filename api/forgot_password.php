@@ -240,17 +240,17 @@ if ($user) {
     if ($user_info) {
 
         if ($user_info['first_name'] == null || $user_info['first_name'] == 'null' || $user_info['first_name'] == '') {
-            $mail->Body = 'Hi, <br><br>You can reset your Learnify password by clicking the link below. If this was a mistake, ignore this email and nothing will happen.<br><br><div style="text-align: center;"><b>Reset password: </b><a href="https://' . $serverName . '/CSE442/2026-Fall/cse-442t/#/reset-password?reset-token=' . $password_reset_token . '">Click here</a></div>';
+            $mail->Body = '<meta charset="UTF-8"> Hi, <br><br>You can reset your Learnify password by clicking the link below. If this was a mistake, ignore this email and nothing will happen.<br><br><div style="text-align: center;"><b>Reset password: </b><a href="https://' . $serverName . '/CSE442/2026-Fall/cse-442t/#/reset-password?reset-token=' . $password_reset_token . '">Click here</a></div>';
         }
 
         else {
-            $mail->Body = 'Hi ' . $user_info['first_name'] . ', <br><br>You can reset your Learnify password by clicking the link below. If this was a mistake, ignore this email and nothing will happen.<br><br><div style="text-align: center;"><b>Reset password: </b><a href="https://' . $serverName . '/CSE442/2026-Fall/cse-442t/#/reset-password?reset-token=' . $password_reset_token . '">Click here</a></div>';
+            $mail->Body = '<meta charset="UTF-8"> Hi ' . $user_info['first_name'] . ', <br><br>You can reset your Learnify password by clicking the link below. If this was a mistake, ignore this email and nothing will happen.<br><br><div style="text-align: center;"><b>Reset password: </b><a href="https://' . $serverName . '/CSE442/2026-Fall/cse-442t/#/reset-password?reset-token=' . $password_reset_token . '">Click here</a></div>';
         }
 
         //send the message, check for errors
     }
     else {
-        $mail->Body = 'Hi, <br><br>You have requested a password reset. To reset your password, please click the link below. If this was not requested by you, please let us know!<br><br><div style="text-align: center;"><b>Reset password: </b><a href="https://' . $serverName . '/CSE442/2026-Fall/cse-442t/#/reset-password?reset-token=' . $password_reset_token . '">Click here</a></div>';
+            $mail->Body = '<meta charset="UTF-8"> Hi, <br><br>You can reset your Learnify password by clicking the link below. If this was a mistake, ignore this email and nothing will happen.<br><br><div style="text-align: center;"><b>Reset password: </b><a href="https://' . $serverName . '/CSE442/2026-Fall/cse-442t/#/reset-password?reset-token=' . $password_reset_token . '">Click here</a></div>';
     }
 
     
