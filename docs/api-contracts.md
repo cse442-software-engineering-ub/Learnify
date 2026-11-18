@@ -670,32 +670,6 @@ non-authors with HTTP 403 as well. Task tests are in
 Frontend task tests use DevTools network overrides of `get_quiz.php`; the
 response files and steps are in [test_data/take-quiz/](../test_data/take-quiz/README.md).
 
-## Upcoming data
-
-Source: [Home.jsx](../src/pages/home/Home.jsx) and
-[upcoming/](../src/pages/home/upcoming/).
-
-Upcoming has no API loader. Fetch and normalize data in the parent and pass it
-through Home's props:
-
-```jsx
-<Home upcomingProps={{ items: upcomingItems, isLoading, error }} />
-```
-
-Each task/event should use `{ id, type, title, date, course, timeLabel }`.
-Use a stable ID unique within its `type` (`task` or `event`). `date` can be a
-`YYYY-MM-DD` string or an ISO timestamp with an explicit timezone. Date-only
-values render as a local calendar day; timestamps display in the browser's
-timezone. Map an event's `start_at` or a task's `deadline` after normalizing its
-API format. Missing or invalid dates display **No date**. `course` and
-`timeLabel` are optional text.
-
-The components preserve supplied order without filtering or sorting. Empty
-items show the placeholder; `isLoading` shows loading text; `error` is a
-user-facing string. Optional `emptyMessage`, `scheduleHref`, and `onNavigate`
-also pass through `upcomingProps`. A normal schedule-link click invokes
-`onNavigate('schedule', scheduleHref)` when that callback is supplied.
-
 ## Study group creation
 
 Source: [post_study_group.php](../api/post_study_group.php) and
