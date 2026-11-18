@@ -2,12 +2,18 @@
 // -----------------------------------------------------------------------------
 // 1. SECURITY HEADERS & METHOD CHECK
 // -----------------------------------------------------------------------------
+// Never let PHP warnings or notices leak into the JSON response body.
+ini_set('display_errors', '0');
+
 header("Content-Type: application/json; charset=UTF-8");
 header("X-Content-Type-Options: nosniff");
 header("X-Frame-Options: DENY");
+// Responses can contain the signed-in user's email address.
+header("Cache-Control: no-store");
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
+    header("Allow: GET");
     echo json_encode(["error" => "Method not allowed. Only GET requests are accepted."]);
     exit();
 }
@@ -20,8 +26,8 @@ $headers = getallheaders();
 // A. Check direct custom auth_token header first
 $authToken =$headers['auth_token'] ?? $headers['Auth_Token'] ?? $headers['AUTH_TOKEN'] ?? null;
 
-// B. Check native $_COOKIE superglobal
-if (!$authToken && isset($_COOKIE['auth_token'])) {
+// B. Check native $_COOKIE superglobal (a cookie like auth_token[]=x arrives as an array)
+if (!$authToken && isset($_COOKIE['auth_token']) && is_string($_COOKIE['auth_token'])) {
     $authToken =$_COOKIE['auth_token'];
 }
 
@@ -68,8 +74,14 @@ try {
     // -------------------------------------------------------------------------
     // 5. DETERMINE TARGET USER ID & VALIDATE BOUNDS
     // -------------------------------------------------------------------------
-    if (isset($_GET['user_id']) && trim($_GET['user_id']) !== '') {
-        $rawUserId = trim($_GET['user_id']);
+    $rawUserId = $_GET['user_id'] ?? null;
+    if (is_string($rawUserId) && trim($rawUserId) === '') {
+        $rawUserId = null; // A blank user_id means the authenticated user
+    }
+
+    if ($rawUserId !== null) {
+        // Non-string values (e.g. ?user_id[]=1) fail the digit check below
+        $rawUserId = is_string($rawUserId) ? trim($rawUserId) : '';
 
         // Check if string length exceeds max digits or value exceeds 32-bit signed int bounds
         // MySQL INT range: -2,147,483,648 to 2,147,483,647
@@ -89,9 +101,11 @@ try {
     // -------------------------------------------------------------------------
     // LEFT JOIN user and user_info so profile metadata is safely loaded
     $infoStmt =$pdo->prepare("
-        SELECT 
+        SELECT
             u.user_id,
             u.role,
+            u.username,
+            u.email,
             ui.first_name,
             ui.last_name,
             ui.pronouns,
@@ -112,20 +126,26 @@ try {
     // -------------------------------------------------------------------------
     // 7. FORMAT & RETURN RESPONSE
     // -------------------------------------------------------------------------
+    $responseInfo = [
+        "user_id"    => (int)$userInfo['user_id'],
+        "role"       => (string)$userInfo['role'],
+        "first_name" => (string)($userInfo['first_name'] ?? ''),
+        "last_name"  => (string)($userInfo['last_name'] ?? ''),
+        "pronouns"   => (string)($userInfo['pronouns'] ?? ''),
+        "university" => (string)($userInfo['university'] ?? ''),
+        "username"   => (string)$userInfo['username']
+    ];
+
+    // Email is private: only include it when users look up their own account.
+    if ((int)$userInfo['user_id'] === (int)$authenticatedUser['user_id']) {
+        $responseInfo["email"] = (string)$userInfo['email'];
+    }
+
     http_response_code(200);
-    echo json_encode([
-        "user_info" => [
-            "user_id"    => (int)$userInfo['user_id'],
-            "role"       => (string)$userInfo['role'],
-            "first_name" => (string)($userInfo['first_name'] ?? ''),
-            "last_name"  => $userInfo['last_name'] !== null ? (string)$userInfo['last_name'] : "",
-            "pronouns"   => $userInfo['pronouns'] !== null ? (string)$userInfo['pronouns'] : "",
-            "university" => $userInfo['university'] !== null ? (string)$userInfo['university'] : ""
-        ]
-    ]);
+    echo json_encode(["user_info" => $responseInfo], JSON_INVALID_UTF8_SUBSTITUTE);
     exit();
 
-} catch (PDOException $e) {
+} catch (Throwable $e) {
     http_response_code(500);
     echo json_encode(["error" => "Database query failed."]);
     exit();
