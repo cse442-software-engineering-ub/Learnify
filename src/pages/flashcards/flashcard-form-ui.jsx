@@ -1,6 +1,6 @@
 // Shared look for the create and edit flashcard set forms.
 
-export const MAX_CARDS = 200
+export const MAX_CARDS = 1000
 export const LIMITS = { title: 100, description: 300, question: 150, answer: 150 }
 
 export const focusRing = 'focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6246c5]/40'
