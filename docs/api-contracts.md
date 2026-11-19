@@ -93,6 +93,34 @@ login). Names and usernames reject C0/C1 control characters, U+200B, and Unicode
 bidirectional controls such as U+202E. Each field reports only its first failing
 check, in this order: type, controls, required/length, format.
 
+### Password change
+
+[patch_password.php](../api/patch_password.php) changes the signed-in user's
+password from Settings. Send `PATCH` with `Content-Type: application/json` and
+`{ "current_password": "...", "new_password": "...", "confirm_password": "..." }`.
+The auth cookie (or `auth_token` header) selects the account.
+
+On success the new password is stored as a bcrypt hash and the account's
+`auth_token` is cleared, which signs out every session, including the one that
+sent the request. The response also expires the `auth_token` cookie. The
+frontend should treat a 200 as a logout and send the user to the login page to
+sign in with the new password. Rejected requests change nothing, and the
+current session stays valid.
+
+| Status | Body |
+| --- | --- |
+| 200 | `{ "message": "Password changed successfully" }` |
+| 400 | `Please enter your current password`, `Please enter a new password`, `Please confirm your new password`, `New passwords do not match`, `New password must be between 6 and 60 characters`, `Current password is incorrect`, `Invalid JSON request body.`, or `Request body must be a JSON object.` |
+| 401 | `{ "message": "User not authenticated." }` for a missing, invalid, or already-revoked token |
+| 405 | Non-PATCH methods, with `Allow: PATCH` |
+| 415 | `{ "message": "Content-Type must be application/json." }` |
+| 500 | `{ "message": "Unable to change password." }` |
+
+Every 400 body has the shape `{ "message": "..." }`. Checks run in this order and
+the first failure is returned: each field is present (a missing, non-string, or
+blank value counts as absent), the confirmation matches, the new password is
+6–60 bytes, and the current password is correct.
+
 ### Password recovery
 
 Source: [password-reset-api.js](../src/password-reset-api.js) and
