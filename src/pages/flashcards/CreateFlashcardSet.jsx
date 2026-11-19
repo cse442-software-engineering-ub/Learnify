@@ -54,6 +54,7 @@ const CardFields = memo(function CardFields({
   questionError,
   answerError,
   submitting,
+  isOnlyCard,
   onChange,
   onRemove,
 }) {
@@ -65,9 +66,9 @@ const CardFields = memo(function CardFields({
           type="button"
           onClick={() => onRemove(card.id)}
           className={removeButtonClass}
-          disabled={submitting}
+          disabled={submitting || isOnlyCard}
           aria-label={`Remove card ${index + 1}`}
-          title={`Remove card ${index + 1}`}
+          title={isOnlyCard ? 'A flashcard set needs at least one card' : `Remove card ${index + 1}`}
         >
           <TrashIcon />
         </button>
@@ -156,7 +157,6 @@ export default function CreateFlashcardSet() {
     clearRequestErrors()
   }
 
-  // Removing the last card is allowed; validation then requires at least one.
   const removeCard = useCallback((id) => {
     setCards((current) => current.filter((card) => card.id !== id))
     clearRequestErrors()
@@ -274,6 +274,7 @@ export default function CreateFlashcardSet() {
               questionError={errors[`cards.${index}.question`]}
               answerError={errors[`cards.${index}.answer`]}
               submitting={submitting}
+              isOnlyCard={cards.length === 1}
               onChange={updateCard}
               onRemove={removeCard}
             />
