@@ -1,24 +1,24 @@
-import { memo, useCallback, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import PageLayout from '../../components/layout/PageLayout'
 import { useAuth } from '../../AuthContext'
 import { createFlashcardSet } from './flashcard-create-api'
 import {
+  CARD_LIMIT_HINT_ID,
+  CardCountStatus,
+  CardFields,
+  CardLimitHint,
   FieldFooter,
   LIMITS,
   MAX_CARDS,
-  TrashIcon,
   inputClass,
   labelClass,
   outlineButtonClass,
   primaryButtonClass,
-  removeButtonClass,
   secondaryButtonClass,
 } from './flashcard-form-ui'
 
 const VALIDATION_MESSAGE = 'Fix the highlighted fields before creating the flashcard set.'
-const CARD_LIMIT_MESSAGE = `Each set must contain at least 1 completed card and no more than ${MAX_CARDS} cards.`
-const MAX_REACHED_MESSAGE = `Maximum of ${MAX_CARDS} cards reached. Remove a card to add another.`
 
 function emptyCard() {
   return { id: crypto.randomUUID(), question: '', answer: '' }
@@ -46,78 +46,6 @@ function validate(title, cards) {
 
   return errors
 }
-
-// Memoized so typing in one card doesn't re-render the other cards (a set can have up to 1000).
-const CardFields = memo(function CardFields({
-  card,
-  index,
-  questionError,
-  answerError,
-  submitting,
-  isOnlyCard,
-  onChange,
-  onRemove,
-}) {
-  return (
-    <section className="mb-4 rounded-lg border border-[#ddd] bg-white p-5">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-section font-semibold">Card {index + 1}</h2>
-        <button
-          type="button"
-          onClick={() => onRemove(card.id)}
-          className={removeButtonClass}
-          disabled={submitting || isOnlyCard}
-          aria-label={`Remove card ${index + 1}`}
-          title={isOnlyCard ? 'A flashcard set needs at least one card' : `Remove card ${index + 1}`}
-        >
-          <TrashIcon />
-        </button>
-      </div>
-
-      <label htmlFor={`question-${card.id}`} className={labelClass}>
-        Question
-      </label>
-      <textarea
-        id={`question-${card.id}`}
-        className={inputClass}
-        value={card.question}
-        maxLength={LIMITS.question}
-        rows={2}
-        onChange={(event) => onChange(card.id, 'question', event.target.value)}
-        aria-invalid={Boolean(questionError)}
-        aria-describedby={`question-${card.id}-count`}
-        placeholder="Enter a question"
-      />
-      <FieldFooter
-        id={`question-${card.id}-count`}
-        error={questionError}
-        length={card.question.length}
-        limit={LIMITS.question}
-      />
-
-      <label htmlFor={`answer-${card.id}`} className={`${labelClass} mt-5`}>
-        Answer
-      </label>
-      <textarea
-        id={`answer-${card.id}`}
-        className={inputClass}
-        value={card.answer}
-        maxLength={LIMITS.answer}
-        rows={2}
-        onChange={(event) => onChange(card.id, 'answer', event.target.value)}
-        aria-invalid={Boolean(answerError)}
-        aria-describedby={`answer-${card.id}-count`}
-        placeholder="Enter an answer"
-      />
-      <FieldFooter
-        id={`answer-${card.id}-count`}
-        error={answerError}
-        length={card.answer.length}
-        limit={LIMITS.answer}
-      />
-    </section>
-  )
-})
 
 export default function CreateFlashcardSet() {
   const navigate = useNavigate()
@@ -262,15 +190,15 @@ export default function CreateFlashcardSet() {
             <FieldFooter id="flashcard-description-count" error={errors.description} length={description.length} limit={LIMITS.description} />
           </div>
 
-          <p id="flashcard-card-limit" className="mb-4 text-[#444]">
-            {CARD_LIMIT_MESSAGE}
-          </p>
+          <CardLimitHint />
 
           {cards.map((card, index) => (
             <CardFields
               key={card.id}
-              card={card}
+              cardKey={card.id}
               index={index}
+              question={card.question}
+              answer={card.answer}
               questionError={errors[`cards.${index}.question`]}
               answerError={errors[`cards.${index}.answer`]}
               submitting={submitting}
@@ -282,22 +210,14 @@ export default function CreateFlashcardSet() {
 
           {errors.cards && <p className="mb-4 text-red-700">{errors.cards}</p>}
 
-          <p className="mb-3 text-sm tabular-nums text-[#666]" aria-live="polite">
-            {cards.length} of {MAX_CARDS} cards
-          </p>
-
-          {atCardLimit && (
-            <p role="status" className="mb-4 font-semibold text-red-700">
-              {MAX_REACHED_MESSAGE}
-            </p>
-          )}
+          <CardCountStatus count={cards.length} />
 
           <div className="flex flex-wrap gap-3">
             <button
               type="button"
               onClick={addCard}
               disabled={submitting || atCardLimit}
-              aria-describedby="flashcard-card-limit"
+              aria-describedby={CARD_LIMIT_HINT_ID}
               className={outlineButtonClass}
             >
               <span aria-hidden="true">+</span>
