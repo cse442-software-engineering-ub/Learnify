@@ -19,7 +19,6 @@ import {
 } from './flashcard-form-ui'
 
 const VALIDATION_MESSAGE = 'Fix the highlighted fields before saving changes.'
-const MIN_CARDS_MESSAGE = 'A flashcard set must contain at least one card.'
 const SUCCESS_MESSAGE = 'Changes saved successfully.'
 
 // Saved cards keep their card_id; cards added in the editor have card_id null
@@ -200,7 +199,6 @@ export default function EditFlashcardSet() {
   const [requestError, setRequestError] = useState('')
   const [serverErrors, setServerErrors] = useState({})
   const [otherServerErrors, setOtherServerErrors] = useState([])
-  const [cardsNotice, setCardsNotice] = useState('')
   const [showDiscardDialog, setShowDiscardDialog] = useState(false)
 
   useEffect(() => {
@@ -263,13 +261,11 @@ export default function EditFlashcardSet() {
   const errors = attempted
     ? { ...validate(title, cards), ...serverErrors }
     : {}
-  const cardsMessage = cardsNotice || errors.cards
 
   function clearRequestErrors() {
     setRequestError('')
     setServerErrors({})
     setOtherServerErrors([])
-    setCardsNotice('')
   }
 
   function showBanner(message) {
@@ -291,10 +287,7 @@ export default function EditFlashcardSet() {
   }
 
   function removeCard(key) {
-    if (cards.length <= 1) {
-      setCardsNotice(MIN_CARDS_MESSAGE)
-      return
-    }
+    if (cards.length <= 1) return
     setCards((current) => current.filter((card) => card.key !== key))
     clearRequestErrors()
   }
@@ -473,7 +466,7 @@ export default function EditFlashcardSet() {
                     type="button"
                     onClick={() => removeCard(card.key)}
                     className={removeButtonClass}
-                    disabled={submitting}
+                    disabled={submitting || cards.length === 1}
                     aria-label={`Remove card ${index + 1}`}
                     title={cards.length === 1 ? 'A flashcard set needs at least one card' : `Remove card ${index + 1}`}
                   >
@@ -528,8 +521,8 @@ export default function EditFlashcardSet() {
             )
           })}
 
-          {cardsMessage && (
-            <p role="alert" className="mb-4 text-red-700">{cardsMessage}</p>
+          {errors.cards && (
+            <p role="alert" className="mb-4 text-red-700">{errors.cards}</p>
           )}
 
           <div className="flex flex-wrap gap-3">
