@@ -45,7 +45,7 @@ if (session_status() === PHP_SESSION_NONE) {
 const FLASHCARD_MAX_TITLE = 100;
 const FLASHCARD_MAX_DESCRIPTION = 300;
 const FLASHCARD_MAX_CARD_FIELD = 150;
-const FLASHCARD_MAX_CARDS = 200;
+const FLASHCARD_MAX_CARDS = 1000;
 const MYSQL_SIGNED_INT_MAX = 2147483647;
 
 /** PDO handle, if one is open; rolled back before any early exit. */
@@ -204,7 +204,7 @@ try {
     // 7. READ & PARSE JSON REQUEST BODY
     // -------------------------------------------------------------------------
     $rawBody = file_get_contents('php://input');
-    if ($rawBody === false || strlen($rawBody) > 1024 * 1024) {
+    if ($rawBody === false || strlen($rawBody) > 4 * 1024 * 1024) {
         flashcardPatchRespond(413, ['message' => 'Request body is too large.']);
     }
 
@@ -301,7 +301,7 @@ try {
     if (!is_array($updatedCardsRaw)) {
         $errors['updated_cards'] = 'Updated cards must be an array.';
     } elseif (count($updatedCardsRaw) > FLASHCARD_MAX_CARDS) {
-        $errors['updated_cards'] = 'A set cannot contain more than 200 cards.';
+        $errors['updated_cards'] = 'A set cannot contain more than ' . FLASHCARD_MAX_CARDS . ' cards.';
     } else {
         foreach ($updatedCardsRaw as $index => $card) {
             $prefix = "updated_cards.$index";
@@ -338,7 +338,7 @@ try {
     if (!is_array($newCardsRaw)) {
         $errors['new_cards'] = 'New cards must be an array.';
     } elseif (count($newCardsRaw) > FLASHCARD_MAX_CARDS) {
-        $errors['new_cards'] = 'A set cannot contain more than 200 cards.';
+        $errors['new_cards'] = 'A set cannot contain more than ' . FLASHCARD_MAX_CARDS . ' cards.';
     } else {
         foreach ($newCardsRaw as $index => $card) {
             $prefix = "new_cards.$index";
@@ -359,7 +359,7 @@ try {
     if (!is_array($deletedIdsRaw)) {
         $errors['deleted_card_ids'] = 'Deleted card IDs must be an array.';
     } elseif (count($deletedIdsRaw) > FLASHCARD_MAX_CARDS) {
-        $errors['deleted_card_ids'] = 'A set cannot contain more than 200 cards.';
+        $errors['deleted_card_ids'] = 'A set cannot contain more than ' . FLASHCARD_MAX_CARDS . ' cards.';
     } else {
         foreach ($deletedIdsRaw as $index => $cardId) {
             $key = "deleted_card_ids.$index";
@@ -388,7 +388,7 @@ try {
         if ($finalCount < 1) {
             $errors['cards'] = 'A flashcard set must contain at least one card.';
         } elseif ($finalCount > FLASHCARD_MAX_CARDS) {
-            $errors['cards'] = 'A set cannot contain more than 200 cards.';
+            $errors['cards'] = 'A set cannot contain more than ' . FLASHCARD_MAX_CARDS . ' cards.';
         }
     }
 
