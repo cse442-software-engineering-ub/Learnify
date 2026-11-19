@@ -81,6 +81,8 @@ function Login() {
           <h1 id="login-heading" className="m-0 mb-2 text-center text-page leading-[1.15] font-bold tracking-[-0.5px] text-inherit [font-family:inherit]">Login</h1>
           <p className="m-0 mb-field text-center text-body leading-[1.4] text-[#444]">Sign in to your study space.</p>
 
+          {searchParams.get('password-changed') === 'success' && <p role="status" className="m-0 mb-field text-secondary leading-[1.4] text-[#166534]">Password changed successfully. Sign in with your new password.</p>}
+
           {searchParams.get('password-reset') === 'success' && <p role="status" className="m-0 mb-field text-secondary leading-[1.4] text-[#166534]">Your password has been reset. Sign in with your new password.</p>}
 
           <form className="m-0 w-full" onSubmit={handleSubmit} onChange={() => setError('')} aria-busy={isSubmitting}>
