@@ -6,6 +6,7 @@ import { getEditNotePath, getViewNotePath } from './note-actions'
 import NoteShareDialog from './NoteShareDialog'
 import { useAuth } from '../../../AuthContext'
 import { trashNote } from '../../notes/trash-note-api'
+import { NOT_OWNER_MESSAGE, isNotOwnerError } from '../../notes/note-ownership'
 
 const notesIcon = `${import.meta.env.BASE_URL}assets/Image (Notes).svg`
 const noteCardClass = 'flex min-w-0 flex-col gap-2 rounded-[8px] border border-[#ddd] bg-white p-3 shadow-[0_2px_5px_rgba(0,0,0,0.04)] min-[701px]:gap-content min-[701px]:p-card'
@@ -59,6 +60,11 @@ function NoteCard({ note, onViewNote, onEditNote, onMoreActions, onDeleted }) {
         onDeleted(note.note_id)
       }
     } catch (err) {
+      if (isNotOwnerError(err)) {
+        setDeleteError(NOT_OWNER_MESSAGE)
+        return
+      }
+
       if (err.status === 401 && expireSession) {
         expireSession()
         return
