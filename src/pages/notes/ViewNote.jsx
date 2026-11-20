@@ -156,7 +156,7 @@ function ViewNote() {
                 onClick={openDeleteDialog}
                 className="rounded-md border border-[#ddd] bg-white px-5 py-3 text-red-700"
               >
-                Delete
+                Move to Trash
               </button>
             )}
           </div>
