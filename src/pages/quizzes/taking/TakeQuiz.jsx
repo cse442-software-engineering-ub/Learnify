@@ -9,6 +9,7 @@ import { buildQuizResult, loadAnswerKey, saveQuizResult } from '../history/quiz-
 import DeleteQuizDialog from '../list/DeleteQuizDialog'
 import { deletedNotice, subscribeToQuizDeletions } from '../list/quiz-deletion'
 import { loadQuizList } from '../list/quiz-list-api'
+import QuizShareDialog from './QuizShareDialog'
 import { loadQuiz, submitQuiz, toPositiveId } from './take-quiz-api'
 import {
   buildSubmission,
@@ -177,6 +178,7 @@ function QuizSession({ quizId }) {
   const [confirmingExit, setConfirmingExit] = useState(false)
   const [isOwner, setIsOwner] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const [sharing, setSharing] = useState(false)
   const questionHeadingRef = useRef(null)
   const warningRef = useRef(null)
   const focusQuestionRef = useRef(false)
@@ -373,6 +375,7 @@ function QuizSession({ quizId }) {
         <BackToQuizzes onClick={requestExit} disabled={submitting} />
         {isOwner && (
           <div className="flex flex-wrap gap-3">
+            <button type="button" onClick={() => setSharing(true)} disabled={submitting} className={primaryButtonClass}>Share</button>
             <Link to={`/edit-quiz/${quiz.id}`} aria-disabled={submitting || undefined} tabIndex={submitting ? -1 : undefined} className={editButtonClass}>Edit quiz</Link>
             <button type="button" onClick={() => setConfirmingDelete(true)} disabled={submitting} className={deleteButtonClass}>Delete quiz</button>
           </div>
@@ -458,6 +461,7 @@ function QuizSession({ quizId }) {
       )}
 
       {confirmingExit && <ExitDialog onStay={() => setConfirmingExit(false)} onExit={exitQuiz} />}
+      {sharing && <QuizShareDialog quiz={quiz} onClose={() => setSharing(false)} />}
       {confirmingDelete && <DeleteQuizDialog quiz={quiz} onCancel={() => setConfirmingDelete(false)} onDeleted={handleDeleted} onBack={leaveAfterDelete} />}
     </PageLayout>
   )
