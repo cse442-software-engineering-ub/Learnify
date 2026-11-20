@@ -64,19 +64,19 @@ if ($cleanTitle === '') {
 }
 
 // Enforce schema character limits (title: 100, class_name: 45, body: 4000)
-if (mb_strlen($cleanTitle) > 100) {
+if (mb_strlen($cleanTitle, 'UTF-8') > 100) {
     http_response_code(400);
     echo json_encode(["error" => "Title exceeds maximum allowed length of 100 characters"]);
     exit();
 }
 
-if ($className !== null && mb_strlen($className) > 45) {
+if ($className !== null && mb_strlen($className, 'UTF-8') > 45) {
     http_response_code(400);
     echo json_encode(["error" => "Class name exceeds maximum allowed length of 45 characters"]);
     exit();
 }
 
-if (mb_strlen($body) > 4000) {
+if (mb_strlen($body, 'UTF-8') > 4000) {
     http_response_code(400);
     echo json_encode(["error" => "Body exceeds maximum allowed length of 4000 characters"]);
     exit();

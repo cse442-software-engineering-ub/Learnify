@@ -49,7 +49,7 @@ if (!is_array($inputData) || !isset($inputData['invite_code']) || trim($inputDat
 $inviteCode = trim($inputData['invite_code']);
 
 // Enforce strict 6-character length and format required for global study group invite codes
-if (mb_strlen($inviteCode) !== 6) {
+if (mb_strlen($inviteCode, 'UTF-8') !== 6) {
     http_response_code(400);
     echo json_encode(["error" => "Invalid Study Group Link"]);
     exit();

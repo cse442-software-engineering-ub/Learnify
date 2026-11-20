@@ -97,32 +97,38 @@ $rawDescription = trim($rawDescription);
 // -----------------------------------------------------------------------------
 
 // Group name too long
-if (strlen($rawGroupName) > 100) {
+if (mb_strlen($rawGroupName, 'UTF-8') > 100) {
     http_response_code(400);
     echo json_encode(['error' => 'Group name too long']);
     exit();
 }
 
-// Allow up to 20 digits to safely cover 19-digit 64-bit max (9223372036854775807)
-if (strlen($rawMaxMembersStr) > 20) {
-    http_response_code(400);
-    echo json_encode(['error' => 'Max members too long']);
-    exit();
-}
-
 // Description too long
-if (strlen($rawDescription) > 150) {
+if (mb_strlen($rawDescription, 'UTF-8') > 150) {
     http_response_code(400);
     echo json_encode(['error' => 'Description too long']);
     exit();
 }
 
-$maxMembers = (int)$rawMaxMembersStr;
+// Largest group size allowed ("MAX" in the frontend)
+const MAX_GROUP_MEMBERS = 999;
 
-// Enforce minimum bound (at least 2 members), removing arbitrary upper bounds to support max int
+// Strip leading zeros and check the length first, so huge digit strings
+// fall through to the max-bound error without overflowing the int cast.
+$rawMaxMembersStr = ltrim($rawMaxMembersStr, '0') ?: '0';
+$maxMembers = strlen($rawMaxMembersStr) <= 3 ? (int)$rawMaxMembersStr : PHP_INT_MAX;
+
+// Enforce minimum bound (at least 2 members)
 if ($maxMembers < 2) {
     http_response_code(400);
     echo json_encode(["error" => "Group size must be at least 2."]);
+    exit();
+}
+
+// Enforce maximum bound
+if ($maxMembers > MAX_GROUP_MEMBERS) {
+    http_response_code(400);
+    echo json_encode(["error" => "Group size must be at most " . MAX_GROUP_MEMBERS . "."]);
     exit();
 }
 
@@ -176,12 +182,11 @@ try {
 
     $pdo->beginTransaction();
 
-    // Insert study group with support for large 64-bit integer max_members
     $stmt = $pdo->prepare("INSERT INTO `study_group` (`name`, `description`, `max_members`) VALUES (:group_name, :descript, :max_members)");
     $stmt->execute([
         ':group_name'  => $rawGroupName,
         ':descript'    => $rawDescription,
-        ':max_members' => $rawMaxMembersStr // Pass as numeric string for safe MySQL bigint handling
+        ':max_members' => $maxMembers
     ]);
 
     $newGroupID = (int)$pdo->lastInsertId();

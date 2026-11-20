@@ -82,19 +82,19 @@ if (strlen($authToken) > 64) {
 
 
 // Test 7 - Long course fields
-if ($field == "code" && strlen($newInfo) > 10) {
+if ($field == "code" && mb_strlen($newInfo, 'UTF-8') > 10) {
     http_response_code(400);
     echo json_encode(["error" => "Course code too long"]);
     exit();
 }
 
-if ($field == "name" && strlen($newInfo) > 45) {
+if ($field == "name" && mb_strlen($newInfo, 'UTF-8') > 45) {
     http_response_code(400);
     echo json_encode(["error" => "Course name too long"]);
     exit();
 }
 
-if ($field == "description" && strlen($newInfo) > 100) {
+if ($field == "description" && mb_strlen($newInfo, 'UTF-8') > 100) {
     http_response_code(400);
     echo json_encode(["error" => "Course description too long"]);
     exit();

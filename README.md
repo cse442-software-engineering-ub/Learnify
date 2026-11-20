@@ -84,8 +84,6 @@ link, refresh, and sign-in checks.
 - Posting comments on discussion posts remains unavailable.
   Some course-setting operations still need backend integration; see the
   [API reference](docs/api-contracts.md#discussion-settings).
-- Upcoming tasks and events need a data source. Home currently accepts them
-  through props.
 
 PHP files for logout, roster loading, and invite regeneration already exist in
 `api/`. Local file availability does not verify live deployment or compatibility
@@ -192,7 +190,7 @@ larger fonts do not obscure the last content. A height limit keeps navigation
 usable on exceptionally short screens. Desktop navigation continues to use
 `text-label` and 20px icons.
 Home uses 12px mobile card padding and 16px section gaps.
-Discussion Boards keeps its purple background on mobile; Upcoming stays unboxed.
+Discussion Boards keeps its purple background on mobile.
 The desktop layout uses the shared card and section spacing above.
 
 ## Build and deployment

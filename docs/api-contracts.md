@@ -31,7 +31,7 @@ Source: [AuthContext.jsx](../src/AuthContext.jsx),
 
 | Endpoint | Frontend request | Expected behavior |
 | --- | --- | --- |
-| `get_user_info.php` | GET, no body or `user_id` for the current session | JSON `{ "user_info": { "user_id": 1, ... } }`; `user_id` must be a positive safe integer. HTTP 401 means signed out. |
+| `get_user_info.php` | GET, no body or `user_id` for the current session | JSON `{ "user_info": { "user_id": 1, "role", "first_name", "last_name", "pronouns", "university", "username", "email" } }`; `user_id` must be a positive safe integer. Nullable profile text is returned as `""`. `email` is present only for the signed-in user's own account and is omitted (not null) for other users. HTTP 401 means signed out. |
 | `login.php` | POST JSON `{ "email": "student@example.com", "password": "...", "remember_me": false }` | Successful HTTP status and a JSON object without an error. Then refresh the shared profile. |
 | `logout.php` | POST with no body | Successful HTTP status or 401, followed by a profile request returning 401 before clearing local session state. |
 
@@ -58,6 +58,68 @@ on HTTP 401.
 
 Home uses the shared profile for its welcome message. A blank or missing first
 name shows **Welcome back!**; an optional surname is appended when present.
+
+### Account settings update
+
+Source: [AccountSettings.jsx](../src/pages/AccountSettings.jsx).
+
+[patch_user_info.php](../api/patch_user_info.php) replaces `patch_email.php`
+and `patch_personal_information.php`. The account settings page prefills first
+name, last name, username, and email from the shared profile, shows a live
+count against each field's limit, and sends only the trimmed fields that differ
+from the saved account. Per-field `errors` from 400 and 409 responses are shown
+under the matching inputs; a 401 expires the session.
+
+Send `PATCH` with `Content-Type: application/json` and a JSON object containing
+any of `first_name`, `last_name`, `email`, and `username`. The auth cookie always
+selects the account; query parameters are ignored. Omitted fields are kept, and
+`{}` or unchanged values succeed without changes. Values are trimmed and all
+supplied fields are saved together in one transaction or not at all.
+
+| Status | Body |
+| --- | --- |
+| 200 | `{ "message": "Account information updated successfully.", "user_info": { ...same shape as get_user_info for the signed-in user } }` |
+| 400 | `{ "message": "Fix the highlighted fields before saving changes.", "errors": { "<field>": "<message>" } }` with one entry per invalid field; `{ "message": "Unsupported account fields.", "errors": { ... } }` for any other key; `Invalid JSON request body.` or `Request body must be a JSON object.` |
+| 401 | `{ "message": "User not authenticated." }` |
+| 405 | Non-PATCH methods, with `Allow: PATCH` |
+| 409 | `{ "message": "Account information conflicts with another account.", "errors": { "email": "Email already in use.", "username": "Username already in use." } }` (only the conflicting fields) |
+| 415 | `{ "message": "Content-Type must be application/json." }` |
+| 500 | `{ "message": "Unable to update account information." }` |
+
+Rules: first name required, last name may be empty, each name at most 50
+characters; username required, at most 20 characters; email required, at most
+254 bytes, and accepted by PHP's `FILTER_VALIDATE_EMAIL` (the same check as
+login). Names and usernames reject C0/C1 control characters, U+200B, and Unicode
+bidirectional controls such as U+202E. Each field reports only its first failing
+check, in this order: type, controls, required/length, format.
+
+### Password change
+
+[patch_password.php](../api/patch_password.php) changes the signed-in user's
+password from Settings. Send `PATCH` with `Content-Type: application/json` and
+`{ "current_password": "...", "new_password": "...", "confirm_password": "..." }`.
+The auth cookie (or `auth_token` header) selects the account.
+
+On success the new password is stored as a bcrypt hash and the account's
+`auth_token` is cleared, which signs out every session, including the one that
+sent the request. The response also expires the `auth_token` cookie. The
+frontend should treat a 200 as a logout and send the user to the login page to
+sign in with the new password. Rejected requests change nothing, and the
+current session stays valid.
+
+| Status | Body |
+| --- | --- |
+| 200 | `{ "message": "Password changed successfully" }` |
+| 400 | `Please enter your current password`, `Please enter a new password`, `Please confirm your new password`, `New passwords do not match`, `New password must be between 6 and 60 characters`, `Current password is incorrect`, `Invalid JSON request body.`, or `Request body must be a JSON object.` |
+| 401 | `{ "message": "User not authenticated." }` for a missing, invalid, or already-revoked token |
+| 405 | Non-PATCH methods, with `Allow: PATCH` |
+| 415 | `{ "message": "Content-Type must be application/json." }` |
+| 500 | `{ "message": "Unable to change password." }` |
+
+Every 400 body has the shape `{ "message": "..." }`. Checks run in this order and
+the first failure is returned: each field is present (a missing, non-string, or
+blank value counts as absent), the confirmation matches, the new password is
+6–60 bytes, and the current password is correct.
 
 ### Password recovery
 
@@ -636,32 +698,6 @@ non-authors with HTTP 403 as well. Task tests are in
 Frontend task tests use DevTools network overrides of `get_quiz.php`; the
 response files and steps are in [test_data/take-quiz/](../test_data/take-quiz/README.md).
 
-## Upcoming data
-
-Source: [Home.jsx](../src/pages/home/Home.jsx) and
-[upcoming/](../src/pages/home/upcoming/).
-
-Upcoming has no API loader. Fetch and normalize data in the parent and pass it
-through Home's props:
-
-```jsx
-<Home upcomingProps={{ items: upcomingItems, isLoading, error }} />
-```
-
-Each task/event should use `{ id, type, title, date, course, timeLabel }`.
-Use a stable ID unique within its `type` (`task` or `event`). `date` can be a
-`YYYY-MM-DD` string or an ISO timestamp with an explicit timezone. Date-only
-values render as a local calendar day; timestamps display in the browser's
-timezone. Map an event's `start_at` or a task's `deadline` after normalizing its
-API format. Missing or invalid dates display **No date**. `course` and
-`timeLabel` are optional text.
-
-The components preserve supplied order without filtering or sorting. Empty
-items show the placeholder; `isLoading` shows loading text; `error` is a
-user-facing string. Optional `emptyMessage`, `scheduleHref`, and `onNavigate`
-also pass through `upcomingProps`. A normal schedule-link click invokes
-`onNavigate('schedule', scheduleHref)` when that callback is supplied.
-
 ## Study group creation
 
 Source: [post_study_group.php](../api/post_study_group.php) and
@@ -672,7 +708,7 @@ Send a credentialed POST to `post_study_group.php` with a JSON body:
 | Parameter | Validation |
 | --- | --- |
 | `name` | Required nonblank string, at most 100 bytes after trimming. Names may be reused by the same user or other users. |
-| `max_members` | Required whole number (string of digits) of at least 2. The frontend allows 2 to 100, or sends `"9223372036854775807"` (the MySQL `BIGINT` maximum) when the user picks MAX. |
+| `max_members` | Required whole number from 2 to 999. The frontend's Max button fills in 999. |
 | `description` | Optional string, at most 150 bytes after trimming. Missing, empty, and whitespace-only descriptions are stored as an empty string. |
 
 Success returns HTTP 200 with

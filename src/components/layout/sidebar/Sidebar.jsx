@@ -101,8 +101,10 @@ function Sidebar({ items = sidebarItems, onNavigate }) {
   }, [items])
 
   const currentPath = normalizePath(pathname)
-  const navigationPath = /^\/discussion_(pages|posts)(\/|$)/.test(currentPath)
-    ? '/discussion'
+  const navigationPath = /^\/view-notes(\/|$)/.test(currentPath)
+    ? '/notes'
+    : /^\/discussion_(pages|posts)(\/|$)/.test(currentPath)
+      ? '/discussion'
     : /^\/(study-groups|study_group_posts)(\/|$)/.test(currentPath)
       ? '/study-group-list'
       : /^\/(create-quiz|edit-quiz|take-quiz|quiz-history)(\/|$)/.test(currentPath)

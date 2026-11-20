@@ -1,6 +1,6 @@
-import UserText from '../../components/UserText'
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
+import NoteCard from '../home/recent-notes/NoteCard'
 import { useAuth } from '../../AuthContext'
 import { loadRecentNotes } from '../home/recent-notes/recent-notes'
 import { getNotes } from './notes-list-api'
@@ -8,6 +8,7 @@ import { getNotes } from './notes-list-api'
 const apiUrl = `${import.meta.env.BASE_URL}api/get_recent_notes.php`
 
 function NotesList({ refreshKey = 0 }) {
+  const navigate = useNavigate()
   const [notes, setNotes] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
@@ -94,22 +95,26 @@ function NotesList({ refreshKey = 0 }) {
       )}
 
       {!isLoading && notes.length > 0 && (
-        <ul className="divide-y divide-[#eee]">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-2 min-[701px]:gap-content">
           {notes.map((note) => (
-            <li key={note.note_id} className="py-3">
-              <Link
-                to={`/view-notes/${note.note_id}`}
-                className="font-semibold text-[#6047c3]"
-              >
-                <UserText>{note.title}</UserText>
-              </Link>
-              {note.body && (
-                <p className="mt-1 text-sm text-[#666]"><UserText>{note.body}</UserText></p>
-              )}
-            </li>
+            <NoteCard
+              key={note.note_id}
+              note={note}
+              onDeleted={(noteId) => {
+                setNotes((current) =>
+                  current.filter((item) => String(item.note_id) !== String(noteId))
+                )
+              }}
+              onViewNote={(noteId) =>
+                navigate(`/view-notes/${encodeURIComponent(noteId)}`, {
+                  state: { from: 'notes' },
+                })
+              }
+            />
           ))}
-        </ul>
+        </div>
       )}
+
     </section>
   )
 }

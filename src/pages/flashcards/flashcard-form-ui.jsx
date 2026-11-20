@@ -1,6 +1,10 @@
 // Shared look for the create and edit flashcard set forms.
+import { memo } from 'react'
 
-export const MAX_CARDS = 200
+export const MAX_CARDS = 1000
+export const CARD_LIMIT_MESSAGE = `Each set must contain at least 1 completed card and no more than ${MAX_CARDS} cards.`
+export const MAX_REACHED_MESSAGE = `Maximum of ${MAX_CARDS} cards reached. Remove a card to add another.`
+export const CARD_LIMIT_HINT_ID = 'flashcard-card-limit'
 export const LIMITS = { title: 100, description: 300, question: 150, answer: 150 }
 
 export const focusRing = 'focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6246c5]/40'
@@ -35,3 +39,110 @@ export function TrashIcon() {
     </svg>
   )
 }
+
+// Always-visible statement of the 1..MAX_CARDS rule, shown above the cards.
+export function CardLimitHint() {
+  return (
+    <p id={CARD_LIMIT_HINT_ID} className="mb-4 text-[#444]">
+      {CARD_LIMIT_MESSAGE}
+    </p>
+  )
+}
+
+// "N of MAX_CARDS cards" plus a notice once the maximum is reached.
+export function CardCountStatus({ count }) {
+  return (
+    <>
+      <p className="mb-3 text-sm tabular-nums text-[#666]" aria-live="polite">
+        {count} of {MAX_CARDS} cards
+      </p>
+      {count >= MAX_CARDS && (
+        <p role="status" className="mb-4 font-semibold text-red-700">
+          {MAX_REACHED_MESSAGE}
+        </p>
+      )}
+    </>
+  )
+}
+
+// One card's question/answer editor. Memoized so typing in one card doesn't
+// re-render every other card (a set can hold up to MAX_CARDS). onChange and
+// onRemove must be stable callbacks for the memo to help.
+export const CardFields = memo(function CardFields({
+  cardKey,
+  index,
+  question,
+  answer,
+  questionError,
+  answerError,
+  cardIdError,
+  submitting,
+  isOnlyCard,
+  onChange,
+  onRemove,
+}) {
+  return (
+    <section
+      aria-label={`Card ${index + 1}`}
+      className={`mb-4 rounded-lg border bg-white p-5 ${cardIdError ? 'border-red-700' : 'border-[#ddd]'}`}
+    >
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 className="text-section font-semibold">Card {index + 1}</h2>
+        <button
+          type="button"
+          onClick={() => onRemove(cardKey)}
+          className={removeButtonClass}
+          disabled={submitting || isOnlyCard}
+          aria-label={`Remove card ${index + 1}`}
+          title={isOnlyCard ? 'A flashcard set needs at least one card' : `Remove card ${index + 1}`}
+        >
+          <TrashIcon />
+        </button>
+      </div>
+
+      {cardIdError && <p className="mb-4 text-red-700">{cardIdError}</p>}
+
+      <label htmlFor={`question-${cardKey}`} className={labelClass}>
+        Question
+      </label>
+      <textarea
+        id={`question-${cardKey}`}
+        className={inputClass}
+        value={question}
+        maxLength={LIMITS.question}
+        rows={2}
+        onChange={(event) => onChange(cardKey, 'question', event.target.value)}
+        aria-invalid={Boolean(questionError)}
+        aria-describedby={`question-${cardKey}-count`}
+        placeholder="Enter a question"
+      />
+      <FieldFooter
+        id={`question-${cardKey}-count`}
+        error={questionError}
+        length={question.length}
+        limit={LIMITS.question}
+      />
+
+      <label htmlFor={`answer-${cardKey}`} className={`${labelClass} mt-5`}>
+        Answer
+      </label>
+      <textarea
+        id={`answer-${cardKey}`}
+        className={inputClass}
+        value={answer}
+        maxLength={LIMITS.answer}
+        rows={2}
+        onChange={(event) => onChange(cardKey, 'answer', event.target.value)}
+        aria-invalid={Boolean(answerError)}
+        aria-describedby={`answer-${cardKey}-count`}
+        placeholder="Enter an answer"
+      />
+      <FieldFooter
+        id={`answer-${cardKey}-count`}
+        error={answerError}
+        length={answer.length}
+        limit={LIMITS.answer}
+      />
+    </section>
+  )
+})

@@ -113,21 +113,21 @@ if (!ctype_digit($rawProfessorID)) {
 // -----------------------------------------------------------------------------
 
 // Test 9 - Course name too long
-if (strlen($rawCourseName) > 45) {
+if (mb_strlen($rawCourseName, 'UTF-8') > 45) {
     http_response_code(400);
     echo json_encode(['error' => 'Course name too large']);
     exit();
 }
 
 // Test 10 - Course code too long
-if (strlen($rawCode) > 10) {
+if (mb_strlen($rawCode, 'UTF-8') > 10) {
     http_response_code(400);
     echo json_encode(['error' => 'Course code too large']);
     exit();
 }
 
 // Test 11 - Description too long
-if (strlen($rawDescription) > 100) {
+if (mb_strlen($rawDescription, 'UTF-8') > 100) {
     http_response_code(400);
     echo json_encode(['error' => 'Description too large']);
     exit();

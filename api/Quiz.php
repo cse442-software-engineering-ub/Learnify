@@ -18,14 +18,14 @@ class Quiz {
 
     public function set($title, $description, $course, $questions, $has_checks) {
         // Test 11 - Quiz title too long (100 chars)
-        if ($has_checks && strlen($title) > 100) {
+        if ($has_checks && mb_strlen($title, 'UTF-8') > 100) {
             http_response_code(400);
             echo json_encode(['error' => 'Quiz title must not exceed 100 characters']);
             exit();
         }
 
         // Test 12 - Description too long (150 chars)
-        if ($has_checks && strlen($description) > 150) {
+        if ($has_checks && mb_strlen($description, 'UTF-8') > 150) {
             http_response_code(400);
             echo json_encode(['error' => 'Quiz description must not exceed 150 characters']);
             exit();
@@ -33,7 +33,7 @@ class Quiz {
 
 
         // Test 13 - Course too long (45 chars)
-        if ($has_checks && strlen($course) > 45) {
+        if ($has_checks && mb_strlen($course, 'UTF-8') > 45) {
             http_response_code(400);
             echo json_encode(['error' => 'Course name must not exceed 45 characters']);
             exit();
@@ -89,7 +89,7 @@ function getAnswers($rawAnswers, $has_checks) {
         array_push($answers, $answer);
 
         // Task 70 Test 15 - Answer body too long
-        if ($has_checks && strlen($answer->body) > 50) {
+        if ($has_checks && mb_strlen($answer->body, 'UTF-8') > 50) {
             http_response_code(400);
             echo json_encode(['error' => 'Answer body must not exceed 50 characters']);
             exit();
@@ -127,7 +127,7 @@ function getQuestions($rawQuestions, $has_checks) {
         $question->body = $rawQuestion['question_body'];
 
         // Task 70 Test 14 - Question body too long
-        if ($has_checks && strlen($question->body) > 150) {
+        if ($has_checks && mb_strlen($question->body, 'UTF-8') > 150) {
             http_response_code(400);
             echo json_encode(['error' => 'Question body must not exceed 150 characters']);
             exit();

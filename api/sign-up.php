@@ -56,7 +56,7 @@ if ($rawUsername === null || trim($rawUsername) === '') {
     exit();
 }
 $username = trim($rawUsername);
-if (mb_strlen($username) > 20) {
+if (mb_strlen($username, 'UTF-8') > 20) {
     http_response_code(400);
     echo json_encode(["error" => "Username must be 20 characters or fewer"]);
     exit();
@@ -70,7 +70,7 @@ if ($rawPassword === null || $rawPassword === '') {
 }
 $password = $rawPassword;
 // Check character bounds (e.g., minimum 6 characters and maximum 60 characters)
-if (mb_strlen($password) < 6 || mb_strlen($password) > 60) {
+if (mb_strlen($password, 'UTF-8') < 6 || mb_strlen($password, 'UTF-8') > 60) {
     http_response_code(400);
     echo json_encode(["error" => "Invalid Password Length."]);
     exit();

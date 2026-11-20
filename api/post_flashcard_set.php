@@ -117,9 +117,10 @@ if (!is_string($authToken) || trim($authToken) === '') {
 // -----------------------------------------------------------------------------
 // 5. READ & PARSE JSON REQUEST BODY
 // -----------------------------------------------------------------------------
-// Avoid accepting an unbounded request payload.
+// Avoid accepting an unbounded request payload. 4 MB comfortably fits 1000
+// max-length cards even when non-ASCII text is sent as \uXXXX escapes.
 $rawBody = file_get_contents('php://input');
-if ($rawBody === false || strlen($rawBody) > 1024 * 1024) {
+if ($rawBody === false || strlen($rawBody) > 4 * 1024 * 1024) {
     respond(413, ['message' => 'Request body is too large.']);
 }
 
@@ -165,8 +166,8 @@ $cardsRaw = $input['cards'] ?? null;
 $cards = [];
 if (!is_array($cardsRaw) || !isListArray($cardsRaw) || count($cardsRaw) === 0) {
     $errors['cards'] = 'At least one completed flashcard is required.';
-} elseif (count($cardsRaw) > 200) {
-    $errors['cards'] = 'A set cannot contain more than 200 cards.';
+} elseif (count($cardsRaw) > 1000) {
+    $errors['cards'] = 'A set cannot contain more than 1000 cards.';
 } else {
     foreach ($cardsRaw as $index => $card) {
         if (!is_array($card) || isListArray($card)) {

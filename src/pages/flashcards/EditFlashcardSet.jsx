@@ -1,25 +1,26 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import PageLayout from '../../components/layout/PageLayout'
 import { useAuth } from '../../AuthContext'
 import { getFlashcardSet } from './flashcard-set-api'
 import { updateFlashcardSet } from './flashcard-edit-api'
 import {
+  CARD_LIMIT_HINT_ID,
+  CardCountStatus,
+  CardFields,
+  CardLimitHint,
   FieldFooter,
   LIMITS,
   MAX_CARDS,
-  TrashIcon,
   dangerButtonClass,
   inputClass,
   labelClass,
   outlineButtonClass,
   primaryButtonClass,
-  removeButtonClass,
   secondaryButtonClass,
 } from './flashcard-form-ui'
 
 const VALIDATION_MESSAGE = 'Fix the highlighted fields before saving changes.'
-const MIN_CARDS_MESSAGE = 'A flashcard set must contain at least one card.'
 const SUCCESS_MESSAGE = 'Changes saved successfully.'
 
 // Saved cards keep their card_id; cards added in the editor have card_id null
@@ -200,7 +201,6 @@ export default function EditFlashcardSet() {
   const [requestError, setRequestError] = useState('')
   const [serverErrors, setServerErrors] = useState({})
   const [otherServerErrors, setOtherServerErrors] = useState([])
-  const [cardsNotice, setCardsNotice] = useState('')
   const [showDiscardDialog, setShowDiscardDialog] = useState(false)
 
   useEffect(() => {
@@ -263,41 +263,40 @@ export default function EditFlashcardSet() {
   const errors = attempted
     ? { ...validate(title, cards), ...serverErrors }
     : {}
-  const cardsMessage = cardsNotice || errors.cards
 
-  function clearRequestErrors() {
+  const atCardLimit = cards.length >= MAX_CARDS
+
+  // Stable callbacks (setters only) so memoized CardFields can skip re-renders.
+  // Keeping the same empty object/array avoids re-rendering when nothing changed.
+  const clearRequestErrors = useCallback(() => {
     setRequestError('')
-    setServerErrors({})
-    setOtherServerErrors([])
-    setCardsNotice('')
-  }
+    setServerErrors((current) => (Object.keys(current).length === 0 ? current : {}))
+    setOtherServerErrors((current) => (current.length === 0 ? current : []))
+  }, [])
 
   function showBanner(message) {
     setRequestError(message)
     requestAnimationFrame(() => bannerRef.current?.focus())
   }
 
-  function updateCard(key, field, value) {
+  const updateCard = useCallback((key, field, value) => {
     setCards((current) => current.map((card) =>
       card.key === key ? { ...card, [field]: value } : card
     ))
     clearRequestErrors()
-  }
+  }, [clearRequestErrors])
 
   function addCard() {
-    if (cards.length >= MAX_CARDS) return
-    setCards((current) => [...current, newCard()])
+    if (atCardLimit) return
+    setCards((current) => (current.length >= MAX_CARDS ? current : [...current, newCard()]))
     clearRequestErrors()
   }
 
-  function removeCard(key) {
-    if (cards.length <= 1) {
-      setCardsNotice(MIN_CARDS_MESSAGE)
-      return
-    }
-    setCards((current) => current.filter((card) => card.key !== key))
+  // The only remaining card can never be removed (its button is also disabled).
+  const removeCard = useCallback((key) => {
+    setCards((current) => (current.length <= 1 ? current : current.filter((card) => card.key !== key)))
     clearRequestErrors()
-  }
+  }, [clearRequestErrors])
 
   function handleBack() {
     if (submitting) return
@@ -456,87 +455,37 @@ export default function EditFlashcardSet() {
             <FieldFooter id="flashcard-description-count" error={errors.description} length={description.length} limit={LIMITS.description} />
           </div>
 
-          {cards.map((card, index) => {
-            const questionError = errors[`${card.key}.question`]
-            const answerError = errors[`${card.key}.answer`]
-            const cardIdError = errors[`${card.key}.card_id`]
+          <CardLimitHint />
 
-            return (
-              <section
-                key={card.key}
-                aria-label={`Card ${index + 1}`}
-                className={`mb-4 rounded-lg border bg-white p-5 ${cardIdError ? 'border-red-700' : 'border-[#ddd]'}`}
-              >
-                <div className="mb-4 flex items-center justify-between gap-3">
-                  <h2 className="text-section font-semibold">Card {index + 1}</h2>
-                  <button
-                    type="button"
-                    onClick={() => removeCard(card.key)}
-                    className={removeButtonClass}
-                    disabled={submitting}
-                    aria-label={`Remove card ${index + 1}`}
-                    title={cards.length === 1 ? 'A flashcard set needs at least one card' : `Remove card ${index + 1}`}
-                  >
-                    <TrashIcon />
-                  </button>
-                </div>
+          {cards.map((card, index) => (
+            <CardFields
+              key={card.key}
+              cardKey={card.key}
+              index={index}
+              question={card.question}
+              answer={card.answer}
+              questionError={errors[`${card.key}.question`]}
+              answerError={errors[`${card.key}.answer`]}
+              cardIdError={errors[`${card.key}.card_id`]}
+              submitting={submitting}
+              isOnlyCard={cards.length === 1}
+              onChange={updateCard}
+              onRemove={removeCard}
+            />
+          ))}
 
-                {cardIdError && <p className="mb-4 text-red-700">{cardIdError}</p>}
-
-                <label htmlFor={`question-${card.key}`} className={labelClass}>
-                  Question
-                </label>
-                <textarea
-                  id={`question-${card.key}`}
-                  className={inputClass}
-                  value={card.question}
-                  maxLength={LIMITS.question}
-                  rows={2}
-                  onChange={(event) => updateCard(card.key, 'question', event.target.value)}
-                  aria-invalid={Boolean(questionError)}
-                  aria-describedby={`question-${card.key}-count`}
-                  placeholder="Enter a question"
-                />
-                <FieldFooter
-                  id={`question-${card.key}-count`}
-                  error={questionError}
-                  length={card.question.length}
-                  limit={LIMITS.question}
-                />
-
-                <label htmlFor={`answer-${card.key}`} className={`${labelClass} mt-5`}>
-                  Answer
-                </label>
-                <textarea
-                  id={`answer-${card.key}`}
-                  className={inputClass}
-                  value={card.answer}
-                  maxLength={LIMITS.answer}
-                  rows={2}
-                  onChange={(event) => updateCard(card.key, 'answer', event.target.value)}
-                  aria-invalid={Boolean(answerError)}
-                  aria-describedby={`answer-${card.key}-count`}
-                  placeholder="Enter an answer"
-                />
-                <FieldFooter
-                  id={`answer-${card.key}-count`}
-                  error={answerError}
-                  length={card.answer.length}
-                  limit={LIMITS.answer}
-                />
-              </section>
-            )
-          })}
-
-          {cardsMessage && (
-            <p role="alert" className="mb-4 text-red-700">{cardsMessage}</p>
+          {errors.cards && (
+            <p role="alert" className="mb-4 text-red-700">{errors.cards}</p>
           )}
+
+          <CardCountStatus count={cards.length} />
 
           <div className="flex flex-wrap gap-3">
             <button
               type="button"
               onClick={addCard}
-              disabled={submitting || cards.length >= MAX_CARDS}
+              disabled={submitting || atCardLimit}
+              aria-describedby={CARD_LIMIT_HINT_ID}
               className={outlineButtonClass}
             >
               <span aria-hidden="true">+</span>
