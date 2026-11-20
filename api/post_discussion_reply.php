@@ -77,7 +77,7 @@ if (!$rawPostID) {
 }
 
 // Test 13 - Body too long (> 3000 chars)
-if (strlen($rawBody) > 3000) {
+if (mb_strlen($rawBody, 'UTF-8') > 3000) {
     http_response_code(400);
     echo json_encode(["error" => "Reply too long"]);
     exit();

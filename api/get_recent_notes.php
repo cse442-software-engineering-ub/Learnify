@@ -93,8 +93,8 @@ try {
         $cleanBody = trim($firstLine);
 
         // Cap length to first 100 characters without adding trailing dots
-        if (mb_strlen($cleanBody) > 100) {
-            $cleanBody = mb_substr($cleanBody, 0, 100);
+        if (mb_strlen($cleanBody, 'UTF-8') > 100) {
+            $cleanBody = mb_substr($cleanBody, 0, 100, 'UTF-8');
         }
 
         $formattedNotes[] = [

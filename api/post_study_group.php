@@ -97,7 +97,7 @@ $rawDescription = trim($rawDescription);
 // -----------------------------------------------------------------------------
 
 // Group name too long
-if (strlen($rawGroupName) > 100) {
+if (mb_strlen($rawGroupName, 'UTF-8') > 100) {
     http_response_code(400);
     echo json_encode(['error' => 'Group name too long']);
     exit();
@@ -111,7 +111,7 @@ if (strlen($rawMaxMembersStr) > 20) {
 }
 
 // Description too long
-if (strlen($rawDescription) > 150) {
+if (mb_strlen($rawDescription, 'UTF-8') > 150) {
     http_response_code(400);
     echo json_encode(['error' => 'Description too long']);
     exit();
