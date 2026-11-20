@@ -4,6 +4,7 @@ import NoteCard from '../home/recent-notes/NoteCard'
 import { useAuth } from '../../AuthContext'
 import { loadRecentNotes } from '../home/recent-notes/recent-notes'
 import { getNotes } from './notes-list-api'
+import { getOwnedNotes } from './note-ownership'
 
 const apiUrl = `${import.meta.env.BASE_URL}api/get_recent_notes.php`
 
@@ -13,13 +14,18 @@ function NotesList({ refreshKey = 0 }) {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const [warning, setWarning] = useState('')
-  const expireSession = useAuth()?.expireSession
+  const auth = useAuth()
+  const expireSession = auth?.expireSession
+  const userId = auth?.user?.user_id
+  const [loadedForUserId, setLoadedForUserId] = useState(null)
+  const visibleNotes = loadedForUserId === userId ? notes : []
 
   useEffect(() => {
     const controller = new AbortController()
 
     async function fetchNotes() {
       setIsLoading(true)
+      setNotes([])
       setError('')
       setWarning('')
 
@@ -44,7 +50,8 @@ function NotesList({ refreshKey = 0 }) {
         }
 
         if (!controller.signal.aborted) {
-          setNotes(notes)
+          setNotes(getOwnedNotes(notes, { user_id: userId }))
+          setLoadedForUserId(userId)
           setWarning(warning)
         }
       } catch (err) {
@@ -64,7 +71,7 @@ function NotesList({ refreshKey = 0 }) {
 
     void fetchNotes()
     return () => controller.abort()
-  }, [refreshKey, expireSession])
+  }, [refreshKey, expireSession, userId])
 
   return (
     <section className="mb-6 rounded-lg border border-[#ddd] bg-white p-6">
@@ -82,13 +89,13 @@ function NotesList({ refreshKey = 0 }) {
         </p>
       )}
 
-      {!isLoading && !error && notes.length === 0 && (
+      {!isLoading && !error && visibleNotes.length === 0 && (
         <p className="text-[#666]">No notes found.</p>
       )}
 
-      {!isLoading && notes.length > 0 && (
+      {!isLoading && visibleNotes.length > 0 && (
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-2 min-[701px]:gap-content">
-          {notes.map((note) => (
+          {visibleNotes.map((note) => (
             <NoteCard
               key={note.note_id}
               note={note}

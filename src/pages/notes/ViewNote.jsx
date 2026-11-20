@@ -7,6 +7,7 @@ import PageLayout from '../../components/layout/PageLayout'
 import { useAuth } from '../../AuthContext'
 import { getNote } from './view-note-api'
 import { trashNote } from './trash-note-api'
+import { NOT_OWNER_MESSAGE, isNoteOwner, isNotOwnerError } from './note-ownership'
 import './Notes.css'
 import UserText from '../../components/UserText'
 import { rehypeWrapRepeatedSpacingMarks } from '../../utils/text-wrapping'
@@ -16,15 +17,23 @@ function ViewNote() {
   const navigate = useNavigate()
   const location = useLocation()
   const fromNotes = location.state?.from === 'notes'
-  const expireSession = useAuth()?.expireSession
+  const auth = useAuth()
+  const expireSession = auth?.expireSession
+  const user = auth?.user
+  const userId = user?.user_id
+  const noteKey = `${userId}:${id}`
 
   const [note, setNote] = useState(null)
+  const [loadedNoteKey, setLoadedNoteKey] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const [countdown, setCountdown] = useState(5)
   const [isDeleting, setIsDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
+  const [ownerNotice, setOwnerNotice] = useState('')
+  const isCurrentNote = Boolean(note) && loadedNoteKey === noteKey
+  const canMoveToTrash = isCurrentNote && isNoteOwner(note, user)
 
   useEffect(() => {
     if (!showDeleteDialog) return
@@ -45,6 +54,9 @@ function ViewNote() {
       setIsLoading(true)
       setNote(null)
       setError('')
+      setOwnerNotice('')
+      setShowDeleteDialog(false)
+      setDeleteError('')
 
       if (!/^[1-9]\d*$/.test(id || '')) {
         setError('Invalid note ID.')
@@ -61,10 +73,11 @@ function ViewNote() {
           }
 
           setNote(data)
+          setLoadedNoteKey(`${userId}:${id}`)
         }
       } catch (err) {
         if (!controller.signal.aborted && err.name !== 'AbortError') {
-          if (err.status === 401 && expireSession) {
+          if (err.status === 401 && !isNotOwnerError(err) && expireSession) {
             expireSession()
             return
           }
@@ -81,9 +94,10 @@ function ViewNote() {
     void loadNote()
 
     return () => controller.abort()
-  }, [id, expireSession])
+  }, [id, userId, expireSession])
 
   function openDeleteDialog() {
+    if (!canMoveToTrash) return
     setDeleteError('')
     setShowDeleteDialog(true)
   }
@@ -95,7 +109,7 @@ function ViewNote() {
   }
 
   async function handleMoveToTrash() {
-    if (countdown > 0 || isDeleting) return
+    if (countdown > 0 || isDeleting || !canMoveToTrash) return
 
     setIsDeleting(true)
     setDeleteError('')
@@ -106,6 +120,14 @@ function ViewNote() {
         state: { successMessage: 'Note moved to trash.' },
       })
     } catch (err) {
+      if (isNotOwnerError(err)) {
+        // The server says this is not the user's note: stay signed in, close
+        // the dialog and stop offering the action.
+        setNote((current) => (current ? { ...current, is_owner: false } : current))
+        setShowDeleteDialog(false)
+        setOwnerNotice(NOT_OWNER_MESSAGE)
+        return
+      }
       if (err.status === 401 && expireSession) {
         expireSession()
         return
@@ -132,7 +154,13 @@ function ViewNote() {
             </p>
           )}
 
-          {!isLoading && note && (
+          {ownerNotice && (
+            <p role="alert" className="mb-4 text-red-700">
+              {ownerNotice}
+            </p>
+          )}
+
+          {!isLoading && isCurrentNote && (
             <>
               <h2 className="mb-4 text-section font-semibold wrap-anywhere">
                 <UserText>{note.title}</UserText>
@@ -152,7 +180,7 @@ function ViewNote() {
               {fromNotes ? 'Back to Notes' : 'Back to Home'}
             </Link>
 
-            {!isLoading && note && (
+            {!isLoading && canMoveToTrash && (
               <button
                 type="button"
                 onClick={openDeleteDialog}
@@ -163,7 +191,7 @@ function ViewNote() {
             )}
           </div>
 
-          {showDeleteDialog && (
+          {showDeleteDialog && canMoveToTrash && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
               <div
                 role="dialog"

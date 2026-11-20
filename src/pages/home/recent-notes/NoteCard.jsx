@@ -6,6 +6,7 @@ import { getEditNotePath, getViewNotePath } from './note-actions'
 import NoteShareDialog from './NoteShareDialog'
 import { useAuth } from '../../../AuthContext'
 import { trashNote } from '../../notes/trash-note-api'
+import { NOT_OWNER_MESSAGE, isNoteOwner, isNotOwnerError } from '../../notes/note-ownership'
 
 const notesIcon = `${import.meta.env.BASE_URL}assets/Image (Notes).svg`
 const noteCardClass = 'flex min-w-0 flex-col gap-2 rounded-[8px] border border-[#ddd] bg-white p-3 shadow-[0_2px_5px_rgba(0,0,0,0.04)] min-[701px]:gap-content min-[701px]:p-card'
@@ -19,7 +20,10 @@ function NoteCard({ note, onViewNote, onEditNote, onMoreActions, onDeleted }) {
   const [countdown, setCountdown] = useState(5)
   const [isDeleting, setIsDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
-  const expireSession = useAuth()?.expireSession
+  const auth = useAuth()
+  const expireSession = auth?.expireSession
+  const [ownershipDenied, setOwnershipDenied] = useState(false)
+  const canManageNote = !ownershipDenied && isNoteOwner(note, auth?.user)
   const hasMoreOverride = typeof onMoreActions === 'function'
 
   useEffect(() => {
@@ -35,6 +39,7 @@ function NoteCard({ note, onViewNote, onEditNote, onMoreActions, onDeleted }) {
   }, [showDeleteDialog])
 
   function openDeleteDialog() {
+    if (!canManageNote) return
     setDeleteError('')
     setShowDeleteDialog(true)
   }
@@ -46,7 +51,7 @@ function NoteCard({ note, onViewNote, onEditNote, onMoreActions, onDeleted }) {
   }
 
   async function handleMoveToTrash() {
-    if (countdown > 0 || isDeleting) return
+    if (countdown > 0 || isDeleting || !canManageNote) return
 
     setIsDeleting(true)
     setDeleteError('')
@@ -59,6 +64,12 @@ function NoteCard({ note, onViewNote, onEditNote, onMoreActions, onDeleted }) {
         onDeleted(note.note_id)
       }
     } catch (err) {
+      if (isNotOwnerError(err)) {
+        setOwnershipDenied(true)
+        setShowDeleteDialog(false)
+        return
+      }
+
       if (err.status === 401 && expireSession) {
         expireSession()
         return
@@ -84,6 +95,8 @@ function NoteCard({ note, onViewNote, onEditNote, onMoreActions, onDeleted }) {
           <UserText>{formatNotePreview(note.body)}</UserText>
         </p>
 
+        {ownershipDenied && <p role="alert" className="text-red-700">{NOT_OWNER_MESSAGE}</p>}
+
         <div className="mt-auto flex flex-wrap items-center gap-2 min-[701px]:gap-content">
           <button
             type="button"
@@ -95,23 +108,27 @@ function NoteCard({ note, onViewNote, onEditNote, onMoreActions, onDeleted }) {
           >
             View note
           </button>
-          <button
-            type="button"
-            className={noteButtonClass}
-            onClick={() => {
-              if (typeof onEditNote === 'function') onEditNote(note.note_id)
-              else navigate(getEditNotePath(note.note_id))
-            }}
-          >
-            Edit
-          </button>
-          <button
-            type="button"
-            className={noteButtonClass}
-            onClick={openDeleteDialog}
-          >
-            Move to Trash
-          </button>
+          {canManageNote && (
+            <>
+              <button
+                type="button"
+                className={noteButtonClass}
+                onClick={() => {
+                  if (typeof onEditNote === 'function') onEditNote(note.note_id)
+                  else navigate(getEditNotePath(note.note_id))
+                }}
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                className={noteButtonClass}
+                onClick={openDeleteDialog}
+              >
+                Move to Trash
+              </button>
+            </>
+          )}
           <button
             type="button"
             aria-label={`Share ${note.title}`}
@@ -131,7 +148,7 @@ function NoteCard({ note, onViewNote, onEditNote, onMoreActions, onDeleted }) {
       </article>
       {isShareOpen && <NoteShareDialog id={shareDialogId} note={note} onClose={() => setIsShareOpen(false)} />}
 
-      {showDeleteDialog && (
+      {showDeleteDialog && canManageNote && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div
             role="dialog"
