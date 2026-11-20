@@ -1,3 +1,4 @@
+import UserText from '../../../components/UserText'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
@@ -64,7 +65,7 @@ function SettingsDialog({ action, busy, error, onClose, onConfirm }) {
         {isEdit ? `Modify ${dialogFieldLabels[action.field].toLowerCase()}` : messages[action.type]}
       </h2>
       {!isEdit && <p id={`${id}-description`} className="mt-content text-secondary leading-relaxed wrap-anywhere text-[#666]">
-        {action.type === 'deleteCourse' ? 'This permanently deletes the course and its discussion board. This action cannot be undone.' : `${action.student.first_name} ${action.student.last_name ?? ''} · ${action.student.email}`}
+        <UserText>{action.type === 'deleteCourse' ? 'This permanently deletes the course and its discussion board. This action cannot be undone.' : `${action.student.first_name} ${action.student.last_name ?? ''} · ${action.student.email}`}</UserText>
       </p>}
       <form onSubmit={(event) => {
         event.preventDefault()
@@ -244,7 +245,7 @@ export default function DiscussionSettings() {
       <header className="mb-section flex min-w-0 flex-wrap items-start justify-between gap-field">
         <div className="min-w-0">
           <h1 className="m-0 text-page leading-snug font-bold tracking-normal text-inherit">Course Settings</h1>
-          {course && <p className="mt-content text-secondary leading-relaxed wrap-anywhere text-[#666]">{course.code} — {course.name}</p>}
+          {course && <p className="mt-content text-secondary leading-relaxed wrap-anywhere text-[#666]"><UserText>{course.code}</UserText> — <UserText>{course.name}</UserText></p>}
         </div>
         {course && <button type="button" onClick={() => setSharingInvite(true)} disabled={busy} aria-haspopup="dialog" className={`${primaryClass} ml-auto shrink-0 gap-content`}>
           Share Invite
@@ -263,12 +264,12 @@ export default function DiscussionSettings() {
           <h2 id="course-info-heading" className="m-0 mb-field text-section leading-snug font-bold tracking-normal text-inherit">Course info</h2>
           <dl className="m-0 grid gap-field">
             {Object.entries(fieldLabels).map(([field, label]) => <div key={field} className="flex min-w-0 flex-col items-start justify-between gap-content border-b border-[#eeeaf5] pb-field min-[640px]:flex-row">
-              <div className="min-w-0 flex-1"><dt className="mb-3 text-label font-semibold uppercase tracking-wide text-[#777]">{label}</dt><dd className="m-0 text-body leading-relaxed whitespace-pre-wrap wrap-anywhere">{course[field] || 'No description yet.'}</dd></div>
+              <div className="min-w-0 flex-1"><dt className="mb-3 text-label font-semibold uppercase tracking-wide text-[#777]">{label}</dt><dd className="m-0 text-body leading-relaxed whitespace-pre-wrap wrap-anywhere"><UserText>{course[field] || 'No description yet.'}</UserText></dd></div>
               <button type="button" aria-label={`Modify ${label.toLowerCase()}`} disabled={busy} onClick={() => openAction({ type: 'edit', field, value: course[field] })} className={`${buttonClass} shrink-0`}>Modify</button>
             </div>)}
             <div className="grid min-w-0 grid-cols-1 gap-field min-[640px]:grid-cols-2">
-              <div className="min-w-0"><dt className="mb-3 text-label font-semibold uppercase tracking-wide text-[#777]">Professor first name</dt><dd className="m-0 text-body leading-relaxed wrap-anywhere">{course.professorFirst || 'Unavailable'}</dd></div>
-              <div className="min-w-0"><dt className="mb-3 text-label font-semibold uppercase tracking-wide text-[#777]">Professor last name</dt><dd className="m-0 text-body leading-relaxed wrap-anywhere">{course.professorLast || 'Unavailable'}</dd></div>
+              <div className="min-w-0"><dt className="mb-3 text-label font-semibold uppercase tracking-wide text-[#777]">Professor first name</dt><dd className="m-0 text-body leading-relaxed wrap-anywhere"><UserText>{course.professorFirst || 'Unavailable'}</UserText></dd></div>
+              <div className="min-w-0"><dt className="mb-3 text-label font-semibold uppercase tracking-wide text-[#777]">Professor last name</dt><dd className="m-0 text-body leading-relaxed wrap-anywhere"><UserText>{course.professorLast || 'Unavailable'}</UserText></dd></div>
             </div>
           </dl>
           <p className="mt-content text-secondary leading-relaxed text-[#666]">To modify your name, go to your user settings page</p>
@@ -288,9 +289,9 @@ export default function DiscussionSettings() {
               </thead>
               <tbody className="block min-[1101px]:table-row-group">
                 {state.roster.map((entry) => <tr key={entry.user_id} className="mb-field grid min-w-0 grid-cols-1 gap-field rounded-lg border border-[#e5e1ed] p-card min-[640px]:grid-cols-2 min-[1101px]:mb-0 min-[1101px]:table-row min-[1101px]:border-0 min-[1101px]:p-0">
-                  <RosterCell label="First Name"><span className="whitespace-pre-wrap wrap-anywhere">{entry.first_name}</span></RosterCell>
-                  <RosterCell label="Last Name"><span className="whitespace-pre-wrap wrap-anywhere">{entry.last_name || '—'}</span></RosterCell>
-                  <RosterCell label="Email" className="col-span-full"><span className="wrap-anywhere">{entry.email}</span></RosterCell>
+                  <RosterCell label="First Name"><span className="whitespace-pre-wrap wrap-anywhere"><UserText>{entry.first_name}</UserText></span></RosterCell>
+                  <RosterCell label="Last Name"><span className="whitespace-pre-wrap wrap-anywhere"><UserText>{entry.last_name || '—'}</UserText></span></RosterCell>
+                  <RosterCell label="Email" className="col-span-full"><span className="wrap-anywhere"><UserText>{entry.email}</UserText></span></RosterCell>
                   <RosterCell label="Status"><span className={entry.is_enrolled ? 'text-secondary text-green-800' : 'text-secondary text-amber-800'}>{entry.is_enrolled ? 'Enrolled' : 'Pending'}</span></RosterCell>
                   <RosterCell label="Invite code"><span className="block font-mono wrap-anywhere text-[#6047b7]">{entry.invite_code}</span><button type="button" disabled={busy} aria-label={`Regenerate invite code for ${entry.first_name} ${entry.last_name ?? ''}`} onClick={() => openAction({ type: 'regenerate', student: entry })} className={`${compactButtonClass} mt-content w-full`}>Regenerate</button></RosterCell>
                   <RosterCell label="Actions" className="col-span-full"><button type="button" disabled={busy} aria-label={`Delete student ${entry.first_name} ${entry.last_name ?? ''}`} onClick={() => openAction({ type: 'remove', student: entry })} className={`${controlClass} border-red-200 bg-white px-control-x py-control-y text-label text-red-700 hover:bg-red-50 focus-visible:outline-red-700`}>Delete</button></RosterCell>

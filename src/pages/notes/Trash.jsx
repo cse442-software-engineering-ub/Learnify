@@ -1,3 +1,4 @@
+import UserText from '../../components/UserText'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -201,7 +202,7 @@ function Trash() {
                     title={note.title}
                     className="line-clamp-2 font-semibold wrap-anywhere"
                   >
-                    {note.title}
+                    <UserText>{note.title}</UserText>
                   </h3>
 
                   {note.body && (
@@ -209,7 +210,7 @@ function Trash() {
                       dir="auto"
                       className="mt-1 line-clamp-3 text-sm text-[#666] wrap-anywhere"
                     >
-                      {note.body}
+                      <UserText>{note.body}</UserText>
                     </p>
                   )}
 

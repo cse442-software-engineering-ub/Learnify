@@ -1,3 +1,4 @@
+import UserText from '../../../components/UserText'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useAuth } from '../../../AuthContext'
 import { deleteQuizEverywhere } from './quiz-deletion'
@@ -102,8 +103,8 @@ export default function DeleteQuizDialog({ quiz, onCancel, onDeleted, onBack }) 
       onCancel={(event) => { event.preventDefault(); dismiss() }}
       onClick={(event) => { if (isBackdropClick(event)) dismiss() }}>
       <p className={`${eyebrowClass} ${content.eyebrowClass}`}>{content.eyebrow}</p>
-      <h2 id={`${id}-title`} className="m-0 mt-2 text-section leading-snug font-bold tracking-normal wrap-anywhere text-inherit">{content.heading}</h2>
-      <p id={`${id}-description`} role={step === 'confirm' ? undefined : 'status'} className="m-0 mt-content text-secondary leading-relaxed wrap-anywhere text-[#555]">{content.body}</p>
+      <h2 id={`${id}-title`} className="m-0 mt-2 text-section leading-snug font-bold tracking-normal wrap-anywhere text-inherit"><UserText>{content.heading}</UserText></h2>
+      <p id={`${id}-description`} role={step === 'confirm' ? undefined : 'status'} className="m-0 mt-content text-secondary leading-relaxed wrap-anywhere text-[#555]"><UserText>{content.body}</UserText></p>
 
       <div className="mt-field grid gap-3">
         {step === 'confirm' && (

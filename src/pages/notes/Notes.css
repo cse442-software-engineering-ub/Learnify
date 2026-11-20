@@ -1,5 +1,18 @@
 .notes-markdown {
+  min-width: 0;
   line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* Markdown code must wrap too, including fenced blocks that default to pre. */
+.notes-markdown pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.notes-markdown code {
+  display: inline;
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 

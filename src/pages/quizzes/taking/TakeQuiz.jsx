@@ -1,3 +1,4 @@
+import UserText from '../../../components/UserText'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
@@ -68,7 +69,7 @@ function QuestionCard({ question, number, selectedId, onSelect, headingRef }) {
     <section aria-labelledby={`${id}-heading`} className={cardClass}>
       <h2 ref={headingRef} id={`${id}-heading`} tabIndex={-1} className="m-0 border-b border-[#333] pb-content text-section leading-snug font-semibold tracking-normal text-[#111] outline-none">Question {number}</h2>
       <p className="m-0 mt-field text-label leading-snug font-semibold text-[#111]">Question</p>
-      <p id={`${id}-body`} className="m-0 mt-3 text-body leading-relaxed wrap-anywhere text-[#111]">{question.body}</p>
+      <p id={`${id}-body`} className="m-0 mt-3 text-body leading-relaxed wrap-anywhere text-[#111]"><UserText>{question.body}</UserText></p>
 
       <fieldset aria-describedby={`${id}-body`} className="m-0 mt-field min-w-0 border-0 p-0">
         <legend className="mb-3 p-0 text-label leading-snug font-semibold text-[#111]">Answer Choices</legend>
@@ -89,7 +90,7 @@ function QuestionCard({ question, number, selectedId, onSelect, headingRef }) {
                   onChange={() => onSelect(answer.id)}
                   className={`m-0 size-[14px] shrink-0 cursor-pointer accent-[#6246c5] ${focusClass}`}
                 />
-                <span className="min-w-0 wrap-anywhere">{answer.body}</span>
+                <span className="min-w-0 wrap-anywhere"><UserText>{answer.body}</UserText></span>
               </label>
             ))}
           </div>
@@ -142,7 +143,7 @@ function QuizResult({ quiz, result, breakdown, onRetake }) {
   return (
     <>
       <p className={eyebrowClass}>Quiz submitted</p>
-      <h1 ref={headingRef} tabIndex={-1} className={titleClass}>{quiz.title}</h1>
+      <h1 ref={headingRef} tabIndex={-1} className={titleClass}><UserText>{quiz.title}</UserText></h1>
       <p className={quizIdClass}>Quiz ID: {quiz.id}</p>
       <div className="mt-section">
         <ScoreSummary score={result.score} total={result.total} />
@@ -378,7 +379,7 @@ function QuizSession({ quizId }) {
         )}
       </div>
       <p className={eyebrowClass}>Quiz in progress</p>
-      <h1 className={titleClass}>{quiz.title}</h1>
+      <h1 className={titleClass}><UserText>{quiz.title}</UserText></h1>
       <p className={quizIdClass}>Quiz ID: {quiz.id}</p>
 
       {total === 0 ? (

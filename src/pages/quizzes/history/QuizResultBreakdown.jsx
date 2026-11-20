@@ -1,3 +1,4 @@
+import UserText from '../../../components/UserText'
 import { isQuestionCorrect, scorePercent } from './quiz-results'
 
 const cardClass = 'min-w-0 rounded-[8px] border border-[#999] bg-white p-card shadow-[0_3px_6px_rgba(0,0,0,0.22)]'
@@ -40,7 +41,7 @@ function ChoiceRow({ choice, selected, showAsAnswer }) {
         {state === 'correct' && <CheckIcon />}
         {state === 'incorrect' && <CrossIcon />}
       </span>
-      <span className="min-w-0 flex-1 wrap-anywhere">{choice.body}</span>
+      <span className="min-w-0 flex-1 wrap-anywhere"><UserText>{choice.body}</UserText></span>
       {selected && <span className={`${tagClass} bg-white/70 text-[#333] ring-1 ring-current/25`}>Your answer</span>}
       {state === 'correct' && selected && <span className={`${tagClass} bg-[#166534] text-white`}>Correct</span>}
       {state === 'incorrect' && <span className={`${tagClass} bg-red-700 text-white`}>Incorrect</span>}
@@ -61,7 +62,7 @@ function QuestionResult({ question, number }) {
           <h3 id={headingId} className="m-0 text-section leading-snug font-semibold tracking-normal text-[#111]">Question {number}</h3>
           <span className={`${tagClass} ${correct ? 'bg-[#dcfce7] text-[#166534]' : 'bg-red-100 text-red-800'}`}>{correct ? 'Correct' : 'Incorrect'}</span>
         </div>
-        <p className="m-0 mt-content text-body leading-relaxed font-semibold wrap-anywhere text-[#111]">{question.body}</p>
+        <p className="m-0 mt-content text-body leading-relaxed font-semibold wrap-anywhere text-[#111]"><UserText>{question.body}</UserText></p>
         {!answered && <p className="m-0 mt-2 text-secondary leading-snug font-semibold text-red-700">No answer</p>}
         <ul aria-label={`Answer choices for question ${number}`} className="m-0 mt-content grid list-none gap-2 p-0">
           {question.choices.map((choice) => (

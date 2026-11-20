@@ -1,3 +1,4 @@
+import UserText from '../../../components/UserText'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
@@ -20,7 +21,7 @@ import {
 } from './discussion-pages'
 
 const defaultApiUrl = `${import.meta.env.BASE_URL}api/get_enrolled_courses.php`
-const courseLinkClass = 'flex min-h-[40px] min-w-0 items-center justify-center rounded-[5px] bg-white px-control-x py-control-y text-center text-label leading-relaxed wrap-break-word text-[#6047c3] no-underline hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#684dc9]'
+const courseLinkClass = 'flex min-h-[40px] min-w-0 items-center justify-center rounded-[5px] bg-white px-control-x py-control-y text-center text-label leading-relaxed wrap-anywhere text-[#6047c3] no-underline hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#684dc9]'
 
 function JoinCourseDialog({ id, onClose }) {
   const dialogRef = useRef(null)
@@ -227,7 +228,7 @@ export function DiscussionPagesSection({
           <div id={coursesId} className={fullPage ? 'grid gap-field min-[701px]:grid-cols-2' : 'grid grid-cols-2 gap-1.5 min-[701px]:gap-content'}>
             {visibleCourses.map((course) => (
               <Link key={course.course_id} to={`/discussion_pages/${course.course_id}`} className={fullPage ? 'flex min-h-[48px] min-w-0 items-center rounded-lg border border-[#ddd8fa] bg-[#f7f5ff] p-card text-label leading-relaxed font-medium wrap-anywhere text-[#6047c3] no-underline hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#684dc9]' : courseLinkClass}>
-                {course.code}
+                <UserText>{course.code}</UserText>
               </Link>
             ))}
           </div>

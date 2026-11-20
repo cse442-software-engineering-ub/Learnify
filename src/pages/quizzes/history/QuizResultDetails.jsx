@@ -1,3 +1,4 @@
+import UserText from '../../../components/UserText'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
@@ -61,7 +62,7 @@ export default function QuizResultDetails() {
       ) : (
         <>
           <p className="m-0 text-secondary leading-snug font-bold tracking-wide text-[#6246c5] uppercase">Quiz result</p>
-          <h1 className="m-0 mt-3 text-page leading-tight font-bold tracking-normal wrap-anywhere text-[#111]">{entry.title}</h1>
+          <h1 className="m-0 mt-3 text-page leading-tight font-bold tracking-normal wrap-anywhere text-[#111]"><UserText>{entry.title}</UserText></h1>
           <p className="m-0 mt-2 text-secondary leading-snug text-[#555]">
             Quiz ID: {entry.quizId}{date && <> · Taken {date}</>}
           </p>

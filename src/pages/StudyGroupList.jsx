@@ -1,3 +1,4 @@
+import UserText from '../components/UserText'
 
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -338,16 +339,16 @@ function StudyGroupList() {
                     to={`/study-groups/${group.group_id}`}
                     className="text-[19.5px] font-semibold text-[#6246c5] no-underline underline-offset-4 wrap-anywhere hover:underline focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6246c5]"
                   >
-                    {group.name}
+                    <UserText>{group.name}</UserText>
                   </Link>
                 ) : (
                   <h2 className="mb-2 text-body font-semibold text-[#08060d] wrap-anywhere">
-                    {group.name}
+                    <UserText>{group.name}</UserText>
                   </h2>
                 )}
 
                 <p className="my-3 text-body text-[#6b6375] wrap-anywhere">
-                  {group.description}
+                  <UserText>{group.description}</UserText>
                 </p>
 
                 <p className="text-secondary text-[#6b6375]">
@@ -419,7 +420,7 @@ function StudyGroupList() {
             <p className="mt-4 text-[var(--text)]">
               Are you sure you'd like to leave{' '}
               <strong>
-                {groups.find((group) => Number(group.group_id) === Number(confirmLeaveId))?.name}
+                <UserText>{groups.find((group) => Number(group.group_id) === Number(confirmLeaveId))?.name}</UserText>
               </strong>
               ?
             </p>
@@ -471,7 +472,7 @@ function StudyGroupList() {
             <p className="mt-4 text-[var(--text)]">
               Are you sure you'd like to join{' '}
               <strong>
-                {groups.find((group) => Number(group.group_id) === Number(confirmGroupId))?.name}
+                <UserText>{groups.find((group) => Number(group.group_id) === Number(confirmGroupId))?.name}</UserText>
               </strong>
               ?
             </p>

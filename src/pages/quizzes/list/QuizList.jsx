@@ -1,3 +1,4 @@
+import UserText from '../../../components/UserText'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
@@ -44,11 +45,11 @@ function QuizCard({ quiz, onEdit, onDelete }) {
     <article aria-labelledby={titleId} className={cardClass}>
       {quiz.isDraft && <span className="mb-2 inline-flex rounded-[4px] bg-[#fef3c7] px-1.5 py-0.5 text-secondary leading-snug font-semibold text-[#92400e]">Draft</span>}
       <h2 id={titleId} className="m-0 min-w-0 text-body leading-snug font-bold tracking-normal wrap-anywhere text-[#111]">
-        {quiz.isDraft ? quiz.title : <Link to={`/take-quiz/${quiz.id}`} className={`rounded-sm text-inherit no-underline hover:text-[#6246c5] hover:underline ${focusClass}`}>{quiz.title}</Link>}
+        {quiz.isDraft ? <UserText>{quiz.title}</UserText> : <Link to={`/take-quiz/${quiz.id}`} className={`rounded-sm text-inherit no-underline hover:text-[#6246c5] hover:underline ${focusClass}`}><UserText>{quiz.title}</UserText></Link>}
       </h2>
       <p className="m-0 mt-1 text-secondary leading-snug text-[#555]">Quiz ID: {quiz.id}</p>
       {quiz.description && (
-        <p className="m-0 mt-1 text-body leading-relaxed wrap-anywhere text-[#555]">{quiz.description}</p>
+        <p className="m-0 mt-1 text-body leading-relaxed wrap-anywhere text-[#555]"><UserText>{quiz.description}</UserText></p>
       )}
 
       <p className="m-0 mt-content flex items-center gap-1.5 text-secondary leading-snug text-[#333] min-[701px]:rounded-[6px] min-[701px]:border min-[701px]:border-[#e5e5e5] min-[701px]:px-2 min-[701px]:py-1.5">
@@ -59,7 +60,7 @@ function QuizCard({ quiz, onEdit, onDelete }) {
       <dl className="m-0 mt-content grid grid-cols-2 items-start gap-content rounded-[6px] bg-[#f6f7f9] px-3 py-2 min-[701px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
         <div className="min-w-0">
           <dt className={statLabelClass}>Course</dt>
-          <dd className={statValueClass} title={quiz.course || undefined}>{quiz.course || '—'}</dd>
+          <dd className={statValueClass} title={quiz.course || undefined}><UserText>{quiz.course || '—'}</UserText></dd>
         </div>
         <div className="min-w-0">
           <dt className={statLabelClass}>Last score</dt>

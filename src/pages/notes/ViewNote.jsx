@@ -8,6 +8,8 @@ import { useAuth } from '../../AuthContext'
 import { getNote } from './view-note-api'
 import { trashNote } from './trash-note-api'
 import './Notes.css'
+import UserText from '../../components/UserText'
+import { rehypeWrapRepeatedSpacingMarks } from '../../utils/text-wrapping'
 
 function ViewNote() {
   const { id } = useParams()
@@ -132,12 +134,12 @@ function ViewNote() {
 
           {!isLoading && note && (
             <>
-              <h2 className="mb-4 text-section font-semibold wrap-break-word">
-                {note.title}
+              <h2 className="mb-4 text-section font-semibold wrap-anywhere">
+                <UserText>{note.title}</UserText>
               </h2>
 
               <div className="notes-markdown mb-6">
-                <ReactMarkdown remarkPlugins={[remarkBreaks]}>{note.body}</ReactMarkdown>
+                <ReactMarkdown remarkPlugins={[remarkBreaks]} rehypePlugins={[rehypeWrapRepeatedSpacingMarks]}>{note.body}</ReactMarkdown>
               </div>
             </>
           )}

@@ -1,3 +1,4 @@
+import UserText from '../../components/UserText'
 import { useEffect, useState } from 'react'
 import { useAuth } from '../../AuthContext'
 import DeleteStudyGroupPostButton from '../study-group-posts/DeleteStudyGroupPostButton'
@@ -95,10 +96,10 @@ function StudyGroupDetails({ groupId }) {
         <>
           <header className="mb-section flex min-w-0 flex-wrap items-start justify-between gap-field">
             <div className="min-w-0 flex-[1_1_260px]">
-              <h1 className="m-0 text-page leading-snug font-bold tracking-normal text-[#111] wrap-anywhere">{group.name}</h1>
+              <h1 className="m-0 text-page leading-snug font-bold tracking-normal text-[#111] wrap-anywhere"><UserText>{group.name}</UserText></h1>
               <p className="mt-content text-secondary text-[#666]">Maximum members: {group.max_members == null ? 'Not specified' : group.max_members}</p>
               {group.description.trim() && (
-                <p className="mt-content text-body leading-relaxed text-[#666] wrap-anywhere">{group.description}</p>
+                <p className="mt-content text-body leading-relaxed text-[#666] wrap-anywhere"><UserText>{group.description}</UserText></p>
               )}
             </div>
             <div className="flex max-w-full flex-wrap items-center gap-content">
@@ -127,7 +128,7 @@ function StudyGroupDetails({ groupId }) {
               <ul className="m-0 flex list-none flex-wrap gap-content p-0">
                 {state.members.data.map((member) => (
                   <li key={member.user_id} className="min-w-0 max-w-full rounded-md border border-[#ddd8fa] bg-[#faf9ff] px-control-x py-control-y text-secondary text-[#5037ad] wrap-anywhere">
-                    {member.name}
+                    <UserText>{member.name}</UserText>
                     {member.is_admin && (
                       <span className="ml-2 inline-block rounded bg-[#6246c5] px-2 py-0.5 text-secondary font-semibold text-white">Admin</span>
                     )}
@@ -168,7 +169,7 @@ function StudyGroupDetails({ groupId }) {
                     <div className="flex min-w-0 items-start justify-between gap-content">
                       <h3 className="m-0 min-w-0 flex-1 text-body leading-relaxed font-semibold tracking-normal text-[#6246c5] wrap-anywhere">
                         <Link to={`/study_group_posts/${groupId}/${post.post_id}`} className="text-inherit no-underline after:absolute after:inset-0 after:rounded-lg focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6246c5]">
-                          {post.title}
+                          <UserText>{post.title}</UserText>
                         </Link>
                       </h3>
                       {(Number(user?.user_id) === Number(post.user_id) ||
@@ -204,9 +205,9 @@ function StudyGroupDetails({ groupId }) {
                         </details>
                       )}
                     </div>
-                    <p className="mt-content line-clamp-3 text-secondary leading-relaxed text-[#666] wrap-anywhere">{post.body}</p>
+                    <p className="mt-content line-clamp-3 text-secondary leading-relaxed text-[#666] wrap-anywhere"><UserText>{post.body}</UserText></p>
                     <p className="mt-content text-secondary leading-relaxed text-[#666] wrap-anywhere">
-                      By {post.authorName} | Date posted: {formatDiscussionDate(post.created_at)} | Replies: {post.no_replies}
+                      By <UserText>{post.authorName}</UserText> | Date posted: {formatDiscussionDate(post.created_at)} | Replies: {post.no_replies}
                     </p>
                   </article>
                 ))}

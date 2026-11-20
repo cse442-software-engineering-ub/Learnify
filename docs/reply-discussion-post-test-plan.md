@@ -2,170 +2,94 @@
 
 [Back to the README](../README.md)
 
-## Description
+## Test 1 - Reply to a discussion post as a student
 
-On a class discussion post (`/#/discussion_pages/:courseId/:postId`), a signed-in
-student or professor who belongs to the class can write a reply in the
-**Reply as _Name_** box and press **Reply**. The reply is sent to
-`POST api/post_discussion_reply.php` (see [API contracts](api-contracts.md#discussion-post-replies)).
-After a successful submission, the box clears, **Reply posted.** is shown, and
-the post and its replies are reloaded from the server. The new reply appears
-under the post with its text, author name, and **Just now**.
+1. Open the Log In page: https://cattle.cse.buffalo.edu/CSE442/2026-Fall/cse-442t/#/login
+2. Log in with Email: alex.reply61@example.com Password: TestP@ssword12!
+3. Click Discussion and select CSE 100
+4. Open the post titled Student Reply Test
+5. Verify that the page shows 0 replies and a box labeled Reply as Alex Student
+6. Enter the reply: This explanation helped me understand the topic.
+7. Click Reply
+8. Verify that Reply posted. appears and the reply box is cleared
+9. Verify that 1 reply shows the same text with Reply from Alex Student
+10. Refresh the page and verify that the reply is still there
+11. Click Back to discussion and verify that the post shows Replies: 1
 
-The **Reply** button stays disabled while the box is empty or holds only
-spaces. Replies are limited to 3000 characters. A failed submission keeps the
-typed text and shows an error. If the session has expired, the student is sent
-to the Login page.
+## Test 2 - Reply to a discussion post as a professor
 
-## Prerequisites
+1. Open the Log In page.
+2. Log in with Email: taylor.reply61@example.com Password: TestP@ssword12!
+3. Click Discussion and select CSE 100
+4. Open the post titled Professor Reply Test
+5. Verify that the page shows 0 replies and a box labeled Reply as Taylor Professor
+6. Enter the reply: Remember to review the examples from today's lecture.
+7. Click Reply
+8. Verify that Reply posted. appears and the reply box is cleared
+9. Verify that 1 reply shows the same text with Reply from Taylor Professor
+10. Refresh the page and verify that the reply is still there
 
-- Open the Learnify website.
-- Make sure the test accounts exist:
-  - Student: RegisteredStudent1 / TestP@ssword12!
-  - A second student, RegisteredStudent2, enrolled in the same class.
-  - A professor account that teaches the class.
-- Make sure the class has at least one discussion post with no replies, and one
-  discussion post that already has replies.
-- The `post_discussion_reply.php` backend endpoint must be deployed.
+## Test 3 - Reply to a post that already has a reply
 
-## Happy Path Tests
+1. Open the Log In page.
+2. Log in with Email: alex.reply61@example.com Password: TestP@ssword12!
+3. Click Discussion, select CSE 100 and open the post titled Shared Reply Test
+4. Verify that 1 reply shows: Existing reply for comparison. from Taylor Professor
+5. Enter the reply: I agree with this explanation. Here is another example.
+6. Click Reply
+7. Verify that Reply posted. appears and the page shows 2 replies
+8. Verify that the original reply is unchanged and the new reply appears below it with Reply from Alex Student
+9. Log out, then log in with Email: jamie.reply61@example.com Password: TestP@ssword12!
+10. Open Shared Reply Test and verify that both replies show with no changes
 
-### Test 1 – Successfully reply as a student
+## Test 4 - Reject an empty reply
 
-**Input:** A logged-in student opens a discussion post in a class they joined.
+1. Open the Log In page.
+2. Log in with Email: alex.reply61@example.com Password: TestP@ssword12!
+3. Click Discussion, select CSE 100 and open the post titled Empty Reply Test
+4. Leave the reply box empty
+5. Verify that the Reply button is disabled and the counter shows 0/3000 characters
+6. Enter three spaces
+7. Verify that the Reply button is still disabled and the counter shows 3/3000 characters
+8. Replace the spaces with: Valid reply
+9. Verify that the Reply button becomes enabled
+10. Clear the reply box and verify that the Reply button is disabled again
+11. Refresh the page and verify that the post still shows 0 replies
 
-**Steps:**
+## Test 5 - Limit replies to 3000 characters
 
-1. Log in to RegisteredStudent1.
-2. Go to the discussion page for a class the student has joined.
-3. Open an existing discussion post.
-4. Enter the reply: "This example helped me understand the topic."
-5. Click **Reply**.
-6. Verify that the reply appears under the correct discussion post.
-7. Verify that the reply shows the correct text and "Reply from" the student's name.
-8. Refresh the page and verify that the reply is still displayed.
+1. Open the Log In page.
+2. Log in with Email: alex.reply61@example.com Password: TestP@ssword12!
+3. Click Discussion, select CSE 100 and open the post titled Reply Limit Test
+4. Enter exactly 3000 lowercase a characters
+5. Verify that the counter shows 3000/3000 characters
+6. Try to type one more letter b
+7. Verify that the b is not accepted and the counter stays at 3000/3000 characters
+8. Click Reply
+9. Verify that Reply posted. appears and the reply from Alex Student shows
+10. Refresh the page and verify that the reply is still there
 
-**Expected Output:** The reply appears under the post with the student's name
-and the entered text, the reply count increases by one, and the reply is still
-there after refreshing.
+## Test 6 - Block replies while logged out
 
-### Test 2 – Successfully reply as a professor
+1. Open the Log In page.
+2. Log in with Email: alex.reply61@example.com Password: TestP@ssword12!
+3. Click Discussion, select CSE 100 and open the post titled Reply Access Test
+4. Copy the web address of the post
+5. Log out
+6. Paste the copied address into the address bar and press Enter
+7. Verify that you are sent to the Log In page and cannot see the reply box
+8. Log back in with Email: alex.reply61@example.com Password: TestP@ssword12!
+9. Open Reply Access Test and verify that no reply was added
 
-**Input:** A logged-in professor opens a discussion post in a class they teach.
+## Test 7 - Block replies from a student not enrolled in the course
 
-**Steps:**
-
-1. Log in to the professor test account.
-2. Go to the discussion page for a class the professor teaches.
-3. Open an existing discussion post.
-4. Enter the reply: "Here is some additional information to help explain this topic."
-5. Click **Reply**.
-6. Verify that the reply appears under the correct discussion post.
-7. Verify that the reply shows the correct text and "Reply from" the professor's name.
-8. Refresh the page and verify that the reply is still displayed.
-
-**Expected Output:** The reply appears under the post with the professor's name
-and the entered text, and it is still there after refreshing.
-
-### Test 3 – View a reply from another class member
-
-**Input:** A reply submitted by one class member, viewed by another.
-
-**Steps:**
-
-1. Log in to RegisteredStudent1.
-2. Open a discussion post in a class the student has joined.
-3. Submit a reply to the post.
-4. Log out.
-5. Log in to RegisteredStudent2 (or the professor) in the same class.
-6. Open the same discussion post.
-7. Verify that the reply is visible.
-8. Verify that its text and author match the reply submitted by RegisteredStudent1.
-
-**Expected Output:** The second account sees the reply with the same text and
-"Reply from" RegisteredStudent1's name.
-
-### Test 4 – Reply to a post that already has replies
-
-**Input:** A discussion post that already has one or more replies.
-
-**Steps:**
-
-1. Log in to a student or professor test account.
-2. Go to a class discussion page the account can access.
-3. Open a post that already has replies and note the existing replies.
-4. Enter and submit a new reply.
-5. Verify that the new reply appears under the post, after the existing replies.
-6. Verify that the existing replies remain visible and unchanged.
-7. Verify that the original discussion post's title and body are unchanged.
-
-**Expected Output:** The new reply is added at the end of the list, the reply
-count increases by one, and the existing replies and original post are unchanged.
-
-## Unhappy Path Tests
-
-### Test 5 – Try to submit an empty reply
-
-**Input:** An empty reply, then a reply containing only spaces.
-
-**Steps:**
-
-1. Log in to a student or professor test account.
-2. Open a class discussion post.
-3. Leave the reply box empty.
-4. Try to click **Reply**.
-5. Verify that the button is disabled and no reply is posted.
-6. Enter only spaces in the reply box.
-7. Try to click **Reply** again.
-8. Verify that the button is still disabled and no reply is posted.
-
-**Expected Output:** The **Reply** button cannot be used, the reply count does
-not change, and no empty or spaces-only reply appears.
-
-### Test 6 – Try to reply while logged out
-
-**Input:** A copied discussion post URL opened after logging out.
-
-**Steps:**
-
-1. Log in to RegisteredStudent1.
-2. Open a class discussion post and copy its URL.
-3. Log out.
-4. Open the copied URL.
-5. Verify that the visitor is sent to the Login page and cannot submit a reply.
-6. Log back in to RegisteredStudent1.
-7. Open the same discussion post.
-8. Verify that no reply was added during the logged-out attempt.
-
-**Expected Output:** The logged-out visitor is redirected to Login without
-seeing the reply box, and the post's replies are unchanged after logging back in.
-
-### Test 7 – Session expires before submitting
-
-**Input:** A reply submitted after the session was ended in another tab.
-
-**Steps:**
-
-1. Log in to RegisteredStudent1.
-2. Open a class discussion post and type a reply.
-3. Log out in another browser tab.
-4. Return to the original tab and click **Reply**.
-
-**Expected Output:** The reply is rejected, the student is redirected to the
-Login page, and no reply is added to the post.
-
-### Test 8 – Reply fails on the server
-
-**Input:** A reply request that receives a server error (mocked response or
-test environment).
-
-**Steps:**
-
-1. Log in to RegisteredStudent1.
-2. Open a class discussion post.
-3. Simulate a failure for `post_discussion_reply.php`.
-4. Enter a reply and click **Reply**.
-
-**Expected Output:** "Error: Reply could not be posted. Please try again." is
-displayed, the typed reply stays in the box, no false success message is shown,
-and no new reply appears.
+1. Open the Log In page.
+2. Log in with Email: alex.reply61@example.com Password: TestP@ssword12!
+3. Click Discussion, select CSE 100 and open the post titled Reply Access Test
+4. Copy the web address of the post
+5. Log out, then log in with Email: casey.reply61@example.com Password: TestP@ssword12!
+6. Paste the copied address into the address bar and press Enter
+7. Verify that the page shows Error: User is not enrolled in course.
+8. Verify that there is no reply box or Reply button
+9. Log out, then log back in with Email: alex.reply61@example.com Password: TestP@ssword12!
+10. Open Reply Access Test and verify that no reply was added

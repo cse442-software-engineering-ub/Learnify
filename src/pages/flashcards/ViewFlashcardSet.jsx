@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import PageLayout from '../../components/layout/PageLayout'
 import { useAuth } from '../../AuthContext'
 import { getFlashcardSet } from './flashcard-set-api'
+import UserText from '../../components/UserText'
 
 const SUCCESS_TOAST_MS = 10000
 
@@ -21,7 +22,7 @@ function FlashcardReviewer({ cards, index, isFlipped, onFlip, onPrevious, onNext
         onClick={onFlip}
         aria-label={`Flashcard ${index + 1} of ${cards.length}, showing ${sideLabel.toLowerCase()}. Click to flip.`}
         className={[
-          'flex w-full flex-col rounded-xl border-2 p-6 text-center shadow-sm transition-colors',
+          'flex w-full min-w-0 flex-col rounded-xl border-2 p-6 text-center shadow-sm transition-colors',
           'focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6246c5]/40',
           isFlipped
             ? 'border-[#ddd] bg-white text-[#111] hover:border-[#6246c5]'
@@ -37,14 +38,14 @@ function FlashcardReviewer({ cards, index, isFlipped, onFlip, onPrevious, onNext
         >
           {sideLabel}
         </span>
-        <span className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto py-4">
+        <span className="flex w-full min-h-0 min-w-0 flex-1 items-center justify-center overflow-y-auto py-4">
           <span
             className={[
-              'whitespace-pre-wrap wrap-break-word',
+              'min-w-0 max-w-full whitespace-pre-wrap wrap-anywhere',
               focused ? 'text-xl sm:text-3xl' : 'text-xl sm:text-2xl',
             ].join(' ')}
           >
-            {text}
+            <UserText>{text}</UserText>
           </span>
         </span>
         <span className={['text-sm', isFlipped ? 'text-[#666]' : 'text-white/80'].join(' ')}>
@@ -210,8 +211,8 @@ function ViewFlashcardSet() {
             <p className="m-0 text-xs font-semibold uppercase tracking-wide text-[#6246c5]">
               Focused review
             </p>
-            <h1 className="m-0 line-clamp-2 text-xl font-bold leading-tight text-[#111] wrap-break-word sm:text-2xl">
-              {flashcardSet.title}
+            <h1 className="m-0 line-clamp-2 text-xl font-bold leading-tight text-[#111] wrap-anywhere sm:text-2xl">
+              <UserText>{flashcardSet.title}</UserText>
             </h1>
           </div>
           <button
@@ -255,14 +256,14 @@ function ViewFlashcardSet() {
           <>
             <div className="mt-6 mb-6 flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0 flex-[1_1_100%] sm:flex-1">
-                <h1 className="text-page font-bold wrap-break-word">{flashcardSet.title}</h1>
+                <h1 className="text-page font-bold wrap-anywhere"><UserText>{flashcardSet.title}</UserText></h1>
                 {flashcardSet.author_username && (
-                  <p className="mt-1 text-secondary text-[#666] wrap-break-word">
-                    Created by <span className="font-semibold text-[#333]">{flashcardSet.author_username}</span>
+                  <p className="mt-1 text-secondary text-[#666] wrap-anywhere">
+                    Created by <span className="font-semibold text-[#333]"><UserText>{flashcardSet.author_username}</UserText></span>
                   </p>
                 )}
                 {flashcardSet.description && (
-                  <p className="mt-2 text-[#666] wrap-break-word">{flashcardSet.description}</p>
+                  <p className="mt-2 text-[#666] wrap-anywhere"><UserText>{flashcardSet.description}</UserText></p>
                 )}
               </div>
 
@@ -315,16 +316,16 @@ function ViewFlashcardSet() {
                         <p className="text-xs font-semibold uppercase tracking-wide text-[#6246c5] sm:hidden">
                           Question
                         </p>
-                        <p className="whitespace-pre-wrap wrap-break-word font-semibold text-[#111]">
-                          {card.question}
+                        <p className="whitespace-pre-wrap wrap-anywhere font-semibold text-[#111]">
+                          <UserText>{card.question}</UserText>
                         </p>
                       </div>
                       <div className="min-w-0 border-t border-[#eee] pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6">
                         <p className="text-xs font-semibold uppercase tracking-wide text-[#6246c5] sm:hidden">
                           Answer
                         </p>
-                        <p className="whitespace-pre-wrap wrap-break-word text-[#333]">
-                          {card.answer}
+                        <p className="whitespace-pre-wrap wrap-anywhere text-[#333]">
+                          <UserText>{card.answer}</UserText>
                         </p>
                       </div>
                     </li>

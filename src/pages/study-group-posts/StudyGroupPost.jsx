@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../AuthContext";
 import PageLayout from "../../components/layout/PageLayout";
 import StudyGroupReplies from "./StudyGroupReplies";
+import UserText from "../../components/UserText";
 import StudyGroupCommentBox from "./StudyGroupCommentBox";
 import DeleteStudyGroupPostDialog from "./DeleteStudyGroupPostDialog";
 import { deleteStudyGroupPost } from "./delete-study-group-post-api";
@@ -170,19 +171,19 @@ function StudyGroupPost() {
       )}
 
       {!loading && post && !error && (
-        <article className="rounded-lg border border-[#ddd] bg-white p-card">
-          <h1 className="m-0 break-words text-page font-bold">{post.title}</h1>
+        <article className="min-w-0 wrap-anywhere rounded-lg border border-[#ddd] bg-white p-card">
+          <h1 className="m-0 text-page font-bold"><UserText>{post.title}</UserText></h1>
 
           <p className="mt-3 text-secondary text-[#666]">
-            Posted by <strong>{authorName || `User ${post.userId}`}</strong> on{" "}
+            Posted by <strong><UserText>{authorName || `User ${post.userId}`}</UserText></strong> on{" "}
             {formatDate(post.createdAt)}
           </p>
 
           <hr className="my-5 border-[#ddd]" />
 
           {post.body ? (
-            <p className="whitespace-pre-wrap break-words text-body">
-              {post.body}
+            <p className="whitespace-pre-wrap text-body">
+              <UserText>{post.body}</UserText>
             </p>
           ) : (
             <p className="italic text-[#777]">

@@ -1,3 +1,4 @@
+import UserText from '../../../components/UserText'
 import { useEffect, useId, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
@@ -86,7 +87,7 @@ function ReplyBox({ user, postId, canReply = true, onPosted, onUnauthenticated, 
   return (
     <form className={`${cardClass} mt-section`} aria-labelledby={`${id}-label`} onSubmit={(event) => void handleSubmit(event)} noValidate>
       <label id={`${id}-label`} htmlFor={`${id}-reply`} className="mb-content block text-label leading-relaxed font-semibold text-[#111]">
-        Reply as {name}
+        Reply as <UserText>{name}</UserText>
       </label>
       <textarea
         id={`${id}-reply`}
@@ -248,14 +249,14 @@ export default function DiscussionPost() {
       ) : visible.post ? (
         <>
           <article className={cardClass} aria-labelledby="discussion-post-title">
-            <h1 id="discussion-post-title" className="m-0 text-page leading-snug font-bold tracking-normal wrap-anywhere text-[#111]">{visible.post.title}</h1>
+            <h1 id="discussion-post-title" className="m-0 text-page leading-snug font-bold tracking-normal wrap-anywhere text-[#111]"><UserText>{visible.post.title}</UserText></h1>
             <p className="mt-content flex flex-wrap items-baseline gap-x-3 gap-y-2 text-secondary leading-relaxed text-[#666]">
-              <span>Posted by <span className="font-semibold text-[#333]">{visible.post.authorName}</span></span>
+              <span>Posted by <span className="font-semibold text-[#333]"><UserText>{visible.post.authorName}</UserText></span></span>
               <span aria-hidden="true">·</span>
               <PostDate value={visible.post.createdAt} now={now} />
             </p>
             <div className="mt-field border-t border-[#eee] pt-field text-body leading-relaxed whitespace-pre-wrap wrap-anywhere text-[#333]">
-              {visible.post.body?.trim() ? visible.post.body : <p className="text-[#777] italic">[This post was published with an empty body]</p>}
+              {visible.post.body?.trim() ? <UserText>{visible.post.body}</UserText> : <p className="text-[#777] italic">[This post was published with an empty body]</p>}
             </div>
             {user?.user_id != null && Number(user.user_id) === visible.post.userId && (
               <div className="mt-field flex flex-wrap justify-end gap-content">
@@ -286,11 +287,11 @@ export default function DiscussionPost() {
               {visible.replies.map((reply) => (
                 <article key={reply.replyId} className={cardClass} aria-label={`Reply from ${reply.authorName}`}>
                   <header className="flex flex-wrap items-baseline gap-x-3 gap-y-2 text-secondary leading-relaxed text-[#666]">
-                    <h3 className="m-0 text-secondary leading-relaxed font-normal text-[#666]">Reply from <span className="font-semibold text-[#333]">{reply.authorName}</span></h3>
+                    <h3 className="m-0 text-secondary leading-relaxed font-normal text-[#666]">Reply from <span className="font-semibold text-[#333]"><UserText>{reply.authorName}</UserText></span></h3>
                     <span aria-hidden="true">·</span>
                     <PostDate value={reply.createdAt} now={now} />
                   </header>
-                  <p className="mt-content text-body leading-relaxed whitespace-pre-wrap wrap-anywhere text-[#333]">{reply.body}</p>
+                  <p className="mt-content text-body leading-relaxed whitespace-pre-wrap wrap-anywhere text-[#333]"><UserText>{reply.body}</UserText></p>
                 </article>
               ))}
             </div>

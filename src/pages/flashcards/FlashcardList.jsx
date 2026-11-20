@@ -1,3 +1,4 @@
+import UserText from '../../components/UserText'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import PageLayout from '../../components/layout/PageLayout'
@@ -105,13 +106,13 @@ function FlashcardList() {
                 to={`/flashcards/${encodeURIComponent(set.set_id)}`}
                 className="block rounded-lg border border-[#ddd] bg-white p-5 text-inherit no-underline transition-colors hover:border-[#6246c5] hover:bg-[#faf9ff] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6246c5]/40"
               >
-                <h2 className="text-section font-semibold wrap-break-word">
-                  {set.title}
+                <h2 className="text-section font-semibold wrap-anywhere">
+                  <UserText>{set.title}</UserText>
                 </h2>
 
                 {set.description && (
-                  <p className="mt-2 text-[#666] wrap-break-word">
-                    {set.description}
+                  <p className="mt-2 text-[#666] wrap-anywhere">
+                    <UserText>{set.description}</UserText>
                   </p>
                 )}
 
