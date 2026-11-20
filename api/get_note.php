@@ -34,13 +34,17 @@ try {
 
     // Use correct table (`note`) and columns matching your schema (`body`)
     $stmt = $pdo->prepare(
-        'SELECT note_id AS id, title, body AS content FROM `note` WHERE note_id = ? AND in_trash = 0 LIMIT 1'
+        'SELECT note_id AS id, author_id, title, body AS content FROM `note` WHERE note_id = ? AND in_trash = 0 LIMIT 1'
     );
     $stmt->execute([$noteId]);
 
     $note = $stmt->fetch();
 
     if ($note) {
+        // Normalize types so the response shape is stable across MySQL drivers
+        $note['id']        = (string)$note['id'];
+        $note['author_id'] = (int)$note['author_id'];
+
         http_response_code(200);
         echo json_encode($note, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     } else {
