@@ -102,7 +102,7 @@ try {
 
     // AUTHORIZATION CHECK: Ensure the authenticated user owns this note
     if ((int)$note['author_id'] !== $userId) {
-        http_response_code(401);
+        http_response_code(403);
         echo json_encode(["error" => "Unauthorized: you do not own this note"]);
         exit();
     }
