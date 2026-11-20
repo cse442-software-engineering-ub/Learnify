@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 
 export const quickActionItems = [
-  { id: 'new-note', label: '+ New note', href: '/notes' },
+  { id: 'new-note', label: '+ New note', href: '/notes/create' },
   { id: 'create-quiz', label: 'Create quiz', href: '/create-quiz' },
 ]
 
