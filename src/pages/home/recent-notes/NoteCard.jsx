@@ -109,7 +109,7 @@ function NoteCard({ note, onViewNote, onEditNote, onMoreActions, onDeleted }) {
             className={noteButtonClass}
             onClick={openDeleteDialog}
           >
-            Delete
+            Move to Trash
           </button>
           <button
             type="button"
