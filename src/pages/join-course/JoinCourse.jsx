@@ -1,3 +1,4 @@
+import UserText from '../../components/UserText'
 import './JoinCourse.css'
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
@@ -69,7 +70,7 @@ export default function JoinCourse() {
             <p role="status">Loading course information...</p>
           ) : status === 'ready' ? (
             <>
-              <h1 id="course-invite-title">{[state.course.professor_first, state.course.professor_last].filter(Boolean).join(' ')} has invited you to {state.course.course_name}!</h1>
+              <h1 id="course-invite-title"><UserText>{[state.course.professor_first, state.course.professor_last].filter(Boolean).join(' ')}</UserText> has invited you to <UserText>{state.course.course_name}</UserText>!</h1>
               <p>Do you already have a Learnify account?</p>
               <div className="course-invite-actions">
                 <button type="button" onClick={() => acceptInvite()} disabled={accountPending}>Yes</button>

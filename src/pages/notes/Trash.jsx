@@ -1,3 +1,4 @@
+import UserText from '../../components/UserText'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -93,10 +94,10 @@ function Trash() {
             <ul className="divide-y divide-[#eee]">
               {notes.map((note) => (
                 <li key={note.note_id} className="py-3">
-                  <h3 className="font-semibold">{note.title}</h3>
+                  <h3 className="font-semibold"><UserText>{note.title}</UserText></h3>
                   {note.body && (
                     <p className="mt-1 text-sm text-[#666]">
-                      {note.body}
+                      <UserText>{note.body}</UserText>
                     </p>
                   )}
                 </li>

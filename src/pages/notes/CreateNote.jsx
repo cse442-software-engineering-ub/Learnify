@@ -1,14 +1,14 @@
-import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
 import remarkBreaks from 'remark-breaks'
 import './Notes.css'
 import PageLayout from '../../components/layout/PageLayout'
 import { createNote } from './create-note-api'
+import UserText from '../../components/UserText'
+import { rehypeWrapRepeatedSpacingMarks } from '../../utils/text-wrapping'
 
 function CreateNote() {
-  const navigate = useNavigate()
-
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
   const [savedNote, setSavedNote] = useState(null)
@@ -75,12 +75,12 @@ function CreateNote() {
               Note created successfully.
             </p>
 
-            <h2 className="mb-4 text-section font-semibold">
-              {savedNote.title}
+            <h2 className="mb-4 text-section font-semibold wrap-anywhere">
+              <UserText>{savedNote.title}</UserText>
             </h2>
 
-            <div className="notes-markdown mb-6 wrap-break-word">
-              <ReactMarkdown remarkPlugins={[remarkBreaks]}>{savedNote.body}</ReactMarkdown>
+            <div className="notes-markdown mb-6">
+              <ReactMarkdown remarkPlugins={[remarkBreaks]} rehypePlugins={[rehypeWrapRepeatedSpacingMarks]}>{savedNote.body}</ReactMarkdown>
             </div>
 
             <button
@@ -134,7 +134,7 @@ function CreateNote() {
                 <div className="mt-5 rounded-md border border-[#ddd] bg-[#fafafa] p-4">
                   <h3 className="mb-3 font-semibold">Preview</h3>
                   <div className="notes-markdown">
-                    <ReactMarkdown remarkPlugins={[remarkBreaks]}>{body}</ReactMarkdown>
+                    <ReactMarkdown remarkPlugins={[remarkBreaks]} rehypePlugins={[rehypeWrapRepeatedSpacingMarks]}>{body}</ReactMarkdown>
                   </div>
                 </div>
               </div>

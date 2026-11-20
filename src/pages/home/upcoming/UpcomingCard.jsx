@@ -1,3 +1,4 @@
+import UserText from '../../../components/UserText'
 // item: { id, type: 'task' | 'event', title, date?, course?, timeLabel? }
 function UpcomingCard({ item }) {
   const { title, type = 'event', date, course, timeLabel } = item
@@ -25,8 +26,8 @@ function UpcomingCard({ item }) {
       )}
 
       <div className="min-w-0">
-        <h3 className="m-0 mb-1 text-body font-semibold wrap-break-word min-[701px]:mb-content">{title}</h3>
-        <p className="m-0 text-secondary text-[#666] wrap-break-word">{details}</p>
+        <h3 className="m-0 mb-1 text-body font-semibold wrap-anywhere min-[701px]:mb-content"><UserText>{title}</UserText></h3>
+        <p className="m-0 text-secondary text-[#666] wrap-anywhere"><UserText>{details}</UserText></p>
       </div>
     </article>
   )

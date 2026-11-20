@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useAuth } from '../../AuthContext'
+import UserText from '../../components/UserText'
 import { copyLink } from '../../utils/clipboard'
 import { generateStudyGroupInvite, GENERATE_SUCCESS } from './study-group-invite-api'
 
@@ -126,7 +127,7 @@ export default function StudyGroupInvite({ groupId, groupName }) {
           <p id={`${id}-description`} className={`mt-content text-secondary leading-relaxed wrap-anywhere ${confirming ? 'text-red-700' : 'text-[#666]'}`}>
             {confirming
               ? <>Generate a new six-digit invitation code? <strong className="font-bold underline">Any previous code will stop working.</strong></>
-              : `Share a six-digit code so classmates can join ${groupName}.`}
+              : <UserText>{`Share a six-digit code so classmates can join ${groupName}.`}</UserText>}
           </p>
           {!confirming && code && (
             <>

@@ -1,3 +1,4 @@
+import UserText from '../../../components/UserText'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { copyNoteLink, getNoteShareUrl } from './note-actions'
 
@@ -57,7 +58,7 @@ function NoteShareDialog({ id, note, onClose }) {
     >
       <div className="p-card">
         <div className="mb-content flex items-start justify-between gap-content">
-          <h2 id={`${id}-title`} className="m-0 min-w-0 text-section leading-snug font-semibold wrap-break-word">Share {note.title}</h2>
+          <h2 id={`${id}-title`} className="m-0 min-w-0 text-section leading-snug font-semibold wrap-anywhere">Share <UserText>{note.title}</UserText></h2>
           <button type="button" onClick={onClose} aria-label="Close share popup" className="flex size-10 shrink-0 items-center justify-center rounded p-2 text-label leading-none text-[#555] hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6245c4]">×</button>
         </div>
 

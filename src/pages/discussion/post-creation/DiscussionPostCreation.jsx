@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import UserText from '../../../components/UserText'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import PageLayout from '../../../components/layout/PageLayout'
@@ -105,7 +106,7 @@ export default function DiscussionPostCreation() {
           <div>
             <h1 className="m-0 text-page leading-snug font-bold tracking-normal text-[#111]">New Post</h1>
             {courseInfo ? (
-              <p className="mt-content text-secondary leading-relaxed wrap-anywhere text-[#666]">{courseInfo.code} — {courseInfo.name}</p>
+              <p className="mt-content text-secondary leading-relaxed wrap-anywhere text-[#666]"><UserText>{courseInfo.code}</UserText> — <UserText>{courseInfo.name}</UserText></p>
             ) : !courseError ? (
               <p role="status" className="mt-content text-secondary text-[#666]">Loading course details…</p>
             ) : null}

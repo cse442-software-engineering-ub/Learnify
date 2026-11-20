@@ -1,3 +1,4 @@
+import UserText from '../../../components/UserText'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
@@ -145,7 +146,7 @@ export default function DiscussionList() {
             <ul aria-label="Successfully registered students" className="mt-content list-disc space-y-3 pl-6">
               {registrationSuccesses.map((student, index) => (
                 <li key={`${student.email}-${index}`} className="wrap-anywhere">
-                  {student.name || student.email || 'Student'}{student.name && student.email ? ` (${student.email})` : ''}
+                  <UserText>{student.name || student.email || 'Student'}</UserText><UserText>{student.name && student.email ? ` (${student.email})` : ''}</UserText>
                 </li>
               ))}
             </ul>
@@ -176,9 +177,9 @@ export default function DiscussionList() {
         {state.courseInfo && (
           <div className="min-w-0 flex-[1_1_260px]">
             <h1 className="m-0 text-page leading-snug font-bold tracking-normal wrap-anywhere text-[#111]">
-              {state.courseInfo.code} — {state.courseInfo.name}
+              <UserText>{state.courseInfo.code}</UserText> — <UserText>{state.courseInfo.name}</UserText>
             </h1>
-            {state.courseInfo.description.trim() && <p className="mt-content text-body leading-relaxed wrap-anywhere text-[#666]">{state.courseInfo.description}</p>}
+            {state.courseInfo.description.trim() && <p className="mt-content text-body leading-relaxed wrap-anywhere text-[#666]"><UserText>{state.courseInfo.description}</UserText></p>}
           </div>
         )}
         <div className="ml-auto flex flex-wrap items-center justify-end gap-content">
@@ -274,9 +275,9 @@ export default function DiscussionList() {
               {state.posts.map((post) => (
                 <article key={post.post_id} className="relative flex min-w-0 flex-wrap items-start justify-between gap-content rounded-lg border border-[#ddd] bg-white p-card transition-colors hover:border-[#c4b5fd] hover:bg-[#faf9ff] focus-within:border-[#6246c5]">
                   <Link to={`/discussion_posts/${courseId}/${post.post_id}`} className="min-w-0 flex-[1_1_200px] text-inherit no-underline after:absolute after:inset-0 after:rounded-lg focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6246c5]">
-                    <h2 className="m-0 text-body leading-relaxed font-semibold tracking-normal wrap-anywhere text-[#6246c5]">{post.title}</h2>
+                    <h2 className="m-0 text-body leading-relaxed font-semibold tracking-normal wrap-anywhere text-[#6246c5]"><UserText>{post.title}</UserText></h2>
                     <p className="mt-content text-secondary leading-relaxed wrap-anywhere text-[#666]">
-                      By {post.authorName} | Date posted: {formatDiscussionDate(post.created_at)} | Replies: {post.no_replies}
+                      By <UserText>{post.authorName}</UserText> | Date posted: {formatDiscussionDate(post.created_at)} | Replies: {post.no_replies}
                     </p>
                   </Link>
                   {(user?.user_id != null && Number(user.user_id) === Number(post.user_id)) && (

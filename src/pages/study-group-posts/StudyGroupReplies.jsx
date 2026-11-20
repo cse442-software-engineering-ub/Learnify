@@ -4,6 +4,7 @@ import {
   getStudyGroupPostAuthor,
 } from './study-group-post-api'
 import { useAuth } from '../../AuthContext'
+import UserText from '../../components/UserText'
 
 function formatDate(value) {
   const date = new Date(value.replace(' ', 'T'))
@@ -122,16 +123,16 @@ function StudyGroupReplies({ postId }) {
       {!loading && replies.map((reply) => (
         <article
           key={reply.replyId}
-          className="mb-4 rounded-lg border border-[#ddd] bg-white p-card"
+          className="mb-4 min-w-0 wrap-anywhere rounded-lg border border-[#ddd] bg-white p-card"
         >
           <p className="mb-3 text-secondary text-[#666]">
             Reply from{' '}
-            <strong>{names[reply.userId] || `User ${reply.userId}`}</strong>
+            <strong><UserText>{names[reply.userId] || `User ${reply.userId}`}</UserText></strong>
             {' '}on {formatDate(reply.createdAt)}
           </p>
 
-          <p className="m-0 whitespace-pre-wrap break-words text-body">
-            {reply.body}
+          <p className="m-0 whitespace-pre-wrap text-body">
+            <UserText>{reply.body}</UserText>
           </p>
         </article>
       ))}

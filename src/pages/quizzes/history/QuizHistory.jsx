@@ -1,3 +1,4 @@
+import UserText from '../../../components/UserText'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
@@ -63,9 +64,9 @@ export default function QuizHistory() {
                 const resultPath = `/quiz-history/${attempt.quizId}`
                 return (
                   <li key={attempt.id} className="flex flex-wrap items-center justify-between gap-content rounded-[8px] border border-[#999] bg-white p-card shadow-[0_3px_6px_rgba(0,0,0,0.22)]">
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-0 flex-[1_1_200px]">
                       <h2 className="m-0 text-body leading-snug font-semibold tracking-normal wrap-anywhere text-[#111]">
-                        <Link to={resultPath} className={`rounded-sm text-inherit no-underline hover:text-[#6246c5] hover:underline ${focusClass}`}>{attempt.title}</Link>
+                        <Link to={resultPath} className={`rounded-sm text-inherit no-underline hover:text-[#6246c5] hover:underline ${focusClass}`}><UserText>{attempt.title}</UserText></Link>
                       </h2>
                       <p className="m-0 mt-1 text-secondary leading-snug text-[#555]">Quiz ID: {attempt.quizId}</p>
                       {date && <p className="m-0 mt-1 text-secondary leading-snug text-[#555]">{date}</p>}

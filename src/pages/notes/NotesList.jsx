@@ -1,3 +1,4 @@
+import UserText from '../../components/UserText'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../AuthContext'
@@ -100,10 +101,10 @@ function NotesList({ refreshKey = 0 }) {
                 to={`/view-notes/${note.note_id}`}
                 className="font-semibold text-[#6047c3]"
               >
-                {note.title}
+                <UserText>{note.title}</UserText>
               </Link>
               {note.body && (
-                <p className="mt-1 text-sm text-[#666]">{note.body}</p>
+                <p className="mt-1 text-sm text-[#666]"><UserText>{note.body}</UserText></p>
               )}
             </li>
           ))}

@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { useAuth } from '../../AuthContext'
+import UserText from '../../components/UserText'
 
 function StudyGroupCommentBox() {
   const id = useId()
@@ -19,9 +20,9 @@ function StudyGroupCommentBox() {
       <label
         id={`${id}-label`}
         htmlFor={`${id}-comment`}
-        className="mb-4 block font-semibold"
+        className="mb-4 block wrap-anywhere font-semibold"
       >
-        Add a comment as {name}
+        Add a comment as <UserText>{name}</UserText>
       </label>
 
       <textarea

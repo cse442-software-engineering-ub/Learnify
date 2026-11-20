@@ -1,3 +1,4 @@
+import UserText from '../../../components/UserText'
 import { useId, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { formatNotePreview } from './recent-notes'
@@ -22,11 +23,11 @@ function NoteCard({ note, onViewNote, onEditNote, onMoreActions }) {
           <div aria-hidden="true" className="flex size-[32px] shrink-0 items-center justify-center rounded-[6px] bg-[#eeeaff]">
             <img src={notesIcon} alt="" className="block size-[20px] object-contain" />
           </div>
-          <h3 className="m-0 min-w-0 wrap-break-word text-body font-semibold">{note.title}</h3>
+          <h3 className="m-0 min-w-0 wrap-anywhere text-body font-semibold"><UserText>{note.title}</UserText></h3>
         </div>
 
-        <p className="m-0 min-w-0 wrap-break-word text-body leading-[1.5] text-[#666]">
-          {formatNotePreview(note.body)}
+        <p className="m-0 min-w-0 wrap-anywhere text-body leading-[1.5] text-[#666]">
+          <UserText>{formatNotePreview(note.body)}</UserText>
         </p>
 
         <div className="mt-auto flex flex-wrap items-center gap-2 min-[701px]:gap-content">

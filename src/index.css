@@ -133,6 +133,7 @@ body {
   body {
     font-size: var(--text-body);
     line-height: 1.5;
+    overflow-wrap: anywhere;
   }
 
   h1,
