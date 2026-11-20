@@ -56,20 +56,19 @@ if ($groupId <= 0 || !preg_match('/^\d+$/', $rawMaxMembers)) {
     exit();
 }
 
-// Compare as a string so values near the BIGINT limit are checked exactly
-// (casting to float would round 9223372036854775807 up to 2^63).
-$bigintMax = '9223372036854775807'; // MySQL BIGINT max, sent by the frontend for "MAX"
-$rawMaxMembers = ltrim($rawMaxMembers, '0') ?: '0';
+// Largest group size allowed ("MAX" in the frontend)
+const MAX_GROUP_MEMBERS = 999;
 
-if ($rawMaxMembers === '0' || strlen($rawMaxMembers) > strlen($bigintMax)
-    || (strlen($rawMaxMembers) === strlen($bigintMax) && strcmp($rawMaxMembers, $bigintMax) > 0)) {
+// Strip leading zeros and check the length first, so huge digit strings
+// are rejected before the int cast.
+$rawMaxMembers = ltrim($rawMaxMembers, '0') ?: '0';
+$maxMembers = strlen($rawMaxMembers) <= 3 ? (int)$rawMaxMembers : PHP_INT_MAX;
+
+if ($maxMembers < 1 || $maxMembers > MAX_GROUP_MEMBERS) {
     http_response_code(400);
-    echo json_encode(["error" => "Max members must be between 1 and 9223372036854775807"]);
+    echo json_encode(["error" => "Max members must be between 1 and " . MAX_GROUP_MEMBERS]);
     exit();
 }
-
-// Exact on 64-bit PHP, where PHP_INT_MAX equals the BIGINT max.
-$maxMembers = (int)$rawMaxMembers;
 
 // -----------------------------------------------------------------------------
 // 5. DATABASE CONNECTION & GROUP ADMIN VERIFICATION
