@@ -221,7 +221,7 @@ export async function removeCourseStudent({ courseId, userId, baseUrl = '/', sig
   const id = requireCourseId(courseId);
   const studentId = requireUserId(userId);
   return readResponse(
-    apiUrl(baseUrl, 'delete_course_roster.php', { course_id: id }),
+    apiUrl(baseUrl, 'delete_course_roster.php', { course_id: id, user_id: studentId }),
     { method: 'DELETE', credentials: 'include', signal },
     'Error: Failed to remove student',
     true
