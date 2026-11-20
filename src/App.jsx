@@ -80,7 +80,7 @@ function App() {
           <Route path="/quizzes" element={<RequireAuth><QuizList /></RequireAuth>} />
           <Route path="/create-quiz" element={<RequireAuth><CreateQuiz /></RequireAuth>} />
           <Route path="/edit-quiz/:quizId" element={<RequireAuth><EditQuiz /></RequireAuth>} />
-          <Route path="/take-quiz/:quizId" element={<RequireAuth><TakeQuiz /></RequireAuth>} />
+          <Route path="/take-quiz/:quizId" element={<RequireAuth returnAfterLogin><TakeQuiz /></RequireAuth>} />
           <Route path="/quiz-history" element={<RequireAuth><QuizHistory /></RequireAuth>} />
           <Route path="/quiz-history/:quizId" element={<RequireAuth><QuizResultDetails /></RequireAuth>} />
           <Route path="/join-course" element={<JoinCourse />} />

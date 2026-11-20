@@ -47,6 +47,7 @@ function NoteShareDialog({ id, note, onClose }) {
       id={id}
       ref={dialogRef}
       aria-labelledby={`${id}-title`}
+      aria-describedby={`${id}-description`}
       className="m-auto max-h-[calc(100svh_-_32px)] w-[520px] max-w-[calc(100%_-_32px)] overflow-y-auto rounded-[10px] border border-[#ddd8fa] bg-white p-0 text-[#111] shadow-xl backdrop:bg-black/40"
       onCancel={(event) => {
         event.preventDefault()
@@ -60,6 +61,11 @@ function NoteShareDialog({ id, note, onClose }) {
         <div className="mb-content flex items-start justify-between gap-content">
           <h2 id={`${id}-title`} className="m-0 min-w-0 text-section leading-snug font-semibold wrap-anywhere">Share <UserText>{note.title}</UserText></h2>
           <button type="button" onClick={onClose} aria-label="Close share popup" className="flex size-10 shrink-0 items-center justify-center rounded p-2 text-label leading-none text-[#555] hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6245c4]">×</button>
+        </div>
+
+        <div id={`${id}-description`} className="mb-content rounded-md bg-[#f5f3ff] px-control-x py-control-y text-secondary leading-relaxed text-[#333] wrap-break-word">
+          <p className="m-0">Share this note by copying the link and sending it to someone. Anyone with the link must log in or create a Learnify account to view it.</p>
+          <p className="mb-0 mt-2">Recipients can only view the note. They cannot edit or delete notes they do not own.</p>
         </div>
 
         <label htmlFor={`${id}-link`} className="mb-content block text-label font-semibold">Note link</label>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import Navbar from './components/layout/navbar/Navbar'
 import { logIn } from './login-api'
 import { useAuth } from './AuthContext'
@@ -35,9 +35,16 @@ function LockIcon() {
   )
 }
 
+// Only in-app paths set by RequireAuth are accepted; anything else goes to /home.
+function getLoginDestination(state) {
+  const from = state?.from
+  return typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') ? from : '/home'
+}
+
 function Login() {
   const auth = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [searchParams] = useSearchParams()
   const requestRef = useRef(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -63,7 +70,7 @@ function Login() {
         rememberMe: formData.get('rememberMe') === 'on',
         signal: controller.signal,
       })
-      if (!controller.signal.aborted) navigate('/home', { replace: true })
+      if (!controller.signal.aborted) navigate(getLoginDestination(location.state), { replace: true })
     } catch (requestError) {
       if (!controller.signal.aborted) setError(requestError.message)
     } finally {

@@ -9,6 +9,7 @@ import { buildQuizResult, loadAnswerKey, saveQuizResult } from '../history/quiz-
 import DeleteQuizDialog from '../list/DeleteQuizDialog'
 import { deletedNotice, subscribeToQuizDeletions } from '../list/quiz-deletion'
 import { loadQuizList } from '../list/quiz-list-api'
+import QuizShareDialog from './QuizShareDialog'
 import { loadQuiz, submitQuiz, toPositiveId } from './take-quiz-api'
 import {
   buildSubmission,
@@ -27,7 +28,7 @@ const primaryButtonClass = `${buttonClass} border border-transparent bg-[#6246c5
 const neutralButtonClass = `${buttonClass} border border-[#ccc] bg-white text-[#111] hover:bg-[#f5f3fa] disabled:border-[#e5e5e5] disabled:text-[#aaa] disabled:hover:bg-white`
 const editButtonClass = `${buttonClass} border border-[#d3cbea] bg-white text-[#6246c5] hover:bg-[#eeeaff] aria-disabled:pointer-events-none aria-disabled:opacity-60`
 const deleteButtonClass = `${buttonClass} border border-red-300 bg-white text-red-700 hover:bg-red-50 disabled:opacity-60 disabled:hover:bg-white`
-const quizIdClass = 'm-0 mt-2 text-secondary leading-snug text-[#555]'
+const quizMetaClass = 'm-0 mt-2 flex flex-wrap gap-x-2 gap-y-1 text-secondary leading-snug text-[#555]'
 const cardClass = '@container/quiz-card min-w-0 rounded-[8px] border border-[#999] bg-white p-card shadow-[0_3px_6px_rgba(0,0,0,0.22)]'
 const eyebrowClass = 'm-0 text-secondary leading-snug font-bold tracking-wide text-[#6246c5] uppercase'
 const titleClass = 'm-0 mt-3 text-page leading-tight font-bold tracking-normal text-[#111] wrap-anywhere outline-none'
@@ -60,6 +61,21 @@ function ExitDialog({ onStay, onExit }) {
         <button type="button" onClick={onExit} className={primaryButtonClass}>Exit quiz</button>
       </div>
     </dialog>
+  )
+}
+
+// Course and quiz ID shown under the quiz title. Quizzes without a course show only the ID.
+function QuizMeta({ quiz }) {
+  return (
+    <p className={quizMetaClass}>
+      {quiz.course && (
+        <>
+          <span className="min-w-0 wrap-anywhere">Course: <span className="font-semibold text-[#333]"><UserText>{quiz.course}</UserText></span></span>
+          <span aria-hidden="true">·</span>
+        </>
+      )}
+      <span>Quiz ID: {quiz.id}</span>
+    </p>
   )
 }
 
@@ -144,7 +160,7 @@ function QuizResult({ quiz, result, breakdown, onRetake }) {
     <>
       <p className={eyebrowClass}>Quiz submitted</p>
       <h1 ref={headingRef} tabIndex={-1} className={titleClass}><UserText>{quiz.title}</UserText></h1>
-      <p className={quizIdClass}>Quiz ID: {quiz.id}</p>
+      <QuizMeta quiz={quiz} />
       <div className="mt-section">
         <ScoreSummary score={result.score} total={result.total} />
       </div>
@@ -177,6 +193,7 @@ function QuizSession({ quizId }) {
   const [confirmingExit, setConfirmingExit] = useState(false)
   const [isOwner, setIsOwner] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const [sharing, setSharing] = useState(false)
   const questionHeadingRef = useRef(null)
   const warningRef = useRef(null)
   const focusQuestionRef = useRef(false)
@@ -373,6 +390,7 @@ function QuizSession({ quizId }) {
         <BackToQuizzes onClick={requestExit} disabled={submitting} />
         {isOwner && (
           <div className="flex flex-wrap gap-3">
+            <button type="button" onClick={() => setSharing(true)} disabled={submitting} className={primaryButtonClass}>Share</button>
             <Link to={`/edit-quiz/${quiz.id}`} aria-disabled={submitting || undefined} tabIndex={submitting ? -1 : undefined} className={editButtonClass}>Edit quiz</Link>
             <button type="button" onClick={() => setConfirmingDelete(true)} disabled={submitting} className={deleteButtonClass}>Delete quiz</button>
           </div>
@@ -380,7 +398,7 @@ function QuizSession({ quizId }) {
       </div>
       <p className={eyebrowClass}>Quiz in progress</p>
       <h1 className={titleClass}><UserText>{quiz.title}</UserText></h1>
-      <p className={quizIdClass}>Quiz ID: {quiz.id}</p>
+      <QuizMeta quiz={quiz} />
 
       {total === 0 ? (
         <p className="m-0 mt-4 text-body text-[#333]">This quiz has no questions yet.</p>
@@ -458,6 +476,7 @@ function QuizSession({ quizId }) {
       )}
 
       {confirmingExit && <ExitDialog onStay={() => setConfirmingExit(false)} onExit={exitQuiz} />}
+      {sharing && <QuizShareDialog quiz={quiz} onClose={() => setSharing(false)} />}
       {confirmingDelete && <DeleteQuizDialog quiz={quiz} onCancel={() => setConfirmingDelete(false)} onDeleted={handleDeleted} onBack={leaveAfterDelete} />}
     </PageLayout>
   )

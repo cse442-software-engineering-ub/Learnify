@@ -41,7 +41,7 @@ const normalizePath = (path) => path.replace(/\/+$/, '') || '/'
 const compactNavigationLabels = new Map([
   ['Quizzes', ['Quiz']],
   ['Flashcards', ['Cards']],
-  ['Discussion', ['Discuss', 'Forum']],
+  ['Discussion', ['Discuss']],
   ['Settings', ['Prefs']],
 ])
 
