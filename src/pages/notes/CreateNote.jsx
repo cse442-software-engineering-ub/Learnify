@@ -121,7 +121,13 @@ function CreateNote() {
                 <textarea
                   id="note-body"
                   value={body}
-                  onChange={(event) => setBody(event.target.value)}
+                  onChange={(event) => {
+                    setBody(event.target.value.slice(0, 4000))
+                    if (error === 'The body cannot exceed 4000 characters.') {
+                      setError('')
+                    }
+                  }}
+                  maxLength={4000}
                   placeholder="Write your notes here..."
                   rows={12}
                   className="w-full rounded-md border border-[#bbb] p-3"
