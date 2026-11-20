@@ -220,16 +220,13 @@ export async function addCourseStudent({ courseId, student, baseUrl = '/', signa
 export async function removeCourseStudent({ courseId, userId, baseUrl = '/', signal } = {}) {
   const id = requireCourseId(courseId);
   const studentId = requireUserId(userId);
-  // delete_course_roster.php reads course_id and user_id from the query string only.
-  return readResponse(apiUrl(baseUrl, 'delete_course_roster.php', { course_id: id, user_id: studentId }), { method: 'DELETE', credentials: 'include', signal }, 'Error: Failed to remove student', true);
+  return readResponse(apiUrl(baseUrl, 'delete_course_roster.php'), jsonOptions('DELETE', { course_id: id, user_id: studentId }, signal), 'Error: Failed to remove student', true);
 }
 
 export async function regenerateCourseInvite({ courseId, userId, baseUrl = '/', signal } = {}) {
   const id = requireCourseId(courseId);
   const studentId = requireUserId(userId);
-  // patch_course_roster.php reads the query string (or a form-encoded body), not
-  // JSON, so a JSON body reached it as "Missing Required Information".
-  return readResponse(apiUrl(baseUrl, 'patch_course_roster.php', { course_id: id, user_id: studentId }), { method: 'PATCH', credentials: 'include', signal }, 'Error: Failed to regenerate invite code', true);
+  return readResponse(apiUrl(baseUrl, 'patch_course_roster.php'), jsonOptions('PATCH', { course_id: id, user_id: studentId }, signal), 'Error: Failed to regenerate invite code', true);
 }
 
 export async function deleteDiscussionPage({ courseId, baseUrl = '/', signal } = {}) {
