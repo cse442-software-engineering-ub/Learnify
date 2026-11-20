@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useAuth } from '../../AuthContext'
-import { MAX_GROUP_SIZE, MIN_GROUP_SIZE, UPDATE_SUCCESS, updateStudyGroupSize } from './study-group-invite-api'
-import { MAX_MEMBERS_LABEL, isUnlimitedMembers } from '../../study-groups'
+import { UPDATE_SUCCESS, updateStudyGroupSize } from './study-group-invite-api'
+import { MAX_GROUP_SIZE, MIN_GROUP_SIZE } from '../../study-groups'
 
 const buttonClass = 'min-h-[40px] max-w-full cursor-pointer rounded-md border border-[#6246c5] px-control-x py-control-y text-label font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6246c5] disabled:cursor-wait disabled:opacity-60'
 
@@ -30,7 +30,7 @@ export default function StudyGroupEditSize({ groupId, maxMembers, memberCount, o
   }, [open])
 
   function openDialog() {
-    setValue(maxMembers == null ? '' : isUnlimitedMembers(maxMembers) ? MAX_MEMBERS_LABEL : String(maxMembers))
+    setValue(maxMembers == null ? '' : String(maxMembers))
     setError('')
     setOpen(true)
   }
@@ -45,18 +45,17 @@ export default function StudyGroupEditSize({ groupId, maxMembers, memberCount, o
     event.preventDefault()
     if (requestRef.current) return
     const trimmed = value.trim()
-    const unlimited = isUnlimitedMembers(trimmed)
-    const size = unlimited ? MAX_MEMBERS_LABEL : /^\d+$/.test(trimmed) ? Number(trimmed) : NaN
-    if (!unlimited && Number.isSafeInteger(size) && size < MIN_GROUP_SIZE) {
+    const size = /^\d+$/.test(trimmed) ? Number(trimmed) : NaN
+    if (Number.isSafeInteger(size) && size < MIN_GROUP_SIZE) {
       setError(`A study group must allow at least ${MIN_GROUP_SIZE} members.`)
       return
     }
-    if (!unlimited && Number.isSafeInteger(size) && size < minimum) {
+    if (Number.isSafeInteger(size) && size < minimum) {
       setError(`Maximum members cannot be lower than the group's current ${minimum} members.`)
       return
     }
-    if (!unlimited && (!Number.isSafeInteger(size) || size > MAX_GROUP_SIZE)) {
-      setError(`Maximum members must be a whole number from ${minimum} to ${MAX_GROUP_SIZE}, or MAX.`)
+    if (!Number.isSafeInteger(size) || size > MAX_GROUP_SIZE) {
+      setError(`Maximum members must be a whole number from ${minimum} to ${MAX_GROUP_SIZE}.`)
       return
     }
     const controller = new AbortController()
@@ -97,12 +96,13 @@ export default function StudyGroupEditSize({ groupId, maxMembers, memberCount, o
             <div className="flex gap-content">
               <input ref={inputRef} id={`${id}-size`} type="text" inputMode="numeric"
                 value={value} onChange={(event) => { setValue(event.target.value); setError('') }} disabled={busy}
-                aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined}
+                aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-hint ${id}-error` : `${id}-hint`}
                 className="min-h-[44px] w-full min-w-0 rounded-md border border-[#bbb] px-control-x py-control-y text-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6246c5] aria-invalid:border-red-700" />
               <button type="button" aria-controls={`${id}-size`} disabled={busy}
-                onClick={() => { setValue(MAX_MEMBERS_LABEL); setError('') }}
+                onClick={() => { setValue(String(MAX_GROUP_SIZE)); setError('') }}
                 className={`${buttonClass} shrink-0 bg-white text-[#6246c5] hover:bg-[#eeeaff]`}>Max</button>
             </div>
+            <p id={`${id}-hint`} className="mt-1 text-sm text-[#666]">Up to {MAX_GROUP_SIZE} members (minimum {minimum})</p>
             {error && <p id={`${id}-error`} role="alert" className="mt-content text-secondary text-red-800 wrap-anywhere">{error}</p>}
             <div className="mt-field flex flex-wrap justify-end gap-content">
               <button type="button" onClick={close} disabled={busy} className={`${buttonClass} bg-white text-[#6246c5]`}>Cancel</button>
