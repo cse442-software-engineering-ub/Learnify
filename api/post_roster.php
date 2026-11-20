@@ -154,14 +154,14 @@ if ((strlen($rawCourseID) > 10 && $rawCourseID[0] != "-") || strlen($rawCourseID
 }
 
 // Test 9: First name too long
-if (strlen($rawFirstName) > 50) {
+if (mb_strlen($rawFirstName, 'UTF-8') > 50) {
     http_response_code(400);
     echo json_encode(['error' => 'First name too long']);
     exit();
 }
 
 // Test 10: Last name too long
-if (strlen($rawLastName) > 50) {
+if (mb_strlen($rawLastName, 'UTF-8') > 50) {
     http_response_code(400);
     echo json_encode(['error' => 'Last name too long']);
     exit();
