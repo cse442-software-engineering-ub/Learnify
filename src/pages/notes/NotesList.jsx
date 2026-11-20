@@ -13,7 +13,6 @@ function NotesList({ refreshKey = 0 }) {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const [warning, setWarning] = useState('')
-  const [reloadCount, setReloadCount] = useState(0)
   const expireSession = useAuth()?.expireSession
 
   useEffect(() => {
@@ -65,19 +64,12 @@ function NotesList({ refreshKey = 0 }) {
 
     void fetchNotes()
     return () => controller.abort()
-  }, [refreshKey, reloadCount, expireSession])
+  }, [refreshKey, expireSession])
 
   return (
     <section className="mb-6 rounded-lg border border-[#ddd] bg-white p-6">
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="text-section font-semibold">My Notes</h2>
-        <button
-          type="button"
-          onClick={() => setReloadCount((count) => count + 1)}
-          className="rounded-md border border-[#ddd] px-4 py-2"
-        >
-          Refresh
-        </button>
       </div>
 
       {isLoading && <p role="status">Loading notes...</p>}

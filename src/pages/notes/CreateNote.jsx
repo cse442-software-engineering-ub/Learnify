@@ -90,6 +90,12 @@ function CreateNote() {
             >
               Create Another Note
             </button>
+              <Link
+                to="/notes"
+                className="ml-3 rounded-md border border-[#ddd] bg-white px-5 py-3 text-[#6047c3] no-underline"
+              >
+                Back to Notes
+              </Link>
           </section>
         ) : (
           <section className="rounded-lg border border-[#ddd] bg-white p-6">
@@ -98,6 +104,15 @@ function CreateNote() {
             </h2>
 
             <form onSubmit={handleSave}>
+                <div className="mb-5">
+                  <button
+                    type="submit"
+                    disabled={isSaving}
+                    className="rounded-md bg-[#6246c5] px-5 py-3 text-white disabled:opacity-50"
+                  >
+                    {isSaving ? 'Saving...' : 'Save Note'}
+                  </button>
+                </div>
               <div className="mb-5">
                 <label htmlFor="note-title" className="mb-2 block font-semibold">
                   Title
