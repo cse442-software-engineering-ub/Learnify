@@ -89,7 +89,7 @@ try {
     $userId = (int)$user['user_id'];
 
     // Check if the note exists and retrieve ownership (using 'author_id' matching the quiz table convention)
-    $noteStmt = $pdo->prepare("SELECT note_id, author_id FROM `note` WHERE note_id = :note_id");
+    $noteStmt = $pdo->prepare("SELECT note_id, author_id, in_trash FROM `note` WHERE note_id = :note_id");
     $noteStmt->execute([':note_id' => $noteId]);
     $note = $noteStmt->fetch();
 
@@ -106,18 +106,31 @@ try {
         exit();
     }
 
+    if ((int)$note['in_trash'] !== 0) {
+        http_response_code(404);
+        echo json_encode(["error" => "Note not found"]);
+        exit();
+    }
+
     // -----------------------------------------------------------------------------
     // 6. UPDATE NOTE STATUS (MOVE TO TRASH)
     // -----------------------------------------------------------------------------
     $updateStmt = $pdo->prepare("
         UPDATE `note` 
         SET in_trash = 1 
-        WHERE note_id = :note_id AND author_id = :user_id
+        WHERE note_id = :note_id AND author_id = :user_id AND in_trash = 0
     ");
     $updateStmt->execute([
         ':note_id' => $noteId,
         ':user_id' => $userId
     ]);
+
+    // Another request may have moved or deleted the note after the lookup.
+    if ($updateStmt->rowCount() === 0) {
+        http_response_code(404);
+        echo json_encode(["error" => "Note not found"]);
+        exit();
+    }
 
     // -----------------------------------------------------------------------------
     // 7. SUCCESS RESPONSE
