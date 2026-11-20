@@ -4,7 +4,8 @@ import { useAuth } from '../AuthContext'
 import PageLayout from '../components/layout/PageLayout'
 import {
   EMPTY_GROUP,
-  MAX_MEMBERS_LABEL,
+  MAX_GROUP_SIZE,
+  MIN_GROUP_SIZE,
   createStudyGroup,
   validateGroup,
 } from '../study-groups'
@@ -159,20 +160,23 @@ function StudyGroups({ isAuthenticated, onLogout }) {
                 onChange={updateField}
                 disabled={submitting}
                 aria-invalid={Boolean(errors.group_size)}
-                aria-describedby={errors.group_size ? 'group-size-error' : undefined}
+                aria-describedby={errors.group_size ? 'group-size-hint group-size-error' : 'group-size-hint'}
                 className="min-h-[40px] w-full min-w-0 rounded-[6px] border border-[#bbb] px-control-x py-control-y text-body"
               />
               <button
                 type="button"
                 aria-controls="group_size"
                 disabled={submitting}
-                onClick={() => updateField({ target: { name: 'group_size', value: MAX_MEMBERS_LABEL } })}
+                onClick={() => updateField({ target: { name: 'group_size', value: String(MAX_GROUP_SIZE) } })}
                 className="min-h-[40px] shrink-0 cursor-pointer rounded-md border border-[#6246c5] px-control-x py-control-y text-label font-semibold text-[#6246c5] disabled:opacity-60"
               >
                 Max
               </button>
             </div>
 
+            <p id="group-size-hint" className="mt-1 text-sm text-[#666]">
+              Up to {MAX_GROUP_SIZE} members (minimum {MIN_GROUP_SIZE})
+            </p>
             {errors.group_size && (
               <p id="group-size-error" role="alert" className="mt-2 text-secondary text-red-700">
                 {errors.group_size}
