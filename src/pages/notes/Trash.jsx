@@ -153,7 +153,7 @@ function Trash() {
           </Link>
         </div>
 
-        <section className="rounded-lg border border-[#ddd] bg-white p-6">
+        <section className="min-w-0 rounded-lg border border-[#ddd] bg-white p-6">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="text-section font-semibold">Trashed Notes</h2>
 
@@ -195,11 +195,20 @@ function Trash() {
           {!isLoading && !error && notes.length > 0 && (
             <ul className="divide-y divide-[#eee]">
               {notes.map((note) => (
-                <li key={note.note_id} className="py-3">
-                  <h3 className="font-semibold">{note.title}</h3>
+                <li key={note.note_id} className="min-w-0 py-3">
+                  <h3
+                    dir="auto"
+                    title={note.title}
+                    className="line-clamp-2 font-semibold wrap-anywhere"
+                  >
+                    {note.title}
+                  </h3>
 
                   {note.body && (
-                    <p className="mt-1 text-sm text-[#666]">
+                    <p
+                      dir="auto"
+                      className="mt-1 line-clamp-3 text-sm text-[#666] wrap-anywhere"
+                    >
                       {note.body}
                     </p>
                   )}
@@ -237,7 +246,7 @@ function Trash() {
               role="dialog"
               aria-modal="true"
               aria-labelledby="permanent-delete-title"
-              className="w-full max-w-[480px] rounded-xl border border-[#aaa] bg-white p-6 shadow-xl"
+              className="max-h-full w-full min-w-0 max-w-[480px] overflow-y-auto rounded-xl border border-[#aaa] bg-white p-6 shadow-xl"
             >
               <h2
                 id="permanent-delete-title"
@@ -246,7 +255,7 @@ function Trash() {
                 Permanently delete this note?
               </h2>
 
-              <p className="mb-3 font-semibold">
+              <p dir="auto" className="mb-3 font-semibold wrap-anywhere">
                 {noteToDelete.title}
               </p>
 
