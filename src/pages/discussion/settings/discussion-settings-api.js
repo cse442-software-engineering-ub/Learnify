@@ -220,7 +220,12 @@ export async function addCourseStudent({ courseId, student, baseUrl = '/', signa
 export async function removeCourseStudent({ courseId, userId, baseUrl = '/', signal } = {}) {
   const id = requireCourseId(courseId);
   const studentId = requireUserId(userId);
-  return readResponse(apiUrl(baseUrl, 'delete_course_roster.php'), jsonOptions('DELETE', { course_id: id, user_id: studentId }, signal), 'Error: Failed to remove student', true);
+  return readResponse(
+    apiUrl(baseUrl, 'delete_course_roster.php', { course_id: id }),
+    { method: 'DELETE', credentials: 'include', signal },
+    'Error: Failed to remove student',
+    true
+  );
 }
 
 export async function regenerateCourseInvite({ courseId, userId, baseUrl = '/', signal } = {}) {
