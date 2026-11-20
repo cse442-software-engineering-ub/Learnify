@@ -1,4 +1,5 @@
 import UserText from '../../../components/UserText'
+import LinkifiedText from '../../../components/LinkifiedText'
 import { useEffect, useId, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
@@ -256,7 +257,7 @@ export default function DiscussionPost() {
               <PostDate value={visible.post.createdAt} now={now} />
             </p>
             <div className="mt-field border-t border-[#eee] pt-field text-body leading-relaxed whitespace-pre-wrap wrap-anywhere text-[#333]">
-              {visible.post.body?.trim() ? <UserText>{visible.post.body}</UserText> : <p className="text-[#777] italic">[This post was published with an empty body]</p>}
+              {visible.post.body?.trim() ? <LinkifiedText>{visible.post.body}</LinkifiedText> :<p className="text-[#777] italic">[This post was published with an empty body]</p>}
             </div>
             {user?.user_id != null && Number(user.user_id) === visible.post.userId && (
               <div className="mt-field flex flex-wrap justify-end gap-content">
@@ -291,7 +292,7 @@ export default function DiscussionPost() {
                     <span aria-hidden="true">·</span>
                     <PostDate value={reply.createdAt} now={now} />
                   </header>
-                  <p className="mt-content text-body leading-relaxed whitespace-pre-wrap wrap-anywhere text-[#333]"><UserText>{reply.body}</UserText></p>
+                  <p className="mt-content text-body leading-relaxed whitespace-pre-wrap wrap-anywhere text-[#333]"><LinkifiedText>{reply.body}</LinkifiedText></p>
                 </article>
               ))}
             </div>
