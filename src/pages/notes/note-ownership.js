@@ -15,11 +15,26 @@ export function getNoteOwnerId(data) {
 // say who owns the note, the answer is no, so the Delete action stays hidden.
 export function isNoteOwner(note, user) {
   if (!note || typeof note !== 'object') return false
+  const userId = positiveId(user?.user_id)
+  if (userId === null) return false
   if (typeof note.is_owner === 'boolean') return note.is_owner
 
-  const ownerId = positiveId(note.author_id)
-  const userId = positiveId(user?.user_id)
+  const ownerId = getNoteOwnerId(note)
   return ownerId !== null && userId !== null && ownerId === userId
+}
+
+// Only use with the authenticated My Notes / Recent Notes endpoints, whose
+// contract scopes results to the current user. Older responses omit author_id.
+export function getOwnedNotes(notes, user) {
+  const userId = positiveId(user?.user_id)
+  if (userId === null) return []
+
+  return notes.flatMap((note) => {
+    if (!note || typeof note !== 'object' || Array.isArray(note)) return []
+    const ownerId = getNoteOwnerId(note)
+    if (note.is_owner === false || (ownerId !== null && ownerId !== userId)) return []
+    return [{ ...note, author_id: ownerId ?? userId }]
+  })
 }
 
 // The backend answers 403 for a note the user does not own. Older backends

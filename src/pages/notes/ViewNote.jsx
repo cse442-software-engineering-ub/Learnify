@@ -20,8 +20,11 @@ function ViewNote() {
   const auth = useAuth()
   const expireSession = auth?.expireSession
   const user = auth?.user
+  const userId = user?.user_id
+  const noteKey = `${userId}:${id}`
 
   const [note, setNote] = useState(null)
+  const [loadedNoteKey, setLoadedNoteKey] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
@@ -29,7 +32,8 @@ function ViewNote() {
   const [isDeleting, setIsDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
   const [ownerNotice, setOwnerNotice] = useState('')
-  const canMoveToTrash = Boolean(note) && isNoteOwner(note, user)
+  const isCurrentNote = Boolean(note) && loadedNoteKey === noteKey
+  const canMoveToTrash = isCurrentNote && isNoteOwner(note, user)
 
   useEffect(() => {
     if (!showDeleteDialog) return
@@ -51,6 +55,8 @@ function ViewNote() {
       setNote(null)
       setError('')
       setOwnerNotice('')
+      setShowDeleteDialog(false)
+      setDeleteError('')
 
       if (!/^[1-9]\d*$/.test(id || '')) {
         setError('Invalid note ID.')
@@ -67,6 +73,7 @@ function ViewNote() {
           }
 
           setNote(data)
+          setLoadedNoteKey(`${userId}:${id}`)
         }
       } catch (err) {
         if (!controller.signal.aborted && err.name !== 'AbortError') {
@@ -87,9 +94,10 @@ function ViewNote() {
     void loadNote()
 
     return () => controller.abort()
-  }, [id, expireSession])
+  }, [id, userId, expireSession])
 
   function openDeleteDialog() {
+    if (!canMoveToTrash) return
     setDeleteError('')
     setShowDeleteDialog(true)
   }
@@ -152,7 +160,7 @@ function ViewNote() {
             </p>
           )}
 
-          {!isLoading && note && (
+          {!isLoading && isCurrentNote && (
             <>
               <h2 className="mb-4 text-section font-semibold wrap-anywhere">
                 <UserText>{note.title}</UserText>
