@@ -27,8 +27,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 // -----------------------------------------------------------------------------
 // 2. PARSE INPUT DATA
 // -----------------------------------------------------------------------------
-$input =$_POST;
-if (empty($input)) {$rawInput = file_get_contents("php://input");
+$input = $_POST;
+if (empty($input)) {
+    $rawInput = file_get_contents("php://input");
     $input = json_decode($rawInput, true) ?? [];
 }
 
@@ -40,10 +41,10 @@ if (empty($input)) {$rawInput = file_get_contents("php://input");
 //    exit();
 //}
 
-$rawUsername =$input['username'] ?? null;
-$rawPassword =$input['password'] ?? null;
-$rawEmail    =$input['email'] ?? null;
-$rawRole     =$input['role'] ?? null;
+$rawUsername = $input['username'] ?? null;
+$rawPassword = $input['password'] ?? null;
+$rawEmail = $input['email'] ?? null;
+$rawRole = $input['role'] ?? null;
 
 // -----------------------------------------------------------------------------
 // 3. INPUT VALIDATIONS
@@ -92,22 +93,24 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 
 // Test 6: ENUM role validation
 $validRoles = ['Admin', 'Student', 'Professor'];
-if ($rawRole === null || !in_array($rawRole,$validRoles, true)) {
+if ($rawRole === null || !in_array($rawRole, $validRoles, true)) {
     http_response_code(400);
     echo json_encode(["error" => "Invalid role"]);
     exit();
 }
-$role =$rawRole;
+$role = $rawRole;
 
 // -----------------------------------------------------------------------------
 // 4. DATABASE CONNECTIVITY & PREPARED STATEMENTS
 // -----------------------------------------------------------------------------
-$host    = 'localhost';$dbname  = 'cse442_2026_fall_team_t_db';
-$db_user = 'jianhuid';$db_pass = '50635573';
+$host = 'localhost';
+$dbname = 'cse442_2026_fall_team_t_db';
+$db_user = 'jianhuid';
+$db_pass = '50635573';
 $dsn = "mysql:host=$host;dbname=$dbname;charset=utf8mb4";
 
 try {
-    $pdo = new PDO($dsn, $db_user,$db_pass, [
+    $pdo = new PDO($dsn, $db_user, $db_pass, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES => false
@@ -120,21 +123,28 @@ try {
 
 try {
     // Test 5: Check for duplicate username or email
-    $checkStmt =$pdo->prepare("SELECT user_id, username, email FROM `user` WHERE username = :username OR email = :email");
+    $checkStmt = $pdo->prepare("SELECT user_id, username, email FROM `user` WHERE username = :username OR email = :email");
     $checkStmt->execute([
         ':username' => $username,
-        ':email'    => $email
+        ':email' => $email
     ]);
-    $existingUser =$checkStmt->fetch();
+    $existingUser = $checkStmt->fetch();
 
     if ($existingUser) {
         http_response_code(409); // 409 Conflict
-        if ($existingUser['username'] ===$username) {
+        if ($existingUser['username'] === $username) {
             echo json_encode(["error" => "Username already exists"]);
         } else {
             echo json_encode(["error" => "Email already registered"]);
         }
         exit();
+    }
+
+    if ($role == 'Admin') {
+        http_response_code(400);
+        echo json_encode([
+            "error" => "Users cannot sign up as admins. To become an admin, please contact a developer.",
+        ]);
     }
 
     // Hash password with Bcrypt
@@ -144,27 +154,32 @@ try {
     $pdo->beginTransaction();
 
     // Test 1: Insert new user record into `user` table
-    $insertUserStmt =$pdo->prepare("INSERT INTO `user` (username, password, email, role) VALUES (:username, :password, :email, :role)");
+    $insertUserStmt = $pdo->prepare("INSERT INTO `user` (username, password, email, role) VALUES (:username, :password, :email, :role)");
     $insertUserStmt->execute([
         ':username' => $username,
         ':password' => $hashedPassword,
-        ':email'    => $email,
-        ':role'     => $role
+        ':email' => $email,
+        ':role' => $role
     ]);
 
-    $userId = (int)$pdo->lastInsertId();
+    $userId = (int) $pdo->lastInsertId();
 
     // Initialize `user_info` table record (Foreign key constraint on user_id)
-    $insertInfoStmt =$pdo->prepare("INSERT INTO `user_info` (user_id, first_name) VALUES (:user_id, :first_name)");
+    $insertInfoStmt = $pdo->prepare("INSERT INTO `user_info` (user_id, first_name) VALUES (:user_id, :first_name)");
     $insertInfoStmt->execute([
-        ':user_id'    => $userId,
+        ':user_id' => $userId,
         ':first_name' => $username
     ]);
 
     // Initialize role table if Student
     if ($role === 'Student') {
-        $insertStudentStmt =$pdo->prepare("INSERT INTO `student` (user_id) VALUES (:user_id)");
-        $insertStudentStmt->execute([':user_id' =>$userId]);
+        $insertStudentStmt = $pdo->prepare("INSERT INTO `student` (user_id) VALUES (:user_id)");
+        $insertStudentStmt->execute([':user_id' => $userId]);
+    }
+
+    if ($role === 'Professor') {
+        $insertProfessorStmt = $pdo->prepare("INSERT INTO `professor` (user_id) VALUES (:user_id)");
+        $insertProfessorStmt->execute([':user_id' => $userId]);
     }
 
     $pdo->commit();
@@ -177,7 +192,8 @@ try {
     ]);
 
 } catch (Exception $e) {
-    if ($pdo->inTransaction()) {$pdo->rollBack();
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
     }
     http_response_code(500);
     echo json_encode(["error" => "An error occurred while creating your account."]);
