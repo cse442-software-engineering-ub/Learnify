@@ -258,9 +258,19 @@ $course_enrollment = $get_course_enrollment_stmt->fetch();
 
 // Test 3 - Attempt to Add Course Registration of New User (Professor)
 $success = False;
-if ($user_info == null) {
+
+$does_user_exist_stmt = $pdo->prepare("SELECT * FROM `user` WHERE `user`.email = :email;");
+$user_exist_check = $does_user_exist_stmt->execute([":email" => $rawEmail]);
+$does_user_exist = $does_user_exist_stmt->fetch();
+
+if (!$does_user_exist) {
     http_response_code(400);
     echo json_encode(["error" => "User not registered on Learnify"]);
+}
+
+if ($user_info == null) {
+    http_response_code(400);
+    echo json_encode(["error" => "This user doesn't have a name. Please ask the user to add a name in the Settings page or to contact a developer"]);
 }
 
 // Test 4 - Add Course Registration of Existing User With Wrong Name (Professor)
@@ -376,7 +386,6 @@ if ($success) {
     $course_id = $get_course_info_stmt->fetch();
 
     $get_professor_name_stmt = $pdo->prepare("SELECT first_name, last_name FROM user_info WHERE user_id = :professor_id");
-    //echo $professor_id;
     $found = $get_professor_name_stmt->execute([":professor_id" => $professor_id]);
     $professor = $get_professor_name_stmt->fetch();
 
