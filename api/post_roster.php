@@ -266,11 +266,13 @@ $does_user_exist = $does_user_exist_stmt->fetch();
 if (!$does_user_exist) {
     http_response_code(400);
     echo json_encode(["error" => "User not registered on Learnify"]);
+    exit();
 }
 
 if ($user_info == null) {
     http_response_code(400);
     echo json_encode(["error" => "This student doesn't have a name. Please ask the student to add a name in the Settings page or to contact a developer"]);
+    exit();
 }
 
 // Test 4 - Add Course Registration of Existing User With Wrong Name (Professor)
