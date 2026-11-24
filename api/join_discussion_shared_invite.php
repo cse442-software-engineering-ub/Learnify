@@ -123,6 +123,15 @@ try {
         exit();
     }
 
+    // Test 10 - Attempt to join as professor
+    // Professors shouldn't be able to join courses since they are not able to view courses they're not professors of
+    // Thus, they shouldn't be able to join as a professor 
+    if ($user['role'] == 'Professor') {
+        http_response_code(400);
+        echo json_encode(["error" => "Professors cannot join courses"]);
+        exit();
+    }
+
 
     // -----------------------------------------------------------------------------
     // 7. JOIN DISCUSSION BOARD
@@ -150,9 +159,6 @@ try {
         // Test 2 - User already registered -- don't touch anything, pretend like 
         // it's their first time since there's no reason to overcomplicate it
     }
-
-
-
 
     http_response_code(200);
     echo json_encode([
