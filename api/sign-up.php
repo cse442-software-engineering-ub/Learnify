@@ -145,6 +145,7 @@ try {
         echo json_encode([
             "error" => "Users cannot sign up as admins. To become an admin, please contact a developer.",
         ]);
+        exit();
     }
 
     // Hash password with Bcrypt
