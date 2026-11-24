@@ -270,7 +270,7 @@ if (!$does_user_exist) {
 
 if ($user_info == null) {
     http_response_code(400);
-    echo json_encode(["error" => "This user doesn't have a name. Please ask the user to add a name in the Settings page or to contact a developer"]);
+    echo json_encode(["error" => "This student doesn't have a name. Please ask the student to add a name in the Settings page or to contact a developer"]);
 }
 
 // Test 4 - Add Course Registration of Existing User With Wrong Name (Professor)
