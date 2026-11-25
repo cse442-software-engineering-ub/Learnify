@@ -1,5 +1,5 @@
 import UserText from '../../../components/UserText'
-import { useEffect, useId, useState } from 'react'
+import { useId, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { formatNotePreview } from './recent-notes'
 import { getEditNotePath, getViewNotePath } from './note-actions'
@@ -17,7 +17,6 @@ function NoteCard({ note, onViewNote, onEditNote, onMoreActions, onDeleted }) {
   const shareDialogId = useId()
   const [isShareOpen, setIsShareOpen] = useState(false)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
-  const [countdown, setCountdown] = useState(5)
   const [isDeleting, setIsDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
   const auth = useAuth()
@@ -25,18 +24,6 @@ function NoteCard({ note, onViewNote, onEditNote, onMoreActions, onDeleted }) {
   const [ownershipDenied, setOwnershipDenied] = useState(false)
   const canManageNote = !ownershipDenied && isNoteOwner(note, auth?.user)
   const hasMoreOverride = typeof onMoreActions === 'function'
-
-  useEffect(() => {
-    if (!showDeleteDialog) return
-
-    setCountdown(5)
-
-    const timer = setInterval(() => {
-      setCountdown((seconds) => Math.max(0, seconds - 1))
-    }, 1000)
-
-    return () => clearInterval(timer)
-  }, [showDeleteDialog])
 
   function openDeleteDialog() {
     if (!canManageNote) return
@@ -51,7 +38,7 @@ function NoteCard({ note, onViewNote, onEditNote, onMoreActions, onDeleted }) {
   }
 
   async function handleMoveToTrash() {
-    if (countdown > 0 || isDeleting || !canManageNote) return
+    if (isDeleting || !canManageNote) return
 
     setIsDeleting(true)
     setDeleteError('')
@@ -165,10 +152,8 @@ function NoteCard({ note, onViewNote, onEditNote, onMoreActions, onDeleted }) {
 
             <p className="mb-3 text-[#666]">{note.title}</p>
 
-            <p role="status" className="mb-6 text-[#666]">
-              {countdown > 0
-                ? `Please wait ${countdown} seconds before moving this note to trash.`
-                : 'You can now move this note to trash.'}
+            <p className="mb-6 text-[#666]">
+              You can restore it from Trash later.
             </p>
 
             {deleteError && (
@@ -190,7 +175,7 @@ function NoteCard({ note, onViewNote, onEditNote, onMoreActions, onDeleted }) {
               <button
                 type="button"
                 onClick={handleMoveToTrash}
-                disabled={countdown > 0 || isDeleting}
+                disabled={isDeleting}
                 className="rounded-md bg-red-700 px-5 py-3 text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isDeleting ? 'Moving...' : 'Move to Trash'}

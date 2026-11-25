@@ -14,7 +14,7 @@ function Trash() {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const [noteToDelete, setNoteToDelete] = useState(null)
-  const [countdown, setCountdown] = useState(5)
+  const [countdown, setCountdown] = useState(3)
   const [isDeleting, setIsDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
@@ -61,7 +61,7 @@ function Trash() {
   useEffect(() => {
     if (!noteToDelete) return
 
-    setCountdown(5)
+    setCountdown(3)
 
     const timer = setInterval(() => {
       setCountdown((seconds) => Math.max(0, seconds - 1))

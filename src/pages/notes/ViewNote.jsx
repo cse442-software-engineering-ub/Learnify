@@ -28,24 +28,11 @@ function ViewNote() {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
-  const [countdown, setCountdown] = useState(5)
   const [isDeleting, setIsDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
   const [ownerNotice, setOwnerNotice] = useState('')
   const isCurrentNote = Boolean(note) && loadedNoteKey === noteKey
   const canMoveToTrash = isCurrentNote && isNoteOwner(note, user)
-
-  useEffect(() => {
-    if (!showDeleteDialog) return
-
-    setCountdown(5)
-
-    const timer = setInterval(() => {
-      setCountdown((seconds) => Math.max(0, seconds - 1))
-    }, 1000)
-
-    return () => clearInterval(timer)
-  }, [showDeleteDialog])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -109,7 +96,7 @@ function ViewNote() {
   }
 
   async function handleMoveToTrash() {
-    if (countdown > 0 || isDeleting || !canMoveToTrash) return
+    if (isDeleting || !canMoveToTrash) return
 
     setIsDeleting(true)
     setDeleteError('')
@@ -206,10 +193,8 @@ function ViewNote() {
                   Are you sure you want to move this note to trash?
                 </h2>
 
-                <p className="mb-6 text-[#666]" role="status">
-                  {countdown > 0
-                    ? `Please wait ${countdown} seconds before moving this note to trash.`
-                    : 'You can now move this note to trash.'}
+                <p className="mb-6 text-[#666]">
+                  You can restore it from Trash later.
                 </p>
 
                 {deleteError && (
@@ -231,7 +216,7 @@ function ViewNote() {
                   <button
                     type="button"
                     onClick={handleMoveToTrash}
-                    disabled={countdown > 0 || isDeleting}
+                    disabled={isDeleting}
                     className="rounded-md bg-red-700 px-5 py-3 text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {isDeleting ? 'Moving...' : 'Move to Trash'}
