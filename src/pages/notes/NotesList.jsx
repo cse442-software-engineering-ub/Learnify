@@ -74,11 +74,7 @@ function NotesList({ refreshKey = 0 }) {
   }, [refreshKey, expireSession, userId])
 
   return (
-    <section className="mb-6 rounded-lg border border-[#ddd] bg-white p-6">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-section font-semibold">My Notes</h2>
-      </div>
-
+    <section aria-label="My notes" className="mb-6">
       {isLoading && <p role="status">Loading notes...</p>}
 
       {error && <p role="alert" className="text-red-700">{error}</p>}
@@ -94,11 +90,12 @@ function NotesList({ refreshKey = 0 }) {
       )}
 
       {!isLoading && visibleNotes.length > 0 && (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-2 min-[701px]:gap-content">
+        <div className="grid gap-4">
           {visibleNotes.map((note) => (
             <NoteCard
               key={note.note_id}
               note={note}
+              titleTag="h2"
               onDeleted={(noteId) => {
                 setNotes((current) =>
                   current.filter((item) => String(item.note_id) !== String(noteId))
@@ -113,7 +110,6 @@ function NotesList({ refreshKey = 0 }) {
           ))}
         </div>
       )}
-
     </section>
   )
 }
