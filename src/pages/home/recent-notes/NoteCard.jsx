@@ -11,6 +11,10 @@ import { NOT_OWNER_MESSAGE, isNoteOwner, isNotOwnerError } from '../../notes/not
 const notesIcon = `${import.meta.env.BASE_URL}assets/Image (Notes).svg`
 const noteButtonClass = 'min-h-[36px] cursor-pointer rounded-[5px] border border-[#ddd8fa] bg-white px-control-x py-1.5 text-label text-[#6245c4] hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6245c4] min-[701px]:min-h-[40px] min-[701px]:py-control-y'
 
+function TrashIcon() {
+  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg>
+}
+
 function NoteCard({ note, titleTag: TitleTag = 'h3', onViewNote, onEditNote, onMoreActions, onDeleted }) {
   const navigate = useNavigate()
   const shareDialogId = useId()
@@ -107,22 +111,13 @@ function NoteCard({ note, titleTag: TitleTag = 'h3', onViewNote, onEditNote, onM
               View note
             </button>
             {canManageNote && (
-              <>
-                <button
-                  type="button"
-                  className={noteButtonClass}
-                  onClick={handleEdit}
-                >
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  className={noteButtonClass}
-                  onClick={openDeleteDialog}
-                >
-                  Move to Trash
-                </button>
-              </>
+              <button
+                type="button"
+                className={noteButtonClass}
+                onClick={handleEdit}
+              >
+                Edit
+              </button>
             )}
             <button
               type="button"
@@ -135,6 +130,17 @@ function NoteCard({ note, titleTag: TitleTag = 'h3', onViewNote, onEditNote, onM
             >
               Share
             </button>
+            {canManageNote && (
+              <button
+                type="button"
+                aria-label={`Move ${note.title} to trash`}
+                title="Move to Trash"
+                className="inline-flex size-[36px] cursor-pointer items-center justify-center rounded-[5px] text-red-600 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6245c4] min-[701px]:size-[40px]"
+                onClick={openDeleteDialog}
+              >
+                <TrashIcon />
+              </button>
+            )}
           </div>
         </div>
       </article>
