@@ -9,24 +9,7 @@ import { trashNote } from '../../notes/trash-note-api'
 import { NOT_OWNER_MESSAGE, isNoteOwner, isNotOwnerError } from '../../notes/note-ownership'
 
 const notesIcon = `${import.meta.env.BASE_URL}assets/Image (Notes).svg`
-const rowFocusClass = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6245c4]'
-const rowActionClass = `inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-[7px] border bg-white px-control-x py-control-y text-label ${rowFocusClass}`
-
-function ShareIcon() {
-  return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" /></svg>
-}
-
-function BookIcon() {
-  return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z" /></svg>
-}
-
-function PencilIcon() {
-  return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
-}
-
-function TrashIcon() {
-  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg>
-}
+const noteButtonClass = 'min-h-[36px] cursor-pointer rounded-[5px] border border-[#ddd8fa] bg-white px-control-x py-1.5 text-label text-[#6245c4] hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6245c4] min-[701px]:min-h-[40px] min-[701px]:py-control-y'
 
 function NoteCard({ note, titleTag: TitleTag = 'h3', onViewNote, onEditNote, onMoreActions, onDeleted }) {
   const navigate = useNavigate()
@@ -99,15 +82,6 @@ function NoteCard({ note, titleTag: TitleTag = 'h3', onViewNote, onEditNote, onM
     else setIsShareOpen(true)
   }
 
-  const shareButtonProps = {
-    type: 'button',
-    'aria-label': `Share ${note.title}`,
-    'aria-haspopup': hasMoreOverride ? undefined : 'dialog',
-    'aria-expanded': hasMoreOverride ? undefined : isShareOpen,
-    'aria-controls': isShareOpen ? shareDialogId : undefined,
-    onClick: handleShare,
-  }
-
   return (
     <>
       <article className="flex min-w-0 gap-3 rounded-[8px] border border-[#ddd] bg-white p-3 shadow-[0_2px_5px_rgba(0,0,0,0.04)] min-[701px]:gap-4 min-[701px]:p-card">
@@ -116,15 +90,7 @@ function NoteCard({ note, titleTag: TitleTag = 'h3', onViewNote, onEditNote, onM
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <div className="flex min-w-0 items-start justify-between gap-3">
-            <TitleTag className="m-0 min-w-0 wrap-anywhere text-section font-semibold"><UserText>{note.title}</UserText></TitleTag>
-            <button
-              {...shareButtonProps}
-              className={`inline-flex size-[32px] shrink-0 cursor-pointer items-center justify-center rounded-[6px] border border-[#6245c4] bg-white text-[#6245c4] hover:bg-[#eeeaff] ${rowFocusClass}`}
-            >
-              <ShareIcon />
-            </button>
-          </div>
+          <TitleTag className="m-0 min-w-0 wrap-anywhere text-section font-semibold"><UserText>{note.title}</UserText></TitleTag>
 
           <p className="m-0 min-w-0 wrap-anywhere text-body leading-[1.5] text-[#888]">
             <UserText>{formatNotePreview(note.body)}</UserText>
@@ -132,35 +98,43 @@ function NoteCard({ note, titleTag: TitleTag = 'h3', onViewNote, onEditNote, onM
 
           {ownershipDenied && <p role="alert" className="text-red-700">{NOT_OWNER_MESSAGE}</p>}
 
-          <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
+          <div className="mt-2 flex flex-wrap items-center gap-2 min-[701px]:gap-content">
             <button
               type="button"
-              className={`${rowActionClass} border-[#6245c4] text-[#6245c4] hover:bg-[#eeeaff]`}
+              className={noteButtonClass}
               onClick={handleView}
             >
-              <BookIcon />
-              View
+              View note
             </button>
             {canManageNote && (
               <>
                 <button
                   type="button"
-                  className={`${rowActionClass} border-[#ddd] text-[#111] hover:bg-[#f5f5f5]`}
+                  className={noteButtonClass}
                   onClick={handleEdit}
                 >
-                  <PencilIcon />
                   Edit
                 </button>
                 <button
                   type="button"
-                  aria-label={`Move ${note.title} to trash`}
-                  className={`inline-flex size-[40px] cursor-pointer items-center justify-center rounded-[7px] text-red-600 hover:bg-red-50 ${rowFocusClass}`}
+                  className={noteButtonClass}
                   onClick={openDeleteDialog}
                 >
-                  <TrashIcon />
+                  Move to Trash
                 </button>
               </>
             )}
+            <button
+              type="button"
+              aria-label={`Share ${note.title}`}
+              aria-haspopup={hasMoreOverride ? undefined : 'dialog'}
+              aria-expanded={hasMoreOverride ? undefined : isShareOpen}
+              aria-controls={isShareOpen ? shareDialogId : undefined}
+              className={noteButtonClass}
+              onClick={handleShare}
+            >
+              Share
+            </button>
           </div>
         </div>
       </article>
