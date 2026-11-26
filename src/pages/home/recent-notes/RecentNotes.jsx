@@ -35,7 +35,7 @@ export function RecentNotesSection({
       ) : notes.length === 0 ? (
         <p className="text-secondary leading-relaxed text-[#666]">{RECENT_NOTES_EMPTY_MESSAGE}</p>
       ) : (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-2 min-[701px]:gap-content">
+        <div className="grid gap-4">
           {notes.map((note) => (
             <NoteCard
               key={note.note_id}
