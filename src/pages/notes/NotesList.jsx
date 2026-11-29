@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import NoteCard from '../home/recent-notes/NoteCard'
+import { getEditNotePath } from '../home/recent-notes/note-actions'
 import { useAuth } from '../../AuthContext'
 import { loadRecentNotes } from '../home/recent-notes/recent-notes'
 import { getNotes } from './notes-list-api'
@@ -96,6 +97,9 @@ function NotesList({ refreshKey = 0 }) {
               key={note.note_id}
               note={note}
               titleTag="h2"
+              onEditNote={(noteId) =>
+                navigate(getEditNotePath(noteId), { state: { from: 'notes' } })
+              }
               onDeleted={(noteId) => {
                 setNotes((current) =>
                   current.filter((item) => String(item.note_id) !== String(noteId))
