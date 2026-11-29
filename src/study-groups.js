@@ -1,3 +1,9 @@
+// Group size limits enforced by post_study_group.php and update_study_group.php.
+// MAX_GROUP_SIZE is the value the "Max" buttons fill in.
+export const MIN_GROUP_SIZE = 2
+export const MAX_GROUP_SIZE = 999
+export const GROUP_SIZE_ERROR = `Group size must be a whole number between ${MIN_GROUP_SIZE} and ${MAX_GROUP_SIZE}.`
+
 export const EMPTY_GROUP = {
   group_name: '',
   group_size: '5',
@@ -17,8 +23,8 @@ export function validateGroup(form) {
     errors.group_name = 'Group name must be 100 characters or fewer.'
   }
 
-  if (!Number.isInteger(groupSize) || groupSize < 2 || groupSize > 100) {
-    errors.group_size = 'Group size must be a whole number between 2 and 100.'
+  if (!/^\d+$/.test(form.group_size.trim()) || groupSize < MIN_GROUP_SIZE || groupSize > MAX_GROUP_SIZE) {
+    errors.group_size = GROUP_SIZE_ERROR
   }
 
   if (description.length > 150) {
@@ -28,7 +34,22 @@ export function validateGroup(form) {
   return errors
 }
 
-export async function createStudyGroup(form) {
+async function readGroupResponse(response, fallback) {
+  let data
+  try {
+    data = await response.json()
+  } catch {
+    throw Object.assign(new Error(fallback), { status: response.status })
+  }
+  if (!response.ok || !data || typeof data !== 'object' || Array.isArray(data) || Object.hasOwn(data, 'error')) {
+    throw Object.assign(new Error(
+      typeof data?.error === 'string' && data.error.trim() ? data.error : fallback
+    ), { status: response.status })
+  }
+  return data
+}
+
+export async function createStudyGroup(form, { signal, baseUrl = import.meta.env.BASE_URL } = {}) {
   const validationErrors = validateGroup(form)
 
   if (Object.keys(validationErrors).length > 0) {
@@ -37,21 +58,25 @@ export async function createStudyGroup(form) {
     throw error
   }
 
-  const params = new URLSearchParams({
+  const body = JSON.stringify({
     name: form.group_name.trim(),
-    max_members: String(Number(form.group_size)),
+    max_members: Number(form.group_size),
     description: form.description.trim(),
   })
 
   let response
 
   try {
-    const apiBase = import.meta.env.BASE_URL.replace(/\/$/, '')
-    response = await fetch(`${apiBase}/api/post_study_group.php?${params.toString()}`, {
+    const apiBase = baseUrl.replace(/\/$/, '')
+    response = await fetch(`${apiBase}/api/post_study_group.php`, {
       method: 'POST',
       credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body,
+      signal,
     })
-  } catch {
+  } catch (error) {
+    if (signal?.aborted || error?.name === 'AbortError') throw error
     throw new Error('Could not connect to the study group service.')
   }
 
@@ -61,24 +86,15 @@ export async function createStudyGroup(form) {
     throw error
   }
 
-  let data
+  const data = await readGroupResponse(response, 'Study group creation failed. Please try again.')
 
-  try {
-    data = await response.json()
-  } catch {
-    throw new Error('The study group service returned an invalid response.')
-  }
-
-  if (!response.ok) {
-    throw new Error(data.error || 'Study group creation failed.')
-  }
-
-  if (!data.group_id) {
+  const groupId = Number(data?.group_id)
+  if (!/^[0-9]+$/.test(String(data?.group_id)) || !Number.isSafeInteger(groupId) || groupId <= 0) {
     throw new Error('The server did not confirm study group creation.')
   }
 
   return {
-    group_id: data.group_id,
+    group_id: groupId,
     group_name: form.group_name.trim(),
     group_size: Number(form.group_size),
     description: form.description.trim(),

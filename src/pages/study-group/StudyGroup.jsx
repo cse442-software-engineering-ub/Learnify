@@ -1,8 +1,12 @@
+import UserText from '../../components/UserText'
 import { useEffect, useState } from 'react'
 import { useAuth } from '../../AuthContext'
 import DeleteStudyGroupPostButton from '../study-group-posts/DeleteStudyGroupPostButton'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import PageLayout from '../../components/layout/PageLayout'
+import StudyGroupInvite from './StudyGroupInvite'
+import StudyGroupEditSize from './StudyGroupEditSize'
+import { isGroupAdmin } from './study-group-invite-api'
 import { formatDiscussionDate } from '../discussion/board/discussion-list-api'
 import {
   loadStudyGroupInfo,
@@ -15,7 +19,8 @@ const backLinkClass = 'mb-section inline-flex min-h-[40px] max-w-full items-cent
 const errorClass = 'rounded-md bg-red-50 p-content text-secondary text-red-800 wrap-anywhere'
 
 function StudyGroupDetails({ groupId }) {
-  const { user } = useAuth()
+  const { user, expireSession } = useAuth()
+  const location = useLocation()
 
   function handlePostDeleted(postId) {
     setState((current) => ({
@@ -26,6 +31,16 @@ function StudyGroupDetails({ groupId }) {
       },
     }))
   }
+  const [updateMessage, setUpdateMessage] = useState('')
+
+  function handleSizeUpdated(maxMembers, message) {
+    setState((current) => ({
+      ...current,
+      info: { ...current.info, data: { ...current.info.data, max_members: maxMembers } },
+    }))
+    setUpdateMessage(message)
+  }
+
   const [state, setState] = useState({
     info: { data: null, loading: true, error: null },
     members: { data: [], loading: true, error: null },
@@ -43,6 +58,10 @@ function StudyGroupDetails({ groupId }) {
         }
       } catch (error) {
         if (!controller.signal.aborted) {
+          if (error.status === 401) {
+            expireSession?.()
+            return
+          }
           setState((current) => ({ ...current, [section]: { ...current[section], loading: false, error: error.message } }))
         }
       }
@@ -52,9 +71,11 @@ function StudyGroupDetails({ groupId }) {
     void loadSection('members', loadStudyGroupMembers)
     void loadSection('posts', loadStudyGroupPosts)
     return () => controller.abort()
-  }, [groupId])
+  }, [groupId, expireSession])
 
   const group = state.info.data
+  const admin = isGroupAdmin(state.members.data, user?.user_id)
+  const successMessage = updateMessage || location.state?.studyGroupMessage
 
   return (
     <PageLayout className="study-group-page">
@@ -62,6 +83,10 @@ function StudyGroupDetails({ groupId }) {
         <span aria-hidden="true">←</span>
         Back to Study Groups
       </Link>
+
+      {successMessage && (
+        <p role="status" className="mb-section rounded-md border border-[#ddd8fa] bg-[#faf9ff] p-content text-secondary text-[#5037ad]">{successMessage}</p>
+      )}
 
       {state.info.loading ? (
         <p role="status" className="text-secondary text-[#666]">Loading study group…</p>
@@ -71,17 +96,24 @@ function StudyGroupDetails({ groupId }) {
         <>
           <header className="mb-section flex min-w-0 flex-wrap items-start justify-between gap-field">
             <div className="min-w-0 flex-[1_1_260px]">
-              <h1 className="m-0 text-page leading-snug font-bold tracking-normal text-[#111] wrap-anywhere">{group.name}</h1>
-              <p className="mt-content text-secondary text-[#666]">Maximum members: {group.max_members ?? 'Not specified'}</p>
+              <h1 className="m-0 text-page leading-snug font-bold tracking-normal text-[#111] wrap-anywhere"><UserText>{group.name}</UserText></h1>
+              <p className="mt-content text-secondary text-[#666]">Maximum members: {group.max_members == null ? 'Not specified' : group.max_members}</p>
               {group.description.trim() && (
-                <p className="mt-content text-body leading-relaxed text-[#666] wrap-anywhere">{group.description}</p>
+                <p className="mt-content text-body leading-relaxed text-[#666] wrap-anywhere"><UserText>{group.description}</UserText></p>
               )}
             </div>
-            {!state.members.loading && !state.members.error && (
-              <p className="max-w-full rounded-md border border-[#ddd8fa] bg-[#faf9ff] px-control-x py-control-y text-secondary font-semibold text-[#6246c5]">
-                {state.members.data.length}{group.max_members !== null ? `/${group.max_members}` : ''} {group.max_members === null && state.members.data.length === 1 ? 'member' : 'members'}
-              </p>
-            )}
+            <div className="flex max-w-full flex-wrap items-center gap-content">
+              {admin && <StudyGroupInvite groupId={groupId} groupName={group.name} />}
+              {admin && (
+                <StudyGroupEditSize groupId={groupId} maxMembers={group.max_members}
+                  memberCount={state.members.data.length} onUpdated={handleSizeUpdated} />
+              )}
+              {!state.members.loading && !state.members.error && (
+                <p className="max-w-full rounded-md border border-[#ddd8fa] bg-[#faf9ff] px-control-x py-control-y text-secondary font-semibold text-[#6246c5]">
+                  {state.members.data.length}{group.max_members !== null ? `/${group.max_members}` : ''} {group.max_members === null && state.members.data.length === 1 ? 'member' : 'members'}
+                </p>
+              )}
+            </div>
           </header>
 
           <section aria-labelledby="study-group-members" className="mb-section min-w-0">
@@ -96,7 +128,10 @@ function StudyGroupDetails({ groupId }) {
               <ul className="m-0 flex list-none flex-wrap gap-content p-0">
                 {state.members.data.map((member) => (
                   <li key={member.user_id} className="min-w-0 max-w-full rounded-md border border-[#ddd8fa] bg-[#faf9ff] px-control-x py-control-y text-secondary text-[#5037ad] wrap-anywhere">
-                    {member.name}
+                    <UserText>{member.name}</UserText>
+                    {member.is_admin && (
+                      <span className="ml-2 inline-block rounded bg-[#6246c5] px-2 py-0.5 text-secondary font-semibold text-white">Admin</span>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -134,7 +169,7 @@ function StudyGroupDetails({ groupId }) {
                     <div className="flex min-w-0 items-start justify-between gap-content">
                       <h3 className="m-0 min-w-0 flex-1 text-body leading-relaxed font-semibold tracking-normal text-[#6246c5] wrap-anywhere">
                         <Link to={`/study_group_posts/${groupId}/${post.post_id}`} className="text-inherit no-underline after:absolute after:inset-0 after:rounded-lg focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6246c5]">
-                          {post.title}
+                          <UserText>{post.title}</UserText>
                         </Link>
                       </h3>
                       {(Number(user?.user_id) === Number(post.user_id) ||
@@ -170,9 +205,9 @@ function StudyGroupDetails({ groupId }) {
                         </details>
                       )}
                     </div>
-                    <p className="mt-content line-clamp-3 text-secondary leading-relaxed text-[#666] wrap-anywhere">{post.body}</p>
+                    <p className="mt-content line-clamp-3 text-secondary leading-relaxed text-[#666] wrap-anywhere"><UserText>{post.body}</UserText></p>
                     <p className="mt-content text-secondary leading-relaxed text-[#666] wrap-anywhere">
-                      By {post.authorName} | Date posted: {formatDiscussionDate(post.created_at)} | Replies: {post.no_replies}
+                      By <UserText>{post.authorName}</UserText> | Date posted: {formatDiscussionDate(post.created_at)} | Replies: {post.no_replies}
                     </p>
                   </article>
                 ))}

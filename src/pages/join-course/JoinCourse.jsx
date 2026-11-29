@@ -1,103 +1,98 @@
+import UserText from '../../components/UserText'
 import './JoinCourse.css'
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { registerCourse } from './registerCourse'
+import { useEffect, useState } from 'react'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { useAuth } from '../../AuthContext'
+import Navbar from '../../components/layout/navbar/Navbar'
+import { checkSharedInvite, InviteCodeError, rememberSharedInvite } from './course-invite-acceptance'
 
-function JoinCourse() {
+const messages = {
+  missing: ['No Invite Code', "Sorry, this invite link doesn't have an invited code. Please contact your professor to get a new invite link."],
+  invalid: ['Invalid Invite Link', 'Sorry, this invite link is invalid. Please contact your professor to get a new invite link.'],
+  tooLong: ['Invalid Invite Link', 'Sorry, the provided invite code is too long. Please re-enter the link or contact your professor to get a new invite link.'],
+  error: ['Failed to retrieve course information', "Sorry, we're unable to retrieve this course's information. Please check your network connection and try again."],
+}
+
+export default function JoinCourse() {
+  const [searchParams] = useSearchParams()
+  const code = searchParams.get('shared_invite_code')?.trim() ?? ''
+  const auth = useAuth()
   const navigate = useNavigate()
-  const [registrationCode, setRegistrationCode] = useState('')
-  const [error, setError] = useState('')
-  const [submitting, setSubmitting] = useState(false)
-  const [registeredCourseId, setRegisteredCourseId] = useState(null)
+  const location = useLocation()
+  const [state, setState] = useState({ code: null, status: 'loading' })
+  const [attempt, setAttempt] = useState(0)
+  const [actionError, setActionError] = useState('')
 
-  async function handleSubmit(event) {
-    event.preventDefault()
-    if (submitting || registeredCourseId !== null) return
+  useEffect(() => {
+    if (!code) return
+    const controller = new AbortController()
+    setState({ code, status: 'loading' })
+    setActionError('')
 
-    const code = registrationCode.trim()
-
-    if (!/^\d{1,10}$/.test(code) || Number(code) > 2147483647) {
-      setError('Please enter a valid numeric registration code.')
-      return
+    async function loadInvite() {
+      try {
+        const course = await checkSharedInvite({ code, signal: controller.signal })
+        if (!controller.signal.aborted) setState({ code, status: course ? 'ready' : 'invalid', course })
+      } catch (error) {
+        if (!controller.signal.aborted) setState({ code, status: error instanceof InviteCodeError ? error.reason : 'error' })
+      }
     }
 
-    setError('')
-    setSubmitting(true)
+    const retry = () => setAttempt((value) => value + 1)
+    window.addEventListener('online', retry)
+    void loadInvite()
+    return () => {
+      controller.abort()
+      window.removeEventListener('online', retry)
+    }
+  }, [code, attempt])
 
+  function acceptInvite(createAccount = false) {
     try {
-      const data = await registerCourse(code)
-      setRegisteredCourseId(data.course_id)
-    } catch (err) {
-      setError(err.message || 'Unable to register for this course.')
-    } finally {
-      setSubmitting(false)
+      // Opening an invitation alone never queues an enrollment.
+      rememberSharedInvite(code)
+      navigate(auth?.isAuthenticated ? '/home' : createAccount ? '/signup' : '/login')
+    } catch (error) {
+      setActionError(error.message)
     }
   }
 
-  function finishRegistration() {
-    if (registeredCourseId !== null) {
-      navigate(`/discussion_pages/${registeredCourseId}`)
-    }
-  }
+  const status = !code ? 'missing' : state.code === code ? state.status : 'loading'
+  const message = messages[status]
+  const accountPending = Boolean(auth?.isCheckingAuth || auth?.isLoggingOut)
 
   return (
-    <div className="join-course-page">
-      <h1>Join a Course</h1>
-      <p>Enter the numeric registration code from your course invitation email.</p>
-
-      <form className="join-course-form" onSubmit={handleSubmit}>
-        <label htmlFor="registration-code">Registration Code</label>
-
-        <input
-          id="registration-code"
-          type="text"
-          inputMode="numeric"
-          placeholder="e.g. 123456789"
-          value={registrationCode}
-          onChange={(event) => {
-            setRegistrationCode(event.target.value)
-            setError('')
-          }}
-          maxLength={10}
-          required
-          disabled={submitting || registeredCourseId !== null}
-        />
-
-        {error && (
-          <p role="alert" className="join-course-error">
-            {error}
-          </p>
-        )}
-
-        <button
-          type="submit"
-          disabled={submitting || registeredCourseId !== null}
-        >
-          {submitting ? 'Registering...' : 'Register for Course'}
-        </button>
-      </form>
-
-      {registeredCourseId !== null && (
-        <div
-          className="join-course-success-backdrop"
-          role="presentation"
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="join-success-title"
-            className="join-course-success-dialog"
-          >
-            <h2 id="join-success-title">Registration Successful</h2>
-            <p>You have successfully joined the course.</p>
-            <button type="button" onClick={finishRegistration} autoFocus>
-              OK — Open Discussion Page
-            </button>
-          </div>
-        </div>
-      )}
+    <div className="course-invite-layout">
+      <Navbar logoutHref={`${location.pathname}${location.search}`} />
+      <main className="course-invite-main">
+        <section className="course-invite-card" aria-labelledby="course-invite-title" aria-busy={status === 'loading'}>
+          {status === 'loading' ? (
+            <p role="status">Loading course information...</p>
+          ) : status === 'ready' ? (
+            <>
+              <h1 id="course-invite-title"><UserText>{[state.course.professor_first, state.course.professor_last].filter(Boolean).join(' ')}</UserText> has invited you to <UserText>{state.course.course_name}</UserText>!</h1>
+              <p>Do you already have a Learnify account?</p>
+              <div className="course-invite-actions">
+                <button type="button" onClick={() => acceptInvite()} disabled={accountPending}>Yes</button>
+                <button type="button" onClick={() => acceptInvite(true)} disabled={accountPending || Boolean(auth?.isAuthenticated)}>No, Create Account</button>
+              </div>
+              {actionError && <p role="alert" className="course-invite-error">{actionError}</p>}
+            </>
+          ) : (
+            <>
+              <h1 id="course-invite-title">{message[0]}</h1>
+              <p role={status === 'error' ? 'alert' : undefined}>{message[1]}</p>
+              <div className="course-invite-actions">
+                {status === 'error' ? (
+                  <button type="button" onClick={() => window.location.reload()}>Try Again</button>
+                ) : (
+                  <button type="button" onClick={() => window.location.assign(import.meta.env.BASE_URL)}>Return to Landing Page</button>
+                )}
+              </div>
+            </>
+          )}
+        </section>
+      </main>
     </div>
   )
 }
-
-export default JoinCourse

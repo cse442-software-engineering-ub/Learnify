@@ -1,7 +1,9 @@
+import UserText from '../../../components/UserText'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import PageLayout from '../../../components/layout/PageLayout'
+import ShareCourseInviteDialog from './ShareCourseInviteDialog'
 import {
   addCourseStudent,
   deleteDiscussionPage,
@@ -22,7 +24,8 @@ const compactButtonClass = `${controlClass} border-[#d3cbea] bg-white px-control
 const inputClass = 'block min-h-[40px] w-full min-w-0 rounded-md border border-[#b8b4c4] bg-white px-control-x py-control-y text-body leading-snug text-[#111] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6047b7] aria-invalid:border-red-700 aria-invalid:bg-red-50'
 const emptyStudent = { first_name: '', last_name: '', email: '' }
 const initialState = { courseInfo: null, roster: [], rosterError: null, error: null, isLoading: true }
-const fieldLabels = { code: 'Course code', name: 'Course name', description: 'Discussion board description' }
+const fieldLabels = { code: 'Course code', name: 'Course name', description: 'Discussion board description (optional)' }
+const dialogFieldLabels = { ...fieldLabels, description: 'Discussion board description' }
 const fieldLimits = { code: 10, name: 45, description: 100 }
 
 function SettingsDialog({ action, busy, error, onClose, onConfirm }) {
@@ -59,10 +62,10 @@ function SettingsDialog({ action, busy, error, onClose, onConfirm }) {
         if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dismiss()
       }}>
       <h2 id={`${id}-title`} className="m-0 text-section leading-snug font-bold tracking-normal text-inherit">
-        {isEdit ? `Modify ${fieldLabels[action.field].toLowerCase()}` : messages[action.type]}
+        {isEdit ? `Modify ${dialogFieldLabels[action.field].toLowerCase()}` : messages[action.type]}
       </h2>
       {!isEdit && <p id={`${id}-description`} className="mt-content text-secondary leading-relaxed wrap-anywhere text-[#666]">
-        {action.type === 'deleteCourse' ? 'This permanently deletes the course and its discussion board. This action cannot be undone.' : `${action.student.first_name} ${action.student.last_name ?? ''} · ${action.student.email}`}
+        <UserText>{action.type === 'deleteCourse' ? 'This permanently deletes the course and its discussion board. This action cannot be undone.' : `${action.student.first_name} ${action.student.last_name ?? ''} · ${action.student.email}`}</UserText>
       </p>}
       <form onSubmit={(event) => {
         event.preventDefault()
@@ -71,16 +74,22 @@ function SettingsDialog({ action, busy, error, onClose, onConfirm }) {
         if (!nextError && !busy) onConfirm(value)
       }}>
         {isEdit && <div className="mt-field">
-          <label htmlFor={`${id}-value`} className="mb-3 block text-label font-semibold">{fieldLabels[action.field]}</label>
+          <label htmlFor={`${id}-value`} className="mb-3 block text-label font-semibold">{dialogFieldLabels[action.field]}</label>
           {action.field === 'description' ? (
             <textarea id={`${id}-value`} rows={4} maxLength={fieldLimits[action.field]} value={value} disabled={busy}
               onChange={(event) => { setValue(event.target.value); setValidationError(null) }} className={inputClass} aria-invalid={Boolean(validationError)} aria-describedby={validationError || error ? `${id}-error` : undefined} />
           ) : (
-            <input id={`${id}-value`} required maxLength={fieldLimits[action.field]} value={value} disabled={busy}
+            <input id={`${id}-value`} maxLength={fieldLimits[action.field]} value={value} disabled={busy}
               onChange={(event) => { setValue(event.target.value); setValidationError(null) }} className={inputClass} aria-invalid={Boolean(validationError)} aria-describedby={validationError || error ? `${id}-error` : undefined} />
           )}
         </div>}
-        {(validationError || error) && <p id={`${id}-error`} role="alert" className="mt-content text-secondary leading-relaxed text-red-800">{validationError || error}</p>}
+        {isEdit && (
+          <p className="mt-2 text-right text-secondary text-[#777]">
+            {[...value].length}/{fieldLimits[action.field]} characters
+          </p>
+        )}
+
+        {(validationError || error) && <p id={`${id}-error`} role="alert" className="mt-content text-secondary leading-relaxed text-red-800">{validationError ? `Error: ${validationError}` : error}</p>}
         <div className="mt-section flex flex-wrap justify-end gap-content">
           <button type="button" data-cancel onClick={dismiss} disabled={busy} className={buttonClass}>Cancel</button>
           <button type="submit" disabled={busy} className={action.type === 'deleteCourse' || action.type === 'remove' ? dangerClass : primaryClass}>
@@ -111,6 +120,7 @@ export default function DiscussionSettings() {
   const [actionError, setActionError] = useState(null)
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
+  const [sharingInvite, setSharingInvite] = useState(false)
   const actionRequestRef = useRef(null)
   const formId = useId()
   const userId = user?.user_id
@@ -146,6 +156,7 @@ export default function DiscussionSettings() {
     setActionError(null)
     setNotice('')
     setBusy(false)
+    setSharingInvite(false)
     setStudent(emptyStudent)
     setStudentErrors({})
     return () => actionRequestRef.current?.abort()
@@ -174,6 +185,11 @@ export default function DiscussionSettings() {
         setAction(null)
         setNotice('This student was already removed. The roster has been refreshed.')
         setReloadVersion((version) => version + 1)
+      } else if (
+        action?.type === 'deleteCourse' &&
+        /course does not exist/i.test(error.message)
+      ) {
+        navigate('/discussion', { replace: true })
       } else if (error.status === 403) navigate(postListPath, { replace: true })
       else {
         setActionError(error.message)
@@ -196,7 +212,13 @@ export default function DiscussionSettings() {
       if (action.type === 'regenerate') return regenerateCourseInvite({ ...options, userId: action.student.user_id, signal })
       return deleteDiscussionPage({ ...options, signal })
     }, () => {
-      if (action.type === 'deleteCourse') { navigate('/home', { replace: true }); return }
+      if (action.type === 'deleteCourse') {
+        navigate('/discussion', {
+          replace: true,
+          state: { courseDeletion: 'Course deleted successfully' },
+        })
+        return
+      }
       setNotice(action.type === 'edit' ? 'Course information updated.' : action.type === 'remove' ? 'Student removed from the roster.' : 'Invite code regenerated.')
       setAction(null)
       setReloadVersion((version) => version + 1)
@@ -220,9 +242,18 @@ export default function DiscussionSettings() {
   return (
     <PageLayout className="discussion-settings-page">
       <Link to={postListPath} className={`${buttonClass} mb-section gap-3`}><span aria-hidden="true">←</span>Back to discussion posts</Link>
-      <header className="mb-section min-w-0">
-        <h1 className="m-0 text-page leading-snug font-bold tracking-normal text-inherit">Course Settings</h1>
-        {course && <p className="mt-content text-secondary leading-relaxed wrap-anywhere text-[#666]">{course.code} — {course.name}</p>}
+      <header className="mb-section flex min-w-0 flex-wrap items-start justify-between gap-field">
+        <div className="min-w-0">
+          <h1 className="m-0 text-page leading-snug font-bold tracking-normal text-inherit">Course Settings</h1>
+          {course && <p className="mt-content text-secondary leading-relaxed wrap-anywhere text-[#666]"><UserText>{course.code}</UserText> — <UserText>{course.name}</UserText></p>}
+        </div>
+        {course && <button type="button" onClick={() => setSharingInvite(true)} disabled={busy} aria-haspopup="dialog" className={`${primaryClass} ml-auto shrink-0 gap-content`}>
+          Share Invite
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="m8.5 10.5 7-4m-7 7 7 4" />
+            <circle cx="6" cy="12" r="3" /><circle cx="18" cy="5" r="3" /><circle cx="18" cy="19" r="3" />
+          </svg>
+        </button>}
       </header>
       {notice && <p role="status" className="mb-field rounded-md bg-[#f3efff] p-content text-secondary text-[#5037ad]">{notice}</p>}
       {(state.error || (actionError && !action)) && <p role="alert" className="mb-field rounded-md bg-red-50 p-content text-secondary text-red-800">{state.error || actionError}</p>}
@@ -233,12 +264,12 @@ export default function DiscussionSettings() {
           <h2 id="course-info-heading" className="m-0 mb-field text-section leading-snug font-bold tracking-normal text-inherit">Course info</h2>
           <dl className="m-0 grid gap-field">
             {Object.entries(fieldLabels).map(([field, label]) => <div key={field} className="flex min-w-0 flex-col items-start justify-between gap-content border-b border-[#eeeaf5] pb-field min-[640px]:flex-row">
-              <div className="min-w-0 flex-1"><dt className="mb-3 text-label font-semibold uppercase tracking-wide text-[#777]">{label}</dt><dd className="m-0 text-body leading-relaxed whitespace-pre-wrap wrap-anywhere">{course[field] || 'No description yet.'}</dd></div>
+              <div className="min-w-0 flex-1"><dt className="mb-3 text-label font-semibold uppercase tracking-wide text-[#777]">{label}</dt><dd className="m-0 text-body leading-relaxed whitespace-pre-wrap wrap-anywhere"><UserText>{course[field] || 'No description yet.'}</UserText></dd></div>
               <button type="button" aria-label={`Modify ${label.toLowerCase()}`} disabled={busy} onClick={() => openAction({ type: 'edit', field, value: course[field] })} className={`${buttonClass} shrink-0`}>Modify</button>
             </div>)}
             <div className="grid min-w-0 grid-cols-1 gap-field min-[640px]:grid-cols-2">
-              <div className="min-w-0"><dt className="mb-3 text-label font-semibold uppercase tracking-wide text-[#777]">Professor first name</dt><dd className="m-0 text-body leading-relaxed wrap-anywhere">{course.professorFirst || 'Unavailable'}</dd></div>
-              <div className="min-w-0"><dt className="mb-3 text-label font-semibold uppercase tracking-wide text-[#777]">Professor last name</dt><dd className="m-0 text-body leading-relaxed wrap-anywhere">{course.professorLast || 'Unavailable'}</dd></div>
+              <div className="min-w-0"><dt className="mb-3 text-label font-semibold uppercase tracking-wide text-[#777]">Professor first name</dt><dd className="m-0 text-body leading-relaxed wrap-anywhere"><UserText>{course.professorFirst || 'Unavailable'}</UserText></dd></div>
+              <div className="min-w-0"><dt className="mb-3 text-label font-semibold uppercase tracking-wide text-[#777]">Professor last name</dt><dd className="m-0 text-body leading-relaxed wrap-anywhere"><UserText>{course.professorLast || 'Unavailable'}</UserText></dd></div>
             </div>
           </dl>
           <p className="mt-content text-secondary leading-relaxed text-[#666]">To modify your name, go to your user settings page</p>
@@ -258,9 +289,9 @@ export default function DiscussionSettings() {
               </thead>
               <tbody className="block min-[1101px]:table-row-group">
                 {state.roster.map((entry) => <tr key={entry.user_id} className="mb-field grid min-w-0 grid-cols-1 gap-field rounded-lg border border-[#e5e1ed] p-card min-[640px]:grid-cols-2 min-[1101px]:mb-0 min-[1101px]:table-row min-[1101px]:border-0 min-[1101px]:p-0">
-                  <RosterCell label="First Name"><span className="whitespace-pre-wrap wrap-anywhere">{entry.first_name}</span></RosterCell>
-                  <RosterCell label="Last Name"><span className="whitespace-pre-wrap wrap-anywhere">{entry.last_name || '—'}</span></RosterCell>
-                  <RosterCell label="Email" className="col-span-full"><span className="wrap-anywhere">{entry.email}</span></RosterCell>
+                  <RosterCell label="First Name"><span className="whitespace-pre-wrap wrap-anywhere"><UserText>{entry.first_name}</UserText></span></RosterCell>
+                  <RosterCell label="Last Name"><span className="whitespace-pre-wrap wrap-anywhere"><UserText>{entry.last_name || '—'}</UserText></span></RosterCell>
+                  <RosterCell label="Email" className="col-span-full"><span className="wrap-anywhere"><UserText>{entry.email}</UserText></span></RosterCell>
                   <RosterCell label="Status"><span className={entry.is_enrolled ? 'text-secondary text-green-800' : 'text-secondary text-amber-800'}>{entry.is_enrolled ? 'Enrolled' : 'Pending'}</span></RosterCell>
                   <RosterCell label="Invite code"><span className="block font-mono wrap-anywhere text-[#6047b7]">{entry.invite_code}</span><button type="button" disabled={busy} aria-label={`Regenerate invite code for ${entry.first_name} ${entry.last_name ?? ''}`} onClick={() => openAction({ type: 'regenerate', student: entry })} className={`${compactButtonClass} mt-content w-full`}>Regenerate</button></RosterCell>
                   <RosterCell label="Actions" className="col-span-full"><button type="button" disabled={busy} aria-label={`Delete student ${entry.first_name} ${entry.last_name ?? ''}`} onClick={() => openAction({ type: 'remove', student: entry })} className={`${controlClass} border-red-200 bg-white px-control-x py-control-y text-label text-red-700 hover:bg-red-50 focus-visible:outline-red-700`}>Delete</button></RosterCell>
@@ -288,6 +319,7 @@ export default function DiscussionSettings() {
         </section>
       </div>}
       {action && <SettingsDialog key={`${action.type}-${action.field ?? action.student?.user_id ?? ''}`} action={action} busy={busy} error={actionError} onClose={() => { setAction(null); setActionError(null) }} onConfirm={confirmAction} />}
+      {course && sharingInvite && <ShareCourseInviteDialog key={courseId} courseId={courseId} onClose={() => setSharingInvite(false)} />}
     </PageLayout>
   )
 }

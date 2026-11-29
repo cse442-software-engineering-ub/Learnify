@@ -6,6 +6,7 @@ import LandingPage from './pages/landing-page/LandingPage'
 import StudyGroups from './pages/StudyGroups'
 import StudyGroupList from './pages/StudyGroupList'
 import StudyGroup from './pages/study-group/StudyGroup'
+import JoinStudyGroup from './pages/study-group/JoinStudyGroup'
 import StudyGroupPost from './pages/study-group-posts/StudyGroupPost'
 import EditStudyGroupPost from './pages/study-group-posts/EditStudyGroupPost'
 import CreateStudyGroupPost from './pages/study-group-posts/CreateStudyGroupPost'
@@ -26,15 +27,27 @@ import CreateQuiz from './pages/quizzes/creation/CreateQuiz'
 import EditQuiz from './pages/quizzes/editing/EditQuiz'
 import TakeQuiz from './pages/quizzes/taking/TakeQuiz'
 import QuizHistory from './pages/quizzes/history/QuizHistory'
+import QuizResultDetails from './pages/quizzes/history/QuizResultDetails'
 import QuizList from './pages/quizzes/list/QuizList'
 import JoinCourse from './pages/join-course/JoinCourse'
+import Notes from './pages/notes/Notes'
+import CreateNote from './pages/notes/CreateNote'
+import ViewNote from './pages/notes/ViewNote'
+import Trash from './pages/notes/Trash'
+import FlashcardList from './pages/flashcards/FlashcardList'
+import CreateFlashcardSet from './pages/flashcards/CreateFlashcardSet'
+import ViewFlashcardSet from './pages/flashcards/ViewFlashcardSet'
+import EditFlashcardSet from './pages/flashcards/EditFlashcardSet'
 import ComingSoon from './pages/coming-soon/ComingSoon'
 import { comingSoonPaths } from './pages/coming-soon/coming-soon-routes'
 
 
 function App() {
   return (
-    <HashRouter>
+    // Apply navigations in the same render as auth changes, so a redirect made
+    // right after logout (e.g. Settings > Reset Password) is not overridden by
+    // RequireAuth sending the user to /login.
+    <HashRouter useTransitions={false}>
       <AuthProvider>
         <Routes>
           <Route path="/" element={<RequireGuest><LandingPage /></RequireGuest>} />
@@ -45,6 +58,7 @@ function App() {
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/study-groups" element={<RequireAuth><StudyGroups /></RequireAuth>} />
           <Route path="/study-group-list" element={<RequireAuth><StudyGroupList /></RequireAuth>} />
+          <Route path="/study-groups/join" element={<RequireAuth><JoinStudyGroup /></RequireAuth>} />
           <Route path="/study-groups/:groupId" element={<RequireAuth><StudyGroup /></RequireAuth>} />
           <Route path="/study-groups/:groupId/create-post" element={<RequireAuth><CreateStudyGroupPost /></RequireAuth>} />
           <Route path="/study_group_posts/:groupId/:postId/edit" element={<RequireAuth><EditStudyGroupPost /></RequireAuth>} />
@@ -66,9 +80,18 @@ function App() {
           <Route path="/quizzes" element={<RequireAuth><QuizList /></RequireAuth>} />
           <Route path="/create-quiz" element={<RequireAuth><CreateQuiz /></RequireAuth>} />
           <Route path="/edit-quiz/:quizId" element={<RequireAuth><EditQuiz /></RequireAuth>} />
-          <Route path="/take-quiz/:quizId" element={<RequireAuth><TakeQuiz /></RequireAuth>} />
+          <Route path="/take-quiz/:quizId" element={<RequireAuth returnAfterLogin><TakeQuiz /></RequireAuth>} />
           <Route path="/quiz-history" element={<RequireAuth><QuizHistory /></RequireAuth>} />
-          <Route path="/join-course" element={<RequireAuth><PageLayout><JoinCourse /></PageLayout></RequireAuth>} />
+          <Route path="/quiz-history/:quizId" element={<RequireAuth><QuizResultDetails /></RequireAuth>} />
+          <Route path="/join-course" element={<JoinCourse />} />
+          <Route path="/flashcards" element={<RequireAuth><FlashcardList /></RequireAuth>} />
+          <Route path="/flashcards/create" element={<RequireAuth><CreateFlashcardSet /></RequireAuth>} />
+          <Route path="/flashcards/:setId" element={<RequireAuth><ViewFlashcardSet /></RequireAuth>} />
+          <Route path="/flashcards/:setId/edit" element={<RequireAuth><EditFlashcardSet /></RequireAuth>} />
+          <Route path="/notes" element={<RequireAuth><Notes /></RequireAuth>} />
+          <Route path="/notes/create" element={<RequireAuth><CreateNote /></RequireAuth>} />
+          <Route path="/notes/trash" element={<RequireAuth><Trash /></RequireAuth>} />
+          <Route path="/view-notes/:id" element={<RequireAuth><ViewNote /></RequireAuth>} />
           {comingSoonPaths.map((path) => (
             <Route key={path} path={path} element={<RequireAuth><ComingSoon /></RequireAuth>} />
           ))}

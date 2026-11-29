@@ -1,3 +1,4 @@
+import UserText from '../../components/UserText'
 import { useEffect, useRef, useState } from 'react'
 import { requestPasswordReset } from '../../password-reset-api'
 import PasswordRecoveryLayout, { recoveryButtonClassName, recoveryErrorClassName, recoveryInputClassName } from './PasswordRecoveryLayout'
@@ -61,7 +62,7 @@ export default function ForgotPassword() {
     <PasswordRecoveryLayout title={isSent ? 'Check Your Email' : 'Forgot Password'} description={isSent ? 'Follow the link in your email to choose a new password.' : "Enter your account email and we'll send you a reset link."}>
       {isSent ? (
         <>
-          <p role="status" className="m-0 mb-field text-secondary leading-[1.5] break-words text-[#166534]">A password reset link was sent to <strong>{email}</strong>. Check your inbox and spam folder.</p>
+          <p role="status" className="m-0 mb-field text-secondary leading-[1.5] wrap-anywhere text-[#166534]">A password reset link was sent to <strong><UserText>{email}</UserText></strong>. Check your inbox and spam folder.</p>
           <button type="button" className={recoveryButtonClassName} onClick={() => setIsSent(false)}>Send Another Link</button>
         </>
       ) : (

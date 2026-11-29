@@ -2,6 +2,8 @@
 export const QUIZ_LIMITS = Object.freeze({ title: 100, description: 150, course: 45, question: 150, answer: 50 });
 export const MIN_OPTIONS = 2;
 export const MAX_OPTIONS = 8;
+// Frontend cap on questions per quiz; the Add Question button is disabled once it is reached.
+export const MAX_QUESTIONS = 20;
 
 let nextId = 0;
 const createId = (prefix) => `${prefix}-${++nextId}`;

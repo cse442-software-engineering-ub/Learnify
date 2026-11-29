@@ -31,7 +31,7 @@ Source: [AuthContext.jsx](../src/AuthContext.jsx),
 
 | Endpoint | Frontend request | Expected behavior |
 | --- | --- | --- |
-| `get_user_info.php` | GET, no body or `user_id` for the current session | JSON `{ "user_info": { "user_id": 1, ... } }`; `user_id` must be a positive safe integer. HTTP 401 means signed out. |
+| `get_user_info.php` | GET, no body or `user_id` for the current session | JSON `{ "user_info": { "user_id": 1, "role", "first_name", "last_name", "pronouns", "university", "username", "email" } }`; `user_id` must be a positive safe integer. Nullable profile text is returned as `""`. `email` is present only for the signed-in user's own account and is omitted (not null) for other users. HTTP 401 means signed out. |
 | `login.php` | POST JSON `{ "email": "student@example.com", "password": "...", "remember_me": false }` | Successful HTTP status and a JSON object without an error. Then refresh the shared profile. |
 | `logout.php` | POST with no body | Successful HTTP status or 401, followed by a profile request returning 401 before clearing local session state. |
 
@@ -58,6 +58,68 @@ on HTTP 401.
 
 Home uses the shared profile for its welcome message. A blank or missing first
 name shows **Welcome back!**; an optional surname is appended when present.
+
+### Account settings update
+
+Source: [AccountSettings.jsx](../src/pages/AccountSettings.jsx).
+
+[patch_user_info.php](../api/patch_user_info.php) replaces `patch_email.php`
+and `patch_personal_information.php`. The account settings page prefills first
+name, last name, username, and email from the shared profile, shows a live
+count against each field's limit, and sends only the trimmed fields that differ
+from the saved account. Per-field `errors` from 400 and 409 responses are shown
+under the matching inputs; a 401 expires the session.
+
+Send `PATCH` with `Content-Type: application/json` and a JSON object containing
+any of `first_name`, `last_name`, `email`, and `username`. The auth cookie always
+selects the account; query parameters are ignored. Omitted fields are kept, and
+`{}` or unchanged values succeed without changes. Values are trimmed and all
+supplied fields are saved together in one transaction or not at all.
+
+| Status | Body |
+| --- | --- |
+| 200 | `{ "message": "Account information updated successfully.", "user_info": { ...same shape as get_user_info for the signed-in user } }` |
+| 400 | `{ "message": "Fix the highlighted fields before saving changes.", "errors": { "<field>": "<message>" } }` with one entry per invalid field; `{ "message": "Unsupported account fields.", "errors": { ... } }` for any other key; `Invalid JSON request body.` or `Request body must be a JSON object.` |
+| 401 | `{ "message": "User not authenticated." }` |
+| 405 | Non-PATCH methods, with `Allow: PATCH` |
+| 409 | `{ "message": "Account information conflicts with another account.", "errors": { "email": "Email already in use.", "username": "Username already in use." } }` (only the conflicting fields) |
+| 415 | `{ "message": "Content-Type must be application/json." }` |
+| 500 | `{ "message": "Unable to update account information." }` |
+
+Rules: first name required, last name may be empty, each name at most 50
+characters; username required, at most 20 characters; email required, at most
+254 bytes, and accepted by PHP's `FILTER_VALIDATE_EMAIL` (the same check as
+login). Names and usernames reject C0/C1 control characters, U+200B, and Unicode
+bidirectional controls such as U+202E. Each field reports only its first failing
+check, in this order: type, controls, required/length, format.
+
+### Password change
+
+[patch_password.php](../api/patch_password.php) changes the signed-in user's
+password from Settings. Send `PATCH` with `Content-Type: application/json` and
+`{ "current_password": "...", "new_password": "...", "confirm_password": "..." }`.
+The auth cookie (or `auth_token` header) selects the account.
+
+On success the new password is stored as a bcrypt hash and the account's
+`auth_token` is cleared, which signs out every session, including the one that
+sent the request. The response also expires the `auth_token` cookie. The
+frontend should treat a 200 as a logout and send the user to the login page to
+sign in with the new password. Rejected requests change nothing, and the
+current session stays valid.
+
+| Status | Body |
+| --- | --- |
+| 200 | `{ "message": "Password changed successfully" }` |
+| 400 | `Please enter your current password`, `Please enter a new password`, `Please confirm your new password`, `New passwords do not match`, `New password must be between 6 and 60 characters`, `Current password is incorrect`, `Invalid JSON request body.`, or `Request body must be a JSON object.` |
+| 401 | `{ "message": "User not authenticated." }` for a missing, invalid, or already-revoked token |
+| 405 | Non-PATCH methods, with `Allow: PATCH` |
+| 415 | `{ "message": "Content-Type must be application/json." }` |
+| 500 | `{ "message": "Unable to change password." }` |
+
+Every 400 body has the shape `{ "message": "..." }`. Checks run in this order and
+the first failure is returned: each field is present (a missing, non-string, or
+blank value counts as absent), the confirmation matches, the new password is
+6–60 bytes, and the current password is correct.
 
 ### Password recovery
 
@@ -173,6 +235,32 @@ An empty `posts` object or empty array displays the empty-board message. Populat
 arrays and malformed records remain invalid. The deletion adapter sends DELETE
 JSON `{ "post_id": 12 }` to `delete_post.php`, which is absent locally.
 
+### Discussion post replies
+
+Source: [discussion/post/](../src/pages/discussion/post/). Test plan:
+[reply-discussion-post-test-plan.md](reply-discussion-post-test-plan.md) (user story 61).
+
+`POST api/post_discussion_reply.php` uses
+`Content-Type: application/x-www-form-urlencoded;charset=UTF-8`, with fields
+`post_id` and `body`, matching `post_discussion_post.php`. The auth cookie
+identifies the author; the frontend does not send a user ID. The body must
+contain non-space text and is limited to 3000 Unicode code points (the
+`discussion_replies.body` column). The frontend sends the text as typed.
+
+**This handler is absent locally.** The backend should check the same course
+membership as `get_discussion_replies.php` (enrolled student, the course's
+professor, or admin), insert into `discussion_replies` with `created_at = NOW()`,
+and return HTTP 200/201 JSON such as
+`{ "message": "Reply created", "reply_id": 101, "post_id": 12, "created_at": "..." }`.
+Errors use `{ "error": "..." }`: 400 for a missing/blank/too-long body, 401
+`User not authenticated`, 403 when the user is not in the course, and 404
+`Post not found` for a missing post.
+
+The frontend treats any non-error JSON object as success, then reloads the post
+and replies instead of trusting the response body. HTTP 401 expires the session
+and redirects to Login; 404 `Post not found` returns to the course board with
+that message; other failures keep the typed reply and show an error.
+
 ### Discussion post creation
 
 Source: [discussion/post-creation/](../src/pages/discussion/post-creation/).
@@ -248,6 +336,99 @@ An empty object roster keeps the add-student controls. The local
 roster as `"enrolled_students": []`, which the frontend rejects. This needs
 alignment before empty-roster behavior works with that handler.
 
+### Shared course invite (story 177)
+
+The settings header offers **Share Invite** after course ownership is verified.
+The modal retrieves the shared code when opened, generates it only on the
+specified missing-code response, and offers **Regenerate** and **Copy**.
+The read-only link selects completely on click. Copy uses the Clipboard API
+with the same selected-text fallback as note sharing. Pending requests disable
+the actions; errors allow retry. Close, Escape, and backdrop dismissal abort
+pending requests, and reopening retrieves the current code again.
+
+| Operation | Request | Expected response |
+| --- | --- | --- |
+| Retrieve shared invite | GET `get_invite_code.php?course_id=1781` | `{ "shared_invite_code": "<64 hexadecimal characters>" }` |
+| No shared invite yet | Same GET | HTTP 404 with `{ "error": "No invite code found" }`; automatically PATCH to generate |
+| Generate or regenerate | PATCH `patch_invite_code.php?course_id=1781`, no body | `{ "shared_invite_code": "<64 hexadecimal characters>" }` |
+
+For manual task tests using Chrome Local Overrides, the exact GET payload
+`{ "error": "No invite code found" }` also triggers automatic generation with
+HTTP 200, since content overrides serve the replacement body with that status.
+The real API's HTTP 404 response remains supported. Other error payloads and
+HTTP failures still display retrieval errors. Capture the GET by opening the
+dialog and the PATCH by clicking Regenerate once the initial request finishes;
+configure both overrides, refresh, then reopen Share Invite to test generation.
+
+Initial generation disables Regenerate until it finishes. Task test 3 must wait
+for **Invite code generated successfully!** before clicking Regenerate to start
+the separate regeneration check. An already loaded code does not keep showing
+**Generating invite code...**; remove that expectation from task test 5. Brief
+loading states may require network throttling to inspect manually.
+
+Both requests include the authentication cookie and bypass cached codes. Each
+request times out after 9 seconds. Other HTTP failures, invalid JSON, and invalid
+codes display errors. HTTP 401 expires the shared session; HTTP 403 returns to
+the board. Generation displays **Invite code generated successfully!** and normal
+regeneration displays **Invite code regenerated successfully!**. A successful
+regeneration retry after the specified network error uses **Invite code generated
+successfully!** to match task test 5. The copy success message replaces any prior
+feedback.
+
+The copied URL uses the current origin and the application's configured base:
+`https://<current-host>/CSE442/2026-Fall/cse-442t/#/join-course?shared_invite_code=<code>`.
+In local development the base is `/`. Direct `/join-course?shared_invite_code=...`
+URLs under the configured application base are also normalized into hash routes.
+Styling follows the task tests and UI feedback:
+**Regenerate** uses a lighter purple with white text, and **Copy** uses the same
+purple as **Share Invite**. Both buttons keep their purple appearance while
+disabled (including during **Regenerating...** and initial generation); they are
+only made non-clickable. While a code is being generated or regenerated, Regenerate
+shows a spinning indicator beside its label so the disabled state is clear. Hover colors apply only to enabled actions.
+
+Both PHP endpoints are present in this checkout. Their deployment and database
+configuration still need to be verified for connected use. The public shared-link
+destination and its enrollment handoff are implemented in the frontend. Numeric
+student-specific registration remains available in the Discussion page dialog.
+
+### Accept a shared course invitation (story 180 / task 189)
+
+| Operation | Frontend request | Expected response |
+| --- | --- | --- |
+| Public invitation lookup | GET `check_invite_code.php?shared_invite_code=<code>` | `{ "is_valid": true, "professor_first": "Mariah", "professor_last": "El", "course_code": "CSE 200", "course_name": "Intro to Computer Science" }` |
+| Invalid invitation | Same GET | `{ "is_valid": false }` |
+| Invite code too long | Same GET | `{ "error": "Invite code too long" }` displays **Invalid Invite Link** with length-specific guidance. |
+| Missing invite code | No request when the URL has no code; same GET if the service reports it | `{ "error": "Invite code not provided" }` displays **No Invite Code** with missing-code guidance. |
+| Accept invitation after authentication | POST `join_discussion_shared_invite.php`, JSON `{ "shared_invite_code": "<code>" }` | `{ "message": "Joined course successfully" }` or `{ "message": "User already member of course" }` |
+| Invalidated invitation during acceptance | Same POST | `{ "error": "Invite code is invalid" }` |
+| Refresh accepted enrollments | GET `get_enrolled_courses.php` after acceptance settles | Existing `course_enrollment` array contract |
+
+Lookup and join include cookies, bypass cached responses, and time out after
+8 seconds each. Both application errors in HTTP 200 override fixtures and HTTP
+failures are handled. HTTP 401 returns the user to login while retaining the
+pending invitation; HTTP 403 displays an account-permission error.
+Validation errors are handled with either HTTP 200 override fixtures or HTTP
+error responses. Missing codes use the story's **No Invite Code** message;
+task test 11 repeats the too-long message and is treated as a test-copy error.
+
+Viewing an invitation does not enroll or store its code. **Yes** or **No, Create
+Account** saves a seven-day `shared_invite_code` cookie, replacing any previously
+accepted invitation. It survives login, signup, refresh, and tab closure.
+Account creation with a pending invitation signs in and continues to Home;
+ordinary signup retains its existing success-and-login flow.
+
+Home checks the cookie only after the session user is available. While checking
+and joining it displays **One moment, please. Joining course...** instead of the
+empty-course text. Success and existing membership clear the cookie and reload
+courses. Invalid codes are cleared, with the specified red error retained in
+session storage per user so it survives refresh. Network errors retain the
+cookie for **Try Again**, reload, or automatic retry on the browser's `online`
+event. Existing enrolled courses remain available after a failed invitation.
+
+`check_invite_code.php` and `join_discussion_shared_invite.php` are both present
+in this checkout. Their deployment and database configuration still need to be
+verified for connected use.
+
 ### Mutation requests and current gaps
 
 These are the frontend's current request shapes:
@@ -267,10 +448,10 @@ mutations refetch settings, and successful course deletion returns to Home.
 Removal, invite regeneration, and course deletion require confirmation.
 
 Settings validation limits course code/name/description to 10/45/100 Unicode
-code points, names to 50, and email to 254 characters. Existing PHP length
-checks use UTF-8 bytes, so non-ASCII input may encounter stricter server limits.
-The add-roster handler does not convert the `null` surname sentinel to SQL NULL
-for matching accounts. An SMTP failure can append text to its JSON response;
+code points, names to 50, and email to 254 characters. The add-roster PHP handler
+also counts Unicode characters; other existing handlers may still use UTF-8 bytes.
+The add-roster handler treats the `null` surname sentinel as a missing surname
+when matching accounts. An SMTP failure can append text to its JSON response;
 the frontend reports such malformed responses as failures.
 
 ## Discussion board creation
@@ -278,10 +459,14 @@ the frontend reports such malformed responses as failures.
 Source: [discussion/creation/](../src/pages/discussion/creation/).
 
 `/discussion/create` uses the shared profile and allows only a `Professor` to
-submit. Course Name and Course Number are required; description and roster are
-optional. The creation adapter enforces 45/10/100 UTF-8 bytes respectively,
-matching PHP's `strlen` checks. Student names use 50-byte first/surname limits,
-emails use 254 bytes, and duplicate roster emails are rejected case-insensitively.
+submit. Course name and course code are required; description and roster are
+optional. Course fields have live character counters and cap input at 45/10/100
+characters respectively. Separate first and last name fields each allow 50
+characters; email allows 254. First name and email are required for every added
+student; last name is optional. Invalid emails show inline errors while editing,
+and duplicate roster emails are rejected case-insensitively. The creation and
+roster PHP endpoints count Unicode characters, matching the form and the
+database's `varchar` limits rather than rejecting shorter non-ASCII text by byte length.
 
 `post_discussion_page.php` receives POST query parameters `name`, `code`,
 `professor_id`, and `description`. The professor ID comes from the authenticated
@@ -289,17 +474,19 @@ profile; blank description sends the literal string `null`. Success requires
 `{ "message": "Course created", "course_id": 442 }` with a positive valid ID.
 
 The adapter then registers each student through `post_roster.php` using the new
-course ID. Full names split at the first whitespace into a first name and the
-remaining surname; a single name sends `last_name=null`. This assumes a
-single-word first name. Registration success requires
+course ID. First and last names are sent separately, preserving compound names;
+a blank last name sends the existing `last_name=null` sentinel. Registration success requires
 `{ "message": "User added to course roster", "course_id": 442, ... }`.
 
 Creation redirects to the board with success and per-student registration
 results. Registration failures never repeat course creation. Controls lock while
 processing. A lost or invalid creation response can follow a successful database
 insert; the UI directs the user to check their courses before trying again and
-provides a board link when the course ID is available. The roster surname/SMTP
-limitations described above also apply here.
+provides a board link when the course ID is available. The roster SMTP
+limitation described above also applies here.
+
+Run the creation validation and request-contract regression tests with
+`node --test src/pages/discussion/creation/discussion-creation-api.test.js`.
 
 ## Quiz creation
 
@@ -511,28 +698,35 @@ non-authors with HTTP 403 as well. Task tests are in
 Frontend task tests use DevTools network overrides of `get_quiz.php`; the
 response files and steps are in [test_data/take-quiz/](../test_data/take-quiz/README.md).
 
-## Upcoming data
+## Study group creation
 
-Source: [Home.jsx](../src/pages/home/Home.jsx) and
-[upcoming/](../src/pages/home/upcoming/).
+Source: [post_study_group.php](../api/post_study_group.php) and
+[study-groups.js](../src/study-groups.js).
 
-Upcoming has no API loader. Fetch and normalize data in the parent and pass it
-through Home's props:
+Send a credentialed POST to `post_study_group.php` with a JSON body:
 
-```jsx
-<Home upcomingProps={{ items: upcomingItems, isLoading, error }} />
-```
+| Parameter | Validation |
+| --- | --- |
+| `name` | Required nonblank string, at most 100 bytes after trimming. Names may be reused by the same user or other users. |
+| `max_members` | Required whole number from 2 to 999. The frontend's Max button fills in 999. |
+| `description` | Optional string, at most 150 bytes after trimming. Missing, empty, and whitespace-only descriptions are stored as an empty string. |
 
-Each task/event should use `{ id, type, title, date, course, timeLabel }`.
-Use a stable ID unique within its `type` (`task` or `event`). `date` can be a
-`YYYY-MM-DD` string or an ISO timestamp with an explicit timezone. Date-only
-values render as a local calendar day; timestamps display in the browser's
-timezone. Map an event's `start_at` or a task's `deadline` after normalizing its
-API format. Missing or invalid dates display **No date**. `course` and
-`timeLabel` are optional text.
+Success returns HTTP 200 with
+`{ "message": "Study group created", "group_id": 123 }`.
+The ID comes from the inserted row, so same-name groups remain distinct.
+The creator is saved with `is_member = 1` and `is_admin = 1`.
+The existing frontend membership-acceptance request is compatible with a creator
+who is already a member.
 
-The components preserve supplied order without filtering or sorting. Empty
-items show the placeholder; `isLoading` shows loading text; `error` is a
-user-facing string. Optional `emptyMessage`, `scheduleHref`, and `onNavigate`
-also pass through `upcomingProps`. A normal schedule-link click invokes
-`onNavigate('schedule', scheduleHref)` when that callback is supplied.
+Both invite-code columns start as NULL. The current live schema supports
+nullable `varchar(6)` invite codes in `study_group` and
+`study_group_membership`; the older schema dump's required integer membership
+code does not describe this deployment. Creation does not generate a membership
+invite code. `generate_invite_code.php` generates the group's shared six-digit
+code when an administrator requests one.
+
+The group and creator membership are inserted in one transaction. A membership
+insert failure rolls back the new group and returns a JSON error with HTTP 500.
+Invalid parameters return JSON errors with HTTP 400, and missing or invalid
+authentication returns HTTP 401. Database exceptions are not included in the
+response body.

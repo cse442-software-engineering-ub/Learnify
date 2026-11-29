@@ -1,32 +1,32 @@
 export const COURSE_CREATION_LIMITS = Object.freeze({ name: 45, code: 10, description: 100 });
+export const ROSTER_CREATION_LIMITS = Object.freeze({ first_name: 50, last_name: 50, email: 254 });
 
 const MAX_DATABASE_INTEGER = 2147483647;
 const COURSE_ERROR = 'Could not create the course. Please try again.';
 const REGISTRATION_ERROR = 'Could not register this student. Please try again.';
-const encoder = new TextEncoder();
 
 function trimmed(value) {
   return typeof value === 'string' ? value.trim() : '';
 }
 
-// The PHP endpoints use strlen, which measures UTF-8 bytes rather than characters.
-function byteLength(value) {
-  return encoder.encode(value).length;
+export function creationCharacterCount(value) {
+  return Array.from(value).length;
+}
+
+export function limitCreationCharacters(value, maximum) {
+  return Array.from(value).slice(0, maximum).join('');
 }
 
 function lengthError(value, maximum, label) {
-  if (byteLength(value) <= maximum) return null;
-  return byteLength(value) === value.length
-    ? `${label} must be ${maximum} characters or fewer.`
-    : `${label} must fit within ${maximum} UTF-8 bytes.`;
+  return creationCharacterCount(value) > maximum ? `${label} must be ${maximum} characters or fewer.` : null;
 }
 
 export function validateCreationCourse(course = {}) {
   const errors = {};
-  const labels = { name: 'Course Name', code: 'Course Number', description: 'Course Description' };
+  const labels = { name: 'Course name', code: 'Course code', description: 'Course description' };
   for (const [field, maximum] of Object.entries(COURSE_CREATION_LIMITS)) {
     const value = typeof course[field] === 'string' ? course[field] : '';
-    if (field !== 'description' && !value.trim()) errors[field] = `${labels[field]} is required.`;
+    if (field !== 'description' && !value.trim()) errors[field] = `${labels[field]} is required`;
     else if (field !== 'description' && value.trim() === 'null') errors[field] = `${labels[field]} cannot be "null".`;
     else {
       const error = lengthError(value, maximum, labels[field]);
@@ -36,27 +36,22 @@ export function validateCreationCourse(course = {}) {
   return errors;
 }
 
-export function splitStudentName(value) {
-  const [first_name = '', ...remaining] = trimmed(value).split(/\s+/);
-  return { first_name, last_name: remaining.join(' ') || 'null' };
-}
-
 export function validateCreationRoster(students = []) {
   const emails = new Map();
   const errors = students.map((student, index) => {
     const rowErrors = {};
-    const name = trimmed(student?.name);
     const email = trimmed(student?.email);
-    if (!name) rowErrors.name = 'Student Name is required.';
-    else {
-      const { first_name, last_name } = splitStudentName(name);
-      const firstError = lengthError(first_name, 50, 'First name');
-      const lastError = lengthError(last_name, 50, 'Last name');
-      if (firstError || lastError) rowErrors.name = firstError || lastError;
-      else if (first_name === 'null') rowErrors.name = 'Enter a valid student name.';
+    for (const [field, label] of [['first_name', 'First name'], ['last_name', 'Last name']]) {
+      const value = trimmed(student?.[field]);
+      if (field === 'first_name' && !value) rowErrors[field] = 'First name is required';
+      else if (value === 'null') rowErrors[field] = `Enter a valid ${label.toLowerCase()}.`;
+      else {
+        const error = lengthError(student?.[field] ?? '', ROSTER_CREATION_LIMITS[field], label);
+        if (error) rowErrors[field] = error;
+      }
     }
-    if (!email) rowErrors.email = 'Student Email is required.';
-    else if (byteLength(email) > 254) rowErrors.email = 'Student Email must be 254 bytes or fewer.';
+    if (!email) rowErrors.email = 'Student email is required';
+    else if (creationCharacterCount(student.email) > ROSTER_CREATION_LIMITS.email) rowErrors.email = 'Student email must be 254 characters or fewer.';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) rowErrors.email = 'Enter a valid email address.';
     else {
       const normalized = email.toLowerCase();
@@ -183,7 +178,8 @@ export async function createDiscussionCourse({ course = {}, students = [], user,
     try {
       const result = await postQuery(apiUrl(baseUrl, 'post_roster.php', {
         course_id: courseId,
-        ...splitStudentName(student.name),
+        first_name: trimmed(student.first_name),
+        last_name: trimmed(student.last_name) || 'null',
         email: trimmed(student.email),
       }), signal, REGISTRATION_ERROR);
       if (result?.message !== 'User added to course roster'

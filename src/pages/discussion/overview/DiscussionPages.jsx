@@ -1,7 +1,18 @@
+import UserText from '../../../components/UserText'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import { registerCourse } from '../../join-course/registerCourse'
+import {
+  checkSharedInvite,
+  clearPendingSharedInvite,
+  getPendingSharedInvite,
+  getSavedInviteError,
+  INVALID_INVITE_ERROR,
+  JOINING_COURSE_MESSAGE,
+  joinSharedInvite,
+  saveInviteError,
+} from '../../join-course/course-invite-acceptance'
 import {
   DISCUSSION_PAGES_EMPTY_MESSAGE,
   DISCUSSION_PAGES_LOAD_ERROR,
@@ -10,7 +21,7 @@ import {
 } from './discussion-pages'
 
 const defaultApiUrl = `${import.meta.env.BASE_URL}api/get_enrolled_courses.php`
-const courseLinkClass = 'flex min-h-[40px] min-w-0 items-center justify-center rounded-[5px] bg-white px-control-x py-control-y text-center text-label leading-relaxed wrap-break-word text-[#6047c3] no-underline hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#684dc9]'
+const courseLinkClass = 'flex min-h-[40px] min-w-0 items-center justify-center rounded-[5px] bg-white px-control-x py-control-y text-center text-label leading-relaxed wrap-anywhere text-[#6047c3] no-underline hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#684dc9]'
 
 function JoinCourseDialog({ id, onClose }) {
   const dialogRef = useRef(null)
@@ -71,7 +82,7 @@ function JoinCourseDialog({ id, onClose }) {
       id={id}
       ref={dialogRef}
       aria-labelledby={`${id}-title`}
-      className="m-auto max-h-[calc(100svh_-_32px)] w-[640px] max-w-[calc(100%_-_32px)] overflow-y-auto rounded-[18px] border-2 border-[#222] bg-[#d9d9d9] p-0 text-[#111] shadow-xl backdrop:bg-black/40"
+      className="m-auto max-h-[calc(100svh_-_32px)] w-[640px] max-w-[calc(100%_-_32px)] overflow-y-auto rounded-[10px] border border-[#ddd8fa] bg-white p-0 text-[#111] shadow-xl [color-scheme:light] backdrop:bg-black/40"
       onCancel={(event) => {
         event.preventDefault()
         if (!submitting) closeDialog()
@@ -157,6 +168,9 @@ export function DiscussionPagesSection({
   courses = [],
   isLoading = false,
   error = null,
+  isJoining = false,
+  inviteError = null,
+  onRetryInvite,
   isExpanded = false,
   onExpand,
   fullPage = false,
@@ -203,9 +217,9 @@ export function DiscussionPagesSection({
       </div>
       <p className={fullPage ? 'mt-content mb-section text-secondary leading-relaxed text-[#777]' : 'm-0 mt-content mb-field text-secondary text-[#777]'}>{fullPage ? 'Choose a course to open its discussion board.' : 'Your courses, close at hand.'}</p>
 
-      {error && <p role="alert" className="mb-content text-secondary text-red-700">{error}</p>}
-
-      {isLoading ? (
+      {isJoining ? (
+        <p role="status" className="text-secondary text-[#666]">{JOINING_COURSE_MESSAGE}</p>
+      ) : isLoading ? (
         <p role="status" className="text-secondary text-[#666]">Loading discussion pages…</p>
       ) : courses.length === 0 ? (
         <p className="text-secondary leading-relaxed text-[#666]">{canCreate ? 'No discussion pages are available yet.' : DISCUSSION_PAGES_EMPTY_MESSAGE}</p>
@@ -214,7 +228,7 @@ export function DiscussionPagesSection({
           <div id={coursesId} className={fullPage ? 'grid gap-field min-[701px]:grid-cols-2' : 'grid grid-cols-2 gap-1.5 min-[701px]:gap-content'}>
             {visibleCourses.map((course) => (
               <Link key={course.course_id} to={`/discussion_pages/${course.course_id}`} className={fullPage ? 'flex min-h-[48px] min-w-0 items-center rounded-lg border border-[#ddd8fa] bg-[#f7f5ff] p-card text-label leading-relaxed font-medium wrap-anywhere text-[#6047c3] no-underline hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#684dc9]' : courseLinkClass}>
-                {course.code}
+                <UserText>{course.code}</UserText>
               </Link>
             ))}
           </div>
@@ -232,24 +246,77 @@ export function DiscussionPagesSection({
           )}
         </>
       )}
+      {error && <p role="alert" className="mt-content text-secondary text-red-700">{error}</p>}
+      {inviteError && (
+        <div className="mt-content text-secondary text-red-700">
+          <p role="alert">{inviteError}</p>
+          {onRetryInvite && <button type="button" onClick={onRetryInvite} className="mt-content min-h-[40px] cursor-pointer rounded-md border border-red-300 px-control-x py-control-y text-label underline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-red-700">Try Again</button>}
+        </div>
+      )}
       {fullPage && canJoin && isJoinOpen && <JoinCourseDialog id={joinDialogId} onClose={() => setIsJoinOpen(false)} />}
     </section>
   )
 }
 
 function DiscussionPages({ apiUrl = defaultApiUrl, fullPage = false }) {
-  const [state, setState] = useState({ courses: [], isLoading: true, error: null, isExpanded: false })
-  const expireSession = useAuth()?.expireSession
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [deletionNotice] = useState(() => location.state?.courseDeletion || '')
+  const [leaveNotice] = useState(() => location.state?.courseLeft || '')
 
   useEffect(() => {
+    if (location.state?.courseDeletion || location.state?.courseLeft) {
+      navigate(location.pathname, { replace: true, state: null })
+    }
+  }, [location.pathname, location.state, navigate])
+
+  const [state, setState] = useState(() => ({ courses: [], isLoading: true, error: null, isExpanded: false, isJoining: Boolean(getPendingSharedInvite()), inviteError: null }))
+  const [attempt, setAttempt] = useState(0)
+  const auth = useAuth()
+  const expireSession = auth?.expireSession
+  const userId = auth?.user?.user_id
+
+  useEffect(() => {
+    if (!userId) return
     const controller = new AbortController()
-    setState({ courses: [], isLoading: true, error: null, isExpanded: false })
+    const code = getPendingSharedInvite()
+    let inviteError = code ? null : getSavedInviteError(userId)
+    let validationFailed = false
+    setState({ courses: [], isLoading: true, error: null, isExpanded: false, isJoining: Boolean(code), inviteError })
 
     async function fetchCourses() {
+      if (code) {
+        saveInviteError(userId, null)
+        try {
+          const course = await checkSharedInvite({ code, signal: controller.signal })
+          if (controller.signal.aborted) return
+          if (!course) {
+            validationFailed = true
+            throw new Error(INVALID_INVITE_ERROR)
+          }
+          await joinSharedInvite({ code, signal: controller.signal })
+          if (controller.signal.aborted) return
+          clearPendingSharedInvite(code)
+        } catch (error) {
+          if (controller.signal.aborted) return
+          if (error.status === 401) {
+            expireSession?.()
+            return
+          }
+          inviteError = error.message
+          // Invalid codes are consumed; connection failures can be retried.
+          if (inviteError === INVALID_INVITE_ERROR || error.status === 403) {
+            clearPendingSharedInvite(code)
+            saveInviteError(userId, inviteError)
+          }
+        }
+        setState((previous) => ({ ...previous, isJoining: false, inviteError: validationFailed ? 'Invite code is invalid' : inviteError }))
+      }
+
       try {
         const result = await loadDiscussionPages({ apiUrl, signal: controller.signal })
         if (!controller.signal.aborted) {
-          setState({ ...result, isLoading: false, isExpanded: false })
+          setState({ ...result, isLoading: false, isExpanded: false, isJoining: false, inviteError })
         }
       } catch (error) {
         if (!controller.signal.aborted) {
@@ -257,16 +324,37 @@ function DiscussionPages({ apiUrl = defaultApiUrl, fullPage = false }) {
             expireSession()
             return
           }
-          setState({ courses: [], isLoading: false, error: DISCUSSION_PAGES_LOAD_ERROR, isExpanded: false })
+          setState({ courses: [], isLoading: false, error: DISCUSSION_PAGES_LOAD_ERROR, isExpanded: false, isJoining: false, inviteError })
         }
       }
     }
 
+    const retry = () => {
+      if (getPendingSharedInvite()) setAttempt((value) => value + 1)
+    }
+    window.addEventListener('online', retry)
     void fetchCourses()
-    return () => controller.abort()
-  }, [apiUrl, expireSession])
+    return () => {
+      controller.abort()
+      window.removeEventListener('online', retry)
+    }
+  }, [apiUrl, expireSession, userId, attempt])
 
-  return <DiscussionPagesSection {...state} fullPage={fullPage} onExpand={() => setState((previous) => ({ ...previous, isExpanded: true }))} />
+  return (
+    <>
+      {fullPage && (deletionNotice || leaveNotice) && (
+        <p role="status" className="mb-field rounded-md bg-[#f3efff] p-content text-secondary text-[#5037ad]">
+          {deletionNotice || leaveNotice}
+        </p>
+      )}
+      <DiscussionPagesSection
+        {...state}
+        fullPage={fullPage}
+        onRetryInvite={state.inviteError && getPendingSharedInvite() ? () => setAttempt((value) => value + 1) : undefined}
+        onExpand={() => setState((previous) => ({ ...previous, isExpanded: true }))}
+      />
+    </>
+  )
 }
 
 export default DiscussionPages

@@ -70,7 +70,7 @@ export async function loadStudyGroupInfo({ groupId, baseUrl = '/', signal } = {}
   const maxMembers = data.max_members == null ? null : Number(data.max_members);
   if (positiveInteger(data.group_id) !== id || typeof data.name !== 'string' || !data.name.trim()
     || (data.description != null && typeof data.description !== 'string')
-    || (maxMembers !== null && (!Number.isSafeInteger(maxMembers) || maxMembers < 0))) {
+    || (maxMembers !== null && (!Number.isInteger(maxMembers) || maxMembers < 0))) {
     throw requestError(GROUP_ERROR);
   }
   return { ...data, group_id: id, description: data.description ?? '', max_members: maxMembers };
@@ -92,7 +92,11 @@ export async function loadStudyGroupMembers({ groupId, baseUrl = '/', signal } =
       throw requestError(MEMBERS_ERROR);
     }
     seen.add(userId);
-    return { user_id: userId, name: getMemberName(member, userId) };
+    return {
+      user_id: userId,
+      name: getMemberName(member, userId),
+      is_admin: member.is_admin === true || member.is_admin === 1 || member.is_admin === '1',
+    };
   });
 }
 
