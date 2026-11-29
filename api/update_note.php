@@ -67,8 +67,61 @@ if (mb_strlen($body, 'UTF-8') > 4000) {
     exit();
 }
 
+// Optional fields: title, class_name, in_trash
+$hasTitle = array_key_exists('title', $input);
+$title = null;
+if ($hasTitle) {
+    if (!is_string($input['title']) || trim($input['title']) === '') {
+        http_response_code(400);
+        echo json_encode(["error" => "Required field 'title' cannot be empty"]);
+        exit();
+    }
+    $title = $input['title'];
+    if (mb_strlen($title, 'UTF-8') > 100) {
+        http_response_code(400);
+        echo json_encode(["error" => "Title exceeds maximum allowed length of 100 characters"]);
+        exit();
+    }
+}
+
+$hasClassName = array_key_exists('class_name', $input);
+$className = null;
+if ($hasClassName) {
+    if ($input['class_name'] === null || (is_string($input['class_name']) && trim($input['class_name']) === '')) {
+        $className = null;
+    } elseif (is_string($input['class_name'])) {
+        $className = $input['class_name'];
+        if (mb_strlen($className, 'UTF-8') > 45) {
+            http_response_code(400);
+            echo json_encode(["error" => "Class name exceeds maximum allowed length of 45 characters"]);
+            exit();
+        }
+    } else {
+        http_response_code(400);
+        echo json_encode(["error" => "Invalid 'class_name' value"]);
+        exit();
+    }
+}
+
+$hasInTrash = array_key_exists('in_trash', $input);
+$inTrash = 0;
+if ($hasInTrash) {
+    $rawTrash = $input['in_trash'];
+    if (is_bool($rawTrash)) {
+        $inTrash = $rawTrash ? 1 : 0;
+    } elseif (is_int($rawTrash) && ($rawTrash === 0 || $rawTrash === 1)) {
+        $inTrash = $rawTrash;
+    } elseif (is_string($rawTrash) && ($rawTrash === '0' || $rawTrash === '1')) {
+        $inTrash = (int)$rawTrash;
+    } else {
+        http_response_code(400);
+        echo json_encode(["error" => "Invalid 'in_trash' value; must be 0, 1, or boolean"]);
+        exit();
+    }
+}
+
 // -----------------------------------------------------------------------------
-// 5. DATABASE CONNECTION
+// 5. DATABASE CONNECTION & QUERY EXECUTION
 // -----------------------------------------------------------------------------
 $configFile = __DIR__ . '/db_config.php';
 if (file_exists($configFile)) {
@@ -106,10 +159,10 @@ try {
 
     $userId = (int)$user['user_id'];
 
-    // Fetch note and check ownership
+    // Fetch existing note and verify ownership
     $noteStmt = $pdo->prepare("
-        SELECT `note_id`, `user_id`
-        FROM `notes`
+        SELECT `note_id`, `author_id`, `title`, `class_name`, `body`, `in_trash`
+        FROM `note`
         WHERE `note_id` = :note_id
         LIMIT 1
     ");
@@ -122,30 +175,57 @@ try {
         exit();
     }
 
-    if ((int)$note['user_id'] !== $userId) {
+    if ((int)$note['author_id'] !== $userId) {
         http_response_code(403);
         echo json_encode(["error" => "Unauthorized: you do not own this note"]);
         exit();
     }
 
-    // Update note body while preserving raw text and markdown syntax
-    $updateStmt = $pdo->prepare("
-        UPDATE `notes`
-        SET `body` = :body
-        WHERE `note_id` = :note_id AND `user_id` = :user_id
-    ");
-    $updateStmt->execute([
-        ':body'    => $body,
-        ':note_id' => $noteId,
-        ':user_id' => $userId
-    ]);
+    // Build dynamic UPDATE across all schema columns while preserving existing values
+    $setClauses = ["`body` = :body"];
+    $params = [
+        ':body'      => $body,
+        ':note_id'   => $noteId,
+        ':author_id' => $userId
+    ];
 
-    http_response_code(200);
-    echo json_encode([
+    if ($hasTitle) {
+        $setClauses[] = "`title` = :title";
+        $params[':title'] = $title;
+    }
+
+    if ($hasClassName) {
+        $setClauses[] = "`class_name` = :class_name";
+        $params[':class_name'] = $className;
+    }
+
+    if ($hasInTrash) {
+        $setClauses[] = "`in_trash` = :in_trash";
+        $params[':in_trash'] = $inTrash;
+    }
+
+    $updateSql = "UPDATE `note` SET " . implode(', ', $setClauses) . " WHERE `note_id` = :note_id AND `author_id` = :author_id";
+    $updateStmt = $pdo->prepare($updateSql);
+    $updateStmt->execute($params);
+
+    $response = [
         "message" => "Note updated successfully",
         "note_id" => $noteId,
         "body"    => $body
-    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    ];
+
+    if ($hasTitle) {
+        $response["title"] = $title;
+    }
+    if ($hasClassName) {
+        $response["class_name"] = $className;
+    }
+    if ($hasInTrash) {
+        $response["in_trash"] = $inTrash;
+    }
+
+    http_response_code(200);
+    echo json_encode($response, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     exit();
 
 } catch (PDOException $e) {
