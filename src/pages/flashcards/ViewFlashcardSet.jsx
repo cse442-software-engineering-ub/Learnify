@@ -281,7 +281,7 @@ function ViewFlashcardSet() {
                     <button
                       type="button"
                       onClick={() => setIsFocused(true)}
-                      className="rounded-md bg-[#6246c5] px-5 py-3 font-semibold text-white hover:bg-[#5037ad]"
+                      className="cursor-pointer rounded-md bg-[#6246c5] px-5 py-3 font-semibold text-white hover:bg-[#5037ad]"
                     >
                       Focus review
                     </button>
