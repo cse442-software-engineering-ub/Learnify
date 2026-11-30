@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import PageLayout from '../../components/layout/PageLayout'
 import { useAuth } from '../../AuthContext'
 import FlashcardShareDialog from './FlashcardShareDialog'
+import FlashcardSetOptionsMenu from './FlashcardSetOptionsMenu'
 import { getFlashcardSets } from './flashcard-list-api'
 
 function formatCreatedAt(value) {
@@ -131,14 +132,7 @@ function FlashcardList() {
                   )}
                 </Link>
                 <div className="flex justify-end px-5 pb-5">
-                  <button
-                    type="button"
-                    aria-haspopup="dialog"
-                    onClick={() => setSharingSet(set)}
-                    className="min-h-10 cursor-pointer rounded-md border border-[#ddd8fa] px-4 py-2 font-semibold text-[#6246c5] hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6246c5]"
-                  >
-                    Share
-                  </button>
+                  <FlashcardSetOptionsMenu set={set} onShare={setSharingSet} />
                 </div>
               </article>
             ))}
