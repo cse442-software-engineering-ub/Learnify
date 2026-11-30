@@ -24,8 +24,8 @@ const primaryButtonClass = `border border-transparent bg-[#6246c5] text-white tr
 const secondaryButtonClass = `border border-[#d3cbea] bg-white text-[#6246c5] transition-colors hover:bg-[#eeeaff] disabled:hover:bg-white ${focusClass}`
 const deleteButtonClass = `border-0 bg-transparent text-red-700 transition-colors hover:bg-red-50 disabled:text-[#999] disabled:hover:bg-transparent ${focusClass}`
 const cardClass = '@container/quiz-card min-w-0 rounded-[8px] border border-[#999] bg-white p-card shadow-[0_3px_6px_rgba(0,0,0,0.22)]'
-const bareInputClass = 'block min-h-[40px] w-full min-w-0 border-0 bg-transparent px-0 text-[#111] placeholder:text-[#595959] outline-none'
-const underlineClass = 'border-b border-[#333] focus-within:border-[#6948c9] focus-within:shadow-[0_1px_0_#6948c9] has-[[aria-invalid=true]]:border-red-600'
+const bareInputClass = 'block min-h-[40px] w-full min-w-0 rounded-[6px] border border-[#aaa] bg-white px-3 text-[#111] placeholder:text-[#595959] outline-none hover:border-[#6246c5] focus-visible:border-[#6246c5] focus-visible:ring-2 focus-visible:ring-[#6246c5]/25 aria-invalid:border-red-600'
+const underlineClass = ''
 const fieldLabelClass = 'mb-2 block text-label leading-snug font-semibold text-[#111]'
 
 function FieldError({ id, children }) {
@@ -80,7 +80,7 @@ function QuestionCard({ question, number, errors, canDelete, onUpdate, onDelete 
       <div className="mt-field">
         <label htmlFor={`${baseId}-text`} className={fieldLabelClass}>Question</label>
         <div className={underlineClass}>
-          <input id={`${baseId}-text`} value={question.text} maxLength={QUIZ_LIMITS.question} placeholder="Enter Question" autoComplete="off" className={`${bareInputClass} py-control-y text-body`} onChange={(event) => onUpdate((current) => ({ ...current, text: event.target.value }))} aria-invalid={errors.text ? true : undefined} aria-describedby={describedBy(`${baseId}-text-count`, errors.text && `${baseId}-text-error`)} />
+          <input id={`${baseId}-text`} value={question.text} maxLength={QUIZ_LIMITS.question} placeholder="Enter question" autoComplete="off" className={`${bareInputClass} py-control-y text-body`} onChange={(event) => onUpdate((current) => ({ ...current, text: event.target.value }))} aria-invalid={errors.text ? true : undefined} aria-describedby={describedBy(`${baseId}-text-count`, errors.text && `${baseId}-text-error`)} />
         </div>
         <CharacterCount id={`${baseId}-text-count`} value={question.text} limit={QUIZ_LIMITS.question} />
         <FieldError id={`${baseId}-text-error`}>{errors.text}</FieldError>
@@ -120,7 +120,7 @@ function QuestionCard({ question, number, errors, canDelete, onUpdate, onDelete 
                     onChange={(event) => updateOption(option.id, event.target.value)}
                     aria-invalid={isInvalid ? true : undefined}
                     aria-describedby={describedBy(`${option.id}-count`, optionError && `${option.id}-error`)}
-                    className="block min-h-[40px] w-full min-w-0 border-0 border-b border-transparent bg-transparent px-0 py-control-y text-body text-[#111] placeholder:text-[#333] outline-none hover:border-[#bbb] focus-visible:border-[#6948c9] aria-invalid:border-red-600"
+                    className={`${bareInputClass} py-control-y text-body`}
                   />
                   <CharacterCount id={`${option.id}-count`} value={option.text} limit={QUIZ_LIMITS.answer} />
                   <FieldError id={`${option.id}-error`}>{optionError}</FieldError>
@@ -233,7 +233,7 @@ export default function CreateQuiz({ onCreate = createQuiz }) {
           <section aria-label="Quiz details" className={cardClass}>
             <div className={`flex items-center gap-content ${underlineClass}`}>
               <div className="min-w-0 flex-1">
-                <label htmlFor="quiz-title" className="mb-2 block text-label leading-snug font-semibold text-[#111]">TITLE <span aria-hidden="true" className="text-red-600">*</span></label>
+                <label htmlFor="quiz-title" className="mb-2 block text-label leading-snug font-semibold text-[#111]">Title <span aria-hidden="true" className="text-red-600">*</span></label>
                 <input id="quiz-title" required value={quiz.title} maxLength={QUIZ_LIMITS.title} placeholder="Quiz title" autoComplete="off" className={`${bareInputClass} py-control-y text-body`} onChange={(event) => updateQuiz('title', event.target.value)} aria-invalid={detailErrors.title ? true : undefined} aria-describedby={describedBy('quiz-title-count', detailErrors.title && 'quiz-title-error')} />
               </div>
             </div>
@@ -241,7 +241,7 @@ export default function CreateQuiz({ onCreate = createQuiz }) {
             <FieldError id="quiz-title-error">{detailErrors.title}</FieldError>
 
             <div className="mt-field">
-              <label htmlFor="quiz-course" className="mb-2 block text-label leading-snug text-[#333] uppercase">Course <span aria-hidden="true" className="text-red-600">*</span></label>
+              <label htmlFor="quiz-course" className={fieldLabelClass}>Course <span aria-hidden="true" className="text-red-600">*</span></label>
               <div className={underlineClass}>
                 <input id="quiz-course" required value={quiz.course} maxLength={QUIZ_LIMITS.course} placeholder="Enter course" autoComplete="off" className={`${bareInputClass} py-control-y text-body`} onChange={(event) => updateQuiz('course', event.target.value)} aria-invalid={detailErrors.course ? true : undefined} aria-describedby={describedBy('quiz-course-count', detailErrors.course && 'quiz-course-error')} />
               </div>
@@ -250,9 +250,9 @@ export default function CreateQuiz({ onCreate = createQuiz }) {
             </div>
 
             <div className="mt-field">
-              <label htmlFor="quiz-description" className="mb-2 block text-label leading-snug text-[#333] uppercase">Description</label>
+              <label htmlFor="quiz-description" className={fieldLabelClass}>Description</label>
               <div className={underlineClass}>
-                <input id="quiz-description" value={quiz.description} maxLength={QUIZ_LIMITS.description} placeholder="DESCRIPTION (Optional)" autoComplete="off" className={`${bareInputClass} py-control-y text-body`} onChange={(event) => updateQuiz('description', event.target.value)} aria-invalid={detailErrors.description ? true : undefined} aria-describedby={describedBy('quiz-description-count', detailErrors.description && 'quiz-description-error')} />
+                <input id="quiz-description" value={quiz.description} maxLength={QUIZ_LIMITS.description} placeholder="Description (optional)" autoComplete="off" className={`${bareInputClass} py-control-y text-body`} onChange={(event) => updateQuiz('description', event.target.value)} aria-invalid={detailErrors.description ? true : undefined} aria-describedby={describedBy('quiz-description-count', detailErrors.description && 'quiz-description-error')} />
               </div>
               <CharacterCount id="quiz-description-count" value={quiz.description} limit={QUIZ_LIMITS.description} />
               <FieldError id="quiz-description-error">{detailErrors.description}</FieldError>
