@@ -212,7 +212,7 @@ export async function addCourseStudent({ courseId, student, baseUrl = '/', signa
   return readResponse(apiUrl(baseUrl, 'post_roster.php', {
     course_id: id,
     first_name: student.first_name.trim(),
-    last_name: typeof student.last_name === 'string' && student.last_name.trim() ? student.last_name.trim() : 'null',
+    last_name: typeof student.last_name === 'string' ? student.last_name.trim() : '',
     email: student.email.trim(),
   }), { method: 'POST', credentials: 'include', signal }, 'Error: Failed to add student', true);
 }
