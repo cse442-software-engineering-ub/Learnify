@@ -59,7 +59,10 @@ function Navbar({
       </Link>
 
       <div className="flex min-w-0 max-w-full flex-col items-end gap-content text-white">
-        <nav aria-label="Account navigation" className="flex max-w-full flex-wrap items-center justify-end gap-2 text-label font-semibold leading-normal min-[701px]:gap-content">
+        <nav
+          aria-label="Account navigation"
+          className={`flex max-w-full flex-wrap items-center gap-2 text-label font-semibold leading-normal min-[701px]:gap-content ${authenticated ? 'w-[min(14rem,50vw)] justify-center' : 'justify-end'}`}
+        >
           {!authenticated && isAuthenticated === undefined && auth?.isCheckingAuth ? (
             <span role="status" className="text-secondary">Checking session…</span>
           ) : authenticated ? (
@@ -67,9 +70,9 @@ function Navbar({
               type="button"
               onClick={handleLogout}
               disabled={logoutPending}
-              className="min-h-11 cursor-pointer rounded-md bg-[#6246c5] px-4 py-2 text-white hover:bg-[#5037ad] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c4b5fd] disabled:cursor-wait disabled:opacity-65"
+              className={`${linkClassName} relative left-[25%] cursor-pointer border-0 bg-transparent p-0 [font:inherit] disabled:cursor-wait disabled:opacity-65`}
             >
-              {logoutPending ? 'Logging out…' : 'Log out'}
+              {logoutPending ? 'Logging out…' : 'Logout'}
             </button>
           ) : (
             <>
