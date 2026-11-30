@@ -4,12 +4,13 @@ import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../AuthContext'
 import Navbar from '../../components/layout/navbar/Navbar'
-import { checkSharedInvite, InviteCodeError, rememberSharedInvite } from './course-invite-acceptance'
+import { checkSharedInvite, clearPendingSharedInvite, getPendingSharedInvite, InviteCodeError, rememberSharedInvite } from './course-invite-acceptance'
 
 const messages = {
-  missing: ['No Invite Code', "Sorry, this invite link doesn't have an invited code. Please contact your professor to get a new invite link."],
+  missing: ['No Invite Code', "Sorry, this invite link doesn't have an invite code. Please contact your professor to get a new invite link."],
   invalid: ['Invalid Invite Link', 'Sorry, this invite link is invalid. Please contact your professor to get a new invite link.'],
   tooLong: ['Invalid Invite Link', 'Sorry, the provided invite code is too long. Please re-enter the link or contact your professor to get a new invite link.'],
+  professor: ['Professors can\'t join courses', 'Sorry, this link is valid but only students can join courses.'],
   error: ['Failed to retrieve course information', "Sorry, we're unable to retrieve this course's information. Please check your network connection and try again."],
 }
 
@@ -57,7 +58,19 @@ export default function JoinCourse() {
     }
   }
 
-  const status = !code ? 'missing' : state.code === code ? state.status : 'loading'
+  function returnHome() {
+    // Leaving an invitation that cannot be accepted discards any pending invite.
+    const pendingCode = getPendingSharedInvite()
+    if (pendingCode) clearPendingSharedInvite(pendingCode)
+    if (auth?.isAuthenticated) navigate('/home')
+    else window.location.assign(import.meta.env.BASE_URL)
+  }
+
+  const inviteStatus = !code ? 'missing' : state.code === code ? state.status : 'loading'
+  // A valid invitation depends on the account role, which loads after login.
+  const status = inviteStatus === 'ready' && auth?.isAuthenticated
+    ? !auth.user ? 'loading' : auth.user.role === 'Professor' ? 'professor' : 'ready'
+    : inviteStatus
   const message = messages[status]
   const accountPending = Boolean(auth?.isCheckingAuth || auth?.isLoggingOut)
 
@@ -86,7 +99,7 @@ export default function JoinCourse() {
                 {status === 'error' ? (
                   <button type="button" onClick={() => window.location.reload()}>Try Again</button>
                 ) : (
-                  <button type="button" onClick={() => window.location.assign(import.meta.env.BASE_URL)}>Return to Landing Page</button>
+                  <button type="button" onClick={returnHome}>{auth?.isAuthenticated ? 'Return Home' : 'Return to Landing Page'}</button>
                 )}
               </div>
             </>
