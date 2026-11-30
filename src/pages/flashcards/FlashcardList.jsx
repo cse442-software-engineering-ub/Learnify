@@ -4,8 +4,18 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import PageLayout from '../../components/layout/PageLayout'
 import { useAuth } from '../../AuthContext'
 import FlashcardShareDialog from './FlashcardShareDialog'
-import FlashcardSetOptionsMenu from './FlashcardSetOptionsMenu'
 import { getFlashcardSets } from './flashcard-list-api'
+
+// Same size, shape and font as the Quizzes page action buttons.
+const actionButtonClass = 'inline-flex min-h-[40px] min-w-0 max-w-full cursor-pointer items-center justify-center gap-1.5 rounded-[7px] border border-[#d3cbea] bg-white px-control-x py-control-y text-label leading-snug font-semibold text-[#6246c5] no-underline transition-colors hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6246c5]'
+
+function PencilIcon() {
+  return <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+}
+
+function ShareIcon() {
+  return <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12v8h16v-8M12 3v13M7 8l5-5 5 5" /></svg>
+}
 
 function formatCreatedAt(value) {
   if (typeof value !== 'string' || !value) return ''
@@ -131,8 +141,25 @@ function FlashcardList() {
                     </p>
                   )}
                 </Link>
-                <div className="flex justify-end px-5 pb-5">
-                  <FlashcardSetOptionsMenu set={set} onShare={setSharingSet} />
+                <div className="flex flex-wrap gap-3 px-5 pb-5">
+                  <button
+                    type="button"
+                    onClick={() => setSharingSet(set)}
+                    aria-label={`Share ${set.title}`}
+                    aria-haspopup="dialog"
+                    className={actionButtonClass}
+                  >
+                    <ShareIcon />
+                    Share
+                  </button>
+                  <Link
+                    to={`/flashcards/${encodeURIComponent(set.set_id)}/edit`}
+                    aria-label={`Edit ${set.title}`}
+                    className={actionButtonClass}
+                  >
+                    <PencilIcon />
+                    Edit
+                  </Link>
                 </div>
               </article>
             ))}
