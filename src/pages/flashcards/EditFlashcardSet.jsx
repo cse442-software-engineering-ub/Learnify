@@ -395,7 +395,7 @@ export default function EditFlashcardSet() {
           Back to Set
         </button>
 
-        <h1 className="my-6 text-page font-bold">Edit Flashcard Set</h1>
+        <h1 className="my-6 text-page font-bold">Edit flashcard set</h1>
 
         <form onSubmit={handleSubmit} noValidate>
           {requestError && (
