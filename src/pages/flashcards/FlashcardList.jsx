@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import PageLayout from '../../components/layout/PageLayout'
 import { useAuth } from '../../AuthContext'
+import FlashcardShareDialog from './FlashcardShareDialog'
 import { getFlashcardSets } from './flashcard-list-api'
 
 function formatCreatedAt(value) {
@@ -27,6 +28,7 @@ function FlashcardList() {
   const [flashcardSets, setFlashcardSets] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
+  const [sharingSet, setSharingSet] = useState(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -101,34 +103,49 @@ function FlashcardList() {
         {!isLoading && !error && flashcardSets.length > 0 && (
           <div className="grid gap-4">
             {flashcardSets.map((set) => (
-              <Link
+              <article
                 key={set.set_id}
-                to={`/flashcards/${encodeURIComponent(set.set_id)}`}
-                className="block rounded-lg border border-[#ddd] bg-white p-5 text-inherit no-underline transition-colors hover:border-[#6246c5] hover:bg-[#faf9ff] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6246c5]/40"
+                className="min-w-0 rounded-lg border border-[#ddd] bg-white transition-colors hover:border-[#6246c5]"
               >
-                <h2 className="text-section font-semibold wrap-anywhere">
-                  <UserText>{set.title}</UserText>
-                </h2>
+                <Link
+                  to={`/flashcards/${encodeURIComponent(set.set_id)}`}
+                  className="block rounded-t-lg p-5 text-inherit no-underline hover:bg-[#faf9ff] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6246c5]/40"
+                >
+                  <h2 className="text-section font-semibold wrap-anywhere">
+                    <UserText>{set.title}</UserText>
+                  </h2>
 
-                {set.description && (
-                  <p className="mt-2 text-[#666] wrap-anywhere">
-                    <UserText>{set.description}</UserText>
-                  </p>
-                )}
+                  {set.description && (
+                    <p className="mt-2 text-[#666] wrap-anywhere">
+                      <UserText>{set.description}</UserText>
+                    </p>
+                  )}
 
-                {formatCreatedAt(set.created_at) && (
-                  <p className="mt-2 text-sm text-[#888]">
-                    Created{' '}
-                    <time dateTime={set.created_at.replace(' ', 'T')}>
-                      {formatCreatedAt(set.created_at)}
-                    </time>
-                  </p>
-                )}
-              </Link>
+                  {formatCreatedAt(set.created_at) && (
+                    <p className="mt-2 text-sm text-[#888]">
+                      Created{' '}
+                      <time dateTime={set.created_at.replace(' ', 'T')}>
+                        {formatCreatedAt(set.created_at)}
+                      </time>
+                    </p>
+                  )}
+                </Link>
+                <div className="flex justify-end px-5 pb-5">
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    onClick={() => setSharingSet(set)}
+                    className="min-h-10 cursor-pointer rounded-md border border-[#ddd8fa] px-4 py-2 font-semibold text-[#6246c5] hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6246c5]"
+                  >
+                    Share
+                  </button>
+                </div>
+              </article>
             ))}
           </div>
         )}
       </div>
+      {sharingSet && <FlashcardShareDialog set={sharingSet} onClose={() => setSharingSet(null)} />}
     </PageLayout>
   )
 }
