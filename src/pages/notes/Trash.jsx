@@ -8,6 +8,7 @@ import { getTrashedNotes } from './trash-list-api'
 import { deleteNotePermanently } from './delete-note-api'
 import { recoverNote } from './recover-note-api'
 import './Notes.css'
+import { backButtonClass } from '../../components/navigation/backButtonStyle'
 
 function Trash() {
   const [notes, setNotes] = useState([])
@@ -147,9 +148,9 @@ function Trash() {
 
           <Link
             to="/notes"
-            className="rounded-md bg-[#6246c5] px-5 py-3 text-white no-underline"
+            className={backButtonClass}
           >
-            Back to Notes
+            <span aria-hidden="true">←</span>Back to Notes
           </Link>
         </div>
 

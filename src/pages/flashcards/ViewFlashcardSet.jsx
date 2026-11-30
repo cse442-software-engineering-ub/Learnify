@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import PageLayout from '../../components/layout/PageLayout'
+import { backButtonClass } from '../../components/navigation/backButtonStyle'
 import { useAuth } from '../../AuthContext'
 import { getFlashcardSet } from './flashcard-set-api'
 import UserText from '../../components/UserText'
@@ -236,7 +237,7 @@ function ViewFlashcardSet() {
       <div className="mx-auto max-w-[960px]">
         <Link
           to="/flashcards"
-          className="inline-flex items-center gap-2 rounded-md border border-[#ccc] bg-white px-4 py-2 font-semibold text-[#111] no-underline hover:bg-[#f3f0ff] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6246c5]/40"
+          className={backButtonClass}
         >
           <span aria-hidden="true">←</span>
           Back to flashcards
