@@ -12,7 +12,6 @@ function Navbar({
   loginHref = '/login',
   logoutHref = loginHref,
   signupHref = '/signup',
-  settingsHref = '/settings',
 }) {
   const auth = useAuth()
   const navigate = useNavigate()
@@ -64,11 +63,14 @@ function Navbar({
           {!authenticated && isAuthenticated === undefined && auth?.isCheckingAuth ? (
             <span role="status" className="text-secondary">Checking session…</span>
           ) : authenticated ? (
-            <>
-              <Link to={settingsHref} className={linkClassName}>Account Settings</Link>
-              <span aria-hidden="true">/</span>
-              <button type="button" onClick={handleLogout} disabled={logoutPending} className={`${linkClassName} cursor-pointer border-0 bg-transparent p-0 [font:inherit] disabled:cursor-wait disabled:opacity-65`}>{logoutPending ? 'Logging out…' : 'Logout'}</button>
-            </>
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={logoutPending}
+              className="min-h-11 cursor-pointer rounded-md bg-[#6246c5] px-4 py-2 text-white hover:bg-[#5037ad] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c4b5fd] disabled:cursor-wait disabled:opacity-65"
+            >
+              {logoutPending ? 'Logging out…' : 'Log out'}
+            </button>
           ) : (
             <>
               <Link to={loginHref} className={linkClassName}>Login</Link>
