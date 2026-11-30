@@ -195,7 +195,8 @@ export default function DiscussionSettings() {
       else {
         setActionError(error.message)
         if (isAdding) {
-          if (/does not exist|not registered|email/i.test(error.message)) setStudentErrors({ email: error.message })
+          // Legacy accounts without user info are identified by email, so flag the email field.
+          if (/does not exist|not registered|email|does(?:n['’]t| not) have a name/i.test(error.message)) setStudentErrors({ email: error.message })
           if (/name and email do not match/i.test(error.message)) setStudentErrors({ first_name: error.message, last_name: error.message })
         }
       }
