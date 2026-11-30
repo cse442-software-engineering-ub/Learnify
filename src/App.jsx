@@ -87,7 +87,7 @@ function App() {
           <Route path="/join-course" element={<JoinCourse />} />
           <Route path="/flashcards" element={<RequireAuth><FlashcardList /></RequireAuth>} />
           <Route path="/flashcards/create" element={<RequireAuth><CreateFlashcardSet /></RequireAuth>} />
-          <Route path="/flashcards/:setId" element={<RequireAuth><ViewFlashcardSet /></RequireAuth>} />
+          <Route path="/flashcards/:setId" element={<RequireAuth returnAfterLogin><ViewFlashcardSet /></RequireAuth>} />
           <Route path="/flashcards/:setId/edit" element={<RequireAuth><EditFlashcardSet /></RequireAuth>} />
           <Route path="/notes" element={<RequireAuth><Notes /></RequireAuth>} />
           <Route path="/notes/create" element={<RequireAuth><CreateNote /></RequireAuth>} />

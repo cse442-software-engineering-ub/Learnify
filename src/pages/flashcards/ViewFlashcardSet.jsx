@@ -4,6 +4,7 @@ import PageLayout from '../../components/layout/PageLayout'
 import { backButtonClass } from '../../components/navigation/backButtonStyle'
 import { useAuth } from '../../AuthContext'
 import { getFlashcardSet } from './flashcard-set-api'
+import FlashcardShareDialog from './FlashcardShareDialog'
 import UserText from '../../components/UserText'
 
 const SUCCESS_TOAST_MS = 10000
@@ -96,6 +97,7 @@ function ViewFlashcardSet() {
   const [currentIndex, setCurrentIndex] = useState(0)
   const [isFlipped, setIsFlipped] = useState(false)
   const [isFocused, setIsFocused] = useState(false)
+  const [isSharing, setIsSharing] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -268,8 +270,15 @@ function ViewFlashcardSet() {
                 )}
               </div>
 
-              {(hasCards || isOwner) && (
                 <div className="flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    onClick={() => setIsSharing(true)}
+                    className="cursor-pointer rounded-md border border-[#6246c5] bg-white px-5 py-3 font-semibold text-[#6246c5] hover:bg-[#f3f0ff] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6246c5]/40"
+                  >
+                    Share
+                  </button>
                   {isOwner && (
                     <Link
                       to={`/flashcards/${encodeURIComponent(setId)}/edit`}
@@ -288,7 +297,6 @@ function ViewFlashcardSet() {
                     </button>
                   )}
                 </div>
-              )}
             </div>
 
             <section className="mb-8" aria-label="Flashcard reviewer">
@@ -353,6 +361,10 @@ function ViewFlashcardSet() {
             <span aria-hidden="true">×</span>
           </button>
         </div>
+      )}
+
+      {isSharing && flashcardSet && (
+        <FlashcardShareDialog set={flashcardSet} onClose={() => setIsSharing(false)} />
       )}
     </PageLayout>
   )
