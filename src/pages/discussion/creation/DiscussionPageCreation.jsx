@@ -1,3 +1,4 @@
+import { backButtonClass } from '../../../components/navigation/backButtonStyle'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
@@ -136,7 +137,7 @@ export default function DiscussionPageCreation() {
       <PageLayout>
         <h1 className="m-0 text-page font-bold tracking-normal text-[#111]">Professor access required</h1>
         <p role="alert" className="mt-content text-secondary leading-relaxed">Only professors can create courses and discussion boards.</p>
-        <Link to="/discussion" className={`mt-section inline-flex min-h-[40px] max-w-full items-center rounded-md border border-[#6246c5] px-control-x py-control-y text-label text-[#6246c5] no-underline ${focusClass}`}>Back to Discussion Boards</Link>
+        <Link to="/discussion" className={`mt-section ${backButtonClass}`}>Back to Discussion Boards</Link>
       </PageLayout>
     )
   }
@@ -145,7 +146,7 @@ export default function DiscussionPageCreation() {
     <PageLayout>
       <div className="max-w-[820px]">
         <header className="mb-section">
-          <Link to="/discussion" className={`${secondaryButtonClass} mb-field`}><span aria-hidden="true">←</span>Back to discussion boards</Link>
+          <Link to="/discussion" className={`mb-field ${backButtonClass}`}><span aria-hidden="true">←</span>Back to discussion boards</Link>
           <h1 className="m-0 text-page leading-snug font-bold tracking-normal text-[#111]">Create Course</h1>
           <p className="mt-content text-secondary leading-relaxed text-[#666]">Fill in the course details to create a new discussion board.</p>
         </header>

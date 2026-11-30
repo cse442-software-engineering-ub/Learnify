@@ -4,6 +4,7 @@ import { useAuth } from '../../AuthContext'
 import DeleteStudyGroupPostButton from '../study-group-posts/DeleteStudyGroupPostButton'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import PageLayout from '../../components/layout/PageLayout'
+import { backButtonClass } from '../../components/navigation/backButtonStyle'
 import StudyGroupInvite from './StudyGroupInvite'
 import StudyGroupEditSize from './StudyGroupEditSize'
 import { isGroupAdmin } from './study-group-invite-api'
@@ -15,7 +16,6 @@ import {
 } from './study-group-api'
 
 const baseUrl = import.meta.env.BASE_URL
-const backLinkClass = 'mb-section inline-flex min-h-[40px] max-w-full items-center justify-center gap-2 rounded-md border border-[#ddd8fa] bg-white px-control-x py-control-y text-center text-label text-[#6246c5] no-underline hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6246c5]'
 const errorClass = 'rounded-md bg-red-50 p-content text-secondary text-red-800 wrap-anywhere'
 
 function StudyGroupDetails({ groupId }) {
@@ -79,7 +79,7 @@ function StudyGroupDetails({ groupId }) {
 
   return (
     <PageLayout className="study-group-page">
-      <Link to="/study-group-list" className={backLinkClass}>
+      <Link to="/study-group-list" className={`mb-section ${backButtonClass}`}>
         <span aria-hidden="true">←</span>
         Back to Study Groups
       </Link>
