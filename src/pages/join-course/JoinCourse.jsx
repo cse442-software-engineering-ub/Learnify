@@ -62,8 +62,7 @@ export default function JoinCourse() {
     // Leaving an invitation that cannot be accepted discards any pending invite.
     const pendingCode = getPendingSharedInvite()
     if (pendingCode) clearPendingSharedInvite(pendingCode)
-    if (auth?.isAuthenticated) navigate('/home')
-    else window.location.assign(import.meta.env.BASE_URL)
+    navigate(auth?.isAuthenticated ? '/home' : '/')
   }
 
   const inviteStatus = !code ? 'missing' : state.code === code ? state.status : 'loading'
