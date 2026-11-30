@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
 import remarkBreaks from 'remark-breaks'
 import './Notes.css'
 import PageLayout from '../../components/layout/PageLayout'
 import { createNote } from './create-note-api'
+import NoteFormattingToolbar from './NoteFormattingToolbar'
+import { formatNoteText } from './note-formatting'
 import UserText from '../../components/UserText'
 import { rehypeWrapRepeatedSpacingMarks } from '../../utils/text-wrapping'
 
@@ -14,6 +16,43 @@ function CreateNote() {
   const [savedNote, setSavedNote] = useState(null)
   const [error, setError] = useState('')
   const [isSaving, setIsSaving] = useState(false)
+  const textareaRef = useRef(null)
+  const [selectionToRestore, setSelectionToRestore] = useState(null)
+
+  useLayoutEffect(() => {
+    if (!selectionToRestore || !textareaRef.current) return
+
+    const textarea = textareaRef.current
+    textarea.focus()
+    textarea.setSelectionRange(
+      selectionToRestore.start,
+      selectionToRestore.end
+    )
+  }, [selectionToRestore])
+
+  function handleFormat(format) {
+    const textarea = textareaRef.current
+    if (!textarea || isSaving) return
+
+    const result = formatNoteText(
+      body,
+      textarea.selectionStart,
+      textarea.selectionEnd,
+      format
+    )
+
+    if (!result) {
+      setError('Unable to apply formatting. Check the 4000 character limit.')
+      return
+    }
+
+    setBody(result.text)
+    setError('')
+    setSelectionToRestore({
+      start: result.selectionStart,
+      end: result.selectionEnd
+    })
+  }
 
   async function handleSave(event) {
     event.preventDefault()
@@ -133,7 +172,19 @@ function CreateNote() {
                   Body
                 </label>
 
+                <NoteFormattingToolbar
+                  onFormat={handleFormat}
+                  disabled={isSaving}
+                />
+
+                <p className="mb-3 text-sm text-[#666]">
+                  Markdown is supported. Select text and use the
+                  formatting toolbar, or type Markdown directly.
+                  Use the Preview below to check the result.
+                </p>
+
                 <textarea
+                  ref={textareaRef}
                   id="note-body"
                   value={body}
                   onChange={(event) => {

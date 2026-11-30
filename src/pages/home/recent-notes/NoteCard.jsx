@@ -15,7 +15,17 @@ function TrashIcon() {
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg>
 }
 
-function NoteCard({ note, titleTag: TitleTag = 'h3', onViewNote, onEditNote, onMoreActions, onDeleted }) {
+function NoteCard({
+  note,
+  titleTag: TitleTag = 'h3',
+  onViewNote,
+  onEditNote,
+  onMoreActions,
+  onDeleted,
+  onTogglePin,
+  isPinning = false,
+  pinError = ''
+}) {
   const navigate = useNavigate()
   const shareDialogId = useId()
   const [isShareOpen, setIsShareOpen] = useState(false)
@@ -27,6 +37,8 @@ function NoteCard({ note, titleTag: TitleTag = 'h3', onViewNote, onEditNote, onM
   const [ownershipDenied, setOwnershipDenied] = useState(false)
   const canManageNote = !ownershipDenied && isNoteOwner(note, auth?.user)
   const hasMoreOverride = typeof onMoreActions === 'function'
+  const showPinControls = typeof onTogglePin === 'function'
+  const isPinned = note.is_pinned === true || note.is_pinned === 1
 
   function openDeleteDialog() {
     if (!canManageNote) return
@@ -94,13 +106,28 @@ function NoteCard({ note, titleTag: TitleTag = 'h3', onViewNote, onEditNote, onM
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <TitleTag className="m-0 min-w-0 wrap-anywhere text-section font-semibold"><UserText>{note.title}</UserText></TitleTag>
+          <div className="flex flex-wrap items-center gap-2">
+            <TitleTag className="m-0 min-w-0 wrap-anywhere text-section font-semibold">
+              <UserText>{note.title}</UserText>
+            </TitleTag>
+            {showPinControls && isPinned && (
+              <span className="rounded-md bg-[#eeeaff] px-2 py-1 text-xs font-semibold text-[#6245c4]">
+                Pinned
+              </span>
+            )}
+          </div>
 
           <p className="m-0 min-w-0 wrap-anywhere text-body leading-[1.5] text-[#888]">
             <UserText>{formatNotePreview(note.body)}</UserText>
           </p>
 
           {ownershipDenied && <p role="alert" className="text-red-700">{NOT_OWNER_MESSAGE}</p>}
+
+            {showPinControls && pinError && (
+              <p role="alert" className="text-sm text-red-700">
+                {pinError}
+              </p>
+            )}
 
           <div className="mt-2 flex flex-wrap items-center gap-2 min-[701px]:gap-content">
             <button
@@ -130,6 +157,19 @@ function NoteCard({ note, titleTag: TitleTag = 'h3', onViewNote, onEditNote, onM
             >
               Share
             </button>
+            {showPinControls && canManageNote && (
+              <button
+                type="button"
+                className={noteButtonClass}
+                onClick={() => onTogglePin(note.note_id, !isPinned)}
+                disabled={isPinning || isDeleting}
+                aria-pressed={isPinned}
+                aria-label={`${isPinned ? 'Unpin' : 'Pin'} ${note.title}`}
+              >
+                {isPinning ? 'Saving...' : isPinned ? 'Unpin' : 'Pin'}
+              </button>
+            )}
+
             {canManageNote && (
               <button
                 type="button"
