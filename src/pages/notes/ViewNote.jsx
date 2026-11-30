@@ -4,6 +4,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkBreaks from 'remark-breaks'
 
 import PageLayout from '../../components/layout/PageLayout'
+import { backButtonClass } from '../../components/navigation/backButtonStyle'
 import { useAuth } from '../../AuthContext'
 import { getNote } from './view-note-api'
 import { trashNote } from './trash-note-api'
@@ -162,9 +163,9 @@ function ViewNote() {
           <div className="flex flex-wrap items-center gap-3">
             <Link
               to={fromNotes ? "/notes" : "/home"}
-              className="inline-block rounded-md bg-[#6246c5] px-5 py-3 text-white no-underline"
+              className={backButtonClass}
             >
-              {fromNotes ? 'Back to Notes' : 'Back to Home'}
+              <span aria-hidden="true">←</span>{fromNotes ? 'Back to Notes' : 'Back to Home'}
             </Link>
 
             {!isLoading && canMoveToTrash && (

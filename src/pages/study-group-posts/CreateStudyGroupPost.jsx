@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../AuthContext'
 import PageLayout from '../../components/layout/PageLayout'
+import { backButtonClass } from '../../components/navigation/backButtonStyle'
 import {
   createStudyGroupPost,
   CREATE_POST_LIMITS,
@@ -70,7 +71,7 @@ export default function CreateStudyGroupPost() {
       <div className="mx-auto w-full max-w-3xl">
         <Link
           to={groupPath}
-          className="mb-section inline-flex min-h-[40px] items-center text-label text-[#6246c5] no-underline hover:underline"
+          className={`mb-section ${backButtonClass}`}
         >
           ← Back to Study Group
         </Link>

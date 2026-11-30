@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import PageLayout from '../../../components/layout/PageLayout'
+import { backButtonClass } from '../../../components/navigation/backButtonStyle'
 import { toPositiveId } from '../taking/take-quiz-api'
 import QuizResultBreakdown, { ScoreSummary } from './QuizResultBreakdown'
 import { formatHistoryDate, loadQuizHistory } from './quiz-history-api'
@@ -49,7 +50,7 @@ export default function QuizResultDetails() {
   return (
     <PageLayout>
       <div className="mb-content">
-        <Link to="/quiz-history" className={secondaryButtonClass}><span aria-hidden="true">←</span>Back to quiz history</Link>
+        <Link to="/quiz-history" className={backButtonClass}><span aria-hidden="true">←</span>Back to quiz history</Link>
       </div>
 
       {state.isLoading ? (
