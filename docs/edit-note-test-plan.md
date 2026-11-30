@@ -23,7 +23,7 @@ Use Chrome on a build of `246_implement_edit_note_frontend_button` deployed with
    ```
 
 4. Verify the preview shows a heading, the three emphasis styles, both lists, and a clickable link. Click **Save Changes**.
-5. Verify that the browser sends a PATCH request to `api/update_note.php` with the test note's numeric `note_id` and the exact body above. Verify HTTP 200 and the message **Note updated successfully.** in the editor.
+5. Verify that the browser sends a PATCH request to `api/update_note.php` with the test note's numeric `note_id`, title `# Edit QA`, and the exact body above. Verify HTTP 200 and the message **Note updated successfully.** in the editor.
 6. Click **Back to Home**, then **View note** on the same card. Verify that the title still shows the hash as plain text and the saved body displays the formatting from step 4.
 
 ## Save a blank body from My Notes
@@ -45,3 +45,10 @@ Use Chrome on a build of `246_implement_edit_note_frontend_button` deployed with
 2. Enter `Retry this edit` in **Body**. In DevTools Network select **Offline**, then click **Save Changes**.
 3. Verify an error appears, the draft still reads `Retry this edit`, and **Save Changes** is enabled again.
 4. Restore the Network setting to **No throttling** and click **Save Changes**. Verify that the success message appears and the saved body reads `Retry this edit` after reopening the editor.
+
+## Rename the note and check title validation
+
+1. Open `# Edit QA` from My Notes and clear **Title**. Verify that **Enter a note title.** appears and **Save Changes** is disabled. Repeat with three spaces.
+2. In the Chrome Console run `copy('a'.repeat(101))`. Paste into **Title** and verify that **Use 100 characters or fewer.** appears and **Save Changes** stays disabled.
+3. Replace the title with `# Renamed **QA**`. Verify that Preview updates immediately, displays the hash and asterisks literally, and still shows the body. Click **Save Changes** and verify the PATCH includes that exact title and the existing body.
+4. Return to My Notes and open the renamed note. Verify the title displays the hash and asterisks as plain text and the body still reads `Retry this edit`.
