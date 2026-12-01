@@ -5,6 +5,8 @@ import { backButtonClass } from '../../components/navigation/backButtonStyle'
 import { useAuth } from '../../AuthContext'
 import { getFlashcardSet } from './flashcard-set-api'
 import FlashcardShareDialog from './FlashcardShareDialog'
+import DeleteFlashcardSetDialog from './DeleteFlashcardSetDialog'
+import { DELETE_SUCCESS_MESSAGE } from './flashcard-delete-api'
 import UserText from '../../components/UserText'
 
 const SUCCESS_TOAST_MS = 10000
@@ -98,6 +100,7 @@ function ViewFlashcardSet() {
   const [isFlipped, setIsFlipped] = useState(false)
   const [isFocused, setIsFocused] = useState(false)
   const [isSharing, setIsSharing] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -287,6 +290,19 @@ function ViewFlashcardSet() {
                       Edit
                     </Link>
                   )}
+                  {isOwner && (
+                    <button
+                      type="button"
+                      aria-haspopup="dialog"
+                      onClick={() => {
+                        setSuccessMessage('')
+                        setIsDeleting(true)
+                      }}
+                      className="cursor-pointer rounded-md border border-red-700 bg-white px-5 py-3 font-semibold text-red-700 hover:bg-red-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-red-700/30"
+                    >
+                      Delete
+                    </button>
+                  )}
                   {hasCards && (
                     <button
                       type="button"
@@ -365,6 +381,16 @@ function ViewFlashcardSet() {
 
       {isSharing && flashcardSet && (
         <FlashcardShareDialog set={flashcardSet} onClose={() => setIsSharing(false)} />
+      )}
+
+      {isDeleting && flashcardSet && (
+        <DeleteFlashcardSetDialog
+          set={flashcardSet}
+          onCancel={() => setIsDeleting(false)}
+          onDeleted={() =>
+            navigate('/flashcards', { state: { flashcardSuccess: DELETE_SUCCESS_MESSAGE } })
+          }
+        />
       )}
     </PageLayout>
   )
