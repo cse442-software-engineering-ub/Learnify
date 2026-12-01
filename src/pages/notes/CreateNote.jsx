@@ -4,6 +4,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkBreaks from 'remark-breaks'
 import './Notes.css'
 import PageLayout from '../../components/layout/PageLayout'
+import { backButtonClass } from '../../components/navigation/backButtonStyle'
 import { createNote } from './create-note-api'
 import UserText from '../../components/UserText'
 import { rehypeWrapRepeatedSpacingMarks } from '../../utils/text-wrapping'
@@ -64,9 +65,9 @@ function CreateNote() {
           <h1 className="text-page font-bold">Create Note</h1>
           <Link
             to="/notes"
-            className="rounded-md border border-[#ddd] bg-white px-5 py-3 text-[#6047c3] no-underline"
+            className={backButtonClass}
           >
-            Back to Notes
+            <span aria-hidden="true">←</span>Back to Notes
           </Link>
         </div>
         {savedNote ? (
@@ -90,6 +91,12 @@ function CreateNote() {
             >
               Create Another Note
             </button>
+              <Link
+                to="/notes"
+                className={`ml-3 ${backButtonClass}`}
+              >
+                <span aria-hidden="true">←</span>Back to Notes
+              </Link>
           </section>
         ) : (
           <section className="rounded-lg border border-[#ddd] bg-white p-6">
@@ -98,6 +105,15 @@ function CreateNote() {
             </h2>
 
             <form onSubmit={handleSave}>
+                <div className="mb-5">
+                  <button
+                    type="submit"
+                    disabled={isSaving}
+                    className="rounded-md bg-[#6246c5] px-5 py-3 text-white disabled:opacity-50"
+                  >
+                    {isSaving ? 'Saving...' : 'Save Note'}
+                  </button>
+                </div>
               <div className="mb-5">
                 <label htmlFor="note-title" className="mb-2 block font-semibold">
                   Title

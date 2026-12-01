@@ -4,6 +4,7 @@ import { useAuth } from '../../AuthContext'
 import PageLayout from '../../components/layout/PageLayout'
 import { getStudyGroupPost } from './study-group-post-api'
 import { editStudyGroupPost, EDIT_POST_LIMITS } from './edit-study-group-post-api'
+import { backButtonClass } from '../../components/navigation/backButtonStyle'
 
 const fieldClass = 'block w-full min-w-0 rounded-md border border-[#ddd8fa] bg-[#faf9ff] px-control-x py-control-y text-body text-[#111] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6246c5]'
 
@@ -104,7 +105,7 @@ export default function EditStudyGroupPost() {
       <div className="mx-auto w-full max-w-3xl">
         <Link
           to={postPath}
-          className="mb-section inline-flex min-h-[40px] items-center text-label text-[#6246c5] no-underline hover:underline"
+          className={`mb-section ${backButtonClass}`}
         >
           ← Back to Post
         </Link>

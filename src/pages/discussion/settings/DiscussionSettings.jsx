@@ -1,3 +1,4 @@
+import { backButtonClass } from '../../../components/navigation/backButtonStyle'
 import UserText from '../../../components/UserText'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -194,7 +195,8 @@ export default function DiscussionSettings() {
       else {
         setActionError(error.message)
         if (isAdding) {
-          if (/does not exist|not registered|email/i.test(error.message)) setStudentErrors({ email: error.message })
+          // Legacy accounts without user info are identified by email, so flag the email field.
+          if (/does not exist|not registered|email|does(?:n['’]t| not) have a name/i.test(error.message)) setStudentErrors({ email: error.message })
           if (/name and email do not match/i.test(error.message)) setStudentErrors({ first_name: error.message, last_name: error.message })
         }
       }
@@ -241,7 +243,7 @@ export default function DiscussionSettings() {
   const course = state.courseInfo
   return (
     <PageLayout className="discussion-settings-page">
-      <Link to={postListPath} className={`${buttonClass} mb-section gap-3`}><span aria-hidden="true">←</span>Back to discussion posts</Link>
+      <Link to={postListPath} className={`mb-section ${backButtonClass}`}><span aria-hidden="true">←</span>Back to discussion posts</Link>
       <header className="mb-section flex min-w-0 flex-wrap items-start justify-between gap-field">
         <div className="min-w-0">
           <h1 className="m-0 text-page leading-snug font-bold tracking-normal text-inherit">Course Settings</h1>

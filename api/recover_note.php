@@ -112,7 +112,7 @@ try {
     }
 
     if ((int)$note['author_id'] !== $userId) {
-        http_response_code(401);
+        http_response_code(403);
         echo json_encode([
             "error" => "Unauthorized: you do not own this note",
             "token_user_id" => $userId,
@@ -146,7 +146,7 @@ try {
 
 } catch (PDOException $e) {
     http_response_code(500);
-    echo json_encode([
+    echo json_encode([x
         "error" => "Database operation failed",
         "debug" => $e->getMessage()
     ]);

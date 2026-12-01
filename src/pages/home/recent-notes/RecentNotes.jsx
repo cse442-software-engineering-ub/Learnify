@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import NoteCard from './NoteCard'
+import { getOwnedNotes } from '../../notes/note-ownership'
 import {
   loadRecentNotes,
   RECENT_NOTES_EMPTY_MESSAGE,
@@ -34,7 +35,7 @@ export function RecentNotesSection({
       ) : notes.length === 0 ? (
         <p className="text-secondary leading-relaxed text-[#666]">{RECENT_NOTES_EMPTY_MESSAGE}</p>
       ) : (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-2 min-[701px]:gap-content">
+        <div className="grid gap-4">
           {notes.map((note) => (
             <NoteCard
               key={note.note_id}
@@ -52,18 +53,20 @@ export function RecentNotesSection({
 }
 
 function RecentNotes({ apiUrl = defaultApiUrl, ...sectionProps }) {
-  const [state, setState] = useState({ notes: [], isLoading: true, error: null })
-  const expireSession = useAuth()?.expireSession
+  const [state, setState] = useState({ notes: [], isLoading: true, error: null, userId: null })
+  const auth = useAuth()
+  const expireSession = auth?.expireSession
+  const userId = auth?.user?.user_id
 
   useEffect(() => {
     const controller = new AbortController()
-    setState({ notes: [], isLoading: true, error: null })
+    setState({ notes: [], isLoading: true, error: null, userId })
 
     async function fetchNotes() {
       try {
         const result = await loadRecentNotes({ apiUrl, signal: controller.signal })
         if (!controller.signal.aborted) {
-          setState({ ...result, isLoading: false })
+          setState({ ...result, notes: getOwnedNotes(result.notes, { user_id: userId }), isLoading: false, userId })
         }
       } catch (error) {
         if (!controller.signal.aborted) {
@@ -71,14 +74,14 @@ function RecentNotes({ apiUrl = defaultApiUrl, ...sectionProps }) {
             expireSession()
             return
           }
-          setState({ notes: [], isLoading: false, error: RECENT_NOTES_LOAD_ERROR })
+          setState({ notes: [], isLoading: false, error: RECENT_NOTES_LOAD_ERROR, userId })
         }
       }
     }
 
     void fetchNotes()
     return () => controller.abort()
-  }, [apiUrl, expireSession])
+  }, [apiUrl, expireSession, userId])
 
   function handleDeleted(noteId) {
     setState((current) => ({
@@ -89,7 +92,15 @@ function RecentNotes({ apiUrl = defaultApiUrl, ...sectionProps }) {
     }))
   }
 
-  return <RecentNotesSection {...sectionProps} {...state} onDeleted={handleDeleted} />
+  return (
+    <RecentNotesSection
+      {...sectionProps}
+      {...state}
+      notes={state.userId === userId ? state.notes : []}
+      isLoading={state.isLoading || state.userId !== userId}
+      onDeleted={handleDeleted}
+    />
+  )
 }
 
 export default RecentNotes

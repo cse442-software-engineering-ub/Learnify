@@ -153,13 +153,44 @@ $reset_token_info = $get_reset_token_info_stmt->fetch();
 
 if ($reset_token_info) { // Reset token exists, so update the password
     $hashedPassword = password_hash($rawPassword, PASSWORD_BCRYPT);
-    $update_password_stmt = $pdo->prepare("UPDATE `user` SET `password` = :password WHERE email = :email;");
-    $updated = $update_password_stmt->execute([":password" => $hashedPassword, ":email" => $reset_token_info['email']]);
-    
-    // Remove reset-token
-    
-    $remove_reset_token_stmt = $pdo->prepare("DELETE FROM password_resets WHERE email = :email;");
-    $updated = $remove_reset_token_stmt->execute([":email" => $reset_token_info['email']]);
+    try {
+        $pdo->beginTransaction();
+
+        // Clearing auth_token revokes the account's active login immediately.
+        $update_password_stmt = $pdo->prepare(
+            "UPDATE `user` SET `password` = :password, `auth_token` = NULL WHERE email = :email;"
+        );
+        $update_password_stmt->execute([
+            ":password" => $hashedPassword,
+            ":email" => $reset_token_info['email']
+        ]);
+
+        if ($update_password_stmt->rowCount() !== 1) {
+            throw new RuntimeException('Password reset did not update exactly one account.');
+        }
+
+        // Consume the token only after the password update succeeds.
+        $remove_reset_token_stmt = $pdo->prepare("DELETE FROM password_resets WHERE email = :email;");
+        $remove_reset_token_stmt->execute([":email" => $reset_token_info['email']]);
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        http_response_code(500);
+        echo json_encode(["error" => "Password reset failed"]);
+        exit();
+    }
+
+    // Also remove the current browser's stale cookie. Other devices are logged
+    // out because their token no longer matches the value stored in the database.
+    setcookie('auth_token', '', [
+        'expires' => time() - 3600,
+        'path' => '/',
+        'secure' => true,
+        'httponly' => true,
+        'samesite' => 'Lax'
+    ]);
 
     http_response_code(200);
     echo json_encode([

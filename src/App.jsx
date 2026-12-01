@@ -33,6 +33,7 @@ import JoinCourse from './pages/join-course/JoinCourse'
 import Notes from './pages/notes/Notes'
 import CreateNote from './pages/notes/CreateNote'
 import ViewNote from './pages/notes/ViewNote'
+import EditNote from './pages/notes/EditNote'
 import Trash from './pages/notes/Trash'
 import FlashcardList from './pages/flashcards/FlashcardList'
 import CreateFlashcardSet from './pages/flashcards/CreateFlashcardSet'
@@ -80,18 +81,19 @@ function App() {
           <Route path="/quizzes" element={<RequireAuth><QuizList /></RequireAuth>} />
           <Route path="/create-quiz" element={<RequireAuth><CreateQuiz /></RequireAuth>} />
           <Route path="/edit-quiz/:quizId" element={<RequireAuth><EditQuiz /></RequireAuth>} />
-          <Route path="/take-quiz/:quizId" element={<RequireAuth><TakeQuiz /></RequireAuth>} />
+          <Route path="/take-quiz/:quizId" element={<RequireAuth returnAfterLogin><TakeQuiz /></RequireAuth>} />
           <Route path="/quiz-history" element={<RequireAuth><QuizHistory /></RequireAuth>} />
           <Route path="/quiz-history/:quizId" element={<RequireAuth><QuizResultDetails /></RequireAuth>} />
           <Route path="/join-course" element={<JoinCourse />} />
           <Route path="/flashcards" element={<RequireAuth><FlashcardList /></RequireAuth>} />
           <Route path="/flashcards/create" element={<RequireAuth><CreateFlashcardSet /></RequireAuth>} />
-          <Route path="/flashcards/:setId" element={<RequireAuth><ViewFlashcardSet /></RequireAuth>} />
+          <Route path="/flashcards/:setId" element={<RequireAuth returnAfterLogin><ViewFlashcardSet /></RequireAuth>} />
           <Route path="/flashcards/:setId/edit" element={<RequireAuth><EditFlashcardSet /></RequireAuth>} />
           <Route path="/notes" element={<RequireAuth><Notes /></RequireAuth>} />
           <Route path="/notes/create" element={<RequireAuth><CreateNote /></RequireAuth>} />
           <Route path="/notes/trash" element={<RequireAuth><Trash /></RequireAuth>} />
           <Route path="/view-notes/:id" element={<RequireAuth><ViewNote /></RequireAuth>} />
+          <Route path="/edit-notes/:id" element={<RequireAuth><EditNote /></RequireAuth>} />
           {comingSoonPaths.map((path) => (
             <Route key={path} path={path} element={<RequireAuth><ComingSoon /></RequireAuth>} />
           ))}

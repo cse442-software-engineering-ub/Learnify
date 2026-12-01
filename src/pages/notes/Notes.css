@@ -16,6 +16,10 @@
   overflow-wrap: anywhere;
 }
 
+.notes-markdown hr {
+  margin: 0.75rem 0;
+}
+
 .notes-markdown h1 {
   font-size: 2rem;
   font-weight: 700;

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { logIn } from './login-api'
 
 const userInfoApiUrl = `${import.meta.env.BASE_URL}api/get_user_info.php`
@@ -176,11 +176,15 @@ function SessionCheck({ auth, children }) {
   return children
 }
 
-export function RequireAuth({ children }) {
+// Routes that opt in with returnAfterLogin (e.g. shared quiz links) send the
+// user back to the requested page after logging in instead of to /home.
+export function RequireAuth({ children, returnAfterLogin = false }) {
   const auth = useAuth()
+  const location = useLocation()
   if (auth?.isAuthenticated) return children
 
-  return <SessionCheck auth={auth}><Navigate to="/login" replace /></SessionCheck>
+  const state = returnAfterLogin ? { from: `${location.pathname}${location.search}` } : undefined
+  return <SessionCheck auth={auth}><Navigate to="/login" replace state={state} /></SessionCheck>
 }
 
 export function RequireGuest({ children }) {

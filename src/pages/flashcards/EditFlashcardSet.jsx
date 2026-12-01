@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import PageLayout from '../../components/layout/PageLayout'
+import { backButtonClass } from '../../components/navigation/backButtonStyle'
 import { useAuth } from '../../AuthContext'
 import { getFlashcardSet } from './flashcard-set-api'
 import { updateFlashcardSet } from './flashcard-edit-api'
@@ -375,7 +376,7 @@ export default function EditFlashcardSet() {
     return (
       <PageLayout>
         <div className="mx-auto max-w-[900px]">
-          <Link to={validId ? viewerPath : '/flashcards'} className={secondaryButtonClass}>
+          <Link to={validId ? viewerPath : '/flashcards'} className={backButtonClass}>
             <span aria-hidden="true">←</span>
             {validId ? 'Back to Set' : 'Back to flashcards'}
           </Link>
@@ -390,12 +391,12 @@ export default function EditFlashcardSet() {
   return (
     <PageLayout>
       <div className="mx-auto max-w-[900px]">
-        <button type="button" onClick={handleBack} disabled={submitting} className={secondaryButtonClass}>
+        <button type="button" onClick={handleBack} disabled={submitting} className={backButtonClass}>
           <span aria-hidden="true">←</span>
           Back to Set
         </button>
 
-        <h1 className="my-6 text-page font-bold">Edit Flashcard Set</h1>
+        <h1 className="my-6 text-page font-bold">Edit flashcard set</h1>
 
         <form onSubmit={handleSubmit} noValidate>
           {requestError && (

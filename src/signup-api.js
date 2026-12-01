@@ -1,6 +1,8 @@
 const INVALID_RESPONSE_MESSAGE = 'The signup service returned an invalid response. Please try again.';
 
-export function validateSignup({ username, email, password, confirmPassword } = {}) {
+export const SIGNUP_ROLES = ['Student', 'Professor'];
+
+export function validateSignup({ username, email, password, confirmPassword, role } = {}) {
   const errors = {};
   const trimmedUsername = typeof username === 'string' ? username.trim() : '';
   const trimmedEmail = typeof email === 'string' ? email.trim() : '';
@@ -21,11 +23,13 @@ export function validateSignup({ username, email, password, confirmPassword } = 
 
   if (password !== confirmPassword) errors.confirmPassword = 'Passwords do not match.';
 
+  if (!SIGNUP_ROLES.includes(role)) errors.role = 'Please select an account type.';
+
   return errors;
 }
 
-export async function signUp({ apiUrl, username, email, password, confirmPassword, signal }) {
-  const validationErrors = validateSignup({ username, email, password, confirmPassword });
+export async function signUp({ apiUrl, username, email, password, confirmPassword, role, signal }) {
+  const validationErrors = validateSignup({ username, email, password, confirmPassword, role });
   if (Object.keys(validationErrors).length) {
     const error = new Error(Object.values(validationErrors)[0]);
     error.validationErrors = validationErrors;
@@ -42,7 +46,7 @@ export async function signUp({ apiUrl, username, email, password, confirmPasswor
         username: username.trim(),
         password,
         email: email.trim(),
-        role: 'Student',
+        role,
       }),
       signal,
     });

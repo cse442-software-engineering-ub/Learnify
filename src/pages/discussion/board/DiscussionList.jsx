@@ -1,3 +1,4 @@
+import { backButtonClass } from '../../../components/navigation/backButtonStyle'
 import UserText from '../../../components/UserText'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
@@ -133,7 +134,7 @@ export default function DiscussionList() {
 
   return (
     <PageLayout className="discussion-page">
-      <Link to="/discussion" className={`${buttonClass} mb-section gap-2`}>
+      <Link to="/discussion" className={`mb-section ${backButtonClass}`}>
         <span aria-hidden="true">←</span>
         Back to Discussion Boards
       </Link>

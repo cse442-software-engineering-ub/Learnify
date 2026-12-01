@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import PageLayout from '../../components/layout/PageLayout'
+import { backButtonClass } from '../../components/navigation/backButtonStyle'
 import { useAuth } from '../../AuthContext'
 import { createFlashcardSet } from './flashcard-create-api'
 import {
@@ -138,12 +139,12 @@ export default function CreateFlashcardSet() {
   return (
     <PageLayout>
       <div className="mx-auto max-w-[900px]">
-        <Link to="/flashcards" className={secondaryButtonClass}>
+        <Link to="/flashcards" className={backButtonClass}>
           <span aria-hidden="true">←</span>
           Back to flashcards
         </Link>
 
-        <h1 className="my-6 text-page font-bold">Create Flashcard Set</h1>
+        <h1 className="my-6 text-page font-bold">Create flashcard set</h1>
 
         <form onSubmit={handleSubmit} noValidate>
           {requestError && (

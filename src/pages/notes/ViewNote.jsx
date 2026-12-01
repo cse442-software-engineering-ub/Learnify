@@ -4,9 +4,11 @@ import ReactMarkdown from 'react-markdown'
 import remarkBreaks from 'remark-breaks'
 
 import PageLayout from '../../components/layout/PageLayout'
+import { backButtonClass } from '../../components/navigation/backButtonStyle'
 import { useAuth } from '../../AuthContext'
 import { getNote } from './view-note-api'
 import { trashNote } from './trash-note-api'
+import { NOT_OWNER_MESSAGE, isNoteOwner, isNotOwnerError } from './note-ownership'
 import './Notes.css'
 import UserText from '../../components/UserText'
 import { rehypeWrapRepeatedSpacingMarks } from '../../utils/text-wrapping'
@@ -16,27 +18,22 @@ function ViewNote() {
   const navigate = useNavigate()
   const location = useLocation()
   const fromNotes = location.state?.from === 'notes'
-  const expireSession = useAuth()?.expireSession
+  const auth = useAuth()
+  const expireSession = auth?.expireSession
+  const user = auth?.user
+  const userId = user?.user_id
+  const noteKey = `${userId}:${id}`
 
   const [note, setNote] = useState(null)
+  const [loadedNoteKey, setLoadedNoteKey] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
-  const [countdown, setCountdown] = useState(5)
   const [isDeleting, setIsDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
-
-  useEffect(() => {
-    if (!showDeleteDialog) return
-
-    setCountdown(5)
-
-    const timer = setInterval(() => {
-      setCountdown((seconds) => Math.max(0, seconds - 1))
-    }, 1000)
-
-    return () => clearInterval(timer)
-  }, [showDeleteDialog])
+  const [ownerNotice, setOwnerNotice] = useState('')
+  const isCurrentNote = Boolean(note) && loadedNoteKey === noteKey
+  const canMoveToTrash = isCurrentNote && isNoteOwner(note, user)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -45,6 +42,9 @@ function ViewNote() {
       setIsLoading(true)
       setNote(null)
       setError('')
+      setOwnerNotice('')
+      setShowDeleteDialog(false)
+      setDeleteError('')
 
       if (!/^[1-9]\d*$/.test(id || '')) {
         setError('Invalid note ID.')
@@ -61,10 +61,11 @@ function ViewNote() {
           }
 
           setNote(data)
+          setLoadedNoteKey(`${userId}:${id}`)
         }
       } catch (err) {
         if (!controller.signal.aborted && err.name !== 'AbortError') {
-          if (err.status === 401 && expireSession) {
+          if (err.status === 401 && !isNotOwnerError(err) && expireSession) {
             expireSession()
             return
           }
@@ -81,9 +82,10 @@ function ViewNote() {
     void loadNote()
 
     return () => controller.abort()
-  }, [id, expireSession])
+  }, [id, userId, expireSession])
 
   function openDeleteDialog() {
+    if (!canMoveToTrash) return
     setDeleteError('')
     setShowDeleteDialog(true)
   }
@@ -95,7 +97,7 @@ function ViewNote() {
   }
 
   async function handleMoveToTrash() {
-    if (countdown > 0 || isDeleting) return
+    if (isDeleting || !canMoveToTrash) return
 
     setIsDeleting(true)
     setDeleteError('')
@@ -106,6 +108,14 @@ function ViewNote() {
         state: { successMessage: 'Note moved to trash.' },
       })
     } catch (err) {
+      if (isNotOwnerError(err)) {
+        // The server says this is not the user's note: stay signed in, close
+        // the dialog and stop offering the action.
+        setNote((current) => (current ? { ...current, is_owner: false } : current))
+        setShowDeleteDialog(false)
+        setOwnerNotice(NOT_OWNER_MESSAGE)
+        return
+      }
       if (err.status === 401 && expireSession) {
         expireSession()
         return
@@ -132,7 +142,13 @@ function ViewNote() {
             </p>
           )}
 
-          {!isLoading && note && (
+          {ownerNotice && (
+            <p role="alert" className="mb-4 text-red-700">
+              {ownerNotice}
+            </p>
+          )}
+
+          {!isLoading && isCurrentNote && (
             <>
               <h2 className="mb-4 text-section font-semibold wrap-anywhere">
                 <UserText>{note.title}</UserText>
@@ -147,12 +163,12 @@ function ViewNote() {
           <div className="flex flex-wrap items-center gap-3">
             <Link
               to={fromNotes ? "/notes" : "/home"}
-              className="inline-block rounded-md bg-[#6246c5] px-5 py-3 text-white no-underline"
+              className={backButtonClass}
             >
-              {fromNotes ? 'Back to Notes' : 'Back to Home'}
+              <span aria-hidden="true">←</span>{fromNotes ? 'Back to Notes' : 'Back to Home'}
             </Link>
 
-            {!isLoading && note && (
+            {!isLoading && canMoveToTrash && (
               <button
                 type="button"
                 onClick={openDeleteDialog}
@@ -163,7 +179,7 @@ function ViewNote() {
             )}
           </div>
 
-          {showDeleteDialog && (
+          {showDeleteDialog && canMoveToTrash && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
               <div
                 role="dialog"
@@ -178,10 +194,8 @@ function ViewNote() {
                   Are you sure you want to move this note to trash?
                 </h2>
 
-                <p className="mb-6 text-[#666]" role="status">
-                  {countdown > 0
-                    ? `Please wait ${countdown} seconds before moving this note to trash.`
-                    : 'You can now move this note to trash.'}
+                <p className="mb-6 text-[#666]">
+                  You can restore it from Trash later.
                 </p>
 
                 {deleteError && (
@@ -203,7 +217,7 @@ function ViewNote() {
                   <button
                     type="button"
                     onClick={handleMoveToTrash}
-                    disabled={countdown > 0 || isDeleting}
+                    disabled={isDeleting}
                     className="rounded-md bg-red-700 px-5 py-3 text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {isDeleting ? 'Moving...' : 'Move to Trash'}

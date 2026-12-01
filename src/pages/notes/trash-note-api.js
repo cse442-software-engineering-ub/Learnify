@@ -1,3 +1,5 @@
+import { readNoteResponse } from './note-api-response'
+
 const TRASH_NOTE_URL = `${import.meta.env.BASE_URL}api/trash_note.php`
 
 export async function trashNote(noteId) {
@@ -13,18 +15,5 @@ export async function trashNote(noteId) {
     }
   )
 
-  let data
-  try {
-    data = await response.json()
-  } catch {
-    throw new Error('Failed to move note to trash.')
-  }
-
-  if (!response.ok || data.error) {
-    const error = new Error(data.error || 'Failed to move note to trash.')
-    error.status = response.status
-    throw error
-  }
-
-  return data
+  return readNoteResponse(response, 'Failed to move note to trash.')
 }

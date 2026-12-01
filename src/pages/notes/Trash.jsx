@@ -8,14 +8,14 @@ import { getTrashedNotes } from './trash-list-api'
 import { deleteNotePermanently } from './delete-note-api'
 import { recoverNote } from './recover-note-api'
 import './Notes.css'
+import { backButtonClass } from '../../components/navigation/backButtonStyle'
 
 function Trash() {
   const [notes, setNotes] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
-  const [refreshKey, setRefreshKey] = useState(0)
   const [noteToDelete, setNoteToDelete] = useState(null)
-  const [countdown, setCountdown] = useState(5)
+  const [countdown, setCountdown] = useState(3)
   const [isDeleting, setIsDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
@@ -57,12 +57,12 @@ function Trash() {
     void loadTrash()
 
     return () => controller.abort()
-  }, [refreshKey, expireSession])
+  }, [expireSession])
 
   useEffect(() => {
     if (!noteToDelete) return
 
-    setCountdown(5)
+    setCountdown(3)
 
     const timer = setInterval(() => {
       setCountdown((seconds) => Math.max(0, seconds - 1))
@@ -148,9 +148,9 @@ function Trash() {
 
           <Link
             to="/notes"
-            className="rounded-md bg-[#6246c5] px-5 py-3 text-white no-underline"
+            className={backButtonClass}
           >
-            Back to Notes
+            <span aria-hidden="true">←</span>Back to Notes
           </Link>
         </div>
 
@@ -158,13 +158,6 @@ function Trash() {
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="text-section font-semibold">Trashed Notes</h2>
 
-            <button
-              type="button"
-              onClick={() => setRefreshKey((key) => key + 1)}
-              className="rounded-md border border-[#ddd] px-4 py-2"
-            >
-              Refresh
-            </button>
           </div>
 
           {successMessage && (

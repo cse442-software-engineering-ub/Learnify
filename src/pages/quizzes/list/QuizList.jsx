@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import PageLayout from '../../../components/layout/PageLayout'
 import { formatHistoryDate } from '../history/quiz-history-api'
+import QuizShareDialog from '../taking/QuizShareDialog'
 import DeleteQuizDialog from './DeleteQuizDialog'
 import { subscribeToQuizDeletions } from './quiz-deletion'
 import { lastScorePercent, loadQuizList } from './quiz-list-api'
@@ -14,7 +15,7 @@ const primaryButtonClass = `${buttonClass} border border-transparent bg-[#6246c5
 const cardClass = 'min-w-0 rounded-[8px] border border-[#999] bg-white p-card shadow-[0_3px_6px_rgba(0,0,0,0.22)]'
 const statLabelClass = 'm-0 text-secondary leading-snug text-[#777]'
 const statValueClass = 'm-0 mt-1 min-w-0 text-body leading-snug font-bold wrap-anywhere text-[#111]'
-// Start Quiz, Edit and Delete share one size, shape and font so they read as one row of actions.
+// Start Quiz, Share, Edit and Delete share one size, shape and font so they read as one row of actions.
 const startButtonClass = `${buttonClass} border border-transparent bg-[#111827] text-white hover:bg-[#2b3445]`
 const editButtonClass = `${buttonClass} border border-[#d3cbea] bg-white text-[#6246c5] hover:bg-[#eeeaff]`
 const deleteButtonClass = `${buttonClass} border border-red-300 bg-white text-red-700 hover:bg-red-50`
@@ -27,6 +28,10 @@ function PencilIcon() {
   return <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
 }
 
+function ShareIcon() {
+  return <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12v8h16v-8M12 3v13M7 8l5-5 5 5" /></svg>
+}
+
 function TrashIcon() {
   return <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg>
 }
@@ -35,7 +40,7 @@ function PlusIcon() {
   return <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
 }
 
-function QuizCard({ quiz, onEdit, onDelete }) {
+function QuizCard({ quiz, onShare, onEdit, onDelete }) {
   const titleId = `quiz-${quiz.id}-title`
   const percent = lastScorePercent(quiz)
   const created = formatHistoryDate(quiz.createdAt)
@@ -77,6 +82,7 @@ function QuizCard({ quiz, onEdit, onDelete }) {
       {quiz.isDraft && <p className="m-0 mt-content text-secondary leading-relaxed text-[#555]">Drafts can't be taken until they're published.</p>}
       <div className="mt-content flex flex-wrap gap-3">
         {!quiz.isDraft && <Link to={`/take-quiz/${quiz.id}`} aria-label={`Start ${quiz.title}`} className={startButtonClass}>Start Quiz</Link>}
+        {!quiz.isDraft && <button type="button" onClick={() => onShare(quiz)} aria-label={`Share ${quiz.title}`} aria-haspopup="dialog" className={editButtonClass}><ShareIcon />Share</button>}
         <button type="button" onClick={() => onEdit(quiz)} aria-label={`Edit ${quiz.title}`} className={editButtonClass}><PencilIcon />Edit</button>
         <button type="button" onClick={() => onDelete(quiz)} aria-label={`Delete ${quiz.title}`} className={deleteButtonClass}><TrashIcon />Delete</button>
       </div>
@@ -92,6 +98,7 @@ export default function QuizList() {
   const [state, setState] = useState({ quizzes: [], rejected: 0, error: '', isLoading: true })
   const [reloadVersion, setReloadVersion] = useState(0)
   const [deleting, setDeleting] = useState(null)
+  const [sharing, setSharing] = useState(null)
   // The quiz page passes its deletion confirmation here when it redirects.
   const [notice, setNotice] = useState(() => (typeof location.state?.notice === 'string' ? location.state.notice : ''))
   const noticeRef = useRef(null)
@@ -167,7 +174,7 @@ export default function QuizList() {
               <ul aria-label="Your quizzes" className="m-0 grid list-none gap-content p-0">
                 {state.quizzes.map((quiz) => (
                   <li key={quiz.id}>
-                    <QuizCard quiz={quiz} onEdit={(item) => navigate(`/edit-quiz/${item.id}`)} onDelete={(item) => { setNotice(''); setDeleting(item) }} />
+                    <QuizCard quiz={quiz} onShare={setSharing} onEdit={(item) => navigate(`/edit-quiz/${item.id}`)} onDelete={(item) => { setNotice(''); setDeleting(item) }} />
                   </li>
                 ))}
               </ul>
@@ -181,6 +188,7 @@ export default function QuizList() {
         )}
       </div>
 
+      {sharing && <QuizShareDialog quiz={sharing} onClose={() => setSharing(null)} />}
       {deleting && <DeleteQuizDialog quiz={deleting} onCancel={() => setDeleting(null)} onDeleted={handleDeleted} onBack={() => setDeleting(null)} />}
     </PageLayout>
   )
