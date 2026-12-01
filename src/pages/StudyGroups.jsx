@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import PageLayout from '../components/layout/PageLayout'
+import { backButtonClass } from '../components/navigation/backButtonStyle'
 import {
   EMPTY_GROUP,
   MAX_GROUP_SIZE,
@@ -85,7 +86,7 @@ function StudyGroups({ isAuthenticated, onLogout }) {
       onLogout={onLogout}
       className="study-groups-page"
     >
-      <Link to="/study-group-list" className="mb-section inline-flex min-h-[40px] max-w-full items-center justify-center gap-2 rounded-md border border-[#ddd8fa] bg-white px-control-x py-control-y text-center text-label text-[#6246c5] no-underline hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6246c5]">← Back to Study Groups</Link>
+      <Link to="/study-group-list" className={`mb-section ${backButtonClass}`}>← Back to Study Groups</Link>
       <section className="mb-section">
         <p className="m-0 mb-2 text-secondary font-bold text-[#6246c5]">
           STUDY TOGETHER

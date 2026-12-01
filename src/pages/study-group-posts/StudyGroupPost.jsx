@@ -7,6 +7,7 @@ import UserText from "../../components/UserText";
 import StudyGroupCommentBox from "./StudyGroupCommentBox";
 import DeleteStudyGroupPostDialog from "./DeleteStudyGroupPostDialog";
 import { deleteStudyGroupPost } from "./delete-study-group-post-api";
+import { backButtonClass } from '../../components/navigation/backButtonStyle'
 import {
   getStudyGroupPost,
   getStudyGroupPostAuthor,
@@ -142,7 +143,7 @@ function StudyGroupPost() {
       <section className="mb-section">
         <Link
           to={`/study-groups/${groupId}`}
-          className="inline-block rounded-md border border-[#6246c5] px-4 py-2 font-semibold text-[#6246c5]"
+          className={backButtonClass}
         >
           ← Back to study group
         </Link>

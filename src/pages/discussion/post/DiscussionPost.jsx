@@ -1,3 +1,4 @@
+import { backButtonClass } from '../../../components/navigation/backButtonStyle'
 import UserText from '../../../components/UserText'
 import LinkifiedText from '../../../components/LinkifiedText'
 import { useEffect, useId, useState } from 'react'
@@ -236,7 +237,7 @@ export default function DiscussionPost() {
 
   return (
     <PageLayout className="discussion-post-page">
-      <Link to={`/discussion_pages/${courseId}`} className={backClass}>
+      <Link to={`/discussion_pages/${courseId}`} className={`mb-section ${backButtonClass}`}>
         <span aria-hidden="true">←</span> Back to discussion
       </Link>
 

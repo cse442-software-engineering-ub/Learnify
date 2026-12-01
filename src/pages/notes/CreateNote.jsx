@@ -4,6 +4,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkBreaks from 'remark-breaks'
 import './Notes.css'
 import PageLayout from '../../components/layout/PageLayout'
+import { backButtonClass } from '../../components/navigation/backButtonStyle'
 import { createNote } from './create-note-api'
 import NoteFormattingToolbar from './NoteFormattingToolbar'
 import { formatNoteText } from './note-formatting'
@@ -103,9 +104,9 @@ function CreateNote() {
           <h1 className="text-page font-bold">Create Note</h1>
           <Link
             to="/notes"
-            className="rounded-md border border-[#ddd] bg-white px-5 py-3 text-[#6047c3] no-underline"
+            className={backButtonClass}
           >
-            Back to Notes
+            <span aria-hidden="true">←</span>Back to Notes
           </Link>
         </div>
         {savedNote ? (
@@ -131,9 +132,9 @@ function CreateNote() {
             </button>
               <Link
                 to="/notes"
-                className="ml-3 rounded-md border border-[#ddd] bg-white px-5 py-3 text-[#6047c3] no-underline"
+                className={`ml-3 ${backButtonClass}`}
               >
-                Back to Notes
+                <span aria-hidden="true">←</span>Back to Notes
               </Link>
           </section>
         ) : (

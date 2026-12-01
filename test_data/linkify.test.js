@@ -36,6 +36,7 @@ test('unsafe or incomplete addresses stay plain text', () => {
     'data:text/html,<script>alert(1)</script>',
     'ftp://example.com mailto:someone@example.com',
     'https:// and http:/// and https://',
+    'https:///example.com and https://\\example.com',
     'user@https://example.com',
     'Just a normal sentence.',
   ]) {

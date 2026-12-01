@@ -12,7 +12,6 @@ function Navbar({
   loginHref = '/login',
   logoutHref = loginHref,
   signupHref = '/signup',
-  settingsHref = '/settings',
 }) {
   const auth = useAuth()
   const navigate = useNavigate()
@@ -60,15 +59,21 @@ function Navbar({
       </Link>
 
       <div className="flex min-w-0 max-w-full flex-col items-end gap-content text-white">
-        <nav aria-label="Account navigation" className="flex max-w-full flex-wrap items-center justify-end gap-2 text-label font-semibold leading-normal min-[701px]:gap-content">
+        <nav
+          aria-label="Account navigation"
+          className={`flex max-w-full flex-wrap items-center gap-2 text-label font-semibold leading-normal min-[701px]:gap-content ${authenticated ? 'w-[min(14rem,50vw)] justify-center' : 'justify-end'}`}
+        >
           {!authenticated && isAuthenticated === undefined && auth?.isCheckingAuth ? (
             <span role="status" className="text-secondary">Checking session…</span>
           ) : authenticated ? (
-            <>
-              <Link to={settingsHref} className={linkClassName}>Account Settings</Link>
-              <span aria-hidden="true">/</span>
-              <button type="button" onClick={handleLogout} disabled={logoutPending} className={`${linkClassName} cursor-pointer border-0 bg-transparent p-0 [font:inherit] disabled:cursor-wait disabled:opacity-65`}>{logoutPending ? 'Logging out…' : 'Logout'}</button>
-            </>
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={logoutPending}
+              className={`${linkClassName} relative left-[25%] cursor-pointer border-0 bg-transparent p-0 [font:inherit] disabled:cursor-wait disabled:opacity-65`}
+            >
+              {logoutPending ? 'Logging out…' : 'Logout'}
+            </button>
           ) : (
             <>
               <Link to={loginHref} className={linkClassName}>Login</Link>

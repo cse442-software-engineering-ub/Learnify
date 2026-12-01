@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import PageLayout from '../../components/layout/PageLayout'
+import { backButtonClass } from '../../components/navigation/backButtonStyle'
 import { useAuth } from '../../AuthContext'
 import { getFlashcardSet } from './flashcard-set-api'
+import FlashcardShareDialog from './FlashcardShareDialog'
 import UserText from '../../components/UserText'
 
 const SUCCESS_TOAST_MS = 10000
@@ -95,6 +97,7 @@ function ViewFlashcardSet() {
   const [currentIndex, setCurrentIndex] = useState(0)
   const [isFlipped, setIsFlipped] = useState(false)
   const [isFocused, setIsFocused] = useState(false)
+  const [isSharing, setIsSharing] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -236,7 +239,7 @@ function ViewFlashcardSet() {
       <div className="mx-auto max-w-[960px]">
         <Link
           to="/flashcards"
-          className="inline-flex items-center gap-2 rounded-md border border-[#ccc] bg-white px-4 py-2 font-semibold text-[#111] no-underline hover:bg-[#f3f0ff] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6246c5]/40"
+          className={backButtonClass}
         >
           <span aria-hidden="true">←</span>
           Back to flashcards
@@ -267,8 +270,15 @@ function ViewFlashcardSet() {
                 )}
               </div>
 
-              {(hasCards || isOwner) && (
                 <div className="flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    onClick={() => setIsSharing(true)}
+                    className="cursor-pointer rounded-md border border-[#6246c5] bg-white px-5 py-3 font-semibold text-[#6246c5] hover:bg-[#f3f0ff] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6246c5]/40"
+                  >
+                    Share
+                  </button>
                   {isOwner && (
                     <Link
                       to={`/flashcards/${encodeURIComponent(setId)}/edit`}
@@ -281,13 +291,12 @@ function ViewFlashcardSet() {
                     <button
                       type="button"
                       onClick={() => setIsFocused(true)}
-                      className="rounded-md bg-[#6246c5] px-5 py-3 font-semibold text-white hover:bg-[#5037ad]"
+                      className="cursor-pointer rounded-md bg-[#6246c5] px-5 py-3 font-semibold text-white hover:bg-[#5037ad]"
                     >
                       Focus review
                     </button>
                   )}
                 </div>
-              )}
             </div>
 
             <section className="mb-8" aria-label="Flashcard reviewer">
@@ -352,6 +361,10 @@ function ViewFlashcardSet() {
             <span aria-hidden="true">×</span>
           </button>
         </div>
+      )}
+
+      {isSharing && flashcardSet && (
+        <FlashcardShareDialog set={flashcardSet} onClose={() => setIsSharing(false)} />
       )}
     </PageLayout>
   )

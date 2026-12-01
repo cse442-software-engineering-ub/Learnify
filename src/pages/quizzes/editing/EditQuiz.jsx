@@ -16,7 +16,7 @@ const saveButtonClass = `min-h-[40px] cursor-pointer rounded-[7px] px-control-x 
 const deleteButtonClass = `border-0 bg-transparent text-[#333] transition-colors hover:bg-red-50 hover:text-red-700 disabled:text-[#999] disabled:hover:bg-transparent ${focusClass}`
 const cardClass = '@container/quiz-card min-w-0 rounded-[8px] border border-[#999] bg-white p-card shadow-[0_3px_6px_rgba(0,0,0,0.22)]'
 const boxedInputClass = 'block min-h-[40px] w-full min-w-0 rounded-[6px] border border-[#999] bg-[#fafafa] px-control-x py-control-y text-body text-[#111] placeholder:text-[#595959] outline-none focus-visible:border-[#6948c9] focus-visible:shadow-[0_0_0_1px_#6948c9] aria-invalid:border-red-600'
-const fieldLabelClass = 'mb-2 block text-secondary leading-snug font-semibold tracking-wide text-[#111] uppercase'
+const fieldLabelClass = 'mb-2 block text-label leading-snug font-semibold text-[#111]'
 
 function FieldError({ id, children }) {
   return children ? <p id={id} className="mt-2 text-secondary leading-relaxed wrap-anywhere text-red-700">{children}</p> : null

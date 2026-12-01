@@ -179,7 +179,7 @@ export async function createDiscussionCourse({ course = {}, students = [], user,
       const result = await postQuery(apiUrl(baseUrl, 'post_roster.php', {
         course_id: courseId,
         first_name: trimmed(student.first_name),
-        last_name: trimmed(student.last_name) || 'null',
+        last_name: trimmed(student.last_name),
         email: trimmed(student.email),
       }), signal, REGISTRATION_ERROR);
       if (result?.message !== 'User added to course roster'

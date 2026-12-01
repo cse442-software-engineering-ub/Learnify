@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import NoteCard from '../home/recent-notes/NoteCard'
+import { getEditNotePath } from '../home/recent-notes/note-actions'
 import { useAuth } from '../../AuthContext'
 import { loadRecentNotes } from '../home/recent-notes/recent-notes'
 import { getNotes } from './notes-list-api'
@@ -148,9 +149,12 @@ function NotesList({ refreshKey = 0 }) {
               key={note.note_id}
               note={note}
               titleTag="h2"
-                onTogglePin={handleTogglePin}
-                isPinning={String(pinningNoteId) === String(note.note_id)}
-                pinError={pinErrors[note.note_id] || ''}
+              onEditNote={(noteId) =>
+                navigate(getEditNotePath(noteId), { state: { from: 'notes' } })
+              }
+              onTogglePin={handleTogglePin}
+              isPinning={String(pinningNoteId) === String(note.note_id)}
+              pinError={pinErrors[note.note_id] || ''}
               onDeleted={(noteId) => {
                 setNotes((current) =>
                   current.filter((item) => String(item.note_id) !== String(noteId))
