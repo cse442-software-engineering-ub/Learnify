@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Navbar from './components/layout/navbar/Navbar'
-import { signUp, validateSignup } from './signup-api'
+import { SIGNUP_ROLES, signUp, validateSignup } from './signup-api'
 import { useAuth } from './AuthContext'
 import { getPendingSharedInvite } from './pages/join-course/course-invite-acceptance'
 
@@ -41,6 +41,7 @@ function Signup() {
       email: formData.get('email'),
       password: formData.get('password'),
       confirmPassword: formData.get('confirmPassword'),
+      role: formData.get('role'),
     }
     const validationErrors = validateSignup(fields)
     setFieldErrors(validationErrors)
@@ -201,6 +202,27 @@ function Signup() {
                   aria-describedby={fieldErrors.confirmPassword ? 'signup-confirm-password-error' : undefined}
                 />
                 {fieldErrors.confirmPassword && <p id="signup-confirm-password-error" role="alert" className={fieldErrorClassName}>{fieldErrors.confirmPassword}</p>}
+
+                <label htmlFor="signup-role" className={fieldLabelClassName}>Account Type:</label>
+                <div className="relative mb-field">
+                  <select
+                    id="signup-role"
+                    name="role"
+                    className={`${inputClassName} mb-0! cursor-pointer appearance-none pr-[36px]`}
+                    defaultValue=""
+                    disabled={isSubmitting}
+                    aria-invalid={Boolean(fieldErrors.role)}
+                    aria-describedby={fieldErrors.role ? 'signup-role-error' : undefined}
+                  >
+                    <option value="" disabled>Select Account Type</option>
+                    {SIGNUP_ROLES.map((role) => <option key={role} value={role}>{role}</option>)}
+                  </select>
+                  {/* Custom chevron so its inset matches the text padding; the native arrow hugs the border. */}
+                  <svg className="pointer-events-none absolute top-1/2 right-control-x size-[12px] -translate-y-1/2 text-[#555]" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <path d="M2 4.5 6 8.5 10 4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </div>
+                {fieldErrors.role && <p id="signup-role-error" role="alert" className={fieldErrorClassName}>{fieldErrors.role}</p>}
 
                 {requestError && <p role="alert" className={fieldErrorClassName}>{requestError}</p>}
 
