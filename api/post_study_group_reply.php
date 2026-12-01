@@ -43,10 +43,12 @@ if (strlen($authToken) > 64) {
 // -----------------------------------------------------------------------------
 // 2. EXTRACT & CHECK INPUT
 // -----------------------------------------------------------------------------
+$rawInput = file_get_contents('php://input');
+$input = json_decode($rawInput, true, 512, JSON_BIGINT_AS_STRING);
 
 
-$rawBody = $_GET['body'] ?? null;
-$rawPostID = $_GET['post_id'] ?? null;
+$rawBody = $input['body'] ?? null;
+$rawPostID = $input['post_id'] ?? null;
 
 // Test 3: Reject an empty reply
 if ($rawBody === "") {
@@ -144,7 +146,7 @@ try {
         }
 
     }
-    
+
     // Test 1: Successfully create a reply
     $createdAt = date('Y-m-d H:i:s');
     $createReply = $pdo->prepare("INSERT INTO study_group_reply VALUES (NULL, :post_id, :user_id, :created_at, :body)");
