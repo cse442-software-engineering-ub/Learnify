@@ -72,7 +72,7 @@ $rawEmail = $input['email'] ?? null;
 // -----------------------------------------------------------------------------
 
 // Test 7: Check for missing or empty email
-if ($rawEmail == null) {
+if ($rawEmail === null) {
     http_response_code(400);
     echo json_encode(["error" => "Email not provided"]);
     exit();
@@ -92,7 +92,7 @@ elseif (trim($rawEmail) === '') {
 
 
 // Test 7: Check for missing or empty first name
-if ($rawFirstName == null) {
+if ($rawFirstName === null) {
     http_response_code(400);
     echo json_encode(["error" => "First name not provided"]);
     exit();
@@ -112,15 +112,9 @@ elseif (trim($rawFirstName) === '') {
 
 
 // Test 7: Check for missing or empty last name
-if ($rawLastName == null) {
+if ($rawLastName === null) {
     http_response_code(400);
     echo json_encode(["error" => "Last name not provided"]);
-    exit();
-}
-
-elseif (trim($rawLastName) === '') {
-    http_response_code(400);
-    echo json_encode(['error' => "Last name is empty"]);
     exit();
 }
 
@@ -274,7 +268,6 @@ if ($user_info == null) {
     echo json_encode(["error" => "This student doesn't have a name. Please ask the student to add a name in the Settings page or to contact a developer"]);
     exit();
 }
-
 // Test 4 - Add Course Registration of Existing User With Wrong Name (Professor)
 elseif ($user_info['first_name'] != $rawFirstName || $user_info['last_name'] != $rawLastName) {
     http_response_code(400);
