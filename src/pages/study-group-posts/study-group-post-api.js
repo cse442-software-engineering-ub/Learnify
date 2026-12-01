@@ -107,3 +107,25 @@ export async function getStudyGroupPostAuthor(userId, signal, baseUrl = apiBase)
 
   return name || `User ${userId}`
 }
+
+export const STUDY_GROUP_REPLY_LIMIT = 3000
+
+export async function postStudyGroupReply(postId, body, signal) {
+  const response = await fetch(`${apiBase}/api/post_study_group_reply.php`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ body, post_id: Number(postId) }),
+    signal,
+  })
+
+  const data = await response.json().catch(() => null)
+
+  if (!response.ok || !data || data.error) {
+    const error = new Error(data?.error || 'Request failed.')
+    error.status = response.status
+    throw error
+  }
+
+  return data
+}
