@@ -1,6 +1,6 @@
 // Finds http(s) web addresses in plain user text. Everything else stays text,
 // so callers render it through React and it is escaped as usual.
-const URL_CANDIDATE = /(?<![\w@/.-])https?:\/\/[^\s<>"'`]+/giu
+const URL_CANDIDATE = /(?<![\w@/.-])https?:\/\/(?![/\\])[^\s<>"'`]+/giu
 const TRAILING_PUNCTUATION = /[.,;:!?'"*_~]$/u
 const CLOSING_BRACKETS = { ')': '(', ']': '[', '}': '{' }
 
