@@ -5,6 +5,8 @@ import PageLayout from '../../components/layout/PageLayout'
 import { useAuth } from '../../AuthContext'
 import FlashcardShareDialog from './FlashcardShareDialog'
 import { getFlashcardSets } from './flashcard-list-api'
+import DeleteFlashcardSetDialog from './DeleteFlashcardSetDialog'
+import { DELETE_SUCCESS_MESSAGE } from './flashcard-delete-api'
 
 // Same size, shape and font as the Quizzes page action buttons.
 const actionButtonClass = 'inline-flex min-h-[40px] min-w-0 max-w-full cursor-pointer items-center justify-center gap-1.5 rounded-[7px] border border-[#d3cbea] bg-white px-control-x py-control-y text-label leading-snug font-semibold text-[#6246c5] no-underline transition-colors hover:bg-[#eeeaff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6246c5]'
@@ -15,6 +17,12 @@ function PencilIcon() {
 
 function ShareIcon() {
   return <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12v8h16v-8M12 3v13M7 8l5-5 5 5" /></svg>
+}
+
+const deleteButtonClass = 'inline-flex min-h-[40px] min-w-0 max-w-full cursor-pointer items-center justify-center gap-1.5 rounded-[7px] border border-[#f1c4c4] bg-white px-control-x py-control-y text-label leading-snug font-semibold text-red-700 transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700'
+
+function TrashIcon() {
+  return <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" /></svg>
 }
 
 function formatCreatedAt(value) {
@@ -29,7 +37,7 @@ function FlashcardList() {
   const expireSession = useAuth()?.expireSession
   const location = useLocation()
   const navigate = useNavigate()
-  const [successMessage] = useState(() => location.state?.flashcardSuccess || '')
+  const [successMessage, setSuccessMessage] = useState(() => location.state?.flashcardSuccess || '')
 
   useEffect(() => {
     if (location.state?.flashcardSuccess) {
@@ -40,6 +48,13 @@ function FlashcardList() {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const [sharingSet, setSharingSet] = useState(null)
+  const [deletingSet, setDeletingSet] = useState(null)
+
+  function handleDeleted(deletedSet) {
+    setFlashcardSets((sets) => sets.filter((set) => set.set_id !== deletedSet.set_id))
+    setDeletingSet(null)
+    setSuccessMessage(DELETE_SUCCESS_MESSAGE)
+  }
 
   useEffect(() => {
     const controller = new AbortController()
@@ -116,11 +131,11 @@ function FlashcardList() {
             {flashcardSets.map((set) => (
               <article
                 key={set.set_id}
-                className="min-w-0 rounded-lg border border-[#ddd] bg-white transition-colors hover:border-[#6246c5]"
+                className="min-w-0 rounded-lg border border-[#ddd] bg-white transition-colors hover:border-[#6246c5] hover:bg-[#faf9ff]"
               >
                 <Link
                   to={`/flashcards/${encodeURIComponent(set.set_id)}`}
-                  className="block rounded-t-lg p-5 text-inherit no-underline hover:bg-[#faf9ff] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6246c5]/40"
+                  className="block rounded-t-lg p-5 text-inherit no-underline focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6246c5]/40"
                 >
                   <h2 className="text-section font-semibold wrap-anywhere">
                     <UserText>{set.title}</UserText>
@@ -160,6 +175,19 @@ function FlashcardList() {
                     <PencilIcon />
                     Edit
                   </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSuccessMessage('')
+                      setDeletingSet(set)
+                    }}
+                    aria-label={`Delete ${set.title}`}
+                    aria-haspopup="dialog"
+                    className={deleteButtonClass}
+                  >
+                    <TrashIcon />
+                    Delete
+                  </button>
                 </div>
               </article>
             ))}
@@ -167,6 +195,13 @@ function FlashcardList() {
         )}
       </div>
       {sharingSet && <FlashcardShareDialog set={sharingSet} onClose={() => setSharingSet(null)} />}
+      {deletingSet && (
+        <DeleteFlashcardSetDialog
+          set={deletingSet}
+          onCancel={() => setDeletingSet(null)}
+          onDeleted={handleDeleted}
+        />
+      )}
     </PageLayout>
   )
 }
