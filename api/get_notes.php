@@ -1,7 +1,8 @@
 <?php
 // -----------------------------------------------------------------------------
 // GET api/get_notes.php
-// Returns every non-trashed note owned by the authenticated user, newest first.
+// Returns every non-trashed note owned by the authenticated user, pinned first
+// and newest first within each group.
 // Unlike get_recent_notes.php there is no limit and bodies are returned in full.
 // The owner is always taken from auth_token; any author_id parameter is ignored.
 // -----------------------------------------------------------------------------
@@ -47,6 +48,8 @@ if (!is_string($authToken) || trim($authToken) === '') {
     exit();
 }
 
+$authToken = trim($authToken);
+
 // -----------------------------------------------------------------------------
 // 3. DATABASE CONNECTION
 // -----------------------------------------------------------------------------
@@ -68,7 +71,12 @@ try {
     ]);
 
     // Step A: Resolve the user from auth_token
-    $userStmt = $pdo->prepare("SELECT user_id FROM `user` WHERE auth_token = :token");
+    $userStmt = $pdo->prepare("
+        SELECT user_id
+        FROM `user`
+        WHERE auth_token = :token AND auth_token IS NOT NULL AND auth_token != ''
+        LIMIT 1
+    ");
     $userStmt->execute([':token' => $authToken]);
     $user = $userStmt->fetch();
 
@@ -80,26 +88,28 @@ try {
 
     $authorId = (int)$user['user_id'];
 
-    // Step B: All of the user's active (non-trashed) notes, newest first
+    // Step B: All of the user's active (non-trashed) notes, pinned first, newest first
     $notesStmt = $pdo->prepare("
         SELECT
             note_id,
             title,
-            body
+            body,
+            is_pinned
         FROM `note`
         WHERE author_id = :author_id AND in_trash = 0
-        ORDER BY note_id DESC
+        ORDER BY is_pinned DESC, note_id DESC
     ");
     $notesStmt->execute([':author_id' => $authorId]);
     $rawNotes = $notesStmt->fetchAll() ?: [];
 
-    // Step C: Normalize types (int IDs, empty string instead of null)
+    // Step C: Normalize types (int IDs, empty string instead of null, boolean is_pinned)
     $notes = [];
     foreach ($rawNotes as $row) {
         $notes[] = [
-            "note_id" => (int)$row['note_id'],
-            "title"   => $row['title'] ?? '',
-            "body"    => $row['body'] ?? ''
+            "note_id"   => (int)$row['note_id'],
+            "title"     => $row['title'] ?? '',
+            "body"      => $row['body'] ?? '',
+            "is_pinned" => (bool)(int)($row['is_pinned'] ?? 0)
         ];
     }
 
@@ -109,6 +119,7 @@ try {
     exit();
 
 } catch (PDOException $e) {
+    error_log("get_notes.php PDO error: " . $e->getMessage());
     http_response_code(500);
     echo json_encode(["error" => "Database query failed."]);
     exit();
