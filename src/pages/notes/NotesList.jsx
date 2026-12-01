@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import NoteCard from '../home/recent-notes/NoteCard'
 import { getEditNotePath } from '../home/recent-notes/note-actions'
@@ -6,6 +6,8 @@ import { useAuth } from '../../AuthContext'
 import { loadRecentNotes } from '../home/recent-notes/recent-notes'
 import { getNotes } from './notes-list-api'
 import { getOwnedNotes } from './note-ownership'
+import { sortNotesByPin } from './note-pinning'
+import { setNotePinned } from './note-pin-api'
 
 const apiUrl = `${import.meta.env.BASE_URL}api/get_recent_notes.php`
 
@@ -15,11 +17,61 @@ function NotesList({ refreshKey = 0 }) {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const [warning, setWarning] = useState('')
+  const [pinningNoteId, setPinningNoteId] = useState(null)
+  const pinRequestInProgress = useRef(false)
+  const [pinErrors, setPinErrors] = useState({})
   const auth = useAuth()
   const expireSession = auth?.expireSession
   const userId = auth?.user?.user_id
+  const activeUserIdRef = useRef(userId)
+  activeUserIdRef.current = userId
   const [loadedForUserId, setLoadedForUserId] = useState(null)
-  const visibleNotes = loadedForUserId === userId ? notes : []
+  const visibleNotes = loadedForUserId === userId
+    ? sortNotesByPin(notes)
+    : []
+
+  async function handleTogglePin(noteId, isPinned) {
+    if (pinRequestInProgress.current) return
+    if (loadedForUserId !== userId) return
+
+    const requestUserId = userId
+
+    const note = notes.find(
+      (item) => String(item.note_id) === String(noteId)
+    )
+    if (!note) return
+
+    pinRequestInProgress.current = true
+    setPinningNoteId(noteId)
+    setPinErrors((current) => ({ ...current, [noteId]: '' }))
+
+    try {
+      const result = await setNotePinned(noteId, isPinned)
+
+      if (activeUserIdRef.current !== requestUserId) return
+
+      setNotes((current) => current.map((item) =>
+        String(item.note_id) === String(noteId)
+          ? { ...item, is_pinned: result.is_pinned }
+          : item
+      ))
+    } catch (err) {
+      if (activeUserIdRef.current !== requestUserId) return
+
+      if (err.status === 401 && expireSession) {
+        expireSession()
+        return
+      }
+
+      setPinErrors((current) => ({
+        ...current,
+        [noteId]: err.message || 'Failed to update pinned status.'
+      }))
+    } finally {
+      pinRequestInProgress.current = false
+      setPinningNoteId(null)
+    }
+  }
 
   useEffect(() => {
     const controller = new AbortController()
@@ -100,6 +152,9 @@ function NotesList({ refreshKey = 0 }) {
               onEditNote={(noteId) =>
                 navigate(getEditNotePath(noteId), { state: { from: 'notes' } })
               }
+              onTogglePin={handleTogglePin}
+              isPinning={String(pinningNoteId) === String(note.note_id)}
+              pinError={pinErrors[note.note_id] || ''}
               onDeleted={(noteId) => {
                 setNotes((current) =>
                   current.filter((item) => String(item.note_id) !== String(noteId))
