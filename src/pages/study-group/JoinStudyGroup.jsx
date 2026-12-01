@@ -54,7 +54,11 @@ export default function JoinStudyGroup() {
         <form onSubmit={join} noValidate aria-busy={busy} className="mt-field rounded-lg border border-[#ddd8fa] bg-white p-card">
           <label htmlFor="study-group-invite-code" className="mb-2 block text-label font-semibold">Invitation code</label>
           <input id="study-group-invite-code" type="text" inputMode="numeric" autoComplete="off" autoCapitalize="none" spellCheck={false}
-            value={code} onChange={(event) => { setCode(event.target.value); setError('') }} disabled={busy}
+            value={code} maxLength={6} pattern="[0-9]{6}"
+            onChange={(event) => {
+              setCode(event.target.value.replace(/[^0-9]/g, '').slice(0, 6))
+              setError('')
+            }} disabled={busy}
             aria-invalid={Boolean(error)} aria-describedby={`study-group-code-help${error ? ' study-group-code-error' : ''}`}
             className="min-h-[44px] w-full min-w-0 rounded-md border border-[#bbb] px-control-x py-control-y font-mono text-body tracking-widest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6246c5] aria-invalid:border-red-700" />
           <p id="study-group-code-help" className="mt-content text-secondary text-[#666]">Use all six digits, including any leading zeros.</p>
