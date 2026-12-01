@@ -144,7 +144,7 @@ export default function CreateFlashcardSet() {
           Back to flashcards
         </Link>
 
-        <h1 className="my-6 text-page font-bold">Create Flashcard Set</h1>
+        <h1 className="my-6 text-page font-bold">Create flashcard set</h1>
 
         <form onSubmit={handleSubmit} noValidate>
           {requestError && (
