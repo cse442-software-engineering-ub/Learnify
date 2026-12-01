@@ -38,6 +38,7 @@ function StudyGroupPost() {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+  const [repliesVersion, setRepliesVersion] = useState(0);
 
   const retry = useCallback(() => {
     setRetryCount((count) => count + 1);
@@ -221,8 +222,11 @@ function StudyGroupPost() {
 
       {!loading && post && !error && (
         <>
-          <StudyGroupReplies postId={post.postId} />
-          <StudyGroupCommentBox />
+          <StudyGroupReplies postId={post.postId} refreshKey={repliesVersion} />
+          <StudyGroupCommentBox
+            postId={post.postId}
+            onReplyPosted={() => setRepliesVersion((version) => version + 1)}
+          />
         </>
       )}
       <DeleteStudyGroupPostDialog

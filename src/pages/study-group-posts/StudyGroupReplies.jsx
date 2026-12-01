@@ -18,7 +18,7 @@ function formatDate(value) {
   })
 }
 
-function StudyGroupReplies({ postId }) {
+function StudyGroupReplies({ postId, refreshKey = 0 }) {
   const { user, expireSession } = useAuth() ?? {}
   const [replies, setReplies] = useState([])
   const [names, setNames] = useState({})
@@ -98,7 +98,7 @@ function StudyGroupReplies({ postId }) {
       active = false
       controller.abort()
     }
-  }, [postId, user?.user_id, user?.first_name, user?.last_name, expireSession])
+  }, [postId, refreshKey, user?.user_id, user?.first_name, user?.last_name, expireSession])
 
   const replyCount = replies.length
 
