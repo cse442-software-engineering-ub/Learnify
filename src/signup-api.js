@@ -1,6 +1,12 @@
 const INVALID_RESPONSE_MESSAGE = 'The signup service returned an invalid response. Please try again.';
 
 export const SIGNUP_ROLES = ['Student', 'Professor'];
+export const DEFAULT_SIGNUP_ROLE = 'Student';
+
+// Account type is optional: a missing or empty role falls back to Student.
+function resolveSignupRole(role) {
+  return role === undefined || role === null || role === '' ? DEFAULT_SIGNUP_ROLE : role;
+}
 
 export function validateSignup({ username, email, password, confirmPassword, role } = {}) {
   const errors = {};
@@ -23,12 +29,13 @@ export function validateSignup({ username, email, password, confirmPassword, rol
 
   if (password !== confirmPassword) errors.confirmPassword = 'Passwords do not match.';
 
-  if (!SIGNUP_ROLES.includes(role)) errors.role = 'Please select an account type.';
+  if (!SIGNUP_ROLES.includes(resolveSignupRole(role))) errors.role = 'Please select a valid account type.';
 
   return errors;
 }
 
-export async function signUp({ apiUrl, username, email, password, confirmPassword, role, signal }) {
+export async function signUp({ apiUrl, username, email, password, confirmPassword, role: requestedRole, signal }) {
+  const role = resolveSignupRole(requestedRole);
   const validationErrors = validateSignup({ username, email, password, confirmPassword, role });
   if (Object.keys(validationErrors).length) {
     const error = new Error(Object.values(validationErrors)[0]);

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Navbar from './components/layout/navbar/Navbar'
-import { SIGNUP_ROLES, signUp, validateSignup } from './signup-api'
+import { DEFAULT_SIGNUP_ROLE, SIGNUP_ROLES, signUp, validateSignup } from './signup-api'
 import { useAuth } from './AuthContext'
 import { getPendingSharedInvite } from './pages/join-course/course-invite-acceptance'
 
@@ -209,12 +209,11 @@ function Signup() {
                     id="signup-role"
                     name="role"
                     className={`${inputClassName} mb-0! cursor-pointer appearance-none pr-[36px]`}
-                    defaultValue=""
+                    defaultValue={DEFAULT_SIGNUP_ROLE}
                     disabled={isSubmitting}
                     aria-invalid={Boolean(fieldErrors.role)}
                     aria-describedby={fieldErrors.role ? 'signup-role-error' : undefined}
                   >
-                    <option value="" disabled>Select Account Type</option>
                     {SIGNUP_ROLES.map((role) => <option key={role} value={role}>{role}</option>)}
                   </select>
                   {/* Custom chevron so its inset matches the text padding; the native arrow hugs the border. */}
