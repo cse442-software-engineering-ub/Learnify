@@ -56,8 +56,9 @@ if ($postIdStr === '-1') {
 } else {
     // Remove leading zeros for comparison
     $cleanStr = ltrim($postIdStr, '0');
-    if ($cleanStr === '')
+    if ($cleanStr === '') {
         $cleanStr = '0';
+    }
 
     // Check if it exceeds max integer digits or string value
     if (strlen($cleanStr) > 19 || (strlen($cleanStr) === 19 && strcmp($cleanStr, $maxIntStr) > 0)) {
@@ -71,6 +72,12 @@ if ($postIdStr === '-1') {
     }
 
     $postId = (int) $postIdStr;
+}
+
+if ($postId <= 0) {
+    http_response_code(400);
+    echo json_encode(["error" => "Invalid Post ID"]);
+    exit();
 }
 
 // -----------------------------------------------------------------------------
@@ -95,7 +102,7 @@ try {
     ]);
 
     // Lookup user by auth_token
-    $userStmt = $pdo->prepare("SELECT user_id, role FROM `user` WHERE auth_token = :token");
+    $userStmt = $pdo->prepare("SELECT user_id, role FROM `user` WHERE auth_token = :token LIMIT 1");
     $userStmt->execute([':token' => $authToken]);
     $currentUser = $userStmt->fetch();
 
@@ -106,35 +113,34 @@ try {
     }
 
     $userId = (int) $currentUser['user_id'];
-    $role = strtolower(trim($currentUser['role']));
 
-    // Check if post exists
-    $dbCheck = $pdo->prepare("SELECT 1 FROM `study_group_post` WHERE post_id = :post_id");
-    $dbCheck->execute([':post_id' => $postId]);
-    if (!$dbCheck->fetch()) {
+    // Fetch post details and verify existence
+    $getPostInfoStmt = $pdo->prepare("SELECT * FROM `study_group_post` WHERE post_id = :post_id LIMIT 1");
+    $getPostInfoStmt->execute([":post_id" => $postId]);
+    $post = $getPostInfoStmt->fetch();
+
+    if (!$post) {
         http_response_code(404);
         echo json_encode(["error" => "Post does not exist"]);
         exit();
     }
 
-    // -----------------------------------------------------------------------------
-    // 6. DELETE STUDY GROUP POST`
-    // -----------------------------------------------------------------------------
-    $getPostInfoStmt = $pdo->prepare("SELECT * FROM study_group_post WHERE post_id = :post_id");
-    $getPostInfoStmt->execute([":post_id" => $postId]);
-    $post = $getPostInfoStmt->fetch();
-    $groupId = $post['group_id'];
-
-    $getMembershipStmt = $pdo->prepare("SELECT * FROM `study_group_membership` WHERE group_id = :group_id AND user_id = :user_id");
-    $getMembershipStmt->execute([':group_id' => $groupId, ':user_id' => $userId]);
-    $found = $getMembershipStmt->fetch();
-
-    // Check if user is admin or post creator
-    if ($role !== 'admin' && $post['user_id'] !== $userId) {
+    // Only the owner of the post may delete it and its replies
+    if ((int) $post['user_id'] !== $userId) {
         http_response_code(403);
         echo json_encode(["error" => "Post not created by user"]);
         exit();
     }
+
+    $groupId = (int) $post['group_id'];
+
+    $getMembershipStmt = $pdo->prepare("
+        SELECT * FROM `study_group_membership`
+        WHERE group_id = :group_id AND user_id = :user_id
+        LIMIT 1
+    ");
+    $getMembershipStmt->execute([':group_id' => $groupId, ':user_id' => $userId]);
+    $found = $getMembershipStmt->fetch();
 
     if (!$found) {
         // Test 4 - Attempt to delete my own post in a group I'm no longer a member of
@@ -142,21 +148,43 @@ try {
         echo json_encode(["error" => "User is not member of study group"]);
         exit();
     }
+
     if (!$found['is_member']) {
-        // Test 5 - Attempt to delete my own post in a group I'm invited to        
+        // Test 5 - Attempt to delete my own post in a group I'm invited to
         http_response_code(403);
         echo json_encode(["error" => "User has not accepted study group invitation. Please check your email!"]);
         exit();
     }
 
-    $deleteStmt = $pdo->prepare("DELETE FROM `study_group_post` WHERE post_id = :post_id");
-    $deleteStmt->execute([':post_id' => $postId]);
+    // -------------------------------------------------------------------------
+    // 6. DELETE ASSOCIATED REPLIES & STUDY GROUP POST
+    // -------------------------------------------------------------------------
+    $pdo->beginTransaction();
+
+    try {
+        $deleteRepliesStmt = $pdo->prepare("DELETE FROM `study_group_reply` WHERE post_id = :post_id");
+        $deleteRepliesStmt->execute([':post_id' => $postId]);
+
+        $deletePostStmt = $pdo->prepare("DELETE FROM `study_group_post` WHERE post_id = :post_id AND user_id = :user_id");
+        $deletePostStmt->execute([
+            ':post_id' => $postId,
+            ':user_id' => $userId
+        ]);
+
+        $pdo->commit();
+    } catch (Throwable $txError) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $txError;
+    }
 
     http_response_code(200);
     echo json_encode(["message" => "Post deleted successfully"]);
     exit();
-    
+
 } catch (PDOException $e) {
+    error_log("delete_study_group_post.php PDO error: " . $e->getMessage());
     http_response_code(500);
     echo json_encode([
         "error" => "Database error encountered.",
