@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import Navbar from './components/layout/navbar/Navbar'
-import { signUp, validateSignup } from './signup-api'
+import { DEFAULT_SIGNUP_ROLE, SIGNUP_ROLES, signUp, validateSignup } from './signup-api'
+import { useAuth } from './AuthContext'
+import { getPendingSharedInvite } from './pages/join-course/course-invite-acceptance'
 
 const signupApiUrl = `${import.meta.env.BASE_URL}api/sign-up.php`
 const fieldLabelClassName = 'mb-2 block w-full text-label leading-[1.2] font-bold'
@@ -13,6 +15,8 @@ const featureDescriptionClassName = 'm-0 text-body leading-[1.4] text-[#444]'
 const loginLinkClassName = 'rounded-sm text-label text-[#4f57ff] underline underline-offset-2 hover:text-[#3c43d6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6266f1]'
 
 function Signup() {
+  const auth = useAuth()
+  const navigate = useNavigate()
   const requestRef = useRef(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isCreated, setIsCreated] = useState(false)
@@ -37,6 +41,7 @@ function Signup() {
       email: formData.get('email'),
       password: formData.get('password'),
       confirmPassword: formData.get('confirmPassword'),
+      role: formData.get('role'),
     }
     const validationErrors = validateSignup(fields)
     setFieldErrors(validationErrors)
@@ -53,6 +58,17 @@ function Signup() {
     try {
       await signUp({ apiUrl: signupApiUrl, ...fields, signal: controller.signal })
       if (!controller.signal.aborted) {
+        if (getPendingSharedInvite()) {
+          // Continue the accepted invitation after creating the account.
+          try {
+            await auth.login({ email: fields.email, password: fields.password, signal: controller.signal })
+            if (!controller.signal.aborted) navigate('/home', { replace: true })
+            return
+          } catch (error) {
+            if (controller.signal.aborted) return
+            setRequestError(`${error.message} Your account was created. Log in to finish joining your course.`)
+          }
+        }
         form.reset()
         setIsCreated(true)
       }
@@ -119,6 +135,7 @@ function Signup() {
           {isCreated ? (
             <>
               <p role="status" className="m-0 mt-[12px] text-secondary leading-[1.4] text-[#166534]">Account created successfully.</p>
+              {requestError && <p role="alert" className={fieldErrorClassName}>{requestError}</p>}
               <p className="m-0 mt-content text-center text-secondary"><Link to="/login" className={loginLinkClassName}>Go to login</Link></p>
             </>
           ) : (
@@ -185,6 +202,26 @@ function Signup() {
                   aria-describedby={fieldErrors.confirmPassword ? 'signup-confirm-password-error' : undefined}
                 />
                 {fieldErrors.confirmPassword && <p id="signup-confirm-password-error" role="alert" className={fieldErrorClassName}>{fieldErrors.confirmPassword}</p>}
+
+                <label htmlFor="signup-role" className={fieldLabelClassName}>Account Type:</label>
+                <div className="relative mb-field">
+                  <select
+                    id="signup-role"
+                    name="role"
+                    className={`${inputClassName} mb-0! cursor-pointer appearance-none pr-[36px]`}
+                    defaultValue={DEFAULT_SIGNUP_ROLE}
+                    disabled={isSubmitting}
+                    aria-invalid={Boolean(fieldErrors.role)}
+                    aria-describedby={fieldErrors.role ? 'signup-role-error' : undefined}
+                  >
+                    {SIGNUP_ROLES.map((role) => <option key={role} value={role}>{role}</option>)}
+                  </select>
+                  {/* Custom chevron so its inset matches the text padding; the native arrow hugs the border. */}
+                  <svg className="pointer-events-none absolute top-1/2 right-control-x size-[12px] -translate-y-1/2 text-[#555]" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <path d="M2 4.5 6 8.5 10 4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </div>
+                {fieldErrors.role && <p id="signup-role-error" role="alert" className={fieldErrorClassName}>{fieldErrors.role}</p>}
 
                 {requestError && <p role="alert" className={fieldErrorClassName}>{requestError}</p>}
 

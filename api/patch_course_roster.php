@@ -40,7 +40,12 @@ if ($authToken === null || trim($authToken) === '') {
 $inputParams =$_GET;
 if (empty($inputParams)) {
     parse_str(file_get_contents('php://input'), $bodyParams);
-    $inputParams = !empty($bodyParams) ? $bodyParams :$_POST;
+    //var_dump(array_keys($bodyParams));
+    $bodyParams = array_keys($bodyParams)[0];
+
+    $bodyParams = json_decode($bodyParams, true);
+
+    $inputParams = (!empty($bodyParams) ? $bodyParams :$_POST);
 }
 
 $rawCourseId   =$inputParams['course_id'] ?? null;

@@ -1,21 +1,40 @@
+import { backButtonClass } from '../../../components/navigation/backButtonStyle'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import PageLayout from '../../../components/layout/PageLayout'
 import {
+  COURSE_CREATION_LIMITS,
+  ROSTER_CREATION_LIMITS,
   createDiscussionCourse,
+  creationCharacterCount,
+  limitCreationCharacters,
   validateCreationCourse,
   validateCreationRoster,
 } from './discussion-creation-api'
 
 const baseUrl = import.meta.env.BASE_URL
 const focusClass = 'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#6246c5]'
-const inputClass = `block min-h-[40px] w-full min-w-0 rounded-[7px] border border-[#333] bg-white px-control-x py-control-y text-body leading-snug text-[#111] placeholder:text-[#595959] aria-invalid:border-red-500 ${focusClass}`
-const panelClass = 'min-w-0 rounded-[12px] border border-[#333] bg-[#d9d9d9] p-card'
+const inputClass = `block min-h-[40px] w-full min-w-0 rounded-[7px] border border-[#b8b4c4] bg-white px-control-x py-control-y text-body leading-snug text-[#111] placeholder:text-[#595959] aria-invalid:border-red-700 ${focusClass}`
+const panelClass = 'min-w-0 rounded-[12px] border border-[#ddd8fa] bg-transparent p-card'
+const secondaryButtonClass = `inline-flex min-h-[40px] max-w-full cursor-pointer items-center justify-center gap-2 rounded-[7px] border border-[#ddd8fa] bg-white px-control-x py-control-y text-label leading-snug font-semibold text-[#6246c5] no-underline hover:bg-[#eeeaff] ${focusClass}`
 const labelClass = 'mb-3 block text-label leading-snug font-semibold text-[#111]'
+const studentFields = [
+  { name: 'first_name', label: 'FIRST NAME', placeholder: 'First Name', autoComplete: 'given-name', required: true },
+  { name: 'last_name', label: 'LAST NAME', placeholder: 'Last Name', autoComplete: 'family-name', required: false },
+  { name: 'email', label: 'EMAIL', placeholder: 'Email address', autoComplete: 'email', required: true },
+]
+
+function studentName(student) {
+  return [student.first_name.trim(), student.last_name.trim()].filter(Boolean).join(' ')
+}
+
+function CharacterCount({ id, value, maximum }) {
+  return <p id={id} className="mt-2 text-secondary leading-relaxed text-[#666]">{creationCharacterCount(value)}/{maximum} characters</p>
+}
 
 function FieldError({ id, children }) {
-  return children ? <p id={id} className="mt-3 text-secondary leading-relaxed wrap-anywhere text-red-700">{children}</p> : null
+  return children ? <p id={id} role="alert" className="mt-2 text-secondary leading-relaxed wrap-anywhere text-red-700">{children}</p> : null
 }
 
 function TrashIcon() {
@@ -52,19 +71,19 @@ export default function DiscussionPageCreation() {
 
   function updateCourse(event) {
     const { name, value } = event.target
-    setCourse((current) => ({ ...current, [name]: value }))
+    setCourse((current) => ({ ...current, [name]: limitCreationCharacters(value, COURSE_CREATION_LIMITS[name]) }))
     setRequestError('')
     setRequestStatus(0)
   }
 
   function updateStudent(id, field, value) {
-    setStudents((current) => current.map((student) => student.id === id ? { ...student, [field]: value } : student))
+    setStudents((current) => current.map((student) => student.id === id ? { ...student, [field]: limitCreationCharacters(value, ROSTER_CREATION_LIMITS[field]) } : student))
   }
 
   function addStudent() {
     const id = ++studentIdRef.current
-    setStudents((current) => [...current, { id, name: '', email: '' }])
-    window.requestAnimationFrame(() => document.getElementById(`student-${id}-name`)?.focus())
+    setStudents((current) => [...current, { id, first_name: '', last_name: '', email: '' }])
+    window.requestAnimationFrame(() => document.getElementById(`student-${id}-first_name`)?.focus())
   }
 
   async function handleSubmit(event) {
@@ -86,8 +105,8 @@ export default function DiscussionPageCreation() {
           courseCreation: {
             courseId: result.courseId,
             registeredCount: result.registrations.filter((registration) => registration.success).length,
-            successes: result.registrations.filter((registration) => registration.success).map(({ student }) => ({ name: student.name, email: student.email })),
-            failures: result.registrations.filter((registration) => !registration.success).map(({ student, error }) => ({ name: student.name, email: student.email, error })),
+            successes: result.registrations.filter((registration) => registration.success).map(({ student }) => ({ name: studentName(student), email: student.email })),
+            failures: result.registrations.filter((registration) => !registration.success).map(({ student, error }) => ({ name: studentName(student), email: student.email, error })),
           },
         },
       })
@@ -118,7 +137,7 @@ export default function DiscussionPageCreation() {
       <PageLayout>
         <h1 className="m-0 text-page font-bold tracking-normal text-[#111]">Professor access required</h1>
         <p role="alert" className="mt-content text-secondary leading-relaxed">Only professors can create courses and discussion boards.</p>
-        <Link to="/discussion" className={`mt-section inline-flex min-h-[40px] max-w-full items-center rounded-md border border-[#6246c5] px-control-x py-control-y text-label text-[#6246c5] no-underline ${focusClass}`}>Back to Discussion Boards</Link>
+        <Link to="/discussion" className={`mt-section ${backButtonClass}`}>Back to Discussion Boards</Link>
       </PageLayout>
     )
   }
@@ -127,11 +146,9 @@ export default function DiscussionPageCreation() {
     <PageLayout>
       <div className="max-w-[820px]">
         <header className="mb-section">
-          <div className="flex items-center gap-content">
-            <Link to="/discussion" aria-label="Back to Discussion Boards" className={`-ml-2 flex size-[44px] shrink-0 items-center justify-center rounded-md text-[28px] leading-none text-[#6246c5] no-underline hover:bg-[#eeeaff] ${focusClass}`}><span aria-hidden="true">‹</span></Link>
-            <h1 className="m-0 text-page leading-snug font-bold tracking-normal text-[#111]">Create Course</h1>
-          </div>
-          <p className="mt-content min-[501px]:ml-[52px] text-secondary leading-relaxed text-[#666]">Fill in the course details to create a new discussion board.</p>
+          <Link to="/discussion" className={`mb-field ${backButtonClass}`}><span aria-hidden="true">←</span>Back to discussion boards</Link>
+          <h1 className="m-0 text-page leading-snug font-bold tracking-normal text-[#111]">Create Course</h1>
+          <p className="mt-content text-secondary leading-relaxed text-[#666]">Fill in the course details to create a new discussion board.</p>
         </header>
 
         <form ref={formRef} noValidate onSubmit={(event) => void handleSubmit(event)} aria-busy={submitting}>
@@ -140,17 +157,19 @@ export default function DiscussionPageCreation() {
             <section aria-labelledby="course-details-heading" className={panelClass}>
               <h2 id="course-details-heading" className="m-0 mb-field text-section leading-snug font-bold tracking-normal text-[#111]">Course Details</h2>
               <div className="grid gap-field">
-                {[{ name: 'name', label: 'Course Name', placeholder: 'e.g. College Calculus 1' }, { name: 'code', label: 'Course Number', placeholder: 'e.g. MTH 141' }].map((field) => {
+                {[{ name: 'name', label: 'Course Name', placeholder: 'e.g. College Calculus 1' }, { name: 'code', label: 'Course Code', placeholder: 'e.g. MTH 141' }].map((field) => {
                   const error = (attempts || touched[field.name]) && errors[field.name]
                   return <div key={field.name} className="min-w-0">
                     <label htmlFor={`course-${field.name}`} className={labelClass}>{field.label.toUpperCase()} <span aria-hidden="true" className="text-red-600">*</span></label>
-                    <input id={`course-${field.name}`} name={field.name} required value={course[field.name]} placeholder={field.placeholder} autoComplete="off" className={inputClass} onChange={updateCourse} onBlur={() => setTouched((current) => ({ ...current, [field.name]: true }))} aria-invalid={error ? true : undefined} aria-describedby={error ? `course-${field.name}-error` : undefined} />
+                    <input id={`course-${field.name}`} name={field.name} required value={course[field.name]} placeholder={field.placeholder} autoComplete="off" className={inputClass} onChange={updateCourse} onBlur={() => setTouched((current) => ({ ...current, [field.name]: true }))} aria-invalid={error ? true : undefined} aria-describedby={`course-${field.name}-count${error ? ` course-${field.name}-error` : ''}`} />
+                    <CharacterCount id={`course-${field.name}-count`} value={course[field.name]} maximum={COURSE_CREATION_LIMITS[field.name]} />
                     <FieldError id={`course-${field.name}-error`}>{error}</FieldError>
                   </div>
                 })}
                 <div className="min-w-0">
                   <label htmlFor="course-description" className={`${labelClass} text-[#555]`}>COURSE DESCRIPTION <span className="font-normal">(Optional)</span></label>
-                  <textarea id="course-description" name="description" rows={3} value={course.description} placeholder="Brief description of the course" className={`${inputClass} min-h-[128px] resize-y`} onChange={updateCourse} onBlur={() => setTouched((current) => ({ ...current, description: true }))} aria-invalid={(attempts || touched.description) && errors.description ? true : undefined} aria-describedby={(attempts || touched.description) && errors.description ? 'course-description-error' : undefined} />
+                  <textarea id="course-description" name="description" rows={3} value={course.description} placeholder="Brief description of the course" className={`${inputClass} min-h-[128px] resize-y`} onChange={updateCourse} onBlur={() => setTouched((current) => ({ ...current, description: true }))} aria-invalid={(attempts || touched.description) && errors.description ? true : undefined} aria-describedby={`course-description-count${(attempts || touched.description) && errors.description ? ' course-description-error' : ''}`} />
+                  <CharacterCount id="course-description-count" value={course.description} maximum={COURSE_CREATION_LIMITS.description} />
                   <FieldError id="course-description-error">{(attempts || touched.description) && errors.description}</FieldError>
                 </div>
               </div>
@@ -158,22 +177,25 @@ export default function DiscussionPageCreation() {
 
             <section aria-labelledby="student-roster-heading" className={`${panelClass} mt-section`}>
               <div className="mb-field flex flex-wrap items-center justify-between gap-content">
-                <h2 id="student-roster-heading" className="m-0 text-section leading-snug font-bold tracking-normal text-[#111]">Student Roster <span className="text-secondary font-normal text-[#555]">(Optional)</span></h2>
-                <button type="button" onClick={addStudent} className={`inline-flex min-h-[40px] max-w-full cursor-pointer items-center justify-center gap-3 rounded-[7px] border border-[#333] bg-white px-control-x py-control-y text-label leading-snug font-semibold text-[#111] hover:bg-[#f7f5ff] ${focusClass}`}><span aria-hidden="true" className="text-[18px]">+</span>Add Student</button>
+                <h2 id="student-roster-heading" className="m-0 text-section leading-snug font-bold tracking-normal text-[#111]">STUDENT ROSTER <span className="text-secondary font-normal text-[#555]">(Optional)</span></h2>
+                <button type="button" onClick={addStudent} className={secondaryButtonClass}><span aria-hidden="true" className="text-[18px]">+</span>Add Student</button>
               </div>
               {students.length === 0 ? <p className="py-content text-center text-secondary leading-relaxed text-[#595959]">No students added yet. Students will receive an invitation email with a registration code.</p> : (
                 <div className="grid gap-field">
                   {students.map((student, index) => (
-                    <div key={student.id} className="grid min-w-0 grid-cols-[minmax(0,1fr)_44px] items-start gap-content min-[701px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_44px]">
-                      {['name', 'email'].map((field) => {
-                        const error = (attempts || touched[`student-${student.id}-${field}`]) && rosterErrors[index]?.[field]
-                        return <div key={field} className={`min-w-0 ${field === 'email' ? 'col-start-1 min-[701px]:col-start-auto' : ''}`}>
-                          <label htmlFor={`student-${student.id}-${field}`} className={`${labelClass} text-[#555]`}>{field.toUpperCase()}<span className="sr-only"> for student {index + 1}</span></label>
-                          <input id={`student-${student.id}-${field}`} type={field === 'email' ? 'email' : 'text'} required value={student[field]} placeholder={field === 'email' ? 'Email address' : 'Full name'} autoComplete="off" className={inputClass} onChange={(event) => updateStudent(student.id, field, event.target.value)} onBlur={() => setTouched((current) => ({ ...current, [`student-${student.id}-${field}`]: true }))} aria-invalid={error ? true : undefined} aria-describedby={error ? `student-${student.id}-${field}-error` : undefined} />
-                          <FieldError id={`student-${student.id}-${field}-error`}>{error}</FieldError>
+                    <div key={student.id} className="grid min-w-0 grid-cols-[minmax(0,1fr)_44px] items-start gap-content min-[1001px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.3fr)_44px]">
+                      {studentFields.map((field) => {
+                        const id = `student-${student.id}-${field.name}`
+                        const showError = attempts || touched[id] || (field.name === 'email' && student.email.trim())
+                        const error = showError && rosterErrors[index]?.[field.name]
+                        return <div key={field.name} className="col-start-1 min-w-0 min-[1001px]:col-start-auto">
+                          <label htmlFor={id} className={`${labelClass} text-[#555]`}>{field.label}<span className="sr-only"> for student {index + 1}</span></label>
+                          <input id={id} type={field.name === 'email' ? 'email' : 'text'} required={field.required} value={student[field.name]} placeholder={field.placeholder} autoComplete={`section-student-${student.id} ${field.autoComplete}`} className={inputClass} onChange={(event) => updateStudent(student.id, field.name, event.target.value)} onBlur={() => setTouched((current) => ({ ...current, [id]: true }))} aria-invalid={error ? true : undefined} aria-describedby={`${id}-count${error ? ` ${id}-error` : ''}`} />
+                          <CharacterCount id={`${id}-count`} value={student[field.name]} maximum={ROSTER_CREATION_LIMITS[field.name]} />
+                          <FieldError id={`${id}-error`}>{error}</FieldError>
                         </div>
                       })}
-                      <button type="button" onClick={() => setStudents((current) => current.filter((entry) => entry.id !== student.id))} aria-label={`Remove student ${index + 1}${student.name.trim() ? `: ${student.name.trim()}` : ''}`} className={`col-start-2 row-start-1 mt-8 flex min-h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-md text-red-600 hover:bg-red-50 min-[701px]:col-start-3 ${focusClass}`}><TrashIcon /></button>
+                      <button type="button" onClick={() => setStudents((current) => current.filter((entry) => entry.id !== student.id))} aria-label={`Remove student ${index + 1}${studentName(student) ? `: ${studentName(student)}` : ''}`} className={`col-start-2 row-start-1 mt-8 flex min-h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-md text-red-600 hover:bg-red-50 min-[1001px]:col-start-4 ${focusClass}`}><TrashIcon /></button>
                     </div>
                   ))}
                 </div>
@@ -181,7 +203,7 @@ export default function DiscussionPageCreation() {
             </section>
           </fieldset>
           <div className="mt-section flex flex-wrap justify-end">
-            <button type="submit" disabled={submitting || Boolean(uncertainCreation) || auth?.isCheckingAuth} className={`min-h-[40px] w-full cursor-pointer rounded-[9px] bg-[#6047b7] px-control-x py-control-y text-label leading-snug font-semibold text-white hover:bg-[#5037ad] disabled:cursor-wait disabled:opacity-65 min-[501px]:w-auto ${focusClass}`}>{submitting ? 'Creating Course…' : 'Create Course'}</button>
+            <button type="submit" disabled={submitting || Boolean(uncertainCreation) || auth?.isCheckingAuth} className={`min-h-[40px] w-full cursor-pointer rounded-[9px] bg-[#6246c5] px-control-x py-control-y text-label leading-snug font-semibold text-white hover:bg-[#5037ad] disabled:cursor-wait disabled:opacity-65 min-[501px]:w-auto ${focusClass}`}>{submitting ? 'Creating Course…' : 'Create Course'}</button>
           </div>
           {submitting && <p role="status" className="mt-content text-secondary leading-relaxed text-[#666]">Creating the discussion board and registering students…</p>}
         </form>

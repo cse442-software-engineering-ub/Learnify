@@ -113,21 +113,21 @@ if (!ctype_digit($rawProfessorID)) {
 // -----------------------------------------------------------------------------
 
 // Test 9 - Course name too long
-if (strlen($rawCourseName) > 45) {
+if (mb_strlen($rawCourseName, 'UTF-8') > 45) {
     http_response_code(400);
     echo json_encode(['error' => 'Course name too large']);
     exit();
 }
 
 // Test 10 - Course code too long
-if (strlen($rawCode) > 10) {
+if (mb_strlen($rawCode, 'UTF-8') > 10) {
     http_response_code(400);
     echo json_encode(['error' => 'Course code too large']);
     exit();
 }
 
 // Test 11 - Description too long
-if (strlen($rawDescription) > 100) {
+if (mb_strlen($rawDescription, 'UTF-8') > 100) {
     http_response_code(400);
     echo json_encode(['error' => 'Description too large']);
     exit();
@@ -216,7 +216,7 @@ if ($assignedProfessor['user_id'] != $user['user_id'] && $user['role'] != 'Admin
 // -----------------------------------------------------------------------------
 //$stmt = $pdo->prepare("SELECT user_id, role FROM `user` WHERE user_id = :professor_id");
 
-$stmt = $pdo->prepare("INSERT INTO course VALUES (0, :course_name, :course_code, :professor_id);");
+$stmt = $pdo->prepare("INSERT INTO course VALUES (0, :course_name, :course_code, :professor_id, NULL);");
 $inserted = $stmt->execute([
     ':course_name' => $rawCourseName,
     ':course_code' => $rawCode,

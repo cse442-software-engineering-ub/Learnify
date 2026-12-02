@@ -1,4 +1,6 @@
+import { backButtonClass } from '../../../components/navigation/backButtonStyle'
 import { useEffect, useRef, useState } from 'react'
+import UserText from '../../../components/UserText'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../../../AuthContext'
 import PageLayout from '../../../components/layout/PageLayout'
@@ -98,14 +100,14 @@ export default function DiscussionPostCreation() {
     <PageLayout className="discussion-post-creation bg-[#f8f7fc]!">
       <div className="w-full min-w-0">
         <header className="mb-section">
-          <button type="button" onClick={returnToBoard} disabled={submitting} aria-label="Back to discussion" className={`mb-field inline-flex min-h-[40px] max-w-full cursor-pointer items-center gap-3 rounded-sm px-control-x py-control-y text-label leading-snug text-[#6246c5] disabled:cursor-wait disabled:opacity-65 ${focusClass}`}>
+          <button type="button" onClick={returnToBoard} disabled={submitting} aria-label="Back to discussion" className={`mb-field ${backButtonClass}`}>
             <svg aria-hidden="true" className="size-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
             <span>Discuss</span>
           </button>
           <div>
             <h1 className="m-0 text-page leading-snug font-bold tracking-normal text-[#111]">New Post</h1>
             {courseInfo ? (
-              <p className="mt-content text-secondary leading-relaxed wrap-anywhere text-[#666]">{courseInfo.code} — {courseInfo.name}</p>
+              <p className="mt-content text-secondary leading-relaxed wrap-anywhere text-[#666]"><UserText>{courseInfo.code}</UserText> — <UserText>{courseInfo.name}</UserText></p>
             ) : !courseError ? (
               <p role="status" className="mt-content text-secondary text-[#666]">Loading course details…</p>
             ) : null}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import Navbar from './components/layout/navbar/Navbar'
 import { logIn } from './login-api'
 import { useAuth } from './AuthContext'
@@ -35,9 +35,16 @@ function LockIcon() {
   )
 }
 
+// Only in-app paths set by RequireAuth are accepted; anything else goes to /home.
+function getLoginDestination(state) {
+  const from = state?.from
+  return typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') ? from : '/home'
+}
+
 function Login() {
   const auth = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [searchParams] = useSearchParams()
   const requestRef = useRef(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -63,7 +70,7 @@ function Login() {
         rememberMe: formData.get('rememberMe') === 'on',
         signal: controller.signal,
       })
-      if (!controller.signal.aborted) navigate('/home', { replace: true })
+      if (!controller.signal.aborted) navigate(getLoginDestination(location.state), { replace: true })
     } catch (requestError) {
       if (!controller.signal.aborted) setError(requestError.message)
     } finally {
@@ -80,6 +87,8 @@ function Login() {
         <section className="w-[440px] max-w-full rounded-[10px] border border-[#dedede] bg-white p-card text-left shadow-[0_3px_10px_rgba(0,0,0,0.12)]" aria-labelledby="login-heading">
           <h1 id="login-heading" className="m-0 mb-2 text-center text-page leading-[1.15] font-bold tracking-[-0.5px] text-inherit [font-family:inherit]">Login</h1>
           <p className="m-0 mb-field text-center text-body leading-[1.4] text-[#444]">Sign in to your study space.</p>
+
+          {searchParams.get('password-changed') === 'success' && <p role="status" className="m-0 mb-field text-secondary leading-[1.4] text-[#166534]">Password changed successfully. Sign in with your new password.</p>}
 
           {searchParams.get('password-reset') === 'success' && <p role="status" className="m-0 mb-field text-secondary leading-[1.4] text-[#166534]">Your password has been reset. Sign in with your new password.</p>}
 

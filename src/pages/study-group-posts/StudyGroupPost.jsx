@@ -3,9 +3,11 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../AuthContext";
 import PageLayout from "../../components/layout/PageLayout";
 import StudyGroupReplies from "./StudyGroupReplies";
+import UserText from "../../components/UserText";
 import StudyGroupCommentBox from "./StudyGroupCommentBox";
 import DeleteStudyGroupPostDialog from "./DeleteStudyGroupPostDialog";
 import { deleteStudyGroupPost } from "./delete-study-group-post-api";
+import { backButtonClass } from '../../components/navigation/backButtonStyle'
 import {
   getStudyGroupPost,
   getStudyGroupPostAuthor,
@@ -36,6 +38,7 @@ function StudyGroupPost() {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+  const [repliesVersion, setRepliesVersion] = useState(0);
 
   const retry = useCallback(() => {
     setRetryCount((count) => count + 1);
@@ -141,7 +144,7 @@ function StudyGroupPost() {
       <section className="mb-section">
         <Link
           to={`/study-groups/${groupId}`}
-          className="inline-block rounded-md border border-[#6246c5] px-4 py-2 font-semibold text-[#6246c5]"
+          className={backButtonClass}
         >
           ← Back to study group
         </Link>
@@ -170,19 +173,19 @@ function StudyGroupPost() {
       )}
 
       {!loading && post && !error && (
-        <article className="rounded-lg border border-[#ddd] bg-white p-card">
-          <h1 className="m-0 break-words text-page font-bold">{post.title}</h1>
+        <article className="min-w-0 wrap-anywhere rounded-lg border border-[#ddd] bg-white p-card">
+          <h1 className="m-0 text-page font-bold"><UserText>{post.title}</UserText></h1>
 
           <p className="mt-3 text-secondary text-[#666]">
-            Posted by <strong>{authorName || `User ${post.userId}`}</strong> on{" "}
+            Posted by <strong><UserText>{authorName || `User ${post.userId}`}</UserText></strong> on{" "}
             {formatDate(post.createdAt)}
           </p>
 
           <hr className="my-5 border-[#ddd]" />
 
           {post.body ? (
-            <p className="whitespace-pre-wrap break-words text-body">
-              {post.body}
+            <p className="whitespace-pre-wrap text-body">
+              <UserText>{post.body}</UserText>
             </p>
           ) : (
             <p className="italic text-[#777]">
@@ -219,8 +222,11 @@ function StudyGroupPost() {
 
       {!loading && post && !error && (
         <>
-          <StudyGroupReplies postId={post.postId} />
-          <StudyGroupCommentBox />
+          <StudyGroupReplies postId={post.postId} refreshKey={repliesVersion} />
+          <StudyGroupCommentBox
+            postId={post.postId}
+            onReplyPosted={() => setRepliesVersion((version) => version + 1)}
+          />
         </>
       )}
       <DeleteStudyGroupPostDialog

@@ -6,7 +6,6 @@ const homeIcon = `${import.meta.env.BASE_URL}assets/IconHome.svg`
 const notesIcon = `${import.meta.env.BASE_URL}assets/Image (Notes).svg`
 const quizzesIcon = `${import.meta.env.BASE_URL}assets/Quizzes.svg`
 const discussionIcon = `${import.meta.env.BASE_URL}assets/Image (Discussion).svg`
-const calendarIcon = `${import.meta.env.BASE_URL}assets/Calendar.svg`
 const folderIcon = `${import.meta.env.BASE_URL}assets/Folder.svg`
 const settingsIcon = `${import.meta.env.BASE_URL}assets/Settings.svg`
 const studyGroupIcon = `${import.meta.env.BASE_URL}assets/Image (Study Group).svg`
@@ -16,11 +15,10 @@ export const sidebarItems = [
   { id: 'home', label: 'Home', href: '/home', icon: homeIcon, iconSize: 22, mobileOrder: 0 },
   { id: 'notes', label: 'Notes', href: '/notes', icon: notesIcon, mobileOrder: 1 },
   { id: 'quizzes', label: 'Quizzes', href: '/quizzes', icon: quizzesIcon, iconSize: 22, mobileOrder: 2 },
-  { id: 'discussion', label: 'Discussion', href: '/discussion', icon: discussionIcon, iconSize: 22, mobileOrder: 6 },
-  { id: 'schedule', label: 'Schedule', href: '/schedule', icon: calendarIcon, mobileOrder: 3 },
-  { id: 'flashcards', label: 'Flashcards', href: '/flashcards', icon: folderIcon, mobileOrder: 4 },
-  { id: 'study-group', label: 'Study Group', href: '/study-group-list', icon: studyGroupIcon, iconSize: 24, mobileOrder: 5 },
-  { id: 'settings', label: 'Settings', href: '/settings', icon: settingsIcon, iconSize: 18, mobileOrder: 7 },
+  { id: 'discussion', label: 'Discussion', href: '/discussion', icon: discussionIcon, iconSize: 22, mobileOrder: 5 },
+  { id: 'flashcards', label: 'Flashcards', href: '/flashcards', icon: folderIcon, mobileOrder: 3 },
+  { id: 'study-group', label: 'Study Group', href: '/study-group-list', icon: studyGroupIcon, iconSize: 24, mobileOrder: 4 },
+  { id: 'settings', label: 'Settings', href: '/settings', icon: settingsIcon, iconSize: 18, mobileOrder: 6 },
 ]
 
 // Wrap each page's Sidebar and content to reserve space for both responsive layouts.
@@ -42,9 +40,8 @@ const normalizePath = (path) => path.replace(/\/+$/, '') || '/'
 
 const compactNavigationLabels = new Map([
   ['Quizzes', ['Quiz']],
-  ['Schedule', ['Plan']],
   ['Flashcards', ['Cards']],
-  ['Discussion', ['Discuss', 'Forum']],
+  ['Discussion', ['Discuss']],
   ['Settings', ['Prefs']],
 ])
 
@@ -104,8 +101,10 @@ function Sidebar({ items = sidebarItems, onNavigate }) {
   }, [items])
 
   const currentPath = normalizePath(pathname)
-  const navigationPath = /^\/discussion_(pages|posts)(\/|$)/.test(currentPath)
-    ? '/discussion'
+  const navigationPath = /^\/view-notes(\/|$)/.test(currentPath)
+    ? '/notes'
+    : /^\/discussion_(pages|posts)(\/|$)/.test(currentPath)
+      ? '/discussion'
     : /^\/(study-groups|study_group_posts)(\/|$)/.test(currentPath)
       ? '/study-group-list'
       : /^\/(create-quiz|edit-quiz|take-quiz|quiz-history)(\/|$)/.test(currentPath)

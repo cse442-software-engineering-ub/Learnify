@@ -35,12 +35,23 @@ if ($authToken === null || trim($authToken) === '') {
 }
 
 // -----------------------------------------------------------------------------
-// 4. EXTRACT QUIZ ID
+// 4. PARSE JSON REQUEST BODY & EXTRACT QUIZ ID
 // -----------------------------------------------------------------------------
+$rawInput = file_get_contents('php://input');
+$inputData = json_decode($rawInput, true);
+
+if (!is_array($inputData) || !isset($inputData['answers']) || !is_array($inputData['answers'])) {
+    http_response_code(400);
+    echo json_encode(["error" => "Invalid request body or missing answers array"]);
+    exit();
+}
+
 $quizId = null;
 
 if (isset($_GET['quiz_id'])) {
     $quizId = (int)$_GET['quiz_id'];
+} elseif (isset($inputData['quiz_id'])) {
+    $quizId = (int)$inputData['quiz_id'];
 } else {
     $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
     if (preg_match('/\/quizzes\/(\d+)\/submit/', $uri, $matches)) {
@@ -54,22 +65,10 @@ if ($quizId === null || $quizId <= 0) {
     exit();
 }
 
-// -----------------------------------------------------------------------------
-// 5. PARSE JSON REQUEST BODY
-// -----------------------------------------------------------------------------
-$rawInput = file_get_contents('php://input');
-$inputData = json_decode($rawInput, true);
-
-if (!is_array($inputData) || !isset($inputData['answers']) || !is_array($inputData['answers'])) {
-    http_response_code(400);
-    echo json_encode(["error" => "Invalid request body or missing answers array"]);
-    exit();
-}
-
 $submittedAnswers = $inputData['answers'];
 
 // -----------------------------------------------------------------------------
-// 6. DATABASE CONNECTION & AUTHENTICATION VERIFICATION
+// 5. DATABASE CONNECTION & AUTHENTICATION VERIFICATION
 // -----------------------------------------------------------------------------
 $configFile = __DIR__ . '/db_config.php';
 if (file_exists($configFile)) {
@@ -102,8 +101,8 @@ try {
 
     $userId = (int)$user['user_id'];
 
-    // Check if the quiz exists and retrieve author details
-    $quizStmt = $pdo->prepare("SELECT quiz_id, author_id, no_questions FROM `quiz` WHERE quiz_id = :quiz_id");
+    // Check if the quiz exists and retrieve draft/ownership details
+    $quizStmt = $pdo->prepare("SELECT quiz_id, author_id, no_questions, is_draft FROM `quiz` WHERE quiz_id = :quiz_id");
     $quizStmt->execute([':quiz_id' => $quizId]);
     $quiz = $quizStmt->fetch();
 
@@ -113,9 +112,9 @@ try {
         exit();
     }
 
-    // AUTHORIZATION CHECK: Ensure the user submitting is the author of the quiz
-    if ((int)$quiz['author_id'] !== $userId) {
-        http_response_code(401);
+    // DRAFT CHECK: Reject submissions to unpublished draft quizzes with 403 Forbidden
+    if (!empty($quiz['is_draft']) && (int)$quiz['is_draft'] === 1) {
+        http_response_code(403);
         echo json_encode(["error" => "Unauthorized: you cannot submit to this quiz"]);
         exit();
     }
@@ -125,12 +124,12 @@ try {
     $qStmt->execute([':quiz_id' => $quizId]);
     $quizQuestions = $qStmt->fetchAll();
 
-    $validQuestionIds = array_column($quizQuestions, 'question_id');
+    $validQuestionIds = array_map('intval', array_column($quizQuestions, 'question_id'));
     $totalQuestions = count($validQuestionIds);
 
-    // -----------------------------------------------------------------------------
-    // 7. RIGOROUS VALIDATION (Incomplete, Duplicates, or Mismatched Questions)
-    // -----------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
+    // 6. RIGOROUS VALIDATION (Incomplete, Duplicates, or Mismatched Questions)
+    // -------------------------------------------------------------------------
     if (count($submittedAnswers) !== $totalQuestions) {
         http_response_code(400);
         echo json_encode(["error" => "Incomplete submission: all questions must be answered"]);
@@ -139,11 +138,26 @@ try {
 
     $submittedQIds = [];
     foreach ($submittedAnswers as $sub) {
-        if (!isset($sub['question_id']) || !isset($sub['answer_id'])) {
+        if (!is_array($sub) || !isset($sub['question_id'])) {
             http_response_code(400);
             echo json_encode(["error" => "Invalid answer structure"]);
             exit();
         }
+
+        $answerKey = null;
+        foreach (['selected_option_id', 'selected_answer_id', 'answer_id'] as $candidateKey) {
+            if (array_key_exists($candidateKey, $sub) && $sub[$candidateKey] !== null) {
+                $answerKey = $candidateKey;
+                break;
+            }
+        }
+
+        if ($answerKey === null) {
+            http_response_code(400);
+            echo json_encode(["error" => "Invalid answer structure"]);
+            exit();
+        }
+
         $submittedQIds[] = (int)$sub['question_id'];
     }
 
@@ -155,19 +169,25 @@ try {
     }
 
     // Ensure submitted question IDs exactly match the quiz's valid question set
-    sort($submittedQIds);
-    sort($validQuestionIds);
-    if ($submittedQIds !== $validQuestionIds) {
+    $sortedSubmittedQIds = $submittedQIds;
+    $sortedValidQIds = $validQuestionIds;
+    sort($sortedSubmittedQIds);
+    sort($sortedValidQIds);
+    if ($sortedSubmittedQIds !== $sortedValidQIds) {
         http_response_code(400);
         echo json_encode(["error" => "Invalid question or answer mapping"]);
         exit();
     }
 
     $score = 0;
+    $evaluatedAnswers = [];
 
     foreach ($submittedAnswers as $sub) {
         $qId = (int)$sub['question_id'];
-        $aId = (int)$sub['answer_id'];
+        $answerKey = isset($sub['selected_option_id'])
+            ? 'selected_option_id'
+            : (isset($sub['selected_answer_id']) ? 'selected_answer_id' : 'answer_id');
+        $aId = (int)$sub[$answerKey];
 
         // Verify that the answer_id belongs to this question_id in the database
         $ansCheck = $pdo->prepare("SELECT answer_id, is_correct FROM `quiz_answer` WHERE answer_id = :answer_id AND question_id = :question_id");
@@ -180,43 +200,76 @@ try {
             exit();
         }
 
-        // Check if correct
-        if ((int)$answerRecord['is_correct'] === 1) {
+        $isCorrect = ((int)$answerRecord['is_correct'] === 1) ? 1 : 0;
+        if ($isCorrect === 1) {
             $score++;
         }
+
+        $evaluatedAnswers[] = [
+            'question_id'        => $qId,
+            'selected_answer_id' => $aId,
+            'is_correct'         => $isCorrect
+        ];
     }
 
-    // -----------------------------------------------------------------------------
-    // 8. UPDATE QUIZ SCORE DIRECTLY IN QUIZ TABLE (Preserving author ownership)
-    // -----------------------------------------------------------------------------
-    $updateScore = $pdo->prepare("
-        UPDATE `quiz` 
-        SET attempt_score = :score 
-        WHERE quiz_id = :quiz_id
-    ");
-    $updateScore->execute([
-        ':score'   => $score,
-        ':quiz_id' => $quizId
-    ]);
+    // -------------------------------------------------------------------------
+    // 7. TRANSACTION: PERSIST ATTEMPT & MAPPED ANSWERS
+    // -------------------------------------------------------------------------
+    $pdo->beginTransaction();
 
-    // -----------------------------------------------------------------------------
-    // 9. SUCCESS RESPONSE
-    // -----------------------------------------------------------------------------
+    try {
+        $attemptStmt = $pdo->prepare("
+            INSERT INTO `quiz_attempts` (`user_id`, `quiz_id`, `score`, `total`, `submitted_at`) 
+            VALUES (:user_id, :quiz_id, :score, :total, NOW())
+        ");
+        $attemptStmt->execute([
+            ':user_id' => $userId,
+            ':quiz_id' => $quizId,
+            ':score'   => $score,
+            ':total'   => $totalQuestions
+        ]);
+
+        $attemptId = (int)$pdo->lastInsertId();
+
+        $answerInsertStmt = $pdo->prepare("
+            INSERT INTO `attempts_answers` (`attempt_id`, `question_id`, `selected_answer_id`, `is_correct`) 
+            VALUES (:attempt_id, :question_id, :selected_answer_id, :is_correct)
+        ");
+
+        foreach ($evaluatedAnswers as $ans) {
+            $answerInsertStmt->execute([
+                ':attempt_id'         => $attemptId,
+                ':question_id'        => $ans['question_id'],
+                ':selected_answer_id' => $ans['selected_answer_id'],
+                ':is_correct'         => $ans['is_correct']
+            ]);
+        }
+
+        $pdo->commit();
+
+    } catch (Exception $txEx) {
+        $pdo->rollBack();
+        throw $txEx;
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. SUCCESS RESPONSE
+    // -------------------------------------------------------------------------
     http_response_code(200);
     echo json_encode([
-        "message"   => "Quiz submitted successfully",
-        "quiz_id"   => $quizId,
-        "user_id"   => $userId,
-        "score"     => $score,
-        "total"     => $totalQuestions
+        "message"    => "Quiz submitted successfully",
+        "attempt_id" => $attemptId,
+        "quiz_id"    => $quizId,
+        "user_id"    => $userId,
+        "score"      => $score,
+        "total"      => $totalQuestions
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     exit();
 
 } catch (PDOException $e) {
     http_response_code(500);
     echo json_encode([
-        "error" => "Database error encountered.",
-        "debug" => $e->getMessage()
+        "error" => "Database error encountered."
     ]);
     exit();
 }

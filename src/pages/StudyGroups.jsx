@@ -1,19 +1,26 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import PageLayout from '../components/layout/PageLayout'
+import { backButtonClass } from '../components/navigation/backButtonStyle'
 import {
   EMPTY_GROUP,
+  MAX_GROUP_SIZE,
+  MIN_GROUP_SIZE,
   createStudyGroup,
   validateGroup,
 } from '../study-groups'
 
 function StudyGroups({ isAuthenticated, onLogout }) {
+  const navigate = useNavigate()
   const expireSession = useAuth()?.expireSession
   const [form, setForm] = useState({ ...EMPTY_GROUP })
   const [errors, setErrors] = useState({})
   const [requestError, setRequestError] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [createdGroups, setCreatedGroups] = useState([])
+  const requestRef = useRef(null)
+
+  useEffect(() => () => requestRef.current?.abort(), [])
 
   function updateField(event) {
     const { name, value } = event.target
@@ -34,28 +41,30 @@ function StudyGroups({ isAuthenticated, onLogout }) {
   async function handleSubmit(event) {
     event.preventDefault()
 
-    if (submitting) return
+    if (requestRef.current) return
 
     const validationErrors = validateGroup(form)
     setErrors(validationErrors)
 
     if (Object.keys(validationErrors).length > 0) {
+      event.currentTarget.elements.namedItem(Object.keys(validationErrors)[0])?.focus()
       return
     }
 
+    const controller = new AbortController()
+    requestRef.current = controller
     setSubmitting(true)
     setRequestError('')
 
     try {
-      const newGroup = await createStudyGroup(form)
+      const newGroup = await createStudyGroup(form, { signal: controller.signal })
+      if (controller.signal.aborted) return
 
-      setCreatedGroups((current) => [
-        newGroup,
-        ...current,
-      ])
-
-      setForm({ ...EMPTY_GROUP })
+      navigate(`/study-groups/${newGroup.group_id}`, {
+        state: { studyGroupMessage: 'Study Group Successfully Created' },
+      })
     } catch (error) {
+      if (controller.signal.aborted) return
       if (error.status === 401 && expireSession) {
         expireSession()
         return
@@ -66,7 +75,8 @@ function StudyGroups({ isAuthenticated, onLogout }) {
 
       setRequestError(error.message)
     } finally {
-      setSubmitting(false)
+      if (requestRef.current === controller) requestRef.current = null
+      if (!controller.signal.aborted) setSubmitting(false)
     }
   }
 
@@ -76,6 +86,7 @@ function StudyGroups({ isAuthenticated, onLogout }) {
       onLogout={onLogout}
       className="study-groups-page"
     >
+      <Link to="/study-group-list" className={`mb-section ${backButtonClass}`}>← Back to Study Groups</Link>
       <section className="mb-section">
         <p className="m-0 mb-2 text-secondary font-bold text-[#6246c5]">
           STUDY TOGETHER
@@ -92,6 +103,8 @@ function StudyGroups({ isAuthenticated, onLogout }) {
 
       <form
         onSubmit={handleSubmit}
+        noValidate
+        aria-busy={submitting}
         className="@container/study-form mb-section rounded-[10px] border border-[#ddd] bg-white p-card"
       >
         <h2 className="mt-0 mb-content text-section">
@@ -113,13 +126,18 @@ function StudyGroups({ isAuthenticated, onLogout }) {
               value={form.group_name}
               onChange={updateField}
               disabled={submitting}
+              aria-invalid={Boolean(errors.group_name)}
+              aria-describedby={errors.group_name ? 'group-name-error' : undefined}
               maxLength={100}
               placeholder="e.g., Algorithms Study Crew"
               className="min-h-[40px] w-full min-w-0 rounded-[6px] border border-[#bbb] px-control-x py-control-y text-body"
             />
 
+            <p className="mt-1 text-right text-sm text-[#666]">
+              {form.group_name.length}/100 characters
+            </p>
             {errors.group_name && (
-              <p className="mt-2 text-secondary text-red-700">
+              <p id="group-name-error" role="alert" className="mt-2 text-secondary text-red-700">
                 {errors.group_name}
               </p>
             )}
@@ -133,20 +151,35 @@ function StudyGroups({ isAuthenticated, onLogout }) {
               Maximum members
             </label>
 
-            <input
-              id="group_size"
-              name="group_size"
-              type="number"
-              min="2"
-              max="100"
-              value={form.group_size}
-              onChange={updateField}
-              disabled={submitting}
-              className="min-h-[40px] w-full min-w-0 rounded-[6px] border border-[#bbb] px-control-x py-control-y text-body"
-            />
+            <div className="flex gap-content">
+              <input
+                id="group_size"
+                name="group_size"
+                type="text"
+                inputMode="numeric"
+                value={form.group_size}
+                onChange={updateField}
+                disabled={submitting}
+                aria-invalid={Boolean(errors.group_size)}
+                aria-describedby={errors.group_size ? 'group-size-hint group-size-error' : 'group-size-hint'}
+                className="min-h-[40px] w-full min-w-0 rounded-[6px] border border-[#bbb] px-control-x py-control-y text-body"
+              />
+              <button
+                type="button"
+                aria-controls="group_size"
+                disabled={submitting}
+                onClick={() => updateField({ target: { name: 'group_size', value: String(MAX_GROUP_SIZE) } })}
+                className="min-h-[40px] shrink-0 cursor-pointer rounded-md border border-[#6246c5] px-control-x py-control-y text-label font-semibold text-[#6246c5] disabled:opacity-60"
+              >
+                Max
+              </button>
+            </div>
 
+            <p id="group-size-hint" className="mt-1 text-sm text-[#666]">
+              Up to {MAX_GROUP_SIZE} members (minimum {MIN_GROUP_SIZE})
+            </p>
             {errors.group_size && (
-              <p className="mt-2 text-secondary text-red-700">
+              <p id="group-size-error" role="alert" className="mt-2 text-secondary text-red-700">
                 {errors.group_size}
               </p>
             )}
@@ -166,14 +199,19 @@ function StudyGroups({ isAuthenticated, onLogout }) {
               value={form.description}
               onChange={updateField}
               disabled={submitting}
+              aria-invalid={Boolean(errors.description)}
+              aria-describedby={errors.description ? 'group-description-error' : undefined}
               maxLength={150}
               rows="4"
               placeholder="What will your group study?"
               className="min-h-[40px] w-full min-w-0 rounded-[6px] border border-[#bbb] px-control-x py-control-y text-body"
             />
 
+            <p className="mt-1 text-right text-sm text-[#666]">
+              {form.description.length}/150 characters
+            </p>
             {errors.description && (
-              <p className="mt-2 text-secondary text-red-700">
+              <p id="group-description-error" role="alert" className="mt-2 text-secondary text-red-700">
                 {errors.description}
               </p>
             )}
@@ -195,47 +233,10 @@ function StudyGroups({ isAuthenticated, onLogout }) {
             disabled={submitting}
             className="rounded-[6px] border-0 bg-[#6246c5] min-h-[40px] px-control-x py-control-y text-label font-semibold text-white disabled:opacity-60"
           >
-            {submitting ? 'Creating…' : 'Create group'}
+            {submitting ? 'Creating…' : 'Create Group'}
           </button>
         </div>
       </form>
-
-      <section>
-        <h2 className="mt-0 mb-content text-section">
-          Your newly created groups
-        </h2>
-
-        {createdGroups.length === 0 ? (
-          <div className="rounded-[8px] border border-[#ddd] bg-white p-card text-center">
-            <p className="m-0 text-secondary text-[#777]">
-              No study groups created during this session yet.
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-content">
-            {createdGroups.map((group) => (
-              <article
-                key={group.group_id}
-                className="min-w-0 rounded-[8px] border border-[#ddd] bg-white p-card"
-              >
-                <h3 className="mt-0 mb-3 text-body font-semibold wrap-anywhere">
-                  {group.group_name}
-                </h3>
-
-                {group.description && (
-                  <p className="my-content text-body text-[#666]">
-                    {group.description}
-                  </p>
-                )}
-
-                <p className="m-0 text-secondary text-[#777]">
-                  Maximum members: {group.group_size}
-                </p>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
     </PageLayout>
   )
 }
